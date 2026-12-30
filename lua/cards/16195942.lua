@@ -1,0 +1,34 @@
+-- GENERATED from src/game/scripts/gen/16195942.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
+-- effect parsed from the printed text (auto-target/approximations where needed).
+card(16195942, "Dark Rebellion Xyz Dragon", function(c)
+  c:ignition{
+    description = "Detach 2 material(s): target 1 face-up opponent monster; its ATK becomes half (this card gains the difference).",
+    condition = function(g) return ((#(truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })) >= 2) and (#g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end) > 0)) end,
+    limit = { count = 1 },
+    operation = function(g)
+      local mats = (truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })).map(function(id) return g:find(id) end).filter(function(el_1) return truthy(el_1) end)
+      if (#mats < 2) then
+        return
+      end
+      for i = 1, 2 do
+        local mat = mats[i]
+        if not truthy(mat) then
+          break
+        end
+        g.card.raw.materials = (truthy(g.card.raw.materials) and g.card.raw.materials or ({  })).filter(function(id) return (id ~= mat.raw.instanceId) end)
+        g:sendToGrave(mat)
+      end
+      local pool = g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end)
+      if not truthy(#pool) then
+        return
+      end
+      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Halve 1 monster's ATK" })
+      if not truthy(#ts) then
+        return
+      end
+      local half = math.floor((ts[1].atk / 2))
+      g:modifyStat(ts[1], { setAtk = half }, { duration = "end_turn" })
+      g:modifyStat(g.card, { atk = half }, { duration = "end_turn" })
+    end,
+  }
+end)

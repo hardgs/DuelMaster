@@ -1,0 +1,22 @@
+{
+  "name": "Yu-Gi-Oh! Duel Master",
+  "short_name": "Duel Master",
+  "description": "Play Yu-Gi-Oh! duels online with friends or AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d1a",
+  "theme_color": "#1a1a2e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "games",
+    "entertainment"
+  ]
+}

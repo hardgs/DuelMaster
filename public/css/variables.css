@@ -1,0 +1,264 @@
+/* ============================================================
+   DESIGN TOKENS — "Millennium Arcane" theme
+   Obsidian navy depths + millennium gold + arcane violet.
+   Everything is rem-based: the whole UI scales with html font-size
+   (see the scale ladder at the bottom: phone -> laptop -> TV).
+   ============================================================ */
+
+:root {
+  /* ---- Color: accents ---- */
+  --color-primary: #f2c53d;                       /* millennium gold */
+  --color-primary-light: #ffd76a;
+  --color-primary-dark: #c99a1e;
+  --color-primary-gradient: linear-gradient(135deg, #ffd76a 0%, #f2a93d 55%, #e88f2a 100%);
+  --color-primary-rgb: 242, 197, 61;
+
+  --color-secondary: #8b5cf6;                     /* arcane violet */
+  --color-secondary-light: #a78bfa;
+  --color-secondary-rgb: 139, 92, 246;
+
+  --color-accent: #e94560;                        /* crimson accent */
+  --color-accent-light: #ff6b6b;
+
+  --color-success: #2fbf71;
+  --color-success-light: #4cd97b;
+  --color-success-rgb: 47, 191, 113;
+
+  --color-warning: #f5a623;
+  --color-warning-light: #ffc95e;
+  --color-warning-rgb: 245, 166, 35;
+
+  --color-error: #e8503a;
+  --color-error-light: #ff7060;
+  --color-error-rgb: 232, 80, 58;
+
+  --color-info: #38bdf8;
+  --color-info-light: #7dd3fc;
+  --color-info-rgb: 56, 189, 248;
+
+  /* ---- Color: surfaces (layered depth) ---- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-bg-app: #070a14;                        /* page background */
+  --color-bg-primary: #0b0f1d;                    /* deepest panels */
+  --color-bg-secondary: #101527;                  /* section background */
+  --color-bg-tertiary: #151c33;                   /* inset cards / inputs */
+  --color-bg-card: #131a2e;                       /* cards & modals */
+  --color-bg-elevated: #1a2240;                   /* hover / dropdown */
+  --color-bg-hover: #1e2748;
+  --color-bg-active: #242e56;
+  --color-bg-overlay: rgba(4, 6, 12, 0.78);
+
+  /* ---- Color: text ---- */
+  --color-text-primary: #f4f6fb;
+  --color-text-secondary: #b0b7cf;
+  --color-text-muted: #767d99;
+  --color-text-inverse: #131a2e;
+  --color-text-gold: var(--color-primary);
+
+  /* ---- Color: borders ---- */
+  --color-border: #232b47;
+  --color-border-light: #323c63;
+  --color-border-gold: rgba(242, 197, 61, 0.55);
+  --color-border-focus: var(--color-primary);
+
+  /* ---- Rarity (kept from card data) ---- */
+  --rarity-common: #9e9e9e;
+  --rarity-rare: #3d9bff;
+  --rarity-super-rare: #b45cf0;
+  --rarity-ultra-rare: #ff9e2c;
+  --rarity-secret-rare: #f2c53d;
+  --rarity-ghost-rare: #dfe6f5;
+  --rarity-legendary: #f0468c;
+
+  /* ---- Card frame types ---- */
+  --type-monster: #f4d47c;
+  --type-spell: #55c1a5;
+  --type-trap: #e06a9f;
+  --type-fusion: #b57bf0;
+  --type-ritual: #62b3f2;
+  --type-synchro: #f0f2f8;
+  --type-xyz: #2b2b33;
+  --type-link: #38c4f8;
+  --type-pendulum: linear-gradient(135deg, #f4d47c 0%, #55c1a5 100%);
+
+  /* ---- Spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ---- Typography ---- */
+  --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --font-family-heading: 'Cinzel', 'Georgia', 'Times New Roman', serif;
+  --font-family-mono: ui-monospace, 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: clamp(1.4rem, 1.2rem + 0.6vw, 1.75rem);
+  --font-size-3xl: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  --font-size-4xl: clamp(2.1rem, 1.6rem + 1.6vw, 3rem);
+  --font-size-5xl: clamp(2.8rem, 2rem + 2.4vw, 4rem);
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.15;
+  --line-height-normal: 1.55;
+  --line-height-relaxed: 1.7;
+
+  --letter-spacing-heading: 0.06em;
+
+  /* ---- Radius ---- */
+  --radius-none: 0;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.5), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 18px rgba(var(--color-primary-rgb), 0.28);
+  --shadow-glow-strong: 0 0 36px rgba(var(--color-primary-rgb), 0.45);
+  --shadow-glow-violet: 0 0 24px rgba(var(--color-secondary-rgb), 0.35);
+  --shadow-inner: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Z-index ladder (one coherent stack for the whole app) ---- */
+  --z-ambient: 0;                                 /* ambient background */
+  --z-content: 1;                                 /* page content */
+  --z-header: 300;                                /* fixed top bar */
+  --z-bottom-nav: 400;                            /* fixed bottom bar (phones/tablets) */
+  --z-duel-fab: 600;                              /* duel focus-mode menu button + return pill */
+  --z-modal-backdrop: 700;                        /* must cover header & bottom nav */
+  --z-dropdown: 800;                              /* user / notif / language dropdowns (inside header context) */
+  --z-tooltip: 850;
+  --z-toast: 950;
+  --z-loading: 1000;
+  --z-fixed: var(--z-header);                     /* legacy alias */
+  --z-modal: var(--z-modal-backdrop);             /* legacy alias */
+  --z-popover: var(--z-tooltip);                  /* legacy alias */
+  --z-sticky: var(--z-header);                    /* legacy alias */
+
+  /* ---- Container & shell ---- */
+  --container-max: 1440px;
+  --container-tv-max: 1800px;
+  --container-padding: var(--space-4);
+  --header-height: 4rem;
+  --header-height-mobile: 3.5rem;
+  --tabbar-height: 0rem;                          /* set on phones if a tab bar is shown */
+
+  /* ---- Card dimensions ---- */
+  --card-width: 10rem;
+  --card-height: 14.375rem;
+  --card-width-sm: 7.5rem;
+  --card-height-sm: 10.75rem;
+  --card-width-lg: 12.5rem;
+  --card-height-lg: 17.75rem;
+  --card-aspect: 59 / 86;
+
+  /* ---- Game animation durations ---- */
+  --anim-draw: 300ms;
+  --anim-summon: 500ms;
+  --anim-attack: 600ms;
+  --anim-damage: 400ms;
+  --anim-flip: 400ms;
+  --anim-hover: 200ms;
+
+  /* ---- Toast ---- */
+  --toast-width: 24rem;
+  --toast-gap: 0.625rem;
+}
+
+/* ============================================================
+   SCALE LADDER — phone / tablet / laptop / desktop / TV
+   The whole UI is rem-based, so scaling the root font scales
+   every page, control and the duel board proportionally.
+   ============================================================ */
+html {
+  font-size: 16px;                                /* phones */
+}
+@media (min-width: 640px) {
+  html { font-size: 16.5px; }                     /* tablets */
+}
+@media (min-width: 1024px) {
+  html { font-size: 17px; }                       /* laptops */
+}
+@media (min-width: 1536px) {
+  html { font-size: 18px; }                       /* desktops */
+}
+@media (min-width: 1920px) {
+  html { font-size: 20px; }                       /* full-HD TV */
+}
+@media (min-width: 2560px) {
+  html { font-size: 24px; }                       /* 2K TV */
+}
+@media (min-width: 3840px) {
+  html { font-size: 30px; }                       /* 4K TV */
+}
+
+/* TV: give the room-scale UI more breathing room */
+@media (min-width: 1920px) {
+  :root {
+    --container-max: var(--container-tv-max);
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: var(--color-primary);
+    --color-border-light: var(--color-primary);
+    --color-text-muted: var(--color-text-secondary);
+    --shadow-md: 0 0 0 2px var(--color-primary);
+    --shadow-lg: 0 0 0 3px var(--color-primary);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-normal: 0ms;
+    --transition-slow: 0ms;
+    --transition-bounce: 0ms;
+    --anim-draw: 0ms;
+    --anim-summon: 0ms;
+    --anim-attack: 0ms;
+    --anim-damage: 0ms;
+    --anim-flip: 0ms;
+    --anim-hover: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

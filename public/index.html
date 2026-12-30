@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Yu-Gi-Oh! Web App - Play duels online">
+  <meta name="theme-color" content="#070a14">
+  <title>Yu-Gi-Oh! Duel Master</title>
+
+  <!-- Preconnect to image CDN -->
+
+  <!-- Stylesheets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script src="/js/perf.js?v=v41"></script>
+  <script src="/img-config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+  <link rel="stylesheet" href="/css/variables.css?v=v41">
+  <link rel="stylesheet" href="/css/reset.css?v=v41">
+  <link rel="stylesheet" href="/css/layout.css?v=v41">
+  <link rel="stylesheet" href="/css/components.css?v=v41">
+  <link rel="stylesheet" href="/css/duel.css?v=v41">
+  <link rel="stylesheet" href="/css/deck.css?v=v41">
+  <link rel="stylesheet" href="/css/duel-board.css?v=v41">
+  <link rel="stylesheet" href="/css/animations.css?v=v41">
+  <link rel="stylesheet" href="/css/pages.css?v=v41">
+  <link rel="stylesheet" href="/css/responsive.css?v=v41">
+  <link rel="stylesheet" href="/css/ui-v3.css?v=v41">
+  <link rel="stylesheet" href="/css/polish.css?v=v42">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/fx.css?v=v41">
+</head>
+<body>
+  <!-- Ambient background (pure CSS, no perf cost) -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-gold"></div>
+    <div class="ambient-orb ambient-orb-violet"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-label="Loading game">
+    <div class="loading-content">
+      <div class="loading-emblem">
+        <i class="fa-solid fa-crown loading-crown" aria-hidden="true"></i>
+        <div class="loading-ring"></div>
+      </div>
+      <p class="loading-title">Duel Master</p>
+      <p class="loading-text">Initializing Duel System...</p>
+      <div class="loading-bar">
+        <div class="loading-progress" id="loading-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="app" hidden>
+    <!-- Header/Navigation -->
+    <header class="header" role="banner">
+      <div class="header-content">
+        <a href="#lobby" class="logo" aria-label="Yu-Gi-Oh! Duel Master - Home">
+          <span class="logo-mark" aria-hidden="true"><i class="fa-solid fa-crown logo-icon"></i></span>
+          <span class="logo-text">Duel&nbsp;Master</span>
+        </a>
+
+        <nav class="main-nav" role="navigation" aria-label="Main navigation">
+          <button class="nav-btn" data-route="lobby" aria-label="Lobby">
+            <i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>
+            <span class="nav-label" data-i18n="nav.lobby">Lobby</span>
+          </button>
+          <button class="nav-btn" data-route="deck" aria-label="Deck Builder">
+            <i class="fa-solid fa-layer-group nav-icon" aria-hidden="true"></i>
+            <span class="nav-label" data-i18n="nav.deck">Deck</span>
+          </button>
+          <button class="nav-btn" data-route="shop" aria-label="Card Shop">
+            <i class="fa-solid fa-store nav-icon" aria-hidden="true"></i>
+            <span class="nav-label" data-i18n="nav.shop">Shop</span>
+          </button>
+          <button class="nav-btn" data-route="learn" aria-label="Learn">
+            <i class="fa-solid fa-graduation-cap nav-icon" aria-hidden="true"></i>
+            <span class="nav-label" data-i18n="nav.learn">Learn</span>
+          </button>
+          <button class="nav-btn" data-route="profile" aria-label="Profile">
+            <i class="fa-solid fa-user nav-icon" aria-hidden="true"></i>
+            <span class="nav-label" data-i18n="nav.profile">Profile</span>
+          </button>
+        </nav>
+
+        <div class="header-user" id="header-user" style="display: none;">
+          <div class="coin-display" aria-label="Coins">
+            <i class="fa-solid fa-coins coin-icon" aria-hidden="true"></i>
+            <span id="coin-count">0</span>
+          </div>
+          <button class="user-menu-btn" id="user-menu-btn" aria-expanded="false" aria-haspopup="true" aria-label="User menu">
+            <img id="user-avatar" src="/assets/avatars/default.png?v=2" alt="" class="user-avatar">
+            <span id="username-display" class="username-display"></span>
+            <i class="fa-solid fa-chevron-down chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="user-dropdown" id="user-dropdown" role="menu" aria-hidden="true">
+            <a href="#profile" class="dropdown-item" role="menuitem" data-route="profile"><i class="fa-solid fa-user" aria-hidden="true"></i><span data-i18n="menu.profile">My Profile</span></a>
+            <a href="#deck" class="dropdown-item" role="menuitem" data-route="deck"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span data-i18n="menu.deck">Deck Builder</span></a>
+            <a href="#history" class="dropdown-item" role="menuitem" data-route="history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span data-i18n="menu.history">Duel History</span></a>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item dropdown-danger" id="logout-btn" role="menuitem"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span data-i18n="menu.logout">Logout</span></button>
+          </div>
+        </div>
+
+        <!-- System controls: duel panel / music / notifications / language -->
+        <div class="header-system" id="header-system">
+          <button class="sys-btn" id="global-panel-btn" aria-haspopup="dialog" aria-label="Duel panel" title="Duel panel — log, rooms, friends">
+            <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+          </button>
+          <button class="sys-btn" id="music-btn" aria-pressed="false" aria-label="Music" title="Background music">
+            <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+          </button>
+          <div class="sys-dropdown-wrap">
+            <button class="sys-btn" id="notif-btn" aria-expanded="false" aria-haspopup="true" aria-label="Notifications">
+              <i class="fa-solid fa-bell" aria-hidden="true"></i>
+              <span class="notif-badge" id="notif-badge" style="display:none">0</span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown" aria-hidden="true">
+              <div class="notif-header">
+                <span data-i18n="bell.title">Notifications</span>
+                <button class="notif-clear" id="notif-clear-btn" data-i18n="bell.markRead">Mark all as read</button>
+              </div>
+              <div class="notif-list" id="notif-list"></div>
+            </div>
+          </div>
+          <div class="sys-dropdown-wrap">
+            <button class="sys-btn" id="lang-btn" aria-expanded="false" aria-haspopup="true" aria-label="Language">
+              <i class="fa-solid fa-globe" aria-hidden="true"></i>
+              <span class="lang-current" id="lang-current">EN</span>
+            </button>
+            <div class="lang-dropdown" id="lang-dropdown" aria-hidden="true">
+              <button class="lang-option" data-lang="en"><span class="lang-flag">🇬🇧</span>English</button>
+              <button class="lang-option" data-lang="fa"><span class="lang-flag">🇮🇷</span>فارسی</button>
+              <button class="lang-option" data-lang="ar"><span class="lang-flag">🇸🇦</span>العربية</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-label="Toggle menu" aria-controls="main-nav">
+          <span class="hamburger"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" role="main" id="main-content">
+      <!-- Three.js canvas container for duel -->
+      <div id="three-canvas-container" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;"></div>
+      <!-- Pages will be rendered here -->
+    </main>
+
+    <!-- Bottom navigation (phones & tablets; thumb-friendly) -->
+    <nav class="bottom-nav" role="navigation" aria-label="Quick navigation">
+      <button class="bottom-nav-btn" data-route="lobby" aria-label="Lobby">
+        <i class="fa-solid fa-house" aria-hidden="true"></i><span data-i18n="nav.lobby">Lobby</span>
+      </button>
+      <button class="bottom-nav-btn" data-route="deck" aria-label="Deck Builder">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span data-i18n="nav.deck">Deck</span>
+      </button>
+      <button class="bottom-nav-btn" data-route="shop" aria-label="Card Shop">
+        <i class="fa-solid fa-store" aria-hidden="true"></i><span data-i18n="nav.shop">Shop</span>
+      </button>
+      <button class="bottom-nav-btn" data-route="learn" aria-label="Learn">
+        <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span data-i18n="nav.learn">Learn</span>
+      </button>
+      <button class="bottom-nav-btn" data-route="profile" aria-label="Profile">
+        <i class="fa-solid fa-user" aria-hidden="true"></i><span data-i18n="nav.profile">Profile</span>
+      </button>
+    </nav>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+      <p data-i18n="app.tagline">Yu-Gi-Oh! Duel Master — Fan Project | Cards © Konami</p>
+    </footer>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" style="display: none;">
+      <div class="modal" id="modal-content" role="document">
+        <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Duel focus mode: header & bottom bars collapse into this one floating button -->
+    <button class="duel-fab" id="duel-fab" aria-expanded="false" aria-haspopup="true" aria-label="Menu" hidden>
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+    <div class="duel-fab-sheet" id="duel-fab-sheet" hidden></div>
+
+    <!-- Floating pill: visible on shop / lobby / deck while a duel is still running -->
+    <button class="return-duel-fab" id="return-duel-fab" hidden>
+      <i class="fa-solid fa-khanda" aria-hidden="true"></i>
+      <span data-i18n="duel.returnToDuel">Return to duel</span>
+    </button>
+
+    <!-- Card Preview Tooltip -->
+    <div class="card-tooltip" id="card-tooltip" role="tooltip" style="display: none;"></div>
+  </div>
+
+  <!-- Scripts (load in dependency order) -->
+  <script>window.DM_LITE || document.head.insertAdjacentHTML('beforeend', '<link rel="prefetch" href="/vendor/three.min.js">')</script>
+  <script src="/vendor/protobuf.min.js"></script>
+  <script src="/js/protobuf-loader.js?v=v41"></script>
+  <script src="/js/i18n.js?v=v41"></script>
+  <script src="/js/lang-en.js?v=v41"></script>
+  <script src="/js/lang-fa.js?v=v41"></script>
+  <script src="/js/lang-ar.js?v=v41"></script>
+  <script src="/js/lang-server.js?v=v41"></script>
+  <script src="/js/cards-i18n.js?v=v41"></script>
+  <script src="/js/scripted-cards.js?v=v41"></script>
+  <script src="/js/sound.js?v=v41"></script>
+  <script src="/js/music.js?v=v41"></script>
+  <script src="/js/three-manager.js?v=v41"></script>
+  <script src="/js/duel-fx.js?v=v41"></script>
+  <script src="/js/router.js?v=v41"></script>
+  <script src="/js/state.js?v=v41"></script>
+  <script src="/js/api.js?v=v41"></script>
+  <script src="/js/auth.js?v=v41"></script>
+  <script src="/js/websocket.js?v=v41"></script>
+  <script src="/js/ui.js?v=v41"></script>
+  <script src="/js/cards.js?v=v41"></script>
+  <script src="/js/deck.js?v=v41"></script>
+  <script src="/js/shop.js?v=v41"></script>
+  <script src="/js/lobby.js?v=v41"></script>
+  <script src="/js/learn.js?v=v41"></script>
+  <script src="/js/card-face.js?v=v41"></script>
+  <script src="/js/duel.js?v=v41"></script>
+  <script src="/js/profile.js?v=v41"></script>
+  <script src="/js/history.js?v=v41"></script>
+  <script src="/js/chat.js?v=v41"></script>
+  <script src="/js/match.js?v=v41"></script>
+  <script src="/js/app.js?v=v41"></script>
+</body>
+</html>

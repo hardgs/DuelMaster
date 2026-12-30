@@ -1,0 +1,12 @@
+// GENERATED from 57728570.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+
+export default defineCard(57728570, (c) => {
+  c.activate({
+    speed: 2,
+    description: "Tribute 1 DARK monster with 1000 or less ATK; your opponent takes no damage until the end of the next turn after this card resolves, also, you look at your opponent's hand and all monsters they control, and if you do, destroy the monsters among them with 1500 or more ATK, then your opponent can destroy up to 3 monsters with 1500 or more ATK in their Deck.",
+    operation: (g) => {
+      g.noBattleDamage(g.player);
+    },
+  });
+}, { name: "Crush Card Virus" });

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duel Master — Device Lab (responsive simulator)</title>
+<style>
+  :root { color-scheme: dark; --gold:#f2c53d; --bg:#070a14; --panel:#101527; --line:#232b47; --text:#f4f6fb; --muted:#9aa3c0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, sans-serif; background: radial-gradient(900px 600px at 80% -10%, #8b5cf624, transparent 60%), var(--bg); color: var(--text); min-height:100vh; }
+  header { padding: 14px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap; background:#0b0f1dcc; backdrop-filter: blur(10px); position:sticky; top:0; z-index:5; }
+  h1 { font-size: 16px; margin:0; letter-spacing:.06em; color: var(--gold); font-family: Georgia, serif; }
+  .presets { display:flex; gap:6px; flex-wrap:wrap; }
+  .preset { border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
+  .preset:hover { border-color: var(--gold); }
+  .preset.active { background: linear-gradient(135deg,#ffd76a,#e88f2a); color:#1a1205; border-color:transparent; font-weight:700; }
+  .tools { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .tools a, .tools button { color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; text-decoration:none; cursor:pointer; }
+  .tools a:hover, .tools button:hover { border-color: var(--gold); }
+  main { padding: 20px; display:flex; flex-direction:column; align-items:center; gap:12px; overflow:auto; }
+  .stage { position:relative; border-radius: 22px; border: 10px solid #1a2240; box-shadow: 0 30px 80px #000a, 0 0 0 1px #323c63; background:#000; overflow:hidden; transition: width .2s ease, height .2s ease; }
+  .stage.tv { border-radius: 10px; border-width: 14px; border-color:#0c0f1c; }
+  iframe { width:100%; height:100%; border:0; display:block; background:#070a14; }
+  .meta { font-size:12px; color:var(--muted); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .meta b { color:var(--text); }
+  .badge { padding:2px 8px; border-radius:999px; border:1px solid var(--line); }
+  .badge.ok { color:#4cd97b; border-color:#2fbf7166; }
+  .badge.bad { color:#ff7060; border-color:#e8503a66; }
+  .hint { font-size:12px; color:var(--muted); max-width: 720px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DUEL MASTER · DEVICE LAB</h1>
+  <div class="presets" id="presets"></div>
+  <div class="tools">
+    <button id="rotate" title="Rotate the device">⟳ Rotate</button>
+    <button id="scroll" title="Toggle the overflow check">Overflow check</button>
+    <a id="openapp" target="_blank" rel="noopener">Open app ↗</a>
+  </div>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <iframe id="frame" src="/" title="Duel Master preview"></iframe>
+  </div>
+  <div class="meta">
+    <span>Viewport: <b id="dims">—</b></span>
+    <span id="device">—</span>
+    <span id="overflow" class="badge">scroll check idle</span>
+  </div>
+  <p class="hint">Presets cover phones (portrait + landscape), tablets, laptops, desktop and 1080p/4K TVs.
+    Use Rotate to flip the current device. The overflow check reads the app's scroll width inside the iframe
+    (same origin) and reports horizontal scrolling.</p>
+</main>
+<script>
+  const PRESETS = [
+    { group: 'Phone', name: 'iPhone SE', w: 375, h: 667 },
+    { group: 'Phone', name: 'iPhone 14', w: 390, h: 844 },
+    { group: 'Phone', name: 'Pixel 8', w: 412, h: 915 },
+    { group: 'Phone', name: 'Galaxy S23', w: 360, h: 780 },
+    { group: 'Phone', name: 'iPhone 14 ↻', w: 844, h: 390, landscape: true },
+    { group: 'Phone', name: 'Small ↻', w: 667, h: 375, landscape: true },
+    { group: 'Tablet', name: 'iPad Mini', w: 768, h: 1024 },
+    { group: 'Tablet', name: 'iPad Air', w: 820, h: 1180 },
+    { group: 'Tablet', name: 'iPad Air ↻', w: 1180, h: 820, landscape: true },
+    { group: 'Tablet', name: 'Galaxy Tab', w: 800, h: 1280 },
+    { group: 'Desktop', name: 'Laptop 1366', w: 1366, h: 768 },
+    { group: 'Desktop', name: 'Laptop 1440', w: 1440, h: 900 },
+    { group: 'Desktop', name: 'Full HD', w: 1920, h: 1080 },
+    { group: 'Desktop', name: 'QHD 2560', w: 2560, h: 1440 },
+    { group: 'TV', name: 'TV 1080p', w: 1920, h: 1080, tv: true },
+    { group: 'TV', name: 'TV 4K', w: 3840, h: 2160, tv: true },
+  ];
+  const stage = document.getElementById('stage');
+  const frame = document.getElementById('frame');
+  const dims = document.getElementById('dims');
+  const deviceEl = document.getElementById('device');
+  const overflowEl = document.getElementById('overflow');
+  const openapp = document.getElementById('openapp');
+  let current = PRESETS[1];
+
+  const fitScale = () => {
+    // keep the stage visible inside the lab window (scale down big presets, never up)
+    const maxW = Math.min(window.innerWidth - 60, 1600);
+    const maxH = Math.max(window.innerHeight - 210, 320);
+    const scale = Math.min(1, maxW / current.w, maxH / current.h);
+    stage.style.width = Math.round(current.w * scale) + 'px';
+    stage.style.height = Math.round(current.h * scale) + 'px';
+    stage.dataset.scale = scale;
+  };
+
+  const apply = (preset) => {
+    current = preset;
+    stage.classList.toggle('tv', !!preset.tv);
+    document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.name === preset.name));
+    dims.textContent = `${preset.w} × ${preset.h}`;
+    deviceEl.textContent = `${preset.group} · ${preset.name}${preset.tv ? ' · 10-foot UI' : ''}`;
+    openapp.href = '/';
+    fitScale();
+    overflowEl.className = 'badge';
+    overflowEl.textContent = 'scroll check idle';
+  };
+
+  const buildPresets = () => {
+    let lastGroup = '';
+    for (const p of PRESETS) {
+      if (p.group !== lastGroup) {
+        lastGroup = p.group;
+        const sep = document.createElement('span');
+        sep.style.cssText = 'width:1px;background:var(--line);margin:0 4px;';
+        document.getElementById('presets').appendChild(sep);
+      }
+      const b = document.createElement('button');
+      b.className = 'preset';
+      b.dataset.name = p.name;
+      b.textContent = p.name;
+      b.title = `${p.w}×${p.h}`;
+      b.addEventListener('click', () => apply(p));
+      document.getElementById('presets').appendChild(b);
+    }
+  };
+
+  document.getElementById('rotate').addEventListener('click', () => {
+    const rotated = PRESETS.find((p) => p.w === current.h && p.h === current.w && p.group === current.group);
+    apply(rotated || { ...current, w: current.h, h: current.w, name: current.name.replace(' ↻', '') + (current.landscape ? '' : ' ↻'), landscape: !current.landscape });
+  });
+
+  document.getElementById('scroll').addEventListener('click', () => {
+    try {
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      const sw = doc.documentElement.scrollWidth;
+      const iw = win.innerWidth;
+      const bad = sw > iw + 1;
+      overflowEl.className = 'badge ' + (bad ? 'bad' : 'ok');
+      overflowEl.textContent = bad ? `horizontal scroll! ${sw} > ${iw}` : `no horizontal scroll (${sw}px)`;
+    } catch (e) {
+      overflowEl.className = 'badge bad';
+      overflowEl.textContent = 'cannot read iframe (open the app directly)';
+    }
+  });
+
+  window.addEventListener('resize', fitScale);
+  buildPresets();
+  apply(PRESETS[1]);
+</script>
+</body>
+</html>

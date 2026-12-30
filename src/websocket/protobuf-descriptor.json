@@ -1,0 +1,2629 @@
+{
+  "nested": {
+    "yugioh": {
+      "nested": {
+        "AuthRequest": {
+          "fields": {
+            "token": {
+              "type": "string",
+              "id": 1
+            }
+          }
+        },
+        "AuthResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "message": {
+              "type": "string",
+              "id": 2
+            },
+            "user": {
+              "type": "UserInfo",
+              "id": 3
+            }
+          }
+        },
+        "UserInfo": {
+          "fields": {
+            "id": {
+              "type": "int64",
+              "id": 1
+            },
+            "username": {
+              "type": "string",
+              "id": 2
+            },
+            "coins": {
+              "type": "int64",
+              "id": 3
+            },
+            "avatarUrl": {
+              "type": "string",
+              "id": 4
+            },
+            "titles": {
+              "rule": "repeated",
+              "type": "TitleInfo",
+              "id": 5
+            },
+            "equippedTitle": {
+              "type": "TitleInfo",
+              "id": 6
+            },
+            "stats": {
+              "type": "UserStats",
+              "id": 7
+            }
+          }
+        },
+        "TitleInfo": {
+          "fields": {
+            "id": {
+              "type": "int32",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "description": {
+              "type": "string",
+              "id": 3
+            },
+            "iconUrl": {
+              "type": "string",
+              "id": 4
+            },
+            "rarity": {
+              "type": "int32",
+              "id": 5
+            }
+          }
+        },
+        "UserStats": {
+          "fields": {
+            "wins": {
+              "type": "int32",
+              "id": 1
+            },
+            "losses": {
+              "type": "int32",
+              "id": 2
+            },
+            "draws": {
+              "type": "int32",
+              "id": 3
+            },
+            "totalDuels": {
+              "type": "int32",
+              "id": 4
+            }
+          }
+        },
+        "LobbyState": {
+          "fields": {
+            "onlineUsers": {
+              "rule": "repeated",
+              "type": "UserPreview",
+              "id": 1
+            },
+            "openRooms": {
+              "rule": "repeated",
+              "type": "RoomPreview",
+              "id": 2
+            },
+            "yourCoins": {
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "UserPreview": {
+          "fields": {
+            "id": {
+              "type": "int64",
+              "id": 1
+            },
+            "username": {
+              "type": "string",
+              "id": 2
+            },
+            "avatarUrl": {
+              "type": "string",
+              "id": 3
+            },
+            "title": {
+              "type": "TitleInfo",
+              "id": 4
+            },
+            "inDuel": {
+              "type": "bool",
+              "id": 5
+            }
+          }
+        },
+        "RoomPreview": {
+          "fields": {
+            "roomId": {
+              "type": "string",
+              "id": 1
+            },
+            "hostName": {
+              "type": "string",
+              "id": 2
+            },
+            "players": {
+              "type": "int32",
+              "id": 3
+            },
+            "maxPlayers": {
+              "type": "int32",
+              "id": 4
+            },
+            "isRanked": {
+              "type": "bool",
+              "id": 5
+            },
+            "hasPassword": {
+              "type": "bool",
+              "id": 6
+            }
+          }
+        },
+        "JoinLobbyRequest": {
+          "fields": {}
+        },
+        "JoinLobbyResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "state": {
+              "type": "LobbyState",
+              "id": 2
+            }
+          }
+        },
+        "CreateRoomRequest": {
+          "fields": {
+            "ranked": {
+              "type": "bool",
+              "id": 1
+            },
+            "password": {
+              "type": "string",
+              "id": 2
+            },
+            "maxPlayers": {
+              "type": "int32",
+              "id": 3
+            }
+          }
+        },
+        "CreateRoomResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "roomId": {
+              "type": "string",
+              "id": 2
+            },
+            "message": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "JoinRoomRequest": {
+          "fields": {
+            "roomId": {
+              "type": "string",
+              "id": 1
+            },
+            "password": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        },
+        "JoinRoomResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "room": {
+              "type": "RoomState",
+              "id": 2
+            },
+            "message": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "LeaveRoomRequest": {
+          "fields": {}
+        },
+        "LeaveRoomResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            }
+          }
+        },
+        "RoomState": {
+          "fields": {
+            "roomId": {
+              "type": "string",
+              "id": 1
+            },
+            "players": {
+              "rule": "repeated",
+              "type": "RoomPlayer",
+              "id": 2
+            },
+            "host": {
+              "type": "RoomPlayer",
+              "id": 3
+            },
+            "started": {
+              "type": "bool",
+              "id": 4
+            },
+            "ranked": {
+              "type": "bool",
+              "id": 5
+            },
+            "maxPlayers": {
+              "type": "int32",
+              "id": 6
+            }
+          }
+        },
+        "RoomPlayer": {
+          "fields": {
+            "userId": {
+              "type": "int64",
+              "id": 1
+            },
+            "username": {
+              "type": "string",
+              "id": 2
+            },
+            "avatarUrl": {
+              "type": "string",
+              "id": 3
+            },
+            "title": {
+              "type": "TitleInfo",
+              "id": 4
+            },
+            "ready": {
+              "type": "bool",
+              "id": 5
+            },
+            "slot": {
+              "type": "int32",
+              "id": 6
+            },
+            "deck": {
+              "type": "DeckInfo",
+              "id": 7
+            }
+          }
+        },
+        "DeckInfo": {
+          "fields": {
+            "id": {
+              "type": "int64",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "mainCount": {
+              "type": "int32",
+              "id": 3
+            },
+            "extraCount": {
+              "type": "int32",
+              "id": 4
+            },
+            "sideCount": {
+              "type": "int32",
+              "id": 5
+            }
+          }
+        },
+        "DuelState": {
+          "fields": {
+            "duelId": {
+              "type": "string",
+              "id": 1
+            },
+            "player": {
+              "type": "DuelPlayer",
+              "id": 2
+            },
+            "opponent": {
+              "type": "DuelPlayer",
+              "id": 3
+            },
+            "currentTurn": {
+              "type": "int64",
+              "id": 4
+            },
+            "currentPhase": {
+              "type": "Phase",
+              "id": 5
+            },
+            "turnCount": {
+              "type": "int32",
+              "id": 6
+            },
+            "timeRemaining": {
+              "type": "int32",
+              "id": 7
+            },
+            "isReplay": {
+              "type": "bool",
+              "id": 8
+            },
+            "actionLog": {
+              "rule": "repeated",
+              "type": "ActionLogEntry",
+              "id": 9
+            },
+            "ended": {
+              "type": "bool",
+              "id": 10
+            },
+            "winnerId": {
+              "type": "int64",
+              "id": 11
+            },
+            "coinsAwarded": {
+              "type": "int32",
+              "id": 12
+            },
+            "canBattle": {
+              "type": "bool",
+              "id": 13
+            },
+            "chain": {
+              "rule": "repeated",
+              "type": "ChainLinkInfo",
+              "id": 14
+            },
+            "promptPlayer": {
+              "type": "int64",
+              "id": 15
+            },
+            "promptText": {
+              "type": "string",
+              "id": 16
+            }
+          }
+        },
+        "ChainLinkInfo": {
+          "fields": {
+            "cardId": {
+              "type": "int32",
+              "id": 1
+            },
+            "instanceId": {
+              "type": "int32",
+              "id": 2
+            },
+            "name": {
+              "type": "string",
+              "id": 3
+            },
+            "playerId": {
+              "type": "int64",
+              "id": 4
+            },
+            "description": {
+              "type": "string",
+              "id": 5
+            },
+            "negated": {
+              "type": "bool",
+              "id": 6
+            }
+          }
+        },
+        "DuelPlayer": {
+          "fields": {
+            "userId": {
+              "type": "int64",
+              "id": 1
+            },
+            "username": {
+              "type": "string",
+              "id": 2
+            },
+            "lifePoints": {
+              "type": "int32",
+              "id": 3
+            },
+            "field": {
+              "type": "Field",
+              "id": 4
+            },
+            "hand": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 5
+            },
+            "graveyard": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 6
+            },
+            "banished": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 7
+            },
+            "deck": {
+              "type": "Deck",
+              "id": 8
+            },
+            "extraDeck": {
+              "type": "ExtraDeck",
+              "id": 9
+            },
+            "isYou": {
+              "type": "bool",
+              "id": 10
+            },
+            "avatarUrl": {
+              "type": "string",
+              "id": 11
+            },
+            "normalSummoned": {
+              "type": "bool",
+              "id": 12
+            },
+            "extraCards": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 13
+            }
+          }
+        },
+        "Field": {
+          "fields": {
+            "monsterZones": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 1
+            },
+            "spellTrapZones": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 2
+            },
+            "fieldZone": {
+              "type": "CardInstance",
+              "id": 3
+            },
+            "extraMonsterZones": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 4
+            }
+          }
+        },
+        "Deck": {
+          "fields": {
+            "count": {
+              "type": "int32",
+              "id": 1
+            }
+          }
+        },
+        "ExtraDeck": {
+          "fields": {
+            "count": {
+              "type": "int32",
+              "id": 1
+            }
+          }
+        },
+        "CardInstance": {
+          "fields": {
+            "instanceId": {
+              "type": "int32",
+              "id": 1
+            },
+            "cardId": {
+              "type": "int32",
+              "id": 2
+            },
+            "owner": {
+              "type": "int32",
+              "id": 3
+            },
+            "location": {
+              "type": "CardLocation",
+              "id": 4
+            },
+            "locationIndex": {
+              "type": "int32",
+              "id": 5
+            },
+            "faceUp": {
+              "type": "bool",
+              "id": 6
+            },
+            "inDefense": {
+              "type": "bool",
+              "id": 7
+            },
+            "attack": {
+              "type": "int32",
+              "id": 8
+            },
+            "defense": {
+              "type": "int32",
+              "id": 9
+            },
+            "level": {
+              "type": "int32",
+              "id": 10
+            },
+            "materials": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 11
+            },
+            "overlayCount": {
+              "type": "int32",
+              "id": 12
+            },
+            "counters": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 13
+            },
+            "name": {
+              "type": "string",
+              "id": 14
+            },
+            "type": {
+              "type": "string",
+              "id": 15
+            },
+            "frameType": {
+              "type": "string",
+              "id": 16
+            },
+            "desc": {
+              "type": "string",
+              "id": 17
+            },
+            "race": {
+              "type": "string",
+              "id": 18
+            },
+            "attribute": {
+              "type": "string",
+              "id": 19
+            },
+            "isMonster": {
+              "type": "bool",
+              "id": 20
+            },
+            "isSpell": {
+              "type": "bool",
+              "id": 21
+            },
+            "isTrap": {
+              "type": "bool",
+              "id": 22
+            },
+            "index": {
+              "type": "int32",
+              "id": 23
+            },
+            "faceDown": {
+              "type": "bool",
+              "id": 24
+            },
+            "atk": {
+              "type": "int32",
+              "id": 25
+            },
+            "def": {
+              "type": "int32",
+              "id": 26
+            },
+            "hasAttacked": {
+              "type": "bool",
+              "id": 27
+            },
+            "canChangePosition": {
+              "type": "bool",
+              "id": 28
+            },
+            "canActivate": {
+              "type": "bool",
+              "id": 29
+            }
+          }
+        },
+        "CardLocation": {
+          "values": {
+            "DECK": 0,
+            "HAND": 1,
+            "MONSTER_ZONE": 2,
+            "SPELL_TRAP_ZONE": 3,
+            "FIELD_ZONE": 4,
+            "GRAVEYARD": 5,
+            "BANISHED": 6,
+            "EXTRA_DECK": 7,
+            "EXTRA_MONSTER_ZONE": 8
+          }
+        },
+        "Phase": {
+          "values": {
+            "DRAW": 0,
+            "STANDBY": 1,
+            "MAIN_1": 2,
+            "BATTLE": 3,
+            "MAIN_2": 4,
+            "END": 5,
+            "DAMAGE_STEP": 6,
+            "DAMAGE_CALC": 7
+          }
+        },
+        "ActionLogEntry": {
+          "fields": {
+            "turn": {
+              "type": "int32",
+              "id": 1
+            },
+            "phase": {
+              "type": "Phase",
+              "id": 2
+            },
+            "playerName": {
+              "type": "string",
+              "id": 3
+            },
+            "action": {
+              "type": "string",
+              "id": 4
+            },
+            "details": {
+              "type": "string",
+              "id": 5
+            },
+            "timestamp": {
+              "type": "int64",
+              "id": 6
+            }
+          }
+        },
+        "PlayerAction": {
+          "fields": {
+            "type": {
+              "type": "ActionType",
+              "id": 1
+            },
+            "summon": {
+              "type": "SummonAction",
+              "id": 2
+            },
+            "set": {
+              "type": "SetAction",
+              "id": 3
+            },
+            "activate": {
+              "type": "ActivateAction",
+              "id": 4
+            },
+            "attack": {
+              "type": "AttackAction",
+              "id": 5
+            },
+            "changePos": {
+              "type": "ChangePositionAction",
+              "id": 6
+            },
+            "endPhase": {
+              "type": "EndPhaseAction",
+              "id": 7
+            },
+            "surrender": {
+              "type": "SurrenderAction",
+              "id": 8
+            },
+            "chain": {
+              "type": "ChainAction",
+              "id": 9
+            },
+            "specialSummon": {
+              "type": "SpecialSummonAction",
+              "id": 10
+            },
+            "flipSummon": {
+              "type": "FlipSummonAction",
+              "id": 11
+            },
+            "xyzSummon": {
+              "type": "XYZSummonAction",
+              "id": 12
+            },
+            "synchroSummon": {
+              "type": "SynchroSummonAction",
+              "id": 13
+            },
+            "linkSummon": {
+              "type": "LinkSummonAction",
+              "id": 14
+            },
+            "fusionSummon": {
+              "type": "FusionSummonAction",
+              "id": 15
+            },
+            "ritualSummon": {
+              "type": "RitualSummonAction",
+              "id": 16
+            },
+            "pendulumSummon": {
+              "type": "PendulumSummonAction",
+              "id": 17
+            },
+            "pendulumSet": {
+              "type": "PendulumSetAction",
+              "id": 18
+            }
+          }
+        },
+        "ActionType": {
+          "values": {
+            "SUMMON": 0,
+            "SET": 1,
+            "ACTIVATE": 2,
+            "ATTACK": 3,
+            "CHANGE_POSITION": 4,
+            "END_PHASE": 5,
+            "SURRENDER": 6,
+            "CHAIN": 7,
+            "SPECIAL_SUMMON": 8,
+            "FLIP_SUMMON": 9,
+            "XYZ_SUMMON": 10,
+            "SYNCHRO_SUMMON": 11,
+            "LINK_SUMMON": 12,
+            "FUSION_SUMMON": 13,
+            "RITUAL_SUMMON": 14,
+            "PENDULUM_SUMMON": 15,
+            "PENDULUM_SET": 16
+          }
+        },
+        "SummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "tribute": {
+              "type": "bool",
+              "id": 3
+            },
+            "tributeIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 4
+            }
+          }
+        },
+        "SpecialSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "inDefense": {
+              "type": "bool",
+              "id": 3
+            }
+          }
+        },
+        "FlipSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "XYZSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "materialIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "SynchroSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "materialIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "LinkSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "materialIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "FusionSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "materialIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            },
+            "polymerizationId": {
+              "type": "int32",
+              "id": 4
+            }
+          }
+        },
+        "RitualSummonAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "ritualSpellId": {
+              "type": "int64",
+              "id": 3
+            },
+            "tributeIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 4
+            }
+          }
+        },
+        "PendulumSummonAction": {
+          "fields": {
+            "cardInstanceIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndices": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "PendulumSetAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "SetAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "zoneIndex": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "ActivateAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "effectIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "targetIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "AttackAction": {
+          "fields": {
+            "attackerId": {
+              "type": "int64",
+              "id": 1
+            },
+            "targetId": {
+              "type": "int64",
+              "id": 2
+            }
+          }
+        },
+        "ChangePositionAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "toDefense": {
+              "type": "bool",
+              "id": 2
+            }
+          }
+        },
+        "EndPhaseAction": {
+          "fields": {}
+        },
+        "SurrenderAction": {
+          "fields": {}
+        },
+        "ChainAction": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "effectIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "targetIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "DuelUpdate": {
+          "fields": {
+            "state": {
+              "type": "DuelState",
+              "id": 1
+            },
+            "lastAction": {
+              "type": "ActionLogEntry",
+              "id": 2
+            },
+            "prompt": {
+              "type": "PromptRequest",
+              "id": 3
+            },
+            "events": {
+              "rule": "repeated",
+              "type": "DuelEvent",
+              "id": 4
+            }
+          }
+        },
+        "DuelEvent": {
+          "fields": {
+            "type": {
+              "type": "string",
+              "id": 1
+            },
+            "instanceId": {
+              "type": "int32",
+              "id": 2
+            },
+            "cardId": {
+              "type": "int32",
+              "id": 3
+            },
+            "name": {
+              "type": "string",
+              "id": 4
+            },
+            "playerId": {
+              "type": "int64",
+              "id": 5
+            },
+            "amount": {
+              "type": "int32",
+              "id": 6
+            },
+            "targetId": {
+              "type": "int32",
+              "id": 7
+            },
+            "from": {
+              "type": "string",
+              "id": 8
+            },
+            "to": {
+              "type": "string",
+              "id": 9
+            },
+            "reason": {
+              "type": "string",
+              "id": 10
+            },
+            "text": {
+              "type": "string",
+              "id": 11
+            },
+            "hidden": {
+              "type": "bool",
+              "id": 12
+            }
+          }
+        },
+        "PromptRequest": {
+          "fields": {
+            "type": {
+              "type": "PromptType",
+              "id": 1
+            },
+            "message": {
+              "type": "string",
+              "id": 2
+            },
+            "chainOptions": {
+              "rule": "repeated",
+              "type": "ChainOption",
+              "id": 3
+            },
+            "timeout": {
+              "type": "int32",
+              "id": 4
+            },
+            "selectCard": {
+              "type": "SelectCardPrompt",
+              "id": 5
+            },
+            "selectEffect": {
+              "type": "SelectEffectPrompt",
+              "id": 6
+            },
+            "promptId": {
+              "type": "int32",
+              "id": 7
+            },
+            "source": {
+              "type": "CardInstance",
+              "id": 8
+            }
+          }
+        },
+        "PromptType": {
+          "values": {
+            "NONE": 0,
+            "CHAIN": 1,
+            "SELECT_CARD": 2,
+            "SELECT_EFFECT": 3,
+            "SELECT_POSITION": 4,
+            "YES_NO": 5
+          }
+        },
+        "ChainOption": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "effectIndex": {
+              "type": "int32",
+              "id": 2
+            },
+            "description": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "SelectCardPrompt": {
+          "fields": {
+            "cards": {
+              "rule": "repeated",
+              "type": "CardInstance",
+              "id": 1
+            },
+            "minSelect": {
+              "type": "int32",
+              "id": 2
+            },
+            "maxSelect": {
+              "type": "int32",
+              "id": 3
+            },
+            "reason": {
+              "type": "string",
+              "id": 4
+            }
+          }
+        },
+        "SelectEffectPrompt": {
+          "fields": {
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 1
+            },
+            "effects": {
+              "rule": "repeated",
+              "type": "EffectOption",
+              "id": 2
+            }
+          }
+        },
+        "EffectOption": {
+          "fields": {
+            "index": {
+              "type": "int32",
+              "id": 1
+            },
+            "description": {
+              "type": "string",
+              "id": 2
+            },
+            "canActivate": {
+              "type": "bool",
+              "id": 3
+            }
+          }
+        },
+        "PlayerActionResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "error": {
+              "type": "string",
+              "id": 2
+            },
+            "newState": {
+              "type": "DuelState",
+              "id": 3
+            }
+          }
+        },
+        "DeckListRequest": {
+          "fields": {}
+        },
+        "DeckListResponse": {
+          "fields": {
+            "decks": {
+              "rule": "repeated",
+              "type": "DeckInfo",
+              "id": 1
+            }
+          }
+        },
+        "DeckDetailRequest": {
+          "fields": {
+            "deckId": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "DeckDetailResponse": {
+          "fields": {
+            "deck": {
+              "type": "DeckFull",
+              "id": 1
+            }
+          }
+        },
+        "DeckFull": {
+          "fields": {
+            "id": {
+              "type": "int64",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "mainDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 3
+            },
+            "extraDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 4
+            },
+            "sideDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 5
+            },
+            "mainCount": {
+              "type": "int32",
+              "id": 6
+            },
+            "extraCount": {
+              "type": "int32",
+              "id": 7
+            },
+            "sideCount": {
+              "type": "int32",
+              "id": 8
+            },
+            "createdAt": {
+              "type": "string",
+              "id": 9
+            },
+            "updatedAt": {
+              "type": "string",
+              "id": 10
+            }
+          }
+        },
+        "DeckCard": {
+          "fields": {
+            "cardId": {
+              "type": "int32",
+              "id": 1
+            },
+            "count": {
+              "type": "int32",
+              "id": 2
+            },
+            "card": {
+              "type": "CardData",
+              "id": 3
+            }
+          }
+        },
+        "CreateDeckRequest": {
+          "fields": {
+            "name": {
+              "type": "string",
+              "id": 1
+            }
+          }
+        },
+        "CreateDeckResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "deck": {
+              "type": "DeckInfo",
+              "id": 2
+            },
+            "error": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "UpdateDeckRequest": {
+          "fields": {
+            "deckId": {
+              "type": "int64",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "mainDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 3
+            },
+            "extraDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 4
+            },
+            "sideDeck": {
+              "rule": "repeated",
+              "type": "DeckCard",
+              "id": 5
+            }
+          }
+        },
+        "UpdateDeckResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "error": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        },
+        "DeleteDeckRequest": {
+          "fields": {
+            "deckId": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "DeleteDeckResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "error": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        },
+        "ValidateDeckRequest": {
+          "fields": {
+            "deckId": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "ValidateDeckResponse": {
+          "fields": {
+            "valid": {
+              "type": "bool",
+              "id": 1
+            },
+            "errors": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 2
+            },
+            "warnings": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "CardData": {
+          "fields": {
+            "id": {
+              "type": "int32",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "type": {
+              "type": "string",
+              "id": 3
+            },
+            "humanReadableType": {
+              "type": "string",
+              "id": 4
+            },
+            "frameType": {
+              "type": "string",
+              "id": 5
+            },
+            "desc": {
+              "type": "string",
+              "id": 6
+            },
+            "race": {
+              "type": "string",
+              "id": 7
+            },
+            "attribute": {
+              "type": "string",
+              "id": 8
+            },
+            "level": {
+              "type": "int32",
+              "id": 9
+            },
+            "atk": {
+              "type": "int32",
+              "id": 10
+            },
+            "def": {
+              "type": "int32",
+              "id": 11
+            },
+            "archetype": {
+              "type": "string",
+              "id": 12
+            },
+            "cardSets": {
+              "type": "string",
+              "id": 13
+            },
+            "image": {
+              "type": "CardImage",
+              "id": 14
+            },
+            "prices": {
+              "rule": "repeated",
+              "type": "CardPrice",
+              "id": 15
+            },
+            "isMonster": {
+              "type": "bool",
+              "id": 16
+            },
+            "isSpell": {
+              "type": "bool",
+              "id": 17
+            },
+            "isTrap": {
+              "type": "bool",
+              "id": 18
+            },
+            "isNormal": {
+              "type": "bool",
+              "id": 19
+            },
+            "isEffect": {
+              "type": "bool",
+              "id": 20
+            },
+            "isRitual": {
+              "type": "bool",
+              "id": 21
+            },
+            "isFusion": {
+              "type": "bool",
+              "id": 22
+            },
+            "isSynchro": {
+              "type": "bool",
+              "id": 23
+            },
+            "isXyz": {
+              "type": "bool",
+              "id": 24
+            },
+            "isLink": {
+              "type": "bool",
+              "id": 25
+            },
+            "isPendulum": {
+              "type": "bool",
+              "id": 26
+            },
+            "linkRating": {
+              "type": "int32",
+              "id": 27
+            },
+            "linkMarkers": {
+              "rule": "repeated",
+              "type": "int32",
+              "id": 28
+            },
+            "pendulumScale": {
+              "type": "int32",
+              "id": 29
+            },
+            "pendulumEffect": {
+              "type": "string",
+              "id": 30
+            }
+          }
+        },
+        "CardImage": {
+          "fields": {
+            "url": {
+              "type": "string",
+              "id": 1
+            },
+            "urlSmall": {
+              "type": "string",
+              "id": 2
+            },
+            "urlCropped": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "CardPrice": {
+          "fields": {
+            "source": {
+              "type": "string",
+              "id": 1
+            },
+            "price": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        },
+        "SearchCardsRequest": {
+          "fields": {
+            "query": {
+              "type": "string",
+              "id": 1
+            },
+            "types": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 2
+            },
+            "attributes": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 3
+            },
+            "races": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 4
+            },
+            "minLevel": {
+              "type": "int32",
+              "id": 5
+            },
+            "maxLevel": {
+              "type": "int32",
+              "id": 6
+            },
+            "minAtk": {
+              "type": "int32",
+              "id": 7
+            },
+            "maxAtk": {
+              "type": "int32",
+              "id": 8
+            },
+            "minDef": {
+              "type": "int32",
+              "id": 9
+            },
+            "maxDef": {
+              "type": "int32",
+              "id": 10
+            },
+            "limit": {
+              "type": "int32",
+              "id": 11
+            },
+            "offset": {
+              "type": "int32",
+              "id": 12
+            }
+          }
+        },
+        "SearchCardsResponse": {
+          "fields": {
+            "cards": {
+              "rule": "repeated",
+              "type": "CardData",
+              "id": 1
+            },
+            "total": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "GetCardRequest": {
+          "fields": {
+            "cardId": {
+              "type": "int32",
+              "id": 1
+            }
+          }
+        },
+        "GetCardResponse": {
+          "fields": {
+            "card": {
+              "type": "CardData",
+              "id": 1
+            }
+          }
+        },
+        "ShopState": {
+          "fields": {
+            "items": {
+              "rule": "repeated",
+              "type": "ShopItem",
+              "id": 1
+            },
+            "userCoins": {
+              "type": "int64",
+              "id": 2
+            },
+            "inventory": {
+              "rule": "repeated",
+              "type": "UserCardInventory",
+              "id": 3
+            }
+          }
+        },
+        "ShopItem": {
+          "fields": {
+            "id": {
+              "type": "int32",
+              "id": 1
+            },
+            "name": {
+              "type": "string",
+              "id": 2
+            },
+            "description": {
+              "type": "string",
+              "id": 3
+            },
+            "type": {
+              "type": "ItemType",
+              "id": 4
+            },
+            "cost": {
+              "type": "int32",
+              "id": 5
+            },
+            "imageUrl": {
+              "type": "string",
+              "id": 6
+            },
+            "rewards": {
+              "rule": "repeated",
+              "type": "CardReward",
+              "id": 7
+            },
+            "limited": {
+              "type": "bool",
+              "id": 8
+            },
+            "stock": {
+              "type": "int32",
+              "id": 9
+            },
+            "rarityWeight": {
+              "type": "int32",
+              "id": 10
+            }
+          }
+        },
+        "ItemType": {
+          "values": {
+            "CARD": 0,
+            "PACK": 1,
+            "COINS": 2,
+            "TITLE": 3,
+            "AVATAR": 4
+          }
+        },
+        "CardReward": {
+          "fields": {
+            "cardId": {
+              "type": "int32",
+              "id": 1
+            },
+            "weight": {
+              "type": "int32",
+              "id": 2
+            },
+            "minCount": {
+              "type": "int32",
+              "id": 3
+            },
+            "maxCount": {
+              "type": "int32",
+              "id": 4
+            }
+          }
+        },
+        "UserCardInventory": {
+          "fields": {
+            "cardId": {
+              "type": "int32",
+              "id": 1
+            },
+            "count": {
+              "type": "int32",
+              "id": 2
+            },
+            "card": {
+              "type": "CardData",
+              "id": 3
+            }
+          }
+        },
+        "BuyItemRequest": {
+          "fields": {
+            "itemId": {
+              "type": "int32",
+              "id": 1
+            },
+            "quantity": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "BuyItemResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "message": {
+              "type": "string",
+              "id": 2
+            },
+            "newState": {
+              "type": "ShopState",
+              "id": 3
+            },
+            "receivedCards": {
+              "rule": "repeated",
+              "type": "CardData",
+              "id": 4
+            }
+          }
+        },
+        "GiftCardRequest": {
+          "fields": {
+            "recipientId": {
+              "type": "int64",
+              "id": 1
+            },
+            "cardId": {
+              "type": "int32",
+              "id": 2
+            },
+            "message": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "GiftCardResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "message": {
+              "type": "string",
+              "id": 2
+            },
+            "newCoinBalance": {
+              "type": "int64",
+              "id": 3
+            }
+          }
+        },
+        "ProfileRequest": {
+          "fields": {
+            "userId": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "ProfileResponse": {
+          "fields": {
+            "user": {
+              "type": "UserInfo",
+              "id": 1
+            },
+            "isSelf": {
+              "type": "bool",
+              "id": 2
+            }
+          }
+        },
+        "DuelHistoryRequest": {
+          "fields": {
+            "limit": {
+              "type": "int32",
+              "id": 1
+            },
+            "offset": {
+              "type": "int32",
+              "id": 2
+            },
+            "filter": {
+              "type": "string",
+              "id": 3
+            },
+            "vsUserId": {
+              "type": "int64",
+              "id": 4
+            }
+          }
+        },
+        "DuelHistoryResponse": {
+          "fields": {
+            "duels": {
+              "rule": "repeated",
+              "type": "DuelSummary",
+              "id": 1
+            },
+            "total": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "DuelSummary": {
+          "fields": {
+            "duelId": {
+              "type": "string",
+              "id": 1
+            },
+            "opponentName": {
+              "type": "string",
+              "id": 2
+            },
+            "opponentId": {
+              "type": "int64",
+              "id": 3
+            },
+            "won": {
+              "type": "bool",
+              "id": 4
+            },
+            "yourLp": {
+              "type": "int32",
+              "id": 5
+            },
+            "opponentLp": {
+              "type": "int32",
+              "id": 6
+            },
+            "turns": {
+              "type": "int32",
+              "id": 7
+            },
+            "startedAt": {
+              "type": "string",
+              "id": 8
+            },
+            "endedAt": {
+              "type": "string",
+              "id": 9
+            },
+            "ranked": {
+              "type": "bool",
+              "id": 10
+            },
+            "coinsEarned": {
+              "type": "int32",
+              "id": 11
+            }
+          }
+        },
+        "DuelReplayRequest": {
+          "fields": {
+            "duelId": {
+              "type": "string",
+              "id": 1
+            }
+          }
+        },
+        "DuelReplayResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "replay": {
+              "type": "DuelReplay",
+              "id": 2
+            },
+            "error": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "DuelReplay": {
+          "fields": {
+            "duelId": {
+              "type": "string",
+              "id": 1
+            },
+            "player": {
+              "type": "DuelPlayer",
+              "id": 2
+            },
+            "opponent": {
+              "type": "DuelPlayer",
+              "id": 3
+            },
+            "actions": {
+              "rule": "repeated",
+              "type": "ReplayAction",
+              "id": 4
+            },
+            "winner": {
+              "type": "string",
+              "id": 5
+            },
+            "totalTurns": {
+              "type": "int32",
+              "id": 6
+            }
+          }
+        },
+        "ReplayAction": {
+          "fields": {
+            "turn": {
+              "type": "int32",
+              "id": 1
+            },
+            "phase": {
+              "type": "Phase",
+              "id": 2
+            },
+            "playerName": {
+              "type": "string",
+              "id": 3
+            },
+            "actionType": {
+              "type": "ActionType",
+              "id": 4
+            },
+            "actionData": {
+              "type": "string",
+              "id": 5
+            },
+            "timestamp": {
+              "type": "int64",
+              "id": 6
+            }
+          }
+        },
+        "CreateInviteRequest": {
+          "fields": {
+            "maxUses": {
+              "type": "int32",
+              "id": 1
+            },
+            "expiresHours": {
+              "type": "int32",
+              "id": 2
+            }
+          }
+        },
+        "CreateInviteResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "inviteCode": {
+              "type": "string",
+              "id": 2
+            },
+            "inviteUrl": {
+              "type": "string",
+              "id": 3
+            },
+            "error": {
+              "type": "string",
+              "id": 4
+            }
+          }
+        },
+        "AcceptInviteRequest": {
+          "fields": {
+            "inviteCode": {
+              "type": "string",
+              "id": 1
+            }
+          }
+        },
+        "AcceptInviteResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "roomId": {
+              "type": "string",
+              "id": 2
+            },
+            "error": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "InviteInfo": {
+          "fields": {
+            "code": {
+              "type": "string",
+              "id": 1
+            },
+            "creatorId": {
+              "type": "int64",
+              "id": 2
+            },
+            "creatorName": {
+              "type": "string",
+              "id": 3
+            },
+            "uses": {
+              "type": "int32",
+              "id": 4
+            },
+            "maxUses": {
+              "type": "int32",
+              "id": 5
+            },
+            "expiresAt": {
+              "type": "string",
+              "id": 6
+            },
+            "active": {
+              "type": "bool",
+              "id": 7
+            }
+          }
+        },
+        "TitlesRequest": {
+          "fields": {}
+        },
+        "TitlesResponse": {
+          "fields": {
+            "allTitles": {
+              "rule": "repeated",
+              "type": "TitleInfo",
+              "id": 1
+            },
+            "ownedTitles": {
+              "rule": "repeated",
+              "type": "TitleInfo",
+              "id": 2
+            },
+            "equipped": {
+              "type": "TitleInfo",
+              "id": 3
+            }
+          }
+        },
+        "EquipTitleRequest": {
+          "fields": {
+            "titleId": {
+              "type": "int32",
+              "id": 1
+            }
+          }
+        },
+        "EquipTitleResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "error": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        },
+        "StartAIDuelRequest": {
+          "fields": {
+            "deckId": {
+              "type": "int64",
+              "id": 1
+            },
+            "difficulty": {
+              "type": "AIDifficulty",
+              "id": 2
+            }
+          }
+        },
+        "AIDifficulty": {
+          "values": {
+            "EASY": 0,
+            "NORMAL": 1,
+            "HARD": 2,
+            "EXPERT": 3
+          }
+        },
+        "StartAIDuelResponse": {
+          "fields": {
+            "success": {
+              "type": "bool",
+              "id": 1
+            },
+            "duelId": {
+              "type": "string",
+              "id": 2
+            },
+            "initialState": {
+              "type": "DuelState",
+              "id": 3
+            },
+            "error": {
+              "type": "string",
+              "id": 4
+            }
+          }
+        },
+        "ErrorResponse": {
+          "fields": {
+            "code": {
+              "type": "int32",
+              "id": 1
+            },
+            "message": {
+              "type": "string",
+              "id": 2
+            },
+            "details": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "PingRequest": {
+          "fields": {
+            "timestamp": {
+              "type": "int64",
+              "id": 1
+            }
+          }
+        },
+        "PingResponse": {
+          "fields": {
+            "timestamp": {
+              "type": "int64",
+              "id": 1
+            },
+            "serverTime": {
+              "type": "int64",
+              "id": 2
+            }
+          }
+        },
+        "ClientMessage": {
+          "fields": {
+            "type": {
+              "type": "MessageType",
+              "id": 1
+            },
+            "auth": {
+              "type": "AuthRequest",
+              "id": 2
+            },
+            "joinLobby": {
+              "type": "JoinLobbyRequest",
+              "id": 3
+            },
+            "createRoom": {
+              "type": "CreateRoomRequest",
+              "id": 4
+            },
+            "joinRoom": {
+              "type": "JoinRoomRequest",
+              "id": 5
+            },
+            "leaveRoom": {
+              "type": "LeaveRoomRequest",
+              "id": 6
+            },
+            "playerAction": {
+              "type": "PlayerAction",
+              "id": 7
+            },
+            "promptResponse": {
+              "type": "PromptResponse",
+              "id": 8
+            },
+            "startAiDuel": {
+              "type": "StartAIDuelRequest",
+              "id": 9
+            },
+            "surrender": {
+              "type": "SurrenderAction",
+              "id": 10
+            },
+            "deckList": {
+              "type": "DeckListRequest",
+              "id": 11
+            },
+            "deckDetail": {
+              "type": "DeckDetailRequest",
+              "id": 12
+            },
+            "createDeck": {
+              "type": "CreateDeckRequest",
+              "id": 13
+            },
+            "updateDeck": {
+              "type": "UpdateDeckRequest",
+              "id": 14
+            },
+            "deleteDeck": {
+              "type": "DeleteDeckRequest",
+              "id": 15
+            },
+            "validateDeck": {
+              "type": "ValidateDeckRequest",
+              "id": 16
+            },
+            "searchCards": {
+              "type": "SearchCardsRequest",
+              "id": 17
+            },
+            "getCard": {
+              "type": "GetCardRequest",
+              "id": 18
+            },
+            "buyItem": {
+              "type": "BuyItemRequest",
+              "id": 19
+            },
+            "giftCard": {
+              "type": "GiftCardRequest",
+              "id": 20
+            },
+            "profile": {
+              "type": "ProfileRequest",
+              "id": 21
+            },
+            "duelHistory": {
+              "type": "DuelHistoryRequest",
+              "id": 22
+            },
+            "duelReplay": {
+              "type": "DuelReplayRequest",
+              "id": 23
+            },
+            "createInvite": {
+              "type": "CreateInviteRequest",
+              "id": 24
+            },
+            "acceptInvite": {
+              "type": "AcceptInviteRequest",
+              "id": 25
+            },
+            "titles": {
+              "type": "TitlesRequest",
+              "id": 26
+            },
+            "equipTitle": {
+              "type": "EquipTitleRequest",
+              "id": 27
+            },
+            "ping": {
+              "type": "PingRequest",
+              "id": 28
+            },
+            "rpc": {
+              "type": "RpcRequest",
+              "id": 29
+            }
+          }
+        },
+        "MessageType": {
+          "values": {
+            "AUTH": 0,
+            "JOIN_LOBBY": 1,
+            "CREATE_ROOM": 2,
+            "JOIN_ROOM": 3,
+            "LEAVE_ROOM": 4,
+            "PLAYER_ACTION": 5,
+            "PROMPT_RESPONSE": 6,
+            "START_AI_DUEL": 7,
+            "SURRENDER": 8,
+            "DECK_LIST": 9,
+            "DECK_DETAIL": 10,
+            "CREATE_DECK": 11,
+            "UPDATE_DECK": 12,
+            "DELETE_DECK": 13,
+            "VALIDATE_DECK": 14,
+            "SEARCH_CARDS": 15,
+            "GET_CARD": 16,
+            "BUY_ITEM": 17,
+            "GIFT_CARD": 18,
+            "PROFILE": 19,
+            "DUEL_HISTORY": 20,
+            "DUEL_REPLAY": 21,
+            "CREATE_INVITE": 22,
+            "ACCEPT_INVITE": 23,
+            "TITLES": 24,
+            "EQUIP_TITLE": 25,
+            "PING": 26,
+            "RPC": 27
+          }
+        },
+        "PromptResponse": {
+          "fields": {
+            "type": {
+              "type": "PromptType",
+              "id": 1
+            },
+            "cardInstanceId": {
+              "type": "int64",
+              "id": 2
+            },
+            "effectIndex": {
+              "type": "int32",
+              "id": 3
+            },
+            "targetIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 4
+            },
+            "selectedCardIds": {
+              "rule": "repeated",
+              "type": "int64",
+              "id": 5
+            },
+            "selectedEffectIndex": {
+              "type": "int32",
+              "id": 6
+            },
+            "toDefense": {
+              "type": "bool",
+              "id": 7
+            },
+            "yes": {
+              "type": "bool",
+              "id": 8
+            },
+            "promptId": {
+              "type": "int32",
+              "id": 9
+            }
+          }
+        },
+        "RpcRequest": {
+          "fields": {
+            "id": {
+              "type": "int32",
+              "id": 1
+            },
+            "route": {
+              "type": "string",
+              "id": 2
+            },
+            "body": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "RpcResponse": {
+          "fields": {
+            "id": {
+              "type": "int32",
+              "id": 1
+            },
+            "status": {
+              "type": "int32",
+              "id": 2
+            },
+            "data": {
+              "type": "string",
+              "id": 3
+            }
+          }
+        },
+        "ServerMessage": {
+          "fields": {
+            "type": {
+              "type": "MessageType",
+              "id": 1
+            },
+            "auth": {
+              "type": "AuthResponse",
+              "id": 2
+            },
+            "joinLobby": {
+              "type": "JoinLobbyResponse",
+              "id": 3
+            },
+            "createRoom": {
+              "type": "CreateRoomResponse",
+              "id": 4
+            },
+            "joinRoom": {
+              "type": "JoinRoomResponse",
+              "id": 5
+            },
+            "leaveRoom": {
+              "type": "LeaveRoomResponse",
+              "id": 6
+            },
+            "roomUpdate": {
+              "type": "RoomState",
+              "id": 7
+            },
+            "userJoined": {
+              "type": "UserPreview",
+              "id": 8
+            },
+            "userLeft": {
+              "type": "UserPreview",
+              "id": 9
+            },
+            "duelUpdate": {
+              "type": "DuelUpdate",
+              "id": 10
+            },
+            "duelStart": {
+              "type": "DuelState",
+              "id": 11
+            },
+            "duelEnd": {
+              "type": "DuelState",
+              "id": 12
+            },
+            "startAiDuel": {
+              "type": "StartAIDuelResponse",
+              "id": 13
+            },
+            "deckList": {
+              "type": "DeckListResponse",
+              "id": 14
+            },
+            "deckDetail": {
+              "type": "DeckDetailResponse",
+              "id": 15
+            },
+            "createDeck": {
+              "type": "CreateDeckResponse",
+              "id": 16
+            },
+            "updateDeck": {
+              "type": "UpdateDeckResponse",
+              "id": 17
+            },
+            "deleteDeck": {
+              "type": "DeleteDeckResponse",
+              "id": 18
+            },
+            "validateDeck": {
+              "type": "ValidateDeckResponse",
+              "id": 19
+            },
+            "searchCards": {
+              "type": "SearchCardsResponse",
+              "id": 20
+            },
+            "getCard": {
+              "type": "GetCardResponse",
+              "id": 21
+            },
+            "buyItem": {
+              "type": "BuyItemResponse",
+              "id": 22
+            },
+            "giftCard": {
+              "type": "GiftCardResponse",
+              "id": 23
+            },
+            "shopUpdate": {
+              "type": "ShopState",
+              "id": 24
+            },
+            "profile": {
+              "type": "ProfileResponse",
+              "id": 25
+            },
+            "duelHistory": {
+              "type": "DuelHistoryResponse",
+              "id": 26
+            },
+            "duelReplay": {
+              "type": "DuelReplayResponse",
+              "id": 27
+            },
+            "createInvite": {
+              "type": "CreateInviteResponse",
+              "id": 28
+            },
+            "acceptInvite": {
+              "type": "AcceptInviteResponse",
+              "id": 29
+            },
+            "titles": {
+              "type": "TitlesResponse",
+              "id": 30
+            },
+            "equipTitle": {
+              "type": "EquipTitleResponse",
+              "id": 31
+            },
+            "error": {
+              "type": "ErrorResponse",
+              "id": 32
+            },
+            "ping": {
+              "type": "PingResponse",
+              "id": 33
+            },
+            "lobbyUpdate": {
+              "type": "LobbyState",
+              "id": 34
+            },
+            "rpc": {
+              "type": "RpcResponse",
+              "id": 35
+            }
+          }
+        }
+      }
+    }
+  }
+}

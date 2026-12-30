@@ -1,0 +1,63 @@
+{
+  "name": "yugioh-webapp",
+  "version": "1.0.0",
+  "description": "Yu-Gi-Oh! fan web app (duels vs AI & PvP, deck builder, shop) - cPanel/Passenger ready",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "gen:proto": "node scripts/generate-protobuf.js",
+    "import:cards": "node scripts/import-cards.js",
+    "test": "npm run test:lua && npm run test:soak && npm run test:smoke",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "build": "echo 'No build step - vanilla JS'",
+    "test:smoke": "sh tests/run-e2e.sh",
+    "build:cards": "node scripts/build-cards.js",
+    "check:cards": "node scripts/build-cards.js --check",
+    "pool:extract": "node scripts/extract-pool.js",
+    "prestart": "node scripts/build-cards.js && node scripts/compile-effects.mjs",
+    "test:lua": "node --test tests/lua-compiler.test.mjs tests/cards.test.mjs tests/ir-effects.test.mjs tests/prompt-flow.test.mjs",
+    "test:search": "node --test tests/search.test.mjs",
+    "script:new": "node scripts/script-new.js",
+    "script:coverage": "node scripts/script-coverage.js",
+    "test:soak": "node tests/soak.mjs 200",
+    "postinstall": "node scripts/build-cards.js",
+    "effects:compile": "node scripts/compile-effects.mjs",
+    "effects:report": "node scripts/compile-effects.mjs --report --misses 40",
+    "pool:all": "node scripts/expand-pool-all.js && node scripts/extract-pool.js",
+    "translate:cards": "node scripts/translate-cards-all.mjs && node scripts/gen-cards-i18n.mjs",
+    "translate:check": "node scripts/translate-cards-all.mjs --check"
+  },
+  "keywords": [
+    "yugioh",
+    "game",
+    "websocket",
+    "protobuf"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "esbuild": "^0.28.2",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "luaparse": "^0.3.1",
+    "protobufjs": "^7.4.0",
+    "sql.js": "^1.10.3",
+    "three": "^0.147.0",
+    "ws": "^8.17.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.1",
+    "playwright": "^1.44.1",
+    "z-ai-web-dev-sdk": "^0.0.18"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

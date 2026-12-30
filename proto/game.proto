@@ -1,0 +1,1013 @@
+syntax = "proto3";
+
+package yugioh;
+
+// ============================================
+// Authentication Messages
+// ============================================
+
+message AuthRequest {
+  string token = 1;
+}
+
+message AuthResponse {
+  bool success = 1;
+  string message = 2;
+  UserInfo user = 3;
+}
+
+message UserInfo {
+  int64 id = 1;
+  string username = 2;
+  int64 coins = 3;
+  string avatar_url = 4;
+  repeated TitleInfo titles = 5;
+  TitleInfo equipped_title = 6;
+  UserStats stats = 7;
+}
+
+message TitleInfo {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  string icon_url = 4;
+  int32 rarity = 5; // 1=common, 2=rare, 3=epic, 4=legendary
+}
+
+message UserStats {
+  int32 wins = 1;
+  int32 losses = 2;
+  int32 draws = 3;
+  int32 total_duels = 4;
+}
+
+// ============================================
+// Lobby Messages
+// ============================================
+
+message LobbyState {
+  repeated UserPreview online_users = 1;
+  repeated RoomPreview open_rooms = 2;
+  int64 your_coins = 3;
+}
+
+message UserPreview {
+  int64 id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  TitleInfo title = 4;
+  bool in_duel = 5;
+}
+
+message RoomPreview {
+  string room_id = 1;
+  string host_name = 2;
+  int32 players = 3;
+  int32 max_players = 4;
+  bool is_ranked = 5;
+  bool has_password = 6;
+}
+
+message JoinLobbyRequest {}
+
+message JoinLobbyResponse {
+  bool success = 1;
+  LobbyState state = 2;
+}
+
+message CreateRoomRequest {
+  bool ranked = 1;
+  string password = 2;
+  int32 max_players = 3; // 2 or 4 (tag duel)
+}
+
+message CreateRoomResponse {
+  bool success = 1;
+  string room_id = 2;
+  string message = 3;
+}
+
+message JoinRoomRequest {
+  string room_id = 1;
+  string password = 2;
+}
+
+message JoinRoomResponse {
+  bool success = 1;
+  RoomState room = 2;
+  string message = 3;
+}
+
+message LeaveRoomRequest {}
+
+message LeaveRoomResponse {
+  bool success = 1;
+}
+
+message RoomState {
+  string room_id = 1;
+  repeated RoomPlayer players = 2;
+  RoomPlayer host = 3;
+  bool started = 4;
+  bool ranked = 5;
+  int32 max_players = 6;
+}
+
+message RoomPlayer {
+  int64 user_id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  TitleInfo title = 4;
+  bool ready = 5;
+  int32 slot = 6; // 0-3
+  DeckInfo deck = 7;
+}
+
+message DeckInfo {
+  int64 id = 1;
+  string name = 2;
+  int32 main_count = 3;
+  int32 extra_count = 4;
+  int32 side_count = 5;
+}
+
+// ============================================
+// Duel Messages
+// ============================================
+
+message DuelState {
+  string duel_id = 1;
+  DuelPlayer player = 2;
+  DuelPlayer opponent = 3;
+  int64 current_turn = 4; // user id of the player whose turn it is (0 = AI)
+  Phase current_phase = 5;
+  int32 turn_count = 6;
+  int32 time_remaining = 7; // seconds
+  bool is_replay = 8;
+  repeated ActionLogEntry action_log = 9;
+  bool ended = 10;
+  int64 winner_id = 11; // 0 = AI / draw
+  int32 coins_awarded = 12;
+  bool can_battle = 13; // false on the very first turn of the duel
+  repeated ChainLinkInfo chain = 14; // current chain, first = chain link 1
+  int64 prompt_player = 15; // user whose decision the duel is waiting for (0 = nobody)
+  string prompt_text = 16;
+}
+
+message ChainLinkInfo {
+  int32 card_id = 1;
+  int32 instance_id = 2;
+  string name = 3;
+  int64 player_id = 4;
+  string description = 5;
+  bool negated = 6;
+}
+
+message DuelPlayer {
+  int64 user_id = 1;
+  string username = 2;
+  int32 life_points = 3;
+  Field field = 4;
+  repeated CardInstance hand = 5;
+  repeated CardInstance graveyard = 6;
+  repeated CardInstance banished = 7;
+  Deck deck = 8;
+  ExtraDeck extra_deck = 9;
+  bool is_you = 10;
+  string avatar_url = 11;
+  bool normal_summoned = 12; // normal summon / set used this turn
+  repeated CardInstance extra_cards = 13; // only filled for the viewing player
+}
+
+// Empty zones are sent as CardInstance with instance_id = 0
+message Field {
+  repeated CardInstance monster_zones = 1; // 5
+  repeated CardInstance spell_trap_zones = 2; // 5
+  CardInstance field_zone = 3;
+  repeated CardInstance extra_monster_zones = 4; // 2
+}
+
+message Deck {
+  int32 count = 1;
+}
+
+message ExtraDeck {
+  int32 count = 1;
+}
+
+message CardInstance {
+  int32 instance_id = 1; // Unique per duel
+  int32 card_id = 2; // References cards DB
+  int32 owner = 3;
+  CardLocation location = 4;
+  int32 location_index = 5;
+  bool face_up = 6;
+  bool in_defense = 7;
+  int32 attack = 8;
+  int32 defense = 9;
+  int32 level = 10;
+  repeated int32 materials = 11; // For XYZ
+  int32 overlay_count = 12;
+  repeated string counters = 13;
+  string name = 14;
+  string type = 15;
+  string frame_type = 16;
+  string desc = 17;
+  string race = 18;
+  string attribute = 19;
+  bool is_monster = 20;
+  bool is_spell = 21;
+  bool is_trap = 22;
+  int32 index = 23; // zone index
+  bool face_down = 24;
+  int32 atk = 25;
+  int32 def = 26;
+  bool has_attacked = 27;
+  bool can_change_position = 28;
+  bool can_activate = 29;
+}
+
+enum CardLocation {
+  DECK = 0;
+  HAND = 1;
+  MONSTER_ZONE = 2;
+  SPELL_TRAP_ZONE = 3;
+  FIELD_ZONE = 4;
+  GRAVEYARD = 5;
+  BANISHED = 6;
+  EXTRA_DECK = 7;
+  EXTRA_MONSTER_ZONE = 8;
+}
+
+enum Phase {
+  DRAW = 0;
+  STANDBY = 1;
+  MAIN_1 = 2;
+  BATTLE = 3;
+  MAIN_2 = 4;
+  END = 5;
+  DAMAGE_STEP = 6;
+  DAMAGE_CALC = 7;
+}
+
+message ActionLogEntry {
+  int32 turn = 1;
+  Phase phase = 2;
+  string player_name = 3;
+  string action = 4;
+  string details = 5;
+  int64 timestamp = 6;
+}
+
+// Player Actions
+message PlayerAction {
+  ActionType type = 1;
+  SummonAction summon = 2;
+  SetAction set = 3;
+  ActivateAction activate = 4;
+  AttackAction attack = 5;
+  ChangePositionAction change_pos = 6;
+  EndPhaseAction end_phase = 7;
+  SurrenderAction surrender = 8;
+  ChainAction chain = 9;
+  SpecialSummonAction special_summon = 10;
+  FlipSummonAction flip_summon = 11;
+  XYZSummonAction xyz_summon = 12;
+  SynchroSummonAction synchro_summon = 13;
+  LinkSummonAction link_summon = 14;
+  FusionSummonAction fusion_summon = 15;
+  RitualSummonAction ritual_summon = 16;
+  PendulumSummonAction pendulum_summon = 17;
+  PendulumSetAction pendulum_set = 18;
+}
+
+enum ActionType {
+  SUMMON = 0;
+  SET = 1;
+  ACTIVATE = 2;
+  ATTACK = 3;
+  CHANGE_POSITION = 4;
+  END_PHASE = 5;
+  SURRENDER = 6;
+  CHAIN = 7;
+  SPECIAL_SUMMON = 8;
+  FLIP_SUMMON = 9;
+  // Extra Deck Summon Types
+  XYZ_SUMMON = 10;
+  SYNCHRO_SUMMON = 11;
+  LINK_SUMMON = 12;
+  FUSION_SUMMON = 13;
+  RITUAL_SUMMON = 14;
+  PENDULUM_SUMMON = 15;
+  PENDULUM_SET = 16; // place a Pendulum Monster from the hand in a Pendulum Zone
+}
+
+message SummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  bool tribute = 3;
+  repeated int64 tribute_ids = 4;
+}
+
+message SpecialSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  bool in_defense = 3;
+}
+
+message FlipSummonAction {
+  int64 card_instance_id = 1;
+}
+
+message XYZSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  repeated int64 material_ids = 3;
+}
+
+message SynchroSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  repeated int64 material_ids = 3;
+}
+
+message LinkSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  repeated int64 material_ids = 3;
+}
+
+message FusionSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  repeated int64 material_ids = 3;
+  int32 polymerization_id = 4; // Polymerization card used
+}
+
+message RitualSummonAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+  int64 ritual_spell_id = 3;
+  repeated int64 tribute_ids = 4;
+}
+
+message PendulumSummonAction {
+  repeated int64 card_instance_ids = 1;
+  repeated int32 zone_indices = 2;
+}
+
+message PendulumSetAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2; // 0 (left Pendulum Zone) or 4 (right Pendulum Zone)
+}
+
+message SetAction {
+  int64 card_instance_id = 1;
+  int32 zone_index = 2;
+}
+
+message ActivateAction {
+  int64 card_instance_id = 1;
+  int32 effect_index = 2; // For cards with multiple effects
+  repeated int64 target_ids = 3;
+}
+
+message AttackAction {
+  int64 attacker_id = 1;
+  int64 target_id = 2; // 0 for direct attack
+}
+
+message ChangePositionAction {
+  int64 card_instance_id = 1;
+  bool to_defense = 2;
+}
+
+message EndPhaseAction {}
+
+message SurrenderAction {}
+
+message ChainAction {
+  int64 card_instance_id = 1;
+  int32 effect_index = 2;
+  repeated int64 target_ids = 3;
+}
+
+// Server -> Client Updates
+message DuelUpdate {
+  DuelState state = 1;
+  ActionLogEntry last_action = 2;
+  PromptRequest prompt = 3; // If player needs to respond
+  repeated DuelEvent events = 4; // what happened since the previous update (drives animations / sounds)
+}
+
+// Visual events. 'hidden' ones have card_id/name stripped for the player who must not see them.
+message DuelEvent {
+  string type = 1; // move draw summon set flip position attack attack_negated lp activate negate phase turn
+  int32 instance_id = 2;
+  int32 card_id = 3;
+  string name = 4;
+  int64 player_id = 5;
+  int32 amount = 6;
+  int32 target_id = 7;
+  string from = 8;
+  string to = 9;
+  string reason = 10;
+  string text = 11;
+  bool hidden = 12;
+}
+
+message PromptRequest {
+  PromptType type = 1;
+  string message = 2;
+  repeated ChainOption chain_options = 3;
+  int32 timeout = 4; // seconds
+  SelectCardPrompt select_card = 5;
+  SelectEffectPrompt select_effect = 6;
+  int32 prompt_id = 7;
+  CardInstance source = 8; // card the prompt is about
+}
+
+enum PromptType {
+  NONE = 0;
+  CHAIN = 1; // Respond to activation
+  SELECT_CARD = 2; // Choose card from list
+  SELECT_EFFECT = 3; // Choose effect to activate
+  SELECT_POSITION = 4; // Attack/Defense position
+  YES_NO = 5; // Simple yes/no
+}
+
+message ChainOption {
+  int64 card_instance_id = 1;
+  int32 effect_index = 2;
+  string description = 3;
+}
+
+message SelectCardPrompt {
+  repeated CardInstance cards = 1;
+  int32 min_select = 2;
+  int32 max_select = 3;
+  string reason = 4;
+}
+
+message SelectEffectPrompt {
+  int64 card_instance_id = 1;
+  repeated EffectOption effects = 2;
+}
+
+message EffectOption {
+  int32 index = 1;
+  string description = 2;
+  bool can_activate = 3;
+}
+
+message PlayerActionResponse {
+  bool success = 1;
+  string error = 2;
+  DuelState new_state = 3;
+}
+
+// ============================================
+// Deck Messages
+// ============================================
+
+message DeckListRequest {}
+
+message DeckListResponse {
+  repeated DeckInfo decks = 1;
+}
+
+message DeckDetailRequest {
+  int64 deck_id = 1;
+}
+
+message DeckDetailResponse {
+  DeckFull deck = 1;
+}
+
+message DeckFull {
+  int64 id = 1;
+  string name = 2;
+  repeated DeckCard main_deck = 3;
+  repeated DeckCard extra_deck = 4;
+  repeated DeckCard side_deck = 5;
+  int32 main_count = 6;
+  int32 extra_count = 7;
+  int32 side_count = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message DeckCard {
+  int32 card_id = 1;
+  int32 count = 2;
+  CardData card = 3;
+}
+
+message CreateDeckRequest {
+  string name = 1;
+}
+
+message CreateDeckResponse {
+  bool success = 1;
+  DeckInfo deck = 2;
+  string error = 3;
+}
+
+message UpdateDeckRequest {
+  int64 deck_id = 1;
+  string name = 2;
+  repeated DeckCard main_deck = 3;
+  repeated DeckCard extra_deck = 4;
+  repeated DeckCard side_deck = 5;
+}
+
+message UpdateDeckResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message DeleteDeckRequest {
+  int64 deck_id = 1;
+}
+
+message DeleteDeckResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message ValidateDeckRequest {
+  int64 deck_id = 1;
+}
+
+message ValidateDeckResponse {
+  bool valid = 1;
+  repeated string errors = 2;
+  repeated string warnings = 3;
+}
+
+// ============================================
+// Card Data Messages
+// ============================================
+
+message CardData {
+  int32 id = 1;
+  string name = 2;
+  string type = 3;
+  string human_readable_type = 4;
+  string frame_type = 5;
+  string desc = 6;
+  string race = 7;
+  string attribute = 8;
+  int32 level = 9;
+  int32 atk = 10;
+  int32 def = 11;
+  string archetype = 12;
+  string card_sets = 13;
+  CardImage image = 14;
+  repeated CardPrice prices = 15;
+  // Monster specific
+  bool is_monster = 16;
+  bool is_spell = 17;
+  bool is_trap = 18;
+  bool is_normal = 19;
+  bool is_effect = 20;
+  bool is_ritual = 21;
+  bool is_fusion = 22;
+  bool is_synchro = 23;
+  bool is_xyz = 24;
+  bool is_link = 25;
+  bool is_pendulum = 26;
+  int32 link_rating = 27;
+  repeated int32 link_markers = 28;
+  int32 pendulum_scale = 29;
+  string pendulum_effect = 30;
+}
+
+message CardImage {
+  string url = 1;
+  string url_small = 2;
+  string url_cropped = 3;
+}
+
+message CardPrice {
+  string source = 1;
+  string price = 2;
+}
+
+message SearchCardsRequest {
+  string query = 1;
+  repeated string types = 2; // monster, spell, trap
+  repeated string attributes = 3;
+  repeated string races = 4;
+  int32 min_level = 5;
+  int32 max_level = 6;
+  int32 min_atk = 7;
+  int32 max_atk = 8;
+  int32 min_def = 9;
+  int32 max_def = 10;
+  int32 limit = 11;
+  int32 offset = 12;
+}
+
+message SearchCardsResponse {
+  repeated CardData cards = 1;
+  int32 total = 2;
+}
+
+message GetCardRequest {
+  int32 card_id = 1;
+}
+
+message GetCardResponse {
+  CardData card = 1;
+}
+
+// ============================================
+// Shop Messages
+// ============================================
+
+message ShopState {
+  repeated ShopItem items = 1;
+  int64 user_coins = 2;
+  repeated UserCardInventory inventory = 3;
+}
+
+message ShopItem {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  ItemType type = 4;
+  int32 cost = 5;
+  string image_url = 6;
+  repeated CardReward rewards = 7; // For packs
+  bool limited = 8;
+  int32 stock = 9; // -1 = unlimited
+  int32 rarity_weight = 10; // For pack odds
+}
+
+enum ItemType {
+  CARD = 0;
+  PACK = 1;
+  COINS = 2;
+  TITLE = 3;
+  AVATAR = 4;
+}
+
+message CardReward {
+  int32 card_id = 1;
+  int32 weight = 2; // Probability weight
+  int32 min_count = 3;
+  int32 max_count = 4;
+}
+
+message UserCardInventory {
+  int32 card_id = 1;
+  int32 count = 2;
+  CardData card = 3;
+}
+
+message BuyItemRequest {
+  int32 item_id = 1;
+  int32 quantity = 2;
+}
+
+message BuyItemResponse {
+  bool success = 1;
+  string message = 2;
+  ShopState new_state = 3;
+  repeated CardData received_cards = 4;
+}
+
+message GiftCardRequest {
+  int64 recipient_id = 1;
+  int32 card_id = 2;
+  string message = 3;
+}
+
+message GiftCardResponse {
+  bool success = 1;
+  string message = 2;
+  int64 new_coin_balance = 3;
+}
+
+// ============================================
+// Profile & History Messages
+// ============================================
+
+message ProfileRequest {
+  int64 user_id = 1; // 0 = self
+}
+
+message ProfileResponse {
+  UserInfo user = 1;
+  bool is_self = 2;
+}
+
+message DuelHistoryRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  string filter = 3; // all, won, lost, vs_user
+  int64 vs_user_id = 4;
+}
+
+message DuelHistoryResponse {
+  repeated DuelSummary duels = 1;
+  int32 total = 2;
+}
+
+message DuelSummary {
+  string duel_id = 1;
+  string opponent_name = 2;
+  int64 opponent_id = 3;
+  bool won = 4;
+  int32 your_lp = 5;
+  int32 opponent_lp = 6;
+  int32 turns = 7;
+  string started_at = 8;
+  string ended_at = 9;
+  bool ranked = 10;
+  int32 coins_earned = 11;
+}
+
+message DuelReplayRequest {
+  string duel_id = 1;
+}
+
+message DuelReplayResponse {
+  bool success = 1;
+  DuelReplay replay = 2;
+  string error = 3;
+}
+
+message DuelReplay {
+  string duel_id = 1;
+  DuelPlayer player = 2;
+  DuelPlayer opponent = 3;
+  repeated ReplayAction actions = 4;
+  string winner = 5;
+  int32 total_turns = 6;
+}
+
+message ReplayAction {
+  int32 turn = 1;
+  Phase phase = 2;
+  string player_name = 3;
+  ActionType action_type = 4;
+  string action_data = 5; // JSON serialized
+  int64 timestamp = 6;
+}
+
+// ============================================
+// Friend Invite Messages
+// ============================================
+
+message CreateInviteRequest {
+  int32 max_uses = 1; // -1 = unlimited
+  int32 expires_hours = 2; // 0 = never
+}
+
+message CreateInviteResponse {
+  bool success = 1;
+  string invite_code = 2;
+  string invite_url = 3;
+  string error = 4;
+}
+
+message AcceptInviteRequest {
+  string invite_code = 1;
+}
+
+message AcceptInviteResponse {
+  bool success = 1;
+  string room_id = 2;
+  string error = 3;
+}
+
+message InviteInfo {
+  string code = 1;
+  int64 creator_id = 2;
+  string creator_name = 3;
+  int32 uses = 4;
+  int32 max_uses = 5;
+  string expires_at = 6;
+  bool active = 7;
+}
+
+// ============================================
+// Title/Achievement Messages
+// ============================================
+
+message TitlesRequest {}
+
+message TitlesResponse {
+  repeated TitleInfo all_titles = 1;
+  repeated TitleInfo owned_titles = 2;
+  TitleInfo equipped = 3;
+}
+
+message EquipTitleRequest {
+  int32 title_id = 1;
+}
+
+message EquipTitleResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+// ============================================
+// AI Duel Messages
+// ============================================
+
+message StartAIDuelRequest {
+  int64 deck_id = 1;
+  AIDifficulty difficulty = 2;
+}
+
+enum AIDifficulty {
+  EASY = 0;
+  NORMAL = 1;
+  HARD = 2;
+  EXPERT = 3;
+}
+
+message StartAIDuelResponse {
+  bool success = 1;
+  string duel_id = 2;
+  DuelState initial_state = 3;
+  string error = 4;
+}
+
+// ============================================
+// Error & System Messages
+// ============================================
+
+message ErrorResponse {
+  int32 code = 1;
+  string message = 2;
+  string details = 3;
+}
+
+message PingRequest {
+  int64 timestamp = 1;
+}
+
+message PingResponse {
+  int64 timestamp = 1;
+  int64 server_time = 2;
+}
+
+// ============================================
+// Wrapper for all message types
+// ============================================
+
+message ClientMessage {
+  MessageType type = 1;
+  // Auth
+  AuthRequest auth = 2;
+  // Lobby
+  JoinLobbyRequest join_lobby = 3;
+  CreateRoomRequest create_room = 4;
+  JoinRoomRequest join_room = 5;
+  LeaveRoomRequest leave_room = 6;
+  // Duel
+  PlayerAction player_action = 7;
+  PromptResponse prompt_response = 8;
+  StartAIDuelRequest start_ai_duel = 9;
+  SurrenderAction surrender = 10;
+  // Deck
+  DeckListRequest deck_list = 11;
+  DeckDetailRequest deck_detail = 12;
+  CreateDeckRequest create_deck = 13;
+  UpdateDeckRequest update_deck = 14;
+  DeleteDeckRequest delete_deck = 15;
+  ValidateDeckRequest validate_deck = 16;
+  // Cards
+  SearchCardsRequest search_cards = 17;
+  GetCardRequest get_card = 18;
+  // Shop
+  BuyItemRequest buy_item = 19;
+  GiftCardRequest gift_card = 20;
+  // Profile
+  ProfileRequest profile = 21;
+  DuelHistoryRequest duel_history = 22;
+  DuelReplayRequest duel_replay = 23;
+  // Invites
+  CreateInviteRequest create_invite = 24;
+  AcceptInviteRequest accept_invite = 25;
+  // Titles
+  TitlesRequest titles = 26;
+  EquipTitleRequest equip_title = 27;
+  // System
+  PingRequest ping = 28;
+  RpcRequest rpc = 29;
+}
+
+enum MessageType {
+  AUTH = 0;
+  JOIN_LOBBY = 1;
+  CREATE_ROOM = 2;
+  JOIN_ROOM = 3;
+  LEAVE_ROOM = 4;
+  PLAYER_ACTION = 5;
+  PROMPT_RESPONSE = 6;
+  START_AI_DUEL = 7;
+  SURRENDER = 8;
+  DECK_LIST = 9;
+  DECK_DETAIL = 10;
+  CREATE_DECK = 11;
+  UPDATE_DECK = 12;
+  DELETE_DECK = 13;
+  VALIDATE_DECK = 14;
+  SEARCH_CARDS = 15;
+  GET_CARD = 16;
+  BUY_ITEM = 17;
+  GIFT_CARD = 18;
+  PROFILE = 19;
+  DUEL_HISTORY = 20;
+  DUEL_REPLAY = 21;
+  CREATE_INVITE = 22;
+  ACCEPT_INVITE = 23;
+  TITLES = 24;
+  EQUIP_TITLE = 25;
+  PING = 26;
+  RPC = 27;
+}
+
+message PromptResponse {
+  PromptType type = 1;
+  // For CHAIN
+  int64 card_instance_id = 2;
+  int32 effect_index = 3;
+  repeated int64 target_ids = 4;
+  // For SELECT_CARD
+  repeated int64 selected_card_ids = 5;
+  // For SELECT_EFFECT
+  int32 selected_effect_index = 6;
+  // For SELECT_POSITION
+  bool to_defense = 7;
+  // For YES_NO / CHAIN (yes = activate the option selected_effect_index, no = pass)
+  bool yes = 8;
+  int32 prompt_id = 9;
+}
+
+// Generic request/response over the WebSocket. Replaces the REST API (decks, shop, profile, history...).
+// route is "<VERB> <path>" (e.g. "POST /shop/buy"), body/data are JSON strings.
+message RpcRequest {
+  int32 id = 1;
+  string route = 2;
+  string body = 3;
+}
+
+message RpcResponse {
+  int32 id = 1;
+  int32 status = 2;
+  string data = 3;
+}
+
+message ServerMessage {
+  MessageType type = 1;
+  // Auth
+  AuthResponse auth = 2;
+  // Lobby
+  JoinLobbyResponse join_lobby = 3;
+  CreateRoomResponse create_room = 4;
+  JoinRoomResponse join_room = 5;
+  LeaveRoomResponse leave_room = 6;
+  RoomState room_update = 7;
+  UserPreview user_joined = 8;
+  UserPreview user_left = 9;
+  // Duel
+  DuelUpdate duel_update = 10;
+  DuelState duel_start = 11;
+  DuelState duel_end = 12;
+  StartAIDuelResponse start_ai_duel = 13;
+  // Deck
+  DeckListResponse deck_list = 14;
+  DeckDetailResponse deck_detail = 15;
+  CreateDeckResponse create_deck = 16;
+  UpdateDeckResponse update_deck = 17;
+  DeleteDeckResponse delete_deck = 18;
+  ValidateDeckResponse validate_deck = 19;
+  // Cards
+  SearchCardsResponse search_cards = 20;
+  GetCardResponse get_card = 21;
+  // Shop
+  BuyItemResponse buy_item = 22;
+  GiftCardResponse gift_card = 23;
+  ShopState shop_update = 24;
+  // Profile
+  ProfileResponse profile = 25;
+  DuelHistoryResponse duel_history = 26;
+  DuelReplayResponse duel_replay = 27;
+  // Invites
+  CreateInviteResponse create_invite = 28;
+  AcceptInviteResponse accept_invite = 29;
+  // Titles
+  TitlesResponse titles = 30;
+  EquipTitleResponse equip_title = 31;
+  // System
+  ErrorResponse error = 32;
+  PingResponse ping = 33;
+  LobbyState lobby_update = 34;
+  RpcResponse rpc = 35;
+}
