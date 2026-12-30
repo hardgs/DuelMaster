@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(90440725, "Cyber Shadow Gardna", function(c)
+  c:ignition{ range = { "monster" }, description = "Special Summon this card as an Effect Monster (Machine/EARTH/Level 4/ATK ?/DEF ?).", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:trigger{ description = "Set this card in its Spell & Trap Zone.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "opponent" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "noop" }) end }
+end)

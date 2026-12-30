@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(98385955, "Silvy of the White Forest", function(c)
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"White Forest\" Spell/Trap from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "white forest" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{ range = { "grave" }, description = "return it to the Extra Deck, and if you do, Special Summon this card, but negate its effects.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "white forest" }, isSynchro = true } }) end, operation = function(g) kit.op(g, { op = "toExtra", sel = { t = "target" } }) end }
+end)

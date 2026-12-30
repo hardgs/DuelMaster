@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(77913594, "Exosister Pax", function(c)
+  c:ignition{ range = { "monster" }, description = "Pay 800 LP;", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, cost = function(g) if kit.pay(g, { op = "payLp", n = 800 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "exosister" }, exclude = "exosister pax" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "you can Special Summon it if the other \"Exosister\" monster mentioned on it is on your field or in your GY.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+end)

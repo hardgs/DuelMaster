@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(67949763, "Corrupted Keys", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 3 \"Umbral Horror Mirage Tokens\" (Fiend-Type/DARK/Level 1/ATK ?/DEF 0).", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", faceUp = true, isXyz = true } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "DARK", names = { "umbral horror mirage tokens" }, level = 1, isToken = true }, n = { min = 3, max = 3 } }, pos = "attack" }) end }
+end)

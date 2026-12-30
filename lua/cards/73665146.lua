@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(73665146, "Silent Magician LV4", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 500 * kit.count_per(g, { text = "spell counter on it" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "spell counter on it" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 500 ATK for each Spell Counter on it." }
+  c:ignition{ range = { "monster" }, description = "Special Summon 1 \"Silent Magician LV8\" from your hand or Deck.", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "silent magician lv8" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

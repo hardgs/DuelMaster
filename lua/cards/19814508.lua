@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(19814508, "U.A. Stadium", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can add 1 \"U.A.\" monster from your Deck to your hand.", condition = function(g) return kit.check_cond(g, { t = "event", event = "summoned" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "u.a." } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

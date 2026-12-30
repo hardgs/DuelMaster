@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(86686671, "Cyber Repair Plant", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 LIGHT Machine monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Machine", attribute = "LIGHT", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "shuffle that target into your Deck.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", race = "Machine", attribute = "LIGHT" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+end)

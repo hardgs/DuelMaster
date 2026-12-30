@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(4918855, "Vampire Voivode", function(c)
+  c:trigger{ range = { "monster" }, description = "Special Summon those monsters to your field in Defense Position, but their effects are negated.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 2 }, where = "grave", who = "opponent", filter = { where = "grave", who = "opponent", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can negate the activation.", operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:ignition{ range = { "monster" }, description = "You can Tribute 2 monsters;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "tribute", n = 2, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+end)

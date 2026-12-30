@@ -1,0 +1,72 @@
+// GENERATED from 92171126.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+
+export default defineCard(92171126, (c) => {
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    description: "add 1 \"Enneacraft\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_check_cond(g, {
+        t: "chain",
+        who: "opponent",
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            where: "deck",
+            who: "me",
+            kind: "monster",
+            names: ["enneacraft"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can reveal this card in your hand;",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "revealSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            where: "hand",
+            who: "me",
+            kind: "monster",
+            faceUp: false,
+            pos: "defense",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+}, { name: "Deftero Enneacraft - \"alazoneIA\"" });

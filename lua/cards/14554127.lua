@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(14554127, "Tiki Peace", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Special Summon this card as an Effect Monster (Rock/EARTH/Level 4/ATK 1800/DEF 1800) with the following effect (this card is also still a Trap).", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:quick{ range = { "monster" }, speed = 2, description = "You can pay 800 LP;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "payLp", n = 800 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", faceUp = false, attribute = "EARTH", names = { "tiki peace" }, exclude = "tiki peace", level = 4, atk = 1000, isNormal = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

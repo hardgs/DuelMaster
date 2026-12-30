@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(83293307, "Krawler Receptor", function(c)
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Krawler\" monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "krawler" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 2 \"Krawler\" monsters with different names from your Deck in face-down Defense Position, except \"Krawler Receptor\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", faceUp = false, pos = "defense", names = { "krawler" }, exclude = "krawler receptor" }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+end)

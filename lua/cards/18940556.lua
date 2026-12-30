@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(18940556, "Ultimate Conductor Tyranno", function(c)
+  c:ignition{ range = { "monster" }, description = "You can destroy 1 monster in your hand or field", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "both" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "both" }) end, cost = function(g) if kit.pay(g, { op = "destroyFrom", n = 1, from = "hand", filter = { where = "hand", who = "me", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "cards", who = "opponent", where = "monster", filter = { where = "field", who = "opponent", kind = "monster", faceUp = false, pos = "defense" }, n = { min = 1, max = 99, all = true } }, pos = "facedown" }) end }
+  c:continuous{ props = { "attack_all" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card can attack all monsters your opponent controls, once each." }
+  c:ignition{ range = { "monster" }, description = "You can inflict 1000 damage to your opponent", operation = function(g) kit.op(g, { op = "damage", n = 1000, who = "opponent" }) end }
+end)

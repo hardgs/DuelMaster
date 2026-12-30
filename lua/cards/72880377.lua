@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(72880377, "Dark Hole Dragon", function(c)
+  c:continuous{ props = { "indestructible_effect" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by card effects." }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from the GY (if it was there when the monster was destroyed) or hand (even if not).", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:trigger{ range = { "monster" }, description = "add 1 \"Dark Hole\" from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", attribute = "DARK", names = { "dark hole" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

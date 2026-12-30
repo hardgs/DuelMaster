@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(67300516, "Red-Eyes Wyvern", function(c)
+  c:ignition{ range = { "monster" }, description = "You can banish this card from your Graveyard;", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "red-eyes" }, exclude = "red-eyes b. chick" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

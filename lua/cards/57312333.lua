@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(57312333, "Amazoness Call", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Take 1 \"Amazoness\" card from your Deck, except \"Amazoness Call\", and either add it to your hand or send it to the GY.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "both", where = "deck", filter = { where = "deck", who = "both", kind = "monster", names = { "amazoness" }, exclude = "amazoness call" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:continuous{ props = { "cannot_attack" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "me", kind = "monster" } } }) end, description = "this turn, that monster can attack all monsters your opponent controls, once each, also other monsters you control cannot attack." }
+end)

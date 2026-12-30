@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(100465015, "White Prosperity", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon up to 2 Level 4 or lower WATER monsters from your hand, then if you control 2 or more monsters with the same name", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", attribute = "WATER", levelMax = 4 }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+  c:trigger{ range = { "spell" }, description = "You can banish this card from your GY;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "draw", n = 2, who = "me" }) end }
+end)

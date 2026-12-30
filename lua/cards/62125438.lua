@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(62125438, "Synchron Carrier", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Synchron Token\" (Machine-Type/EARTH/Level 2/ATK 1000/DEF 0).", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "EARTH", names = { "synchron token" }, level = 2, atk = 1000, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

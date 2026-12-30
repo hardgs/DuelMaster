@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(92133240, "Dinomorphia Therizia", function(c)
+  c:trigger{ range = { "grave" }, description = "Special Summon 1 Level 4 or lower \"Dinomorphia\" monster from your GY, except \"Dinomorphia Therizia\".", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "battle_destroyed" } }) end, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "dinomorphia" }, exclude = "dinomorphia therizia", levelMax = 4 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

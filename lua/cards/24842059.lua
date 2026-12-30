@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(24842059, "Linguriboh", function(c)
+  c:quick{ range = { "monster" }, speed = 2, description = "You can Tribute this card;", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "trap" }) end, cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:ignition{ range = { "grave" }, description = "You can Tribute 1 \"@Ignister\" monster that was Summoned from the Extra Deck;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", names = { "@ignister" } } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+end)

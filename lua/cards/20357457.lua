@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(20357457, "Pillar of the Future - Cyanos", function(c)
+  c:ignition{ range = { "monster" }, description = "You can discard 1 Spell;", cost = function(g) if kit.pay(g, { op = "discard", n = 1, filter = { where = "spelltrap", who = "both", kind = "spell" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Sky Striker Ace - Roze\" from your Deck or GY, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Machine monsters.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", race = "Machine", names = { "sky striker ace - roze" }, exclude = "machine monsters" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

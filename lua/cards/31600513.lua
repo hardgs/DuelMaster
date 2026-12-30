@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(31600513, "Praying Mantis", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Baby Mantis Token\" (Insect/WIND/Level 1/ATK 500/DEF 500).", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "WIND", names = { "baby mantis token" }, level = 1, atk = 500, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can banish this card from your GY;", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "any", names = { "baby mantis token" }, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

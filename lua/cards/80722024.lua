@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(80722024, "Mementotlan Bone Party", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "take 1 \"Memento\" monster from your Deck with a different name, and either add it to your hand or Special Summon it in Defense Position.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "both", where = "deck", filter = { where = "deck", who = "both", kind = "monster", pos = "defense", names = { "memento" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{ range = { "spell" }, description = "inflict piercing battle damage to your opponent.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+end)

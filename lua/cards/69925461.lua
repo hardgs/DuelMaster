@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(69925461, "Toy Tank", function(c)
+  c:ignition{ range = { "hand" }, description = "You can Special Summon this card.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "toy box" }, levelMax = 6 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "you can Special Summon 1 Level 6 or lower monster from your GY instead, except \"Toy Tank\".", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "toy tank" }, exclude = "toy tank", levelMax = 6 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

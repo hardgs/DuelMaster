@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(58471134, "Mermail Abysspike", function(c)
+  c:trigger{ range = { "monster" }, description = "You can discard 1 WATER monster to the Graveyard;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, cost = function(g) if kit.pay(g, { op = "discard", n = 1, filter = { where = "grave", who = "both", kind = "monster", attribute = "WATER" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", attribute = "WATER", level = 3, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

@@ -56,3 +56,21 @@ export const fmt = (f, ...args) => {
 /** aconcat(a, b, ...): concatenate lists, like the JS spread literal [...a, ...b, ...]. */
 export const aconcat = (...ts) => [].concat(...ts);
 
+/** string.find(s, pat, init, plain): plain substring search (no Lua patterns). Returns 1-based index or nil. */
+export const sfind = (s, pat, init, plain) => {
+  const from = init ? Math.max(0, Number(init) - 1) : 0;
+  const i = String(s).indexOf(String(pat), from);
+  return i < 0 ? null : i + 1;
+};
+
+/** string.sub(s, i, j): Lua substring with negative indexes. */
+export const ssub = (s, i = 1, j = -1) => {
+  const str = String(s);
+  const len = str.length;
+  let start = Number(i) < 0 ? len + Number(i) + 1 : Number(i);
+  let end = j === undefined || j === null ? len : Number(j) < 0 ? len + Number(j) + 1 : Number(j);
+  start = Math.max(1, start); end = Math.min(len, end);
+  if (end < start) return '';
+  return str.slice(start - 1, end);
+};
+

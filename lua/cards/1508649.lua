@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(1508649, "Altergeist Hexstia", function(c)
+  c:quick{ range = { "monster" }, speed = 2, description = "You can Tribute 1 \"Altergeist\" monster this card points to;", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "spell" }) end, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", names = { "altergeist" } } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Altergeist\" card from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "altergeist" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(25533642, "Altergeist Meluseek", function(c)
+  c:continuous{ props = { "direct_attack" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card can attack directly." }
+  c:trigger{ range = { "monster" }, description = "send it to the GY.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "damage_dealt", reason = "battle", who = "opponent" }) end, event = "damage_dealt", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Altergeist\" monster from your Deck to your hand, except \"Altergeist Meluseek\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "altergeist" }, exclude = "altergeist meluseek" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(76290637, "Gimmick Puppet Fantasix Machinix", function(c)
+  c:ignition{ range = { "monster" }, description = "You can detach 1 material from this card;", cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "rank-up-magic" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your GY to either field in Defense Position", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "you can add 1 \"Rank-Up-Magic\" Spell from your GY to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "rank-up-magic" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

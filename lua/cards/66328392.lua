@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(66328392, "Deception of the Sinful Spoils", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can Tribute 1 monster from your hand or field;", cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "azamina" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{ range = { "spell" }, description = "and if you do, gain 1500 LP.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "sent_to_grave", who = "opponent" }) end, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "heal", n = 1500, who = "me" }) end }
+  c:activate{ range = { "hand" }, description = "You can Set it.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "facedown" }) end }
+end)

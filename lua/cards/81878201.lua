@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(81878201, "Abyss-sting Triaina", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"Atlantean\" or \"Mermail\" monster from your hand or GY", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "atlantean" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{ range = { "hand" }, description = "you can send this card to the GY instead.", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+  c:activate{ range = { "hand" }, description = "You can banish this card from your GY", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 3 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", race = "Aqua" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+end)

@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(38522377, "Meklord Astro Dragon Asterisk", function(c)
+  c:trigger{ range = { "monster" }, description = "send those targets to the Graveyard, and if you do, this card's ATK becomes the combined original ATK of the monsters sent to the Graveyard by this effect.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 99 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "meklord" }, exclude = "this card" } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) kit.op(g, { op = "damage", n = 1000, who = "opponent" }) end }
+end)

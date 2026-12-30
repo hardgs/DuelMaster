@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(55920742, "Noh-P.U.N.K. Foxy Tune", function(c)
+  c:trigger{ range = { "grave" }, description = "You can Tribute 1 \"P.U.N.K.\" monster;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", names = { "p.u.n.k." } } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can send this card from your hand or field to the GY;", cost = function(g) if kit.pay(g, { op = "sendSelfGrave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "discard", n = 1, who = "me" }) end }
+end)

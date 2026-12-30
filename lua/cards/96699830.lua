@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(96699830, "Born from Draconis", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 1 Level 6 or higher LIGHT Machine monster from your hand, ignoring its Summoning conditions, and if you do, its ATK/DEF become equal to the number of monsters banished to activate this card x 500, also it is unaffected by card effects, except its own and this card's.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Machine", attribute = "LIGHT", exclude = "its own and this card's", levelMin = 6 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

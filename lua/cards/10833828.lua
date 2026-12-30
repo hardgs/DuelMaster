@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(10833828, "Forbidden Dark Contract with the Swamp King", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"D/D/D\" monster from your hand in Defense Position, but its effects are negated.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", pos = "defense", names = { "d/d/d" } }, n = { min = 1, max = 1 } }, pos = "defense" }) end }
+  c:trigger{ description = "Take 2000 damage.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "damage", n = 2000, who = "me" }) end }
+end)

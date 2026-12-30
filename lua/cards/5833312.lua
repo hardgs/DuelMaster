@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(5833312, "Duel Academy", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "destroy it.", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "trap" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:quick{ range = { "spell" }, speed = 2, description = "You can inflict 1000 damage to your opponent.", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "damage", n = 1000, who = "opponent" }) end }
+  c:quick{ range = { "spell" }, speed = 2, description = "it gains 1000 ATK.", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "monster" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", faceUp = true } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 1000, def = 0, dur = "permanent" }) end }
+end)

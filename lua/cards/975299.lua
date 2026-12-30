@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(975299, "B.E.F. Zelos", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can add 1 \"Boss Rush\" from your Deck to your hand.", condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "boss rush" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:continuous{ stat = { atk = 500, def = 500 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", names = { "b.e.s." } } } }) end, description = "\"B.E.S.\" monsters you control gain 500 ATK/DEF" }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"B.E.S.\" monster from your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "b.e.s." } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

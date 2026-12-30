@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(91588074, "Tierra, Source of Destruction", function(c)
+  c:trigger{ range = { "monster" }, description = "Shuffle all cards into the Deck, except this card, from each player's hand, field, Graveyard, and face-up Pendulum Monsters from the Extra Deck.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "search", who = "both", where = "extra", filter = { where = "extra", who = "both", kind = "monster", faceUp = true, exclude = "this card", typeInc = "Pendulum" }, n = { min = 1, max = 99, all = true } }, pos = "shuffle" }) end }
+end)

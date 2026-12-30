@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(46956301, "White Aura Porpoise", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 4 or lower Fish monster from your hand or GY in Defense Position", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", pos = "defense", race = "Fish", levelMax = 4 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "you can Special Summon 1 monster with that same name from your GY.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{ range = { "grave" }, description = "Special Summon this card, and if you do, it is treated as a Tuner.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" } }) end, event = { "destroyed", "battle_destroyed" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+end)

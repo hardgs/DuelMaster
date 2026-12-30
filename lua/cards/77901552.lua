@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(77901552, "Hieratic Dragon of Tefnuit", function(c)
+  c:ignition{ range = { "monster" }, description = "This card cannot attack during the turn it is Special Summoned this way.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "cannot_attack", dur = "permanent" }) end }
+  c:trigger{ range = { "grave" }, description = "Special Summon 1 Dragon Normal Monster from your hand, Deck, or GY, but make its ATK/DEF 0.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" }, reason = "tribute" }) end, mandatory = true, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Dragon", isNormal = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

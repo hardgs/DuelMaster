@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(80627281, "Marincess Snow", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 1 \"Marincess\" Link Monster from your Extra Deck with a lower Link Rating than that monster.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "event", event = "destroyed" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "marincess" }, isLink = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

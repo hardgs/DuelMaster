@@ -22,7 +22,6 @@ const INFO = fileURLToPath(new URL('../cardsinfo.json', import.meta.url));
 // TRANSLATE_OUT=<file> + TRANSLATE_REVERSE=1: a second process that works from the other end of the queue into
 // its own store (the API quota counts requests, not concurrency); scripts/merge-translations.mjs joins the stores.
 const OUT = fileURLToPath(process.env.TRANSLATE_OUT ? new URL(process.env.TRANSLATE_OUT, import.meta.url) : new URL('./card-translations.json', import.meta.url));
-const IR = fileURLToPath(new URL('../src/game/scripts/effects.json', import.meta.url));
 const LUA_MANIFEST = fileURLToPath(new URL('../public/card-scripts.json', import.meta.url));
 const SPECIAL = fileURLToPath(new URL('../public/js/cards-i18n.js', import.meta.url));
 const args = process.argv.slice(2);
@@ -45,9 +44,9 @@ const all = JSON.parse(readFileSync(DATA, 'utf8')).data;
 const setsOf = (() => {
   try { const m = new Map(JSON.parse(readFileSync(INFO, 'utf8')).data.map((c) => [c.id, c.card_sets?.length || 0])); return (id) => m.get(id); } catch { return () => 0; }
 })();
-// cards with compiled logic (effect IR or hand-written script) are more relevant than flavor text
+// cards with a Lua script (compiled to JS) are more relevant than flavor text
 const logicIds = new Set();
-for (const f of [IR, LUA_MANIFEST]) {
+for (const f of [LUA_MANIFEST]) {
   try { const j = JSON.parse(readFileSync(f, 'utf8')); for (const id of Object.keys(j.cards || j)) logicIds.add(Number(id)); } catch { /* optional */ }
 }
 const hasLogic = (id) => logicIds.has(id);

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(1426714, "Number 48: Shadow Lich", function(c)
+  c:quick{ range = { "monster" }, description = "You can detach 1 Xyz Material from this card;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "DARK", names = { "phantom token" }, level = 1, atk = 500, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:continuous{ props = { "cannot_be_targeted" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "your opponent cannot target this card for attacks." }
+  c:continuous{ stat = { atk = function(g, t) return 500 * kit.count_per(g, { text = "\"phantom token\" you control" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "\"phantom token\" you control" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 500 ATK for each \"Phantom Token\" you control." }
+end)

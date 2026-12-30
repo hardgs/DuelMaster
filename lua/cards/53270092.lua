@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(53270092, "Han-Shi Kyudo Spirit", function(c)
+  c:ignition{ range = { "spell" }, description = "Return this card to the hand.", operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "you can add 1 monster with 2400 ATK/1000 DEF from your Deck to your hand, except \"Han-Shi Kyudo Spirit\".", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "han-shi kyudo spirit" }, exclude = "deck", atk = 2400 }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{ range = { "monster" }, description = "Return this card to the hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) end }
+end)

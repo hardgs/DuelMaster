@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(7714344, "Performapal Uni", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 3 or lower \"Performapal\" monster from your hand in Attack Position.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", pos = "attack", names = { "performapal" }, levelMax = 3 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

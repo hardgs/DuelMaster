@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(64283880, "Guard Go!", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Special Summon it", condition = function(g) return kit.check_cond(g, { t = "event", event = "sent_to_grave" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:activate{ description = "you can Special Summon up to 2 \"Gagaga\", \"Dododo\", and/or \"Gogogo\" monsters from your hand in Defense Position.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", pos = "defense", names = { "gagaga" } }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+end)

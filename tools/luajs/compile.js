@@ -24,21 +24,32 @@ class Scope {
   lookup(name) { for (let s = this; s; s = s.parent) if (s.vars.has(name)) return s.vars.get(name); return null; }
 }
 
-export function compileLua(source, { file = 'script.lua', api = null } = {}) {
-  let ast;
+function parseLua(source, file) {
   try {
-    ast = luaparse.parse(source, { luaVersion: '5.3', locations: true, encodingMode: 'pseudo-latin1', comments: false });
+    return luaparse.parse(source, { luaVersion: '5.3', locations: true, encodingMode: 'pseudo-latin1', comments: false });
   } catch (e) {
     throw new LuaCompileError(String(e.message).replace(/^\[\d+:\d+\]\s*/, ''), { loc: { start: { line: e.line, column: (e.column || 1) - 1 } } }, file);
   }
-  return new Compiler(ast, { file, api }).run();
+}
+
+// kit: { functions: Set<string>, async: Set<string> } for the shared Lua helper library (lua/lib/card-kit.lua)
+export function compileLua(source, { file = 'script.lua', api = null, kit = null } = {}) {
+  return new Compiler(parseLua(source, file), { file, api, kit }).run();
+}
+
+// Shared Lua library (no card() call): every top-level `local function` is exported to JS.
+export function compileLibrary(source, { file = 'lib.lua', api = null } = {}) {
+  return new Compiler(parseLua(source, file), { file, api, library: true }).run();
 }
 
 class Compiler {
-  constructor(ast, { file, api }) {
+  constructor(ast, { file, api, kit = null, library = false }) {
     this.ast = ast;
     this.file = file;
     this.api = api; // { methods:Set, props:Set } for validation (optional)
+    this.kit = kit; // shared Lua helper library namespace (`kit.<name>(...)`)
+    this.library = library;
+    this.usedKit = new Set();
     this.fns = [];
     this.usedRt = new Set();
     this.names = new Map(); // jsName -> count, for unique names per module
@@ -47,7 +58,32 @@ class Compiler {
   }
   err(msg, node) { throw new LuaCompileError(msg, node, this.file); }
 
+  runLibrary() {
+    const top = this.ast.body;
+    const root = new Scope(null, null);
+    for (const s of top) this.analyzeStmt(s, root, null);
+    this.solveAsync();
+    const exports = [];
+    for (const s of top) {
+      if (s.type === 'FunctionDeclaration' && s.isLocal && s.identifier?.binding) exports.push(s.identifier.binding);
+    }
+    this.cur = { tempNames: [] };
+    const body = [];
+    for (const s of top) {
+      if (s.type === 'ReturnStatement') this.err('top-level return is not allowed', s);
+      body.push(this.stmt(s, 0, null));
+    }
+    const imports = [];
+    if (this.usedRt.size) imports.push(`import { ${[...this.usedRt].sort().join(', ')} } from '../../scripting/lua-rt.js';`);
+    const modTemps = this.cur.tempNames.length ? `let ${this.cur.tempNames.join(', ')};\n` : '';
+    const names = exports.map((b) => b.js);
+    const asyncNames = exports.filter((b) => b.fnNode?.fnInfo?.isAsync).map((b) => b.js);
+    const code = `// GENERATED from ${this.file} by tools/luajs - shared card-script library\n${imports.join('\n')}\n\n${modTemps}${body.join('\n')}\n\nexport { ${names.join(', ')} };\n`;
+    return { code, meta: this.meta, warnings: this.warnings, exports: names, asyncNames };
+  }
+
   run() {
+    if (this.library) return this.runLibrary();
     // ---- top level shape: [helpers...] card(id, "name", function(c) ... end)
     const top = this.ast.body;
     const cardCall = top.find((s) => s.type === 'CallStatement' && s.expression.type === 'CallExpression' && s.expression.base.type === 'Identifier' && s.expression.base.name === 'card');
@@ -78,6 +114,7 @@ class Compiler {
     const builder = this.fnExpr(args[2], 0, true);
     const imports = [`import { defineCard } from '../../../scripting/define.js';`];
     if (this.usedRt.size) imports.push(`import { ${[...this.usedRt].sort().join(', ')} } from '../../../scripting/lua-rt.js';`);
+    if (this.usedKit.size) imports.push(`import { ${[...this.usedKit].sort().join(', ')} } from '../kit.js';`);
     const modTemps = this.cur.tempNames.length ? `let ${this.cur.tempNames.join(', ')};\n` : '';
     const code = `// GENERATED from ${this.file} by tools/luajs - do not edit\n${imports.join('\n')}\n\n${modTemps}${body.join('\n')}${body.length ? '\n' : ''}export default defineCard(${this.meta.id}, ${builder}, { name: ${JSON.stringify(this.meta.name)} });\n`;
     return { code, meta: this.meta, warnings: this.warnings };
@@ -174,6 +211,7 @@ class Compiler {
       case 'Identifier': {
         const b = scope.lookup(e.name);
         if (b) { e.binding = b; if (isTarget) b.reassigned = true; if (!isTarget && fn && b.fnNode) fn.calls.add(b); }
+        else if (e.name === 'kit' && this.kit && !isTarget) e.kitNs = true;
         else if (isTarget) this.err(`assignment to undeclared global "${e.name}" (declare it with local)`, e);
         break;
       }
@@ -216,7 +254,13 @@ class Compiler {
   }
 
   checkProp(e) {
-    if (e.base.type === 'Identifier' && !e.base.binding && !['math', 'table', 'string'].includes(e.base.name)) this.err(`unknown global "${e.base.name}"`, e.base);
+    if (e.base.type === 'Identifier' && !e.base.binding && !['math', 'table', 'string'].includes(e.base.name)) {
+      if (e.base.name === 'kit' && this.kit) {
+        if (!this.kit.functions.has(e.identifier.name)) this.err(`unknown shared helper "kit.${e.identifier.name}" (see lua/lib/card-kit.lua)`, e);
+        return;
+      }
+      this.err(`unknown global "${e.base.name}"`, e.base);
+    }
     if (e.base.type === 'Identifier' && e.base.binding?.emptyTable && e.base.isTargetMember) e.base.binding.dict = true;
   }
 
@@ -233,6 +277,10 @@ class Compiler {
       if (base.base.type === 'Identifier' && base.base.name === 'c' && base.base.binding && BUILDER_METHODS.has(name)) this.noteEffect(call, name, args);
     } else {
       this.analyzeExpr(base, scope, fn);
+      if (base.type === 'MemberExpression' && base.base.type === 'Identifier' && !base.base.binding && base.base.name === 'kit' && this.kit && this.kit.async.has(base.identifier.name)) {
+        call.isAsyncCall = true;
+        if (fn) fn.direct = true; else this.err(`"kit.${base.identifier.name}" can only be used inside a function`, call);
+      }
       if (base.type === 'Identifier' && base.binding?.fnNode) { call.targetFn = base.binding; if (fn) fn.calls.add(base.binding); }
       if (base.type === 'Identifier' && !base.binding) {
         if (!GLOBAL_FUNCS.has(base.name)) this.err(`unknown function "${base.name}"`, base);
@@ -478,6 +526,11 @@ class Compiler {
   member(e, d) {
     const b = e.base;
     if (b.type === 'Identifier' && !b.binding) {
+      if (b.name === 'kit' && this.kit) {
+        const fn = `kit_${e.identifier.name}`;
+        this.usedKit.add(fn);
+        return fn;
+      }
       if (b.name === 'math') {
         const m = { floor: 'Math.floor', ceil: 'Math.ceil', abs: 'Math.abs', max: 'Math.max', min: 'Math.min', sqrt: 'Math.sqrt', huge: 'Infinity', pi: 'Math.PI' }[e.identifier.name];
         if (m) return m;
@@ -545,6 +598,10 @@ class Compiler {
 
     if (base.type === 'MemberExpression' && base.indexer === ':') {
       js = `${this.value(base.base, d)}.${this.prop(base.identifier.name)}(${a()})`;
+    } else if (base.type === 'MemberExpression' && base.base.type === 'Identifier' && !base.base.binding && base.base.name === 'kit' && this.kit) {
+      const fn = `kit_${base.identifier.name}`;
+      this.usedKit.add(fn);
+      js = `${fn}(${a()})`;
     } else if (base.type === 'MemberExpression' && base.base.type === 'Identifier' && !base.base.binding) {
       js = this.libCall(base.base.name, base.identifier.name, args, d, e);
     } else if (base.type === 'Identifier' && !base.binding) {
@@ -592,6 +649,8 @@ class Compiler {
       if (fn === 'upper') return `String(${v[0]}).toUpperCase()`;
       if (fn === 'lower') return `String(${v[0]}).toLowerCase()`;
       if (fn === 'rep') return `String(${v[0]}).repeat(${v[1]})`;
+      if (fn === 'find') return `${this.rt('sfind')}(${v.join(', ')})`;
+      if (fn === 'sub') return `${this.rt('ssub')}(${v.join(', ')})`;
     }
     this.err(`unsupported library function ${lib}.${fn}`, node);
     return '';

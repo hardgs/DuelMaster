@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(65664792, "Harpie Lady Elegance", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "you can Special Summon 3 \"Harpie\" monsters with different original names, 1 each from your hand, Deck, and GY.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "harpie" } }, n = { min = 3, max = 3 } }, pos = "attack" }) end }
+  c:trigger{ range = { "spell" }, description = "Add 1 \"Harpie\" monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" } }) end, mandatory = true, event = { "destroyed", "battle_destroyed" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "harpie" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

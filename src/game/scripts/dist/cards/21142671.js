@@ -1,0 +1,33 @@
+// GENERATED from 21142671.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_op } from '../kit.js';
+
+export default defineCard(21142671, (c) => {
+  c.ignition({
+    range: ["monster"],
+    description: "You can Special Summon 1 FIRE Fiend-Type monster from your Deck in Defense Position.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            where: "deck",
+            who: "me",
+            kind: "monster",
+            pos: "defense",
+            race: "Fiend",
+            attribute: "FIRE",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+}, { name: "Red Nova" });

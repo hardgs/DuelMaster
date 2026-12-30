@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(64681432, "Gandora the Dragon of Destruction", function(c)
+  c:ignition{ range = { "monster" }, description = "You can pay half your LP;", cost = function(g) if kit.pay(g, { op = "payLpHalf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:continuous{ stat = { atk = function(g, t) return 300 * kit.count_per(g, { text = "card destroyed this way" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "card destroyed this way" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 300 ATK for each card destroyed this way." }
+  c:trigger{ range = { "monster" }, description = "Send it to the Graveyard.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+end)

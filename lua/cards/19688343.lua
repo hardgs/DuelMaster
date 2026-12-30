@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(19688343, "Battlin' Boxing Cross Counter", function(c)
+  c:activate{ range = { "set" }, speed = 3, description = "and if you do, negate the activation, and if you do that, destroy that monster, then you can apply the following effect.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "monster" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "battlin' boxer" }, isXyz = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

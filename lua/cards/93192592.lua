@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(93192592, "Lollipo\u{2605}Yummy Way", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 2 \"Yummy\" monsters from your GY, but negate their effects.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "yummy" } }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:quick{ range = { "monster" }, speed = 2, description = "Special Summon up to 2 \"Yummy\" monsters from your GY.", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "yummy" } }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+end)

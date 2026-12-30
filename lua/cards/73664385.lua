@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(73664385, "Verre Magic - Lacrima of Light", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"Magistus\" or \"Witchcrafter\" monster from your hand or Deck.", condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "magistus" } }, n = { min = 1, max = 1 } }, { t = "chain", who = "opponent" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "magistus" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

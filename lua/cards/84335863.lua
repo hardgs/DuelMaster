@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(84335863, "White Rose Cloister", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can Special Summon 1 \"Rose Dragon\" monster or 1 Plant monster from your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Plant", names = { "rose dragon" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:continuous{ stat = { atk = 1000, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "monster", levelMin = 7 } } }) end, description = "Level 7 or higher Synchro Monsters you control gain 1000 ATK." }
+end)

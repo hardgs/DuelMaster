@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(43871165, "Jupredo the Shademachine Power Patron", function(c)
+  c:ignition{ range = { "spell" }, description = "You can destroy this card and 1 \"Power Patron\" or \"DoomZ\" monster in your hand or face-up field", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "destroy this card, and if you do, Special Summon 1 \"Jupiter the Power Patron of Destruction\" from your Extra Deck (this is treated as an Xyz Summon)", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Power Patron\" or \"DoomZ\" Spell/Trap from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "power patron" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

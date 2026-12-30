@@ -1,0 +1,56 @@
+// GENERATED from 15187079.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_applies, kit_check_cond, kit_op } from '../kit.js';
+
+export default defineCard(15187079, (c) => {
+  c.ignition({
+    range: ["monster"],
+    description: "destroy this card.",
+    condition: (g) => {
+      return kit_check_cond(g, {
+        t: "control",
+        who: "me",
+        filter: {
+          where: "spelltrap",
+          who: "both",
+          kind: "spell",
+          faceUp: true,
+        },
+        n: {
+          min: 0,
+          max: 0,
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+        },
+      });
+    },
+  });
+  c.continuous({
+    props: ["cannot_be_targeted"],
+    appliesTo: (g, t) => {
+      return kit_applies(g, t, {
+        sel: {
+          t: "self",
+        },
+      });
+    },
+    description: "Your opponent cannot target this card for attacks.",
+  });
+  c.continuous({
+    props: ["direct_attack"],
+    appliesTo: (g, t) => {
+      return kit_applies(g, t, {
+        sel: {
+          t: "self",
+        },
+      });
+    },
+    description: "This card can attack your opponent directly.",
+  });
+}, { name: "Earthbound Immortal Uru" });

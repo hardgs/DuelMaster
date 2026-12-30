@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(3779662, "Gladiator Beast Andabata", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 7 or lower \"Gladiator Beast\" Fusion Monster from your Extra Deck, ignoring its Summoning conditions.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "gladiator beast" }, levelMax = 7, isFusion = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can return it to the Extra Deck;", operation = function(g) kit.op(g, { op = "toExtra", sel = { t = "target" } }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "gladiator beast" } }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+end)

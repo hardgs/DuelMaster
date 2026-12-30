@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(16238373, "Psychic Arsenal", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "add 1 Machine monster with the same Attribute, but a higher Level, from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", race = "Psychic" } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Machine", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

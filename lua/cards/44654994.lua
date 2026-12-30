@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(44654994, "Artmage Impasto -Recapture-", function(c)
+  c:activate{ range = { "set" }, speed = 3, description = "and if you do, negate the activation, and if you do that, destroy that monster, then if you have 3 or more different Monster Types on your field, you can return all Spells/Traps your opponent controls to the hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "artmage" } }, n = { min = 1, max = 1 } }, { t = "chain", who = "opponent", kind = "monster" } } }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+end)

@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(89604813, "Blue-Eyes Ultimate Spirit Dragon", function(c)
+  c:quick{ range = { "monster" }, speed = 2, description = "You can negate the activation, and if you do, this card gains 1000 ATK until the end of this turn.", condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 LIGHT Dragon monster from your GY, except \"Blue-Eyes Ultimate Spirit Dragon\".", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", race = "Dragon", attribute = "LIGHT", names = { "blue-eyes ultimate spirit dragon" }, exclude = "blue-eyes ultimate spirit dragon" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

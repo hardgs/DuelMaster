@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(58406693, "The Immortal Sun God", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"The Winged Dragon of Ra\" monster from your GY or banishment, ignoring its Summoning conditions, then if you Special Summoned \"The Winged Dragon of Ra\" by this effect", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", race = "Dragon", names = { "the winged dragon of ra" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{ range = { "hand" }, description = "you can send it to the GY, and if you do, Special Summon 1 \"The Winged Dragon of Ra\" monster from your Extra Deck.", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "add this card to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) end }
+end)

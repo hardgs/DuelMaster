@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(64213017, "Beetrooper Formation", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon it, but it cannot attack this turn, also you lose LP equal to its original ATK.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "beetrooper" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:activate{ range = { "hand" }, description = "You can Special Summon 1 \"Beetrooper Token\" (Insect/EARTH/Level 3/ATK 1000/DEF 1000).", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "EARTH", names = { "beetrooper token" }, level = 3, atk = 1000, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

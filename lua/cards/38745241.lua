@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(38745241, "Madolche Mini Meowcaroons", function(c)
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Madolche\" card from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "madolche" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{ range = { "monster" }, description = "Special Summon 1 \"Madolche\" monster from your hand", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "madolche" } }, n = { min = 1, max = 1 } }, pos = "attack" }) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+end)

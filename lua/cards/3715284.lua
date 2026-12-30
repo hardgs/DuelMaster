@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(3715284, "Meklord Army Deployer Obbligato", function(c)
+  c:ignition{ range = { "monster" }, description = "destroy this card, and if you do, Special Summon 2 \"Meklord Army\" monsters from your Deck in Defense Position, except \"Meklord Army Deployer Obbligato\", also you cannot Special Summon monsters for the rest of this turn, except Machine monsters.", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "you can inflict 100 damage to your opponent for each \"Meklord\" monster you control.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "damage", n = 100, who = "opponent" }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(45227328, "Salamangreat Gearblade", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"Salamangreat\" monster from your hand or GY", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "salamangreat" } }, n = { min = 1, max = 1 } }, pos = "attack" }) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
+  c:activate{ range = { "hand" }, description = "and if you do, add this card to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) end }
+  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+end)

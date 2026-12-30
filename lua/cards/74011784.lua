@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(74011784, "Artmage Varnish -Alteration-", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "add 1 \"Artmage\" card from your Deck to your hand instead, except \"Artmage Varnish -Alteration-\".", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "artmage" }, exclude = "artmage varnish -alteration-" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "You can banish this card from your GY;", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negateAttack" }) end }
+  c:activate{ range = { "hand" }, description = "you can Special Summon 1 \"Medius the Pure\" from your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "medius the pure" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(89544521, "Deskbot Jet", function(c)
+  c:ignition{ range = { "monster" }, description = "This card gains 500 ATK and DEF for each \"Deskbot\" card on the field.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "stat", sel = { t = "self" }, atk = 500, def = 0, dur = "permanent" }) end }
+  c:ignition{ range = { "monster" }, description = "destroy it, and if you do, Special Summon 1 \"Deskbot\" monster from your Deck.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", names = { "deskbot" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "destroy them.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", faceUp = true, names = { "deskbot" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+end)

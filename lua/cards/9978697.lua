@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(9978697, "X-Saber Pellina", function(c)
+  c:ignition{ range = { "monster" }, description = "You can send it to the GY;", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "x-saber" }, exclude = "x-saber pellina" }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:trigger{ range = { "grave" }, description = "That monster can make a second attack during each Battle Phase.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } }) end, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "attack_twice", dur = "end_turn" }) end }
+end)

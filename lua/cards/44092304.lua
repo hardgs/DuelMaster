@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(44092304, "Parasomnia Pillow", function(c)
+  c:ignition{ range = { "monster" }, description = "You can destroy the equipped monster.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "equipped" } }) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", names = { "parasomnia token" }, level = 1, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

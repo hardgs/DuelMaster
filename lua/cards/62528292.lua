@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(62528292, "Ancient Warriors Saga - East-by-South Winds", function(c)
+  c:ignition{ range = { "monster" }, description = "send this card to the GY.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "your opponent cannot activate cards or effects in response to the activation of your \"Ancient Warriors\" cards and effects, also until the end of the turn, all \"Ancient Warriors\" Effect Monsters you currently control gain this effect.", operation = function(g) kit.op(g, { op = "lock", who = "opponent", kind = "all", dur = "end_turn" }) end }
+  c:activate{ range = { "hand" }, description = "You can destroy 1 card your opponent controls.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "field", filter = { where = "field", who = "opponent", kind = "any" }, n = { min = 1, max = 1 } } }) end }
+end)

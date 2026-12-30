@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(78876707, "Sacred Noble Knight of King Custennin", function(c)
+  c:ignition{ range = { "monster" }, description = "return them to the hand.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Noble Knight\" Xyz Monster from your Extra Deck, except \"Sacred Noble Knight of King Custennin\", and if you do, attach this card from the GY to that monster as material.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "noble knight" }, exclude = "sacred noble knight of king custennin", isXyz = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

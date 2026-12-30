@@ -1,0 +1,52 @@
+// GENERATED from 50371210.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+
+export default defineCard(50371210, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Special Summon it, but it has its effects negated",
+    condition: (g) => {
+      return kit_check_cond(g, {
+        t: "control",
+        who: "me",
+        filter: {
+          where: "grave",
+          who: "me",
+          kind: "monster",
+          names: ["beacon of white"],
+        },
+        n: {
+          min: 0,
+          max: 0,
+        },
+      });
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "field",
+        who: "both",
+        filter: {
+          where: "field",
+          who: "both",
+          kind: "any",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+        },
+        pos: "attack",
+      });
+    },
+  });
+}, { name: "Beacon of White" });

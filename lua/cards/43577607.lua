@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(43577607, "Yang Zing Prana", function(c)
+  c:continuous{ stat = { atk = 500, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", names = { "yang zing" } } } }) end, description = "All \"Yang Zing\" monsters you control gain 500 ATK." }
+  c:activate{ range = { "hand" }, description = "Change all face-up monsters your opponent controls to Attack Position.", operation = function(g) kit.op(g, { op = "changePos", sel = { t = "cards", who = "opponent", where = "monster", filter = { where = "field", who = "opponent", kind = "monster", faceUp = true, pos = "attack" }, n = { min = 1, max = 99, all = true } }, pos = "attack" }) end }
+  c:activate{ range = { "hand" }, description = "You can send this card to the Graveyard;", cost = function(g) if kit.pay(g, { op = "sendSelfGrave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "field", filter = { where = "field", who = "both", kind = "any" }, n = { min = 1, max = 99, all = true } } }) end }
+end)

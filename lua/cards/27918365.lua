@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(27918365, "World Legacy - \"World Crown\"", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon this card (from your hand) in Defense Position to your zone a Link Monster points to.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:quick{ range = { "monster" }, speed = 2, description = "You can Tribute this card;", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "monster" }) end, cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"World Legacy\" Spell/Trap from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "world legacy" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

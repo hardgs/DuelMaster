@@ -11,12 +11,14 @@ Only the cards listed in `src/game/card-pool.json` exist in the game (currently 
 effect monster, Spell and Trap needs one. `npm run script:coverage` tells you what is missing.
 
 ```
-lua/cards/55144522.lua ──build──▶ src/game/scripts/dist/cards/55144522.js ──┐
-   (you write Lua)       (tools/luajs)    (generated, readable ES module)    ├─▶ server loads dist/index.js (authoritative duels)
-                                                                              └─▶ public/js/cards.bundle.js (minified, no Node APIs)
+lua/lib/card-kit.lua  ──build──▶ src/game/scripts/dist/kit.js              (shared Lua helpers, compiled once)
+lua/cards/55144522.lua ──build─▶ src/game/scripts/dist/cards/55144522.js ─┐
+   (you write Lua)     (tools/luajs)    (generated, readable ES module)   ├─▶ server loads dist/index.js
+                                                                          └─▶ public/card-scripts.json (effect descriptions for the UI)
 ```
-**No Lua runs in the game.** `npm run build:cards` (also run by `npm start`) translates every script to plain JavaScript; the server
-only loads the generated modules. The compiler checks scripts at build time (syntax, unknown API names, async rules) and reports
+**No Lua runs in the game.** `npm run build:cards` translates every script to plain JavaScript; the server only loads the
+generated modules. The compiled `src/game/scripts/dist` folder is committed, so `npm install` and `npm start` do not build
+anything — run `npm run build:cards` after you change a Lua script. The compiler checks scripts at build time (syntax, unknown API names, async rules) and reports
 `file:line:col`.
 
 ## Workflow
@@ -24,32 +26,63 @@ only loads the generated modules. The compiler checks scripts at build time (syn
 ```
 npm run script:new -- 83764719     # scaffold lua/cards/<id>.lua with the card text as a comment
 npm run build:cards                # compile (npm run check:cards = compile only, no output)
-npm run test:lua                   # compiler tests + 27 card scenarios + prompt protocol
+npm run test:lua                   # compiler tests + 27 hand-written card scenarios + 7 generated-Lua scenarios + prompt protocol
 npm run script:coverage            # which cards still need a script
 ```
 Adding a card to the pool: add `{id, name, kind}` to `src/game/card-pool.json`, run `npm run pool:extract` (copies its record out of
 `cardsinfo.json`), write its script, build.
 
-## Three sources of card logic (v35)
+## One source of card logic (v35): Lua
 
-| layer | cards | source | built by |
-|---|---|---|---|
-| hand-written Lua | 445 | `lua/cards/<id>.lua` | `npm run build:cards` |
-| text-compiled effects | 9,200+ | the printed text → effect IR (`src/game/scripts/effects.json`) | `npm run effects:compile` |
-| vanilla | the rest | no logic (Normal Monsters, and texts the compiler does not understand) | — |
+| layer | cards | source |
+|---|---|---|
+| hand-written Lua | 445 | `lua/cards/<id>.lua` |
+| Lua scripts written from the printed card text | 9,371 | `lua/cards/<id>.lua` |
+| vanilla | the rest | no logic (Normal Monsters, and texts without effects) |
 
-The text compiler (`scripts/effect-compiler/`) reads the card text as clauses and produces an IR
-(`trigger / cost / target / ops / condition / limit`); `src/game/scripting/ir-run.js` turns every IR entry into the
-same `c:activate / c:ignition / c:quick / c:trigger / c:continuous` templates a Lua script would register, so both layers
-share one runtime. A hand-written Lua script always replaces the compiled effects of the same card.
+There is no separate effect IR engine any more. Every script uses the same Lua DSL
+(`c:activate / c:ignition / c:quick / c:trigger / c:continuous`) and the compiler (`tools/luajs`) turns it into JS.
+`npm run build:cards` compiles `lua/lib/card-kit.lua` to `dist/kit.js` and every `lua/cards/<id>.lua` to
+`dist/cards/<id>.js`.
 
+### Shared Lua helpers (`lua/lib/card-kit.lua`)
+
+The text-written scripts share one Lua helper library instead of repeating code. A script calls a helper as
+`kit.<name>(...)`; the compiler imports the matching function from `dist/kit.js`:
+
+| helper | what it does |
+|---|---|
+| `kit.matches(filter, h, g)` | card filter test: `kind` (`monster`/`spell`/`trap`/`spelltrap`), `faceUp`, `pos`, `race`, `attribute`, `names`, `exclude`, `level`/`levelMin`/`levelMax`, `atk`/`atkMin`/`atkMax`, `isNormal`, `isEffect`, `isFusion`, `isSynchro`, `isXyz`, `isLink`, `isRitual`, `isToken`, `typeInc`, `nonTuner`, `excludeSelf` |
+| `kit.candidates(sel, g)` | cards a selector points at: `{t="self"|"target"|"event"|"chainCard"|"equipped"|"cards"|"search"|"deckTop", who?, where?, filter?, n?}` |
+| `kit.pick(g, sel, title)` | resolves a selector to cards, asking the player when needed |
+| `kit.check_cond(g, cond)` | condition test: `and`, `or`, `selfOnField`, `selfLocation`, `selfPos`, `selfSummoned`, `equipped`, `lp`, `lpCompare`, `hand`, `zoneCount`, `control`, `controlCompare`, `chain`, `attack`, `phase`, `phaseEnd`, `event` |
+| `kit.self_ok(g, kind)` | is the event about this card (`"card"`), the card that caused it (`"by"`), the `"attacker"` or the `"equipped"` monster |
+| `kit.target(g, sel)` | picks targets (`cannot_be_targeted` is skipped), records them and the equip link |
+| `kit.pay(g, cost)` | pays a cost (`tribute`, `discard`, `payLp`, `payLpHalf`, `banishSelf`, `sendSelfGrave`, `detach`, …); returns `false` to cancel |
+| `kit.op(g, op)` | one resolution step (`draw`, `mill`, `damage`, `heal`, `destroy`, `banish`, `toHand`, `toDeck`, `toGrave`, `toExtra`, `discard`, `add`, `summon`, `stat`, `setStat`, `addProp`, `negate`, `negateAttack`, `changePos`, `lock`, `noBattleDamage`, `lookDeck`, `revealHand`, `shuffle`, `equip`, `attach`, `pendulumSet`, …) |
+| `kit.applies(g, target, spec)` | continuous effect: does it apply to `target` (`{cond?, sel?}`) |
+| `kit.count_per(g, per)` | "for each X" multiplier of a continuous stat bonus |
+
+Example (Doomdog Octhros):
+
+```lua
+card(58616392, "Doomdog Octhros", function(c)
+  c:trigger{
+    range = { "grave" }, event = "sent_to_grave", mandatory = true,
+    description = "Add 1 Level 8 Fiend-Type monster from your Deck to your hand.",
+    limit = { count = 1, per = "turn", scope = "name" },
+    condition = function(g)
+      return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck",
+        filter = { where = "deck", who = "me", kind = "monster", race = "Fiend", level = 8, exclude = "deck" },
+        n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+end)
 ```
-node scripts/compile-effects.mjs --card 55144522,82385847   # show the IR of a card (and what was not understood)
-npm run effects:report                                       # coverage + most frequent unparsed sentences
-npm run script:coverage                                       # cards with logic
-```
-To improve coverage, add a clause rule in `scripts/effect-compiler/actions.mjs` / `clauses.mjs`, or write a Lua script
-for a single card (`npm run script:new -- <id>`). The IR shapes are documented at the top of `src/game/scripting/ir.js`.
+To improve a card, edit its `lua/cards/<id>.lua` in plain Lua (or scaffold a missing one with `npm run script:new -- <id>`) and run `npm run build:cards`.
 
 ## A script
 
@@ -172,8 +205,7 @@ await s.flipSummon(1, bug);
 assert.equal(s.where(victim), 'grave');
 ```
 
-## Browser bundle
+## UI manifest
 
-`public/js/cards.bundle.js` (≈26 KB minified) contains all compiled scripts and runtime helpers with no Node dependencies
-(`window.CardScripts`). The server stays authoritative for duels (it must, for PvP); the card inspector reads effect texts from
-`public/card-scripts.json`, generated by the same build.
+The server stays authoritative for duels (it must, for PvP). The card inspector reads effect texts and the "Scripted" badge
+from `public/card-scripts.json` and `public/js/scripted-cards.js`, generated by `npm run build:cards` from the same Lua scripts.

@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(33475154, "Witchcrafter Madame Rilliona", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon up to 3 Level 7 or lower \"Witchcrafter\" monsters with different Attributes from your hand and/or Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Fusion Monsters.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "witchcrafter" }, exclude = "fusion monsters", levelMax = 7, isFusion = true }, n = { min = 0, max = 3 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "Special Summon this card in Defense Position.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "defense" }) end }
+end)

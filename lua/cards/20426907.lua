@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(20426907, "Re-qliate", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Negate its effects until the end of this turn.", condition = function(g) return kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) end }
+  c:trigger{ range = { "spell" }, description = "Negate its effects until the end of this turn", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:activate{ description = "send this card to the Graveyard.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "any", names = { "qli" }, exclude = "re-qliate" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+end)

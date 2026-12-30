@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(17979378, "D/D Proud Chevalier", function(c)
+  c:ignition{ range = { "spell" }, description = "You can pay 500 LP", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "payLp", n = 500 }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster", faceUp = true } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = -500, def = 0, dur = "end_turn" }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 face-up DARK Pendulum Monster from your Extra Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", faceUp = true, attribute = "DARK", typeInc = "Pendulum", exclude = "extra deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

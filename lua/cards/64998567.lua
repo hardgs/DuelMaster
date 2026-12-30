@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(64998567, "Curse of Diabell", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "You can add 1 \"Diabell\" Spell/Trap from your Deck to your hand, except \"Curse of Diabell\".", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "diabell" } }, n = { min = 2, max = 99, minOnly = true } }, { t = "event", event = { "sent_to_grave" } } } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "diabell" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

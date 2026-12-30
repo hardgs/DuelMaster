@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(56321639, "Spellbook Star Hall", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can add 1 Spellcaster-Type monster from your Deck to your hand, whose Level is less than or equal to the number of Spell Counters that were on this card.", condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "chain", kind = "spell" }, { t = "event", event = { "destroyed", "battle_destroyed" } } } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Spellcaster", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

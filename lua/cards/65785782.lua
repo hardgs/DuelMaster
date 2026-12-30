@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(65785782, "Call of Atlantis", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 monster that mentions \"Atlantis, City of the Sea Dragon\" from your Deck to your hand, then if you control \"Atlantis, City of the Sea Dragon\"", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "atlantis, city of the sea dragon" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "you can negate the effects of 1 Effect Monster your opponent controls, until the end of this turn.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:continuous{ stat = { atk = 500, def = 500 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", attribute = "WATER" } } }) end, description = "WATER monsters you control gain 500 ATK/DEF." }
+end)

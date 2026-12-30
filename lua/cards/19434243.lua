@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(19434243, "Power Vice Dragon", function(c)
+  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "me", kind = "monster", attribute = "DARK", isSynchro = true }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Resonator\" monster from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except DARK Synchro Monsters.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", attribute = "DARK", names = { "resonator" }, exclude = "dark synchro monsters", isSynchro = true }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

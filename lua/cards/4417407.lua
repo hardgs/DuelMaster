@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(4417407, "Mecha Phantom Beast Blackfalcon", function(c)
+  c:trigger{ range = { "monster" }, description = "Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", race = "Beast", attribute = "WIND", names = { "mecha phantom beast token" }, level = 3, atk = 0, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

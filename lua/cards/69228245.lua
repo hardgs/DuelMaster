@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(69228245, "Performapal Changeraffe", function(c)
+  c:ignition{ range = { "spell" }, description = "You can destroy this card, and if you do, Special Summon that monster destroyed by battle in Attack Position, and if you do that, it cannot be destroyed by battle this turn (even if this card leaves the field).", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:trigger{ range = { "monster" }, description = "also negate the effects of that face-up monster while it is on the field.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) and kit.check_cond(g, { t = "selfOnField" }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster", faceUp = true } }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+end)

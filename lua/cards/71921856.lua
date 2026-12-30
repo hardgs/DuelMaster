@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(71921856, "Number 79: Battlin' Boxer Nova Kaiser", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 100 * kit.count_per(g, { text = "xyz material attached to it" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "xyz material attached to it" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 100 ATK for each Xyz Material attached to it." }
+  c:trigger{ range = { "grave" }, description = "Special Summon those targets.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" } }) end, event = { "destroyed", "battle_destroyed" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "battlin' boxer" }, levelMax = 4 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+end)

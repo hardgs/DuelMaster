@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(67904682, "Dark Flattop", function(c)
+  c:ignition{ range = { "monster" }, description = "Special Summon that target, ignoring its Summoning conditions.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", attribute = "FIRE", names = { "reactor" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 5 or lower Machine-Type monster from your hand.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Machine", levelMax = 5 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

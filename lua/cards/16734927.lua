@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(16734927, "Ectoplasmic Fortification", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 Level 6 Zombie monster or 1 \"Call of the Forgotten\" from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Zombie", names = { "call of the forgotten" }, level = 6, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:continuous{ stat = { atk = 400, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "monster", race = "Zombie" } } }) end, description = "Zombie monsters you control gain 400 ATK" }
+end)

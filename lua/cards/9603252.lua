@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(9603252, "Witchcrafter Vice-Madame", function(c)
+  c:ignition{ range = { "monster" }, description = "Destroy 1 card on the field.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "field", filter = { where = "field", who = "both", kind = "any" }, n = { min = 1, max = 1 } } }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "witchcrafter" }, levelMax = 6 }, n = { min = 1, max = 1 } }, pos = "attack" }) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "witchcrafter" }, exclude = "gy" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

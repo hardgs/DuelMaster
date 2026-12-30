@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(87676171, "Tistina, the Divinity that Defies Darkness", function(c)
+  c:trigger{ range = { "monster" }, description = "You can detach 1 material from this card;", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 2000, def = 0, dur = "permanent" }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Tistina\" monster from your GY.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "tistina" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

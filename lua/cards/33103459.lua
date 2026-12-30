@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(33103459, "Performapal Corn", function(c)
+  c:ignition{ range = { "monster" }, description = "and if you do, add 1 \"Odd-Eyes\" monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "performapal" }, atkMax = 1000 } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "odd-eyes" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:quick{ range = { "monster" }, description = "gain 500 LP (this is a Quick Effect).", operation = function(g) kit.op(g, { op = "heal", n = 500, who = "me" }) end }
+end)

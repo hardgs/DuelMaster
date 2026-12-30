@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(88477149, "Twin Pillars of Ice", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 2 \"Ice Pillar Tokens\" (Aqua/WATER/Level 4/ATK 1900/DEF 1200) in Defense Position, also you cannot Special Summon from the Extra Deck for the rest of this turn after this card resolves.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", pos = "defense", attribute = "WATER", names = { "ice pillar tokens" }, level = 4, atk = 1900, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+end)

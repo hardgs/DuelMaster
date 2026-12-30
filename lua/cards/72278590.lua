@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(72278590, "Zenet Per Aarkh", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 \"Zenet\" monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "zenet" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "You can banish this card;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "any" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", race = "Zombie", exclude = "zombie monsters", isNormal = true, isFusion = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

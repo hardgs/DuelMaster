@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(10248389, "Cyber Blader", function(c)
+  c:ignition{ range = { "monster" }, description = "negate the effects of your opponent's Spell, Trap, and Effect Monster Cards.", condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "and", c = { { t = "control", who = "opponent", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 1, max = 1 } }, { t = "control", who = "opponent", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 2, max = 2 } } } }, { t = "control", who = "opponent", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 3, max = 3 } } } }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+end)

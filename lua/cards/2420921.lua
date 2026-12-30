@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(2420921, "Shire, Lightsworn Spirit", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 300 * kit.count_per(g, { text = "\"lightsworn\" monster with a different name in your graveyard" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "\"lightsworn\" monster with a different name in your graveyard" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 300 ATK for each \"Lightsworn\" monster with a different name in your Graveyard." }
+  c:trigger{ range = { "monster" }, description = "Send the top 2 cards of your Deck to the Graveyard.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "both" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "both" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "mill", n = 2, who = "me" }) end }
+end)

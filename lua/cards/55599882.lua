@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(55599882, "Bujintervention", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "and if you do, banish all monsters from your opponent's hand, Main Deck, Extra Deck, and Graveyard with the same name that the destroyed monster had in the Graveyard.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster", names = { "bujin" } } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "extra", filter = { where = "extra", who = "opponent", kind = "monster" }, n = { min = 1, max = 99, all = true } } }) end }
+end)

@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(74644400, "Psi-Reflector", function(c)
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Assault Mode Activate\", or 1 card that specifically lists \"Assault Mode Activate\" in its text, from your Deck to your hand, except \"Psi-Reflector\".", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "assault mode activate" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{ range = { "monster" }, description = "Special Summon it, and if you do, increase its Level by 1 to 4.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "assault mode activate" }, exclude = "psi-reflector" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+end)

@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(24749710, "Mind Shuffle", function(c)
+  c:quick{ range = { "monster" }, description = "You can add 1 monster that mentions \"Light and Darkness Ritual\" from your Deck to your hand", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", attribute = "LIGHT", names = { "light and darkness ritual" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) kit.op(g, { op = "discard", n = 1, who = "me" }) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", attribute = "LIGHT", names = { "light and darkness ritual" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

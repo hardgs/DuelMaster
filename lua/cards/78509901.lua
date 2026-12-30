@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(78509901, "Blade Garoodia the Cubic Beast", function(c)
+  c:ignition{ range = { "monster" }, description = "This card can make a second attack during each Battle Phase.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "attack_twice", dur = "permanent" }) end }
+  c:trigger{ range = { "grave" }, description = "send this card to the Graveyard, and if you do, Special Summon them", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 3 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "vijam the cubic seed" } } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+  c:ignition{ range = { "monster" }, description = "you can add 1 \"Buster Gundil the Cubic Behemoth\" from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "buster gundil the cubic behemoth" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

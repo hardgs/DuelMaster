@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(22061412, "Elemental HERO The Shining", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 300 * kit.count_per(g, { text = "of your banished \"elemental hero\" monsters" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "of your banished \"elemental hero\" monsters" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 300 ATK for each of your banished \"Elemental HERO\" monsters." }
+  c:trigger{ range = { "grave" }, description = "add those targets to your hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } }) end, event = "sent_to_grave", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 2 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster", names = { "elemental hero" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+end)

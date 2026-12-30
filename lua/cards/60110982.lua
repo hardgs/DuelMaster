@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(60110982, "Armityle the Chaos Phantasm - Phantom of Fury", function(c)
+  c:trigger{ range = { "monster" }, description = "Banish all cards you control, then the owner of this card can Special Summon 1 \"Armityle the Chaos Phantasm\" from their Extra Deck, ignoring its Summoning conditions.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "armityle the chaos phantasm" } }, n = { min = 1, max = 99, all = true } } }) end }
+end)

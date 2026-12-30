@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(28139785, "Wrecker Panda", function(c)
+  c:ignition{ range = { "monster" }, description = "You can pay 500 LP;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, cost = function(g) if kit.pay(g, { op = "payLp", n = 500 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "mill", n = 1, who = "me" }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 monster with the lowest Level from your Graveyard to your hand (your choice, if tied).", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", exclude = "graveyard" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

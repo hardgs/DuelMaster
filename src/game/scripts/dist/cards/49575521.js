@@ -1,0 +1,72 @@
+// GENERATED from 49575521.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_applies, kit_op, kit_pay, kit_target } from '../kit.js';
+
+export default defineCard(49575521, (c) => {
+  c.continuous({
+    props: ["indestructible_effect"],
+    appliesTo: (g, t) => {
+      return kit_applies(g, t, {
+        sel: {
+          t: "self",
+        },
+      });
+    },
+    description: "Cannot be destroyed by card effects while you control a Fusion Monster.",
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can discard this card",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "both",
+        filter: {
+          where: "grave",
+          who: "both",
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+        },
+        pos: "shuffle",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can return this card to the hand, and if you do, Special Summon 1 Level 2 \"Dragonmaid\" monster from your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "shared",
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "self",
+        },
+      });
+    },
+  });
+}, { name: "Dragonmaid Nudyarl" });

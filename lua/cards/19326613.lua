@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(19326613, "Once Upon a Fairy Tail", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon up to 1 LIGHT \"Fairy Tail\" monster each from your hand, GY, and banishment, with different names, also you cannot Special Summon for the rest of this turn, except Spellcaster monsters.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Spellcaster", attribute = "LIGHT", names = { "fairy tail" }, exclude = "spellcaster monsters" }, n = { min = 0, max = 1 } }, pos = "attack" }) end }
+end)

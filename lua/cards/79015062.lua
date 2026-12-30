@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(79015062, "A.I. Connect", function(c)
+  c:ignition{ range = { "monster" }, description = "and if you do, add 1 Level 4 or lower non-DARK Cyberse monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Cyberse", attribute = "DARK", levelMax = 4, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "@ignister" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

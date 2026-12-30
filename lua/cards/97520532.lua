@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(97520532, "Gimmick Puppet Chimera Doll", function(c)
+  c:ignition{ range = { "monster" }, description = "also take 1 \"Gimmick Puppet\" monster from your Deck, and either add it to your hand or send it to the GY, then, if all monsters you control are \"Gimmick Puppet\" monsters (min. 1), you can Special Summon 1 \"Gimmick Puppet\" monster from your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "both", where = "hand", filter = { where = "hand", who = "both", kind = "monster", names = { "gimmick puppet" } }, n = { min = 1, max = 99, all = true } }, reveal = true }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(28653611, "Infernal Punisher", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 WATER Dinosaur monster from your Deck to your hand", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Dinosaur", attribute = "WATER", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{ range = { "hand" }, description = "you can Special Summon it if your opponent controls a monster.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:activate{ range = { "hand" }, description = "Tribute 1 monster;", cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", attribute = "FIRE", levelMin = 6 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

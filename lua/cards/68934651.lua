@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(68934651, "Firewall Dragon Darkfluid", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 2500 * kit.count_per(g, { text = "counter on it during the battle phase only" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "counter on it during the battle phase only" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 2500 ATK for each counter on it during the Battle Phase only." }
+  c:quick{ range = { "monster" }, speed = 2, description = "negate the activation, also, if this effect was activated between this card's attack declaration and the end of the Damage Step, this card can make another attack in a row.", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "monster" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+end)

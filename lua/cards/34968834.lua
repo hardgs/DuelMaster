@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(34968834, "Lucent, Netherlord of Dark World", function(c)
+  c:trigger{ range = { "grave" }, description = "Special Summon it from the Graveyard, then, if this card was discarded from your hand to your Graveyard by an opponent's card effect", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" }, reason = "discard" }) end, mandatory = true, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "you can Special Summon 1 Fiend-Type monster from your Deck to either side of the field.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "deck", who = "both", kind = "monster", race = "Fiend" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

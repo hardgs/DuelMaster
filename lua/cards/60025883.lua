@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(60025883, "Duel Link Dragon, the Duel Dragon", function(c)
+  c:quick{ range = { "monster" }, description = "Special Summon 1 \"Duel Dragon Token\" with the same Type, Attribute, Level, ATK and DEF that monster had in the Extra Deck.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "extra", filter = { where = "extra", who = "both", kind = "monster", race = "Dragon", names = { "duel dragon token" }, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

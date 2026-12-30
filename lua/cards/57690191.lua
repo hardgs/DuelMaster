@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(57690191, "Noble Knight Brothers", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon up to 2 \"Noble Knight\" monsters from your hand, also you cannot Special Summon monsters for the rest of this turn, except \"Noble Knight\" monsters.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "noble knight" }, exclude = "noble knight" }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "draw 1 card.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 3, max = 3 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "noble knight" } } }) end, operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+end)

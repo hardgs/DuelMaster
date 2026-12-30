@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(28720123, "Dinomight Powerload, the Dracoslayer", function(c)
+  c:ignition{ range = { "spell" }, description = "Special Summon it.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", names = { "dracoslayer" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 face-up \"Dracoslayer\" or \"Dinomist\" Pendulum Monster from your Extra Deck to your hand, except \"Dinomight Powerload, the Dracoslayer\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", faceUp = true, names = { "dracoslayer" }, exclude = "extra deck", typeInc = "Pendulum" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

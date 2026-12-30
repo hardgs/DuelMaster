@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(21861412, "Flux Ochsenfeld", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Rock monster from your hand or GY, except \"Flux Ochsenfeld\".", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Rock", names = { "flux ochsenfeld" }, exclude = "flux ochsenfeld" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:quick{ range = { "monster" }, speed = 2, description = "return them to the hand.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", attribute = "EARTH" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+end)

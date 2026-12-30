@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(60948488, "Chronicle Magician", function(c)
+  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your hand in Defense Position.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "defense" }) end }
+  c:trigger{ range = { "monster" }, description = "it gains 2500 ATK/DEF until the end of this turn.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", attribute = "DARK", names = { "dark magician" } } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 2500, def = 2500, dur = "end_turn" }) end }
+end)

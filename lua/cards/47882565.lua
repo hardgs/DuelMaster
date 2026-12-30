@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(47882565, "Rank-Up-Magic Cipher Ascension", function(c)
+  c:ignition{ range = { "monster" }, description = "This card gains 500 ATK for each Level 4 or higher monster you control.", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "both" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "both" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "cipher" }, isXyz = true } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "self" }, atk = 500, def = 0, dur = "permanent" }) end }
+end)

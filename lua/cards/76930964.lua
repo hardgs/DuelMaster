@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(76930964, "Twilight Ninja Getsuga, the Shogun", function(c)
+  c:ignition{ range = { "hand" }, description = "You can Tribute Summon this card by Tributing 1 \"Ninja\" monster.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "change this card to Defense Position, and if you do, Special Summon those monsters.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfPos", pos = "attack" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 2, max = 2 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "ninja" }, exclude = "twilight ninja getsuga, the shogun" } }) end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "self" }, pos = "defense" }) end }
+end)

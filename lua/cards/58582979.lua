@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(58582979, "Defrag Dragon", function(c)
+  c:ignition{ range = { "hand" }, description = "You can Special Summon this card (from your hand) by sending 1 other monster from your hand to the GY.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "grave" }, description = "You can banish 3 monsters from your GY with the same name, except \"Defrag Dragon\";", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "defrag dragon" }, exclude = "defrag dragon" }, n = { min = 3, max = 3 } } }) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+end)

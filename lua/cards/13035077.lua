@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(13035077, "Dragonic Diagram", function(c)
+  c:continuous{ stat = { atk = 300, def = 300 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", names = { "true draco" } } } }) end, description = "All \"True Draco\" and \"True King\" monsters on the field gain 300 ATK/DEF." }
+  c:ignition{ range = { "monster" }, description = "You can destroy 1 other card you control or in your hand", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "destroyFrom", n = 1, from = "hand", filter = { where = "hand", who = "me", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "true draco" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

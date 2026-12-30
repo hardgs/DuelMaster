@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(61775475, "Arms of Genex Return Zero", function(c)
+  c:quick{ range = { "monster" }, speed = 2, description = "You can banish 1 monster from your GY with the same Attribute;", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "monster" }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster" }, n = { min = 1, max = 1 } } }) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:ignition{ range = { "monster" }, description = "shuffle them into the Deck", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 6 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "genex" } } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+end)

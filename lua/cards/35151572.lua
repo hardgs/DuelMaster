@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(35151572, "Shaman of the Ashened City", function(c)
+  c:ignition{ range = { "monster" }, description = "shuffle them into the Deck, then if you shuffled an \"Ashened\" monster", target = function(g) return kit.target(g, { t = "target", n = { min = 3, max = 3 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", race = "Pyro" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+  c:ignition{ range = { "monster" }, description = "you can add 1 \"Obsidim, the Ashened City\" from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "obsidim, the ashened city" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

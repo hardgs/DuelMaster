@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(58053438, "Songs of the Dominators", function(c)
+  c:activate{ range = { "set" }, speed = 3, description = "Negate that effect, then if you have a Trap in your GY", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "control", who = "me", filter = { where = "grave", who = "me", kind = "monster" }, n = { min = 0, max = 0 } }, { t = "chain", who = "opponent", kind = "monster" } } }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) end }
+  c:activate{ description = "you can add 1 \"Dominus\" card from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "dominus" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

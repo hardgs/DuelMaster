@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(55591586, "Thunder Dragonduo", function(c)
+  c:ignition{ range = { "monster" }, description = "This card gains 300 ATK until the end of this turn.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "self" }, atk = 300, def = 0, dur = "end_turn" }) end }
+  c:trigger{ range = { "grave" }, description = "You can banish 1 card from your GY;", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", cost = function(g) if kit.pay(g, { op = "banishFrom", n = 1, from = "grave", filter = { where = "field", who = "both", kind = "any" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Thunder", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

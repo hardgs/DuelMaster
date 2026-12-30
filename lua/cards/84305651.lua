@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(84305651, "Goyo King", function(c)
+  c:continuous{ stat = { atk = function(g, t) return 400 * kit.count_per(g, { text = "earth warrior-type synchro monster you control, until the end of the damage step" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "earth warrior-type synchro monster you control, until the end of the damage step" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 400 ATK for each EARTH Warrior-Type Synchro Monster you control, until the end of the Damage Step." }
+  c:trigger{ range = { "grave" }, description = "Special Summon that monster to your side of the field.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+end)

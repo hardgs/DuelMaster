@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(11163040, "The Kaiju Files", function(c)
+  c:ignition{ range = { "monster" }, description = "destroy that monster, then Special Summon 1 \"Kaiju\" monster with a different original name from your Deck to its controller's field.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster", names = { "kaiju" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "kaiju" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

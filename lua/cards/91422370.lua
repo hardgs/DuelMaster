@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(91422370, "Zenmailstrom", function(c)
+  c:activate{ range = { "set" }, speed = 2, description = "Tribute 1 \"Wind-Up\" monster with 1500 or more ATK;", cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", attribute = "WIND", names = { "wind-up" } } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", attribute = "WIND", names = { "wind-up" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{ description = "you can Special Summon 1 \"Wind-Up\" monster from your Deck with the same ATK as the monster Special Summoned by this effect.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", attribute = "WIND", names = { "wind-up" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

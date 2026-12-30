@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(46809548, "Gizmek Makami, the Ferocious Fanged Fortress", function(c)
+  c:trigger{ range = { "monster" }, description = "You can discard 1 monster;", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, cost = function(g) if kit.pay(g, { op = "discard", n = 1, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "gizmek makami, the ferocious fanged fortress" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

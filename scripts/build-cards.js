@@ -1,26 +1,45 @@
-// Build step: Lua card scripts  ->  optimised JS modules (+ manifest, + browser bundle).
-//   lua/cards/<id>.lua  ==>  src/game/scripts/dist/cards/<id>.js
-//                            src/game/scripts/dist/index.js        (static imports, what the server loads)
-//                            public/js/cards.bundle.js              (minified IIFE for the browser: window.CardScripts)
-//                            public/card-scripts.json               (effect descriptions for the UI)
-// Usage: node scripts/build-cards.js [--check] [--no-bundle]
+// Build step: Lua card scripts  ->  JS modules (what the server loads).
+//   lua/lib/card-kit.lua  ==>  src/game/scripts/dist/kit.js          (shared Lua helpers)
+//   lua/cards/<id>.lua    ==>  src/game/scripts/dist/cards/<id>.js
+//                              src/game/scripts/dist/index.js        (static imports)
+//                              public/card-scripts.json              (effect descriptions for the UI)
+//                              public/js/scripted-cards.js           (ids of cards with logic)
+// Usage: node scripts/build-cards.js [--check] [--quiet]
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
 import { resolve, join } from 'path';
-import { build as esbuild } from 'esbuild';
 import { PROJECT_ROOT } from '../src/config.js';
-import { compileLua, LuaCompileError } from '../tools/luajs/compile.js';
+import { compileLua, compileLibrary, LuaCompileError } from '../tools/luajs/compile.js';
 import { buildApiSpec } from '../tools/luajs/api-spec.js';
 
 const LUA_DIR = resolve(PROJECT_ROOT, 'lua/cards');
-const GEN_DIR = resolve(PROJECT_ROOT, 'src/game/scripts/gen');
+const KIT_FILE = resolve(PROJECT_ROOT, 'lua/lib/card-kit.lua');
 const OUT_DIR = resolve(PROJECT_ROOT, 'src/game/scripts/dist');
 const POOL_FILE = resolve(PROJECT_ROOT, 'src/game/card-pool.json');
 const args = new Set(process.argv.slice(2));
 
-export async function buildCards({ check = false, bundle = true, quiet = false } = {}) {
+export async function buildCards({ check = false, quiet = false } = {}) {
   const api = await buildApiSpec();
+
+  // 1. shared Lua helpers -> dist/kit.js
+  const kitNames = [...api.methods];
+  const kitAsync = [];
+  let kitOut = null;
+  if (existsSync(KIT_FILE)) {
+    try {
+      kitOut = compileLibrary(readFileSync(KIT_FILE, 'utf8'), { file: 'lua/lib/card-kit.lua', api });
+    } catch (err) {
+      throw new Error(err instanceof LuaCompileError ? err.message : `lua/lib/card-kit.lua: ${err.message}`);
+    }
+  }
+  const kit = kitOut ? {
+    functions: new Set(kitOut.exports.map((n) => n.replace(/^kit_/, ''))),
+    async: new Set(kitOut.asyncNames.map((n) => n.replace(/^kit_/, ''))),
+  } : null;
+
+  // 2. every card script
   const pool = existsSync(POOL_FILE) ? JSON.parse(readFileSync(POOL_FILE, 'utf8')) : null;
   const poolIds = pool ? new Set(pool.cards.map((c) => c.id)) : null;
+  const poolNames = pool ? new Map(pool.cards.map((c) => [c.id, c.name])) : null;
   const files = existsSync(LUA_DIR) ? readdirSync(LUA_DIR).filter((f) => f.endsWith('.lua')).sort() : [];
 
   const errors = [];
@@ -28,10 +47,10 @@ export async function buildCards({ check = false, bundle = true, quiet = false }
   for (const file of files) {
     try {
       const src = readFileSync(join(LUA_DIR, file), 'utf8');
-      const { code, meta, warnings } = compileLua(src, { file, api });
+      const { code, meta, warnings } = compileLua(src, { file, api, kit });
       if (`${meta.id}.lua` !== file) throw new Error(`${file}: file name must be <id>.lua (script id is ${meta.id})`);
       if (poolIds && !poolIds.has(meta.id)) throw new Error(`${file}: card ${meta.id} (${meta.name}) is not in the card pool (src/game/card-pool.json)`);
-      const poolName = pool?.cards.find((c) => c.id === meta.id)?.name;
+      const poolName = poolNames?.get(meta.id);
       if (poolName && poolName !== meta.name) warnings.push(`name "${meta.name}" differs from pool name "${poolName}"`);
       outputs.push({ file, id: meta.id, name: meta.name, code, effects: meta.effects, warnings });
     } catch (err) {
@@ -39,28 +58,15 @@ export async function buildCards({ check = false, bundle = true, quiet = false }
     }
   }
   if (errors.length) {
-    for (const e of errors) console.error('✗ ' + e);
+    for (const e of errors.slice(0, 40)) console.error('✗ ' + e);
+    if (errors.length > 40) console.error(`... and ${errors.length - 40} more`);
     throw new Error(`${errors.length} script(s) failed to compile`);
   }
-  if (check) { if (!quiet) console.log(`✓ ${outputs.length} scripts compile cleanly`); return outputs; }
-
-  // Generated (pattern-parsed) scripts from scripts/generate-effect-scripts.js join the bundle.
-  let genCount = 0;
-  const genMeta = existsSync(join(GEN_DIR, 'meta.json')) ? JSON.parse(readFileSync(join(GEN_DIR, 'meta.json'), 'utf8')) : {};
-  if (existsSync(GEN_DIR)) {
-    for (const file of readdirSync(GEN_DIR).filter((f) => f.endsWith('.js')).sort()) {
-      const id = parseInt(file, 10);
-      if (!Number.isInteger(id)) continue;
-      if (outputs.some((o) => o.id === id)) continue; // hand-written Lua wins
-      if (poolIds && !poolIds.has(id)) continue;
-      const m = genMeta[id] || {};
-      outputs.push({ file, id, name: m.name || String(id), code: readFileSync(join(GEN_DIR, file), 'utf8'), effects: m.effects || [], warnings: [], generated: true });
-      genCount++;
-    }
-  }
+  if (check) { if (!quiet) console.log(`✓ ${outputs.length} Lua card scripts + shared kit compile cleanly`); return outputs; }
 
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(join(OUT_DIR, 'cards'), { recursive: true });
+  if (kitOut) writeFileSync(join(OUT_DIR, 'kit.js'), kitOut.code);
   for (const o of outputs) writeFileSync(join(OUT_DIR, 'cards', `${o.id}.js`), o.code);
 
   const index = `// GENERATED by scripts/build-cards.js - do not edit\n${outputs.map((o) => `import c${o.id} from './cards/${o.id}.js';`).join('\n')}\n\nexport const scripts = [${outputs.map((o) => `c${o.id}`).join(', ')}];\n`;
@@ -71,34 +77,19 @@ export async function buildCards({ check = false, bundle = true, quiet = false }
   const props = [...api.props].sort();
   writeFileSync(resolve(PROJECT_ROOT, 'lua/api.d.lua'), `-- GENERATED by scripts/build-cards.js. Editor hints only (not loaded by the game).\n---@class Game\n${props.map((p) => `---@field ${p} any`).join('\n')}\nlocal Game = {}\n${methods.map((m) => `function Game:${m}(...) end`).join('\n')}\n---@type fun(id: integer, name: string, build: fun(c: any))\ncard = nil\n`);
 
-  // UI manifest: hand-written scripts + text-compiled effects (public/card-effects.json, written by compile-effects.mjs)
+  // UI manifest: { id: { name, effects: [{ kind, description }] } } and the "Scripted" badge ids
   const manifest = Object.fromEntries(outputs.map((o) => [o.id, { name: o.name, effects: o.effects }]));
-  const IR_MANIFEST = resolve(PROJECT_ROOT, 'public/card-effects.json');
-  if (existsSync(IR_MANIFEST)) {
-    try {
-      const ir = JSON.parse(readFileSync(IR_MANIFEST, 'utf8'));
-      for (const [id, entry] of Object.entries(ir)) if (!manifest[id] && entry.effects?.length) manifest[id] = entry;
-    } catch (err) { console.warn('! could not merge public/card-effects.json:', err.message); }
-  }
   writeFileSync(resolve(PROJECT_ROOT, 'public/card-scripts.json'), JSON.stringify(manifest));
-  // ids of every card with logic (hand-written + text-compiled) for the "Scripted" badge of the card details view
   writeFileSync(resolve(PROJECT_ROOT, 'public/js/scripted-cards.js'), `// GENERATED by scripts/build-cards.js from public/card-scripts.json - ids of the cards with logic\nwindow.SCRIPTED_CARD_IDS = [${Object.keys(manifest).join(', ')}];\n`);
 
-  if (bundle) {
-    await esbuild({
-      stdin: { contents: `import { scripts } from './index.js';\nwindow.CardScripts = { scripts, byId: Object.fromEntries(scripts.map((s) => [s.id, s])) };\n`, resolveDir: OUT_DIR, sourcefile: 'entry.js' },
-      bundle: true, minify: true, format: 'iife', target: 'es2020',
-      outfile: resolve(PROJECT_ROOT, 'public/js/cards.bundle.js'),
-      legalComments: 'none',
-    });
-  }
   if (!quiet) {
     for (const o of outputs) for (const w of o.warnings) console.warn(`! ${o.file}: ${w}`);
-    console.log(`✓ built ${outputs.length} card scripts (${outputs.length - genCount} hand-written Lua + ${genCount} generated) -> ${OUT_DIR.replace(PROJECT_ROOT + '/', '')}${bundle ? ' (+ browser bundle)' : ''}`);
+    const totalEffects = outputs.reduce((n, o) => n + o.effects.length, 0);
+    console.log(`✓ compiled ${outputs.length} Lua card scripts (${totalEffects} effects)${kitOut ? ' + shared kit' : ''} -> ${OUT_DIR.replace(PROJECT_ROOT + '/', '')}`);
   }
   return outputs;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  buildCards({ check: args.has('--check'), bundle: !args.has('--no-bundle') }).catch((e) => { console.error(e.message); process.exit(1); });
+  buildCards({ check: args.has('--check'), quiet: args.has('--quiet') }).catch((e) => { console.error(e.message); process.exit(1); });
 }

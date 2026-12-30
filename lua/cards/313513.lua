@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(313513, "Spell Gear", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can Special Summon up to 1 \"Ancient Gear Golem\" from your hand and 1 from your Deck, ignoring the Summoning conditions.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "ancient gear golem" } }, n = { min = 0, max = 1 } }, pos = "attack" }) kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "me", kind = "monster", names = { "ancient gear golems" }, exclude = "ancient gear golems" }, n = { min = 1, max = 99, all = true } } }) end }
+end)

@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(40844552, "Valkyrie of the Nordic Ascendant", function(c)
+  c:trigger{ range = { "monster" }, description = "Special Summon 2 \"Einherjar Tokens\" (Warrior/EARTH/Level 4/ATK 1000/DEF 1000) in Defense Position.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", pos = "defense", attribute = "EARTH", names = { "einherjar tokens" }, level = 4, atk = 1000, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+end)

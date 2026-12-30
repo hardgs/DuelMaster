@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(91749600, "Vala, Seidhr of the Generaider Bosses", function(c)
+  c:ignition{ range = { "hand" }, description = "Special Summon this card, but banish it when it leaves the field.", condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Generaider\" monster from your hand or GY, except \"Vala, Seidhr of the Generaider Bosses\".", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "generaider" }, exclude = "vala, seidhr of the generaider bosses" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+end)

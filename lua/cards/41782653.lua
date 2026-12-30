@@ -1,0 +1,5 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(41782653, "Overtex Qoatlus", function(c)
+  c:quick{ range = { "monster" }, speed = 2, description = "You can destroy 1 Dinosaur monster in your hand or face-up on your field", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "spell" }) end, cost = function(g) if kit.pay(g, { op = "destroyFrom", n = 1, from = "hand", filter = { where = "hand", who = "me", kind = "monster", faceUp = true, race = "Dinosaur" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:ignition{ range = { "monster" }, description = "You can add 1 \"Evolution Pill\" Spell from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "evolution pill" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

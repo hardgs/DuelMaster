@@ -1,0 +1,4 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(97091969, "Armed Dragon Lightning", function(c)
+  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 \"Armed Dragon\" monster with an equal or lower Level than it from your GY to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "event", event = { "destroyed" } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "armed dragon" } } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "armed dragon" }, exclude = "gy" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+end)

@@ -1,0 +1,6 @@
+-- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+card(25419323, "Dinomorphia Shell", function(c)
+  c:activate{ description = "Pay half your LP;", cost = function(g) if kit.pay(g, { op = "payLpHalf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "field", who = "me", kind = "monster", attribute = "DARK", names = { "dinomorphia token" }, level = 10, atk = 0, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:continuous{ props = { "cannot_be_attack_target" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "opponent", kind = "monster", exclude = "that one" } } }) end, description = "your opponent cannot target other monsters for attacks, except that one." }
+  c:activate{ description = "You can banish this card from your GY;", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "noBattleDamage", who = "me" }) end }
+end)
