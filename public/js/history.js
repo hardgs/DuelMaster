@@ -65,17 +65,17 @@ class History {
           <div class="modal modal-xl">
             <div class="modal-header">
               <h2 class="modal-title">Duel Replay</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div class="replay-header-info" id="replay-header-info"></div>
               <div class="replay-controls">
-                <button class="btn btn-secondary" id="replay-first">⏮</button>
-                <button class="btn btn-secondary" id="replay-prev">⏪</button>
-                <button class="btn btn-primary btn-lg" id="replay-play">▶ Play</button>
-                <button class="btn btn-secondary" id="replay-pause">⏸ Pause</button>
-                <button class="btn btn-secondary" id="replay-next">⏩</button>
-                <button class="btn btn-secondary" id="replay-last">⏭</button>
+                <button class="btn btn-secondary" id="replay-first" aria-label="First move"><i class="fa-solid fa-backward-step" aria-hidden="true"></i></button>
+                <button class="btn btn-secondary" id="replay-prev" aria-label="Previous move"><i class="fa-solid fa-backward" aria-hidden="true"></i></button>
+                <button class="btn btn-primary btn-lg" id="replay-play"><i class="fa-solid fa-play" aria-hidden="true"></i> Play</button>
+                <button class="btn btn-secondary" id="replay-pause"><i class="fa-solid fa-pause" aria-hidden="true"></i> Pause</button>
+                <button class="btn btn-secondary" id="replay-next" aria-label="Next move"><i class="fa-solid fa-forward" aria-hidden="true"></i></button>
+                <button class="btn btn-secondary" id="replay-last" aria-label="Last move"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
                 <div class="replay-slider-container">
                   <input type="range" id="replay-slider" min="0" max="100" value="0">
                 </div>
@@ -170,7 +170,7 @@ class History {
     container.innerHTML = this.duels.map(duel => `
       <div class="history-card" data-duel-id="${duel.duel_id}">
         <div class="history-result ${duel.won ? 'win' : duel.won === false ? 'loss' : 'draw'}">
-          ${duel.won ? '✓ VICTORY' : duel.won === false ? '✗ DEFEAT' : '⟳ DRAW'}
+          ${duel.won ? '<i class="fa-solid fa-trophy" aria-hidden="true"></i> VICTORY' : duel.won === false ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i> DEFEAT' : '<i class="fa-solid fa-handshake" aria-hidden="true"></i> DRAW'}
         </div>
         
         <div class="history-opponent">

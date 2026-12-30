@@ -1,201 +1,221 @@
-// Adaptive soundtrack — composed and synthesised live with the Web Audio API.
-// Original music (no files, no downloads, no copyright). Every mood is a small arrangement:
-// pad + bass + arpeggio + lead hook + drums, with reverb, a tempo-synced delay and a
-// filter that opens as the duel gets more intense.
-//
-// Reusable technique notes live in /skills/web-audio-music/SKILL.md
+// Original soundtrack for Duel Master — ancient Egyptian / duel-monster moods, synthesised live.
+// Instruments: ney flute, oud plucks, strings, brass, choir pad, frame drums and taiko.
+// No audio files and no copyright. Every 8-bar phrase is rebuilt with variations (motif swap,
+// ornaments, octave lifts, phrase transposition), so the music never repeats note-for-note.
 (() => {
-  const midiToHz = (m) => 440 * 2 ** ((m - 69) / 12);
+  const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
 
-  // chord qualities -> semitone intervals from the root
-  const QUAL = {
-    maj: [0, 4, 7], min: [0, 3, 7], maj7: [0, 4, 7, 11], min7: [0, 3, 7, 10],
-    sus2: [0, 2, 7], sus4: [0, 5, 7], add9: [0, 4, 7, 14], dim: [0, 3, 6],
-  };
+  // Scales (semitones from the root). "egyptian" is the double-harmonic / phrygian-dominant sound.
   const SCALES = {
+    egyptian: [0, 1, 4, 5, 7, 8, 11],
+    harmonic: [0, 2, 3, 5, 7, 8, 11],
     minor: [0, 2, 3, 5, 7, 8, 10],
-    major: [0, 2, 4, 5, 7, 9, 11],
-    dorian: [0, 2, 3, 5, 7, 9, 10],
     phrygian: [0, 1, 3, 5, 7, 8, 10],
-    harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    major: [0, 2, 4, 5, 7, 9, 11],
+  };
+  const QUAL = {
+    min: [0, 3, 7], maj: [0, 4, 7], min7: [0, 3, 7, 10], maj7: [0, 4, 7, 11],
+    sus4: [0, 5, 7], dim: [0, 3, 6], add9: [0, 4, 7, 14],
+  };
+  // 16-step patterns: null = rest. Bass offsets are semitones from the bar root.
+  const K = (s) => s.split(' ').map((v) => (v === '.' ? null : Number(v)));
+  const H = (s) => s.split(' ').map((c) => (c === '1' ? 1 : c === '2' ? 0.6 : 0));
+
+  // Motifs are [step in 2 bars (0..31), scale degree, length in 16ths].
+  const MOTIFS = {
+    pharaohA: [
+      [0, 4, 6], [8, 3, 4], [12, 2, 4], [16, 4, 6], [24, 5, 4], [28, 4, 4],
+    ],
+    pharaohB: [
+      [0, 2, 4], [4, 3, 4], [8, 4, 6], [16, 5, 4], [20, 4, 4], [24, 2, 8],
+    ],
+    bazaarA: [
+      [2, 4, 2], [6, 3, 2], [8, 4, 2], [12, 2, 4], [18, 3, 2], [20, 4, 2], [24, 0, 6],
+    ],
+    bazaarB: [
+      [0, 4, 2], [4, 5, 2], [6, 4, 2], [10, 2, 2], [14, 3, 4], [20, 4, 2], [24, 2, 6],
+    ],
+    battleA: [
+      [0, 4, 4], [4, 4, 2], [6, 5, 2], [8, 4, 4], [12, 3, 2], [14, 2, 2],
+      [16, 4, 4], [20, 7, 4], [24, 5, 4], [28, 4, 4],
+    ],
+    battleB: [
+      [0, 7, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4], [12, 5, 4],
+      [16, 4, 2], [18, 5, 2], [20, 4, 4], [24, 2, 8],
+    ],
+    mournA: [
+      [0, 4, 8], [10, 3, 6], [16, 2, 8], [26, 1, 6],
+    ],
+    mournB: [
+      [0, 4, 6], [8, 5, 4], [12, 4, 4], [16, 2, 10], [28, 0, 4],
+    ],
   };
 
-  // 16-step patterns. In arp/lead/bass arrays, null = rest.
-  // Bass offsets are semitones from the bar root. Arp/lead entries are scale-degree steps from the root.
-  const K = (steps) => steps.split(' ').map((v) => v === '.' ? null : Number(v));
-  const H = (s) => s.split(' ').map((c) => (c === '1' ? 1 : c === '2' ? 0.6 : 0)); // hit strengths
-
+  // Moods. Layers are volume multipliers (0..1+).
   const MOODS = {
-    // ---- menus ----
     lobby: {
-      bpm: 84, scale: 'minor', cut: 1500, heatCut: 500, swing: 0.12, oct: 24,
-      prog: [[50, 'min'], [46, 'maj'], [53, 'maj'], [48, 'maj']],
-      pad: 0.055, padShape: 'sawtooth', arpVol: 0.05, leadVol: 0.045, bassVol: 0.2, drum: 0.45,
-      arp: K('0 2 1 3 . 2 4 2 0 2 1 3 4 . 2 1'),
-      leadA: K('. . 4 . 3 . 2 . 4 . 5 . 4 3 2 .'),
-      leadB: K('. 4 . 5 4 . 3 . 2 . 4 3 2 . 0 .'),
-      bass: K('0 . . 0 . . 7 . 0 . 12 . 7 . 10 .'),
-      kick: H('1 . . . . . 1 . . . . . . . . .'),
-      snare: H('. . . . . . . . . 2 . . . . . .'),
-      hat: H('. . 1 . . . 1 . . . 1 . . . 1 .'),
+      bpm: 76, root: 50, scale: 'egyptian', swing: 0.1,
+      prog: [[0, 'min'], [1, 'maj'], [0, 'min'], [5, 'min'], [8, 'maj'], [1, 'maj'], [0, 'min'], [7, 'min']],
+      motifs: ['pharaohA', 'pharaohB'],
+      layers: { pad: 0.55, strings: 0.28, oud: 0.42, ney: 0.5, bass: 0.34, drums: 0.32, taiko: 0.2, choir: 0.2 },
+      arps: [K('0 . 2 3 . 2 4 . 0 . 2 3 4 . 2 .'), K('0 2 . 3 2 . 4 . 0 2 . 3 2 4 . 2'), K('0 . . 2 . 3 . 4 0 . . 2 . 3 4 .')],
+      bass: K('0 . . . 0 . . 7 . . 0 . 7 . 10 .'),
+      dum: H('1 . . . . . 1 . . . 1 . . . . .'),
+      tek: H('. . . 1 . . . . . 2 . . . . 1 .'),
+      frame: H('. . 1 . . 1 . . . . 1 . . 1 . .'),
       taiko: H('1 . . . . . . . . . . . 1 . . .'),
     },
     deck: {
-      bpm: 96, scale: 'major', cut: 1700, heatCut: 400, swing: 0.16, oct: 24,
-      prog: [[55, 'maj7'], [52, 'min7'], [48, 'maj7'], [50, 'sus4']],
-      pad: 0.05, padShape: 'triangle', arpVol: 0.055, leadVol: 0.035, bassVol: 0.18, drum: 0.55,
-      arp: K('0 . 2 3 . 2 4 . 0 . 2 3 4 . 2 .'),
-      leadA: K('. . . 4 . . 3 . . 2 . . 3 . 4 .'),
-      leadB: K('4 . . 3 . 2 . . 4 . . 3 . 2 . .'),
-      bass: K('0 . 0 . 7 . 0 . 0 . 12 . 7 . 0 .'),
-      kick: H('1 . . . . . . . 1 . . . . . . .'),
-      snare: H('. . . . 2 . . . . . . . 2 . . .'),
-      hat: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 .'),
+      bpm: 86, root: 52, scale: 'egyptian', swing: 0.14,
+      prog: [[0, 'min'], [0, 'min'], [5, 'min'], [1, 'maj'], [0, 'min'], [8, 'maj'], [7, 'min'], [1, 'maj']],
+      motifs: ['pharaohA', 'bazaarA'],
+      layers: { pad: 0.48, strings: 0.22, oud: 0.5, ney: 0.32, bass: 0.36, drums: 0.42, taiko: 0.14, choir: 0.14 },
+      arps: [K('0 2 1 3 . 2 4 2 0 2 1 3 4 . 2 1'), K('0 . 2 1 3 . 2 4 0 . 2 1 3 2 4 .')],
+      bass: K('0 . 0 . 7 . 0 . 0 . 12 . 7 . 10 .'),
+      dum: H('1 . . . . . 1 . . . . . 1 . . .'),
+      tek: H('. . . 1 . 1 . . . . 2 . . . 1 1'),
+      frame: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 .'),
       rim: H('. . . 1 . . . . . . . 1 . . . .'),
     },
     shop: {
-      bpm: 104, scale: 'major', cut: 2100, heatCut: 300, swing: 0.24, oct: 24,
-      prog: [[57, 'maj'], [54, 'min7'], [50, 'maj'], [52, 'add9']],
-      pad: 0.04, padShape: 'triangle', arpVol: 0.06, leadVol: 0.045, bassVol: 0.2, drum: 0.7,
-      arp: K('0 1 2 3 2 1 0 2 1 2 3 4 3 2 1 0'),
-      leadA: K('2 . 3 4 . 3 . 2 . 1 2 . 4 . 3 .'),
-      leadB: K('4 . 3 . 2 3 4 . 5 . 4 3 2 . . .'),
+      bpm: 96, root: 55, scale: 'dorian', swing: 0.22,
+      prog: [[0, 'min'], [5, 'min'], [7, 'maj'], [0, 'min'], [3, 'maj'], [5, 'min'], [7, 'sus4'], [0, 'min']],
+      motifs: ['bazaarA', 'bazaarB'],
+      layers: { pad: 0.38, strings: 0.18, oud: 0.58, ney: 0.36, bass: 0.38, drums: 0.52, taiko: 0.12, choir: 0.08 },
+      arps: [K('0 1 2 3 2 1 0 2 1 2 3 4 3 2 1 0'), K('0 . 2 1 3 . 2 4 0 . 2 1 3 . 2 4')],
       bass: K('0 . 7 . 0 . 12 . 0 . 7 . 10 . 7 .'),
-      kick: H('1 . . . . . 1 . 1 . . . . . . .'),
-      snare: H('. . . . 2 . . . . . . 1 2 . . .'),
-      hat: H('1 . 1 1 . 1 1 . 1 . 1 1 . 1 1 .'),
+      dum: H('1 . . . 1 . . . 1 . . . 1 . 1 .'),
+      tek: H('. . 1 . . 1 . 1 . . 1 . . 1 . 1'),
+      frame: H('1 . 1 1 . 1 1 . 1 . 1 1 . 1 1 .'),
       shaker: H('. 1 . 1 . 1 . 1 . 1 . 1 . 1 . 1'),
     },
     learn: {
-      bpm: 80, scale: 'major', cut: 1400, heatCut: 300, swing: 0.1, oct: 24,
-      prog: [[53, 'maj7'], [48, 'maj'], [50, 'min7'], [46, 'add9']],
-      pad: 0.06, padShape: 'triangle', arpVol: 0.045, leadVol: 0.04, bassVol: 0.16, drum: 0.2,
-      arp: K('0 . 2 . 3 . 2 . 4 . 2 . 3 . 1 .'),
-      leadA: K('. . 3 . 4 . . 3 . 2 . 3 . . . .'),
-      leadB: K('. 2 . 3 . 4 . 3 . 2 . 1 . . 0 .'),
+      bpm: 72, root: 53, scale: 'egyptian', swing: 0.08,
+      prog: [[0, 'min'], [5, 'min'], [8, 'maj'], [1, 'maj'], [0, 'min'], [7, 'min'], [5, 'min'], [0, 'min']],
+      motifs: ['pharaohA', 'mournB'],
+      layers: { pad: 0.6, strings: 0.3, oud: 0.3, ney: 0.52, bass: 0.22, drums: 0.14, taiko: 0.08, choir: 0.26 },
+      arps: [K('0 . 2 . 3 . 2 . 4 . 2 . 3 . 1 .'), K('0 . . 2 . 3 . 2 . 4 . . 3 . 2 .')],
       bass: K('0 . . . 7 . . . 0 . . . 12 . 7 .'),
-      kick: H('1 . . . . . . . . . . . 1 . . .'),
-      hat: H('. . 1 . . . 1 . . . 1 . . . 1 .'),
+      dum: H('1 . . . . . . . . . . . 1 . . .'),
+      frame: H('. . 1 . . . 1 . . . 1 . . . 1 .'),
     },
-
-    // ---- duel ----
     calm: {
-      bpm: 96, scale: 'minor', cut: 1300, heatCut: 900, swing: 0.1, oct: 24,
-      prog: [[57, 'min'], [53, 'maj'], [50, 'min'], [52, 'maj']],
-      pad: 0.05, padShape: 'sawtooth', arpVol: 0.05, leadVol: 0.035, bassVol: 0.22, drum: 0.65,
-      arp: K('0 2 1 3 2 4 3 2 0 2 1 3 4 3 2 1'),
-      leadA: K('. . . 4 . . 3 . 2 . . 4 . 3 . .'),
-      leadB: K('4 . . 5 4 . 3 . . 2 . . 4 3 2 .'),
+      bpm: 100, root: 50, scale: 'egyptian', swing: 0.08,
+      prog: [[0, 'min'], [0, 'min'], [5, 'min'], [7, 'min'], [8, 'maj'], [5, 'min'], [1, 'maj'], [0, 'min']],
+      motifs: ['pharaohA', 'battleA'],
+      layers: { pad: 0.5, strings: 0.28, oud: 0.48, ney: 0.46, bass: 0.42, drums: 0.5, taiko: 0.3, choir: 0.16 },
+      arps: [K('0 2 1 3 2 4 3 2 0 2 1 3 4 3 2 1'), K('0 1 2 3 2 1 0 2 1 2 3 4 3 2 1 0')],
       bass: K('0 . 0 0 . . 7 . 0 . 0 0 . . 10 .'),
-      kick: H('1 . . . . . 1 . . . . . 1 . . .'),
-      snare: H('. . . . 2 . . . . . . . 2 . . 1'),
-      hat: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 1'),
+      dum: H('1 . . . . . 1 . . . . . 1 . . .'),
+      tek: H('. . . . 2 . . . . . . . 2 . . 1'),
+      frame: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 1'),
       taiko: H('1 . . . . . . . . . . . 1 . . .'),
     },
     power: {
-      bpm: 132, scale: 'minor', cut: 3100, heatCut: 900, swing: 0.04, oct: 24,
-      prog: [[52, 'min'], [48, 'maj'], [55, 'maj'], [50, 'maj']],
-      pad: 0.055, padShape: 'sawtooth', arpVol: 0.055, leadVol: 0.05, bassVol: 0.26, drum: 1,
-      arp: K('0 2 1 3 2 4 3 2 0 2 1 3 4 3 2 4'),
-      leadA: K('4 . 5 . 4 3 2 . 4 . 5 . 7 5 4 .'),
-      leadB: K('7 . 5 4 . 5 . 4 2 . 4 3 2 . 0 .'),
+      bpm: 138, root: 52, scale: 'egyptian', swing: 0.02,
+      prog: [[0, 'min'], [1, 'maj'], [0, 'min'], [7, 'min'], [8, 'maj'], [5, 'min'], [1, 'maj'], [0, 'min']],
+      motifs: ['battleA', 'battleB'],
+      layers: { pad: 0.44, strings: 0.38, oud: 0.55, ney: 0.4, brass: 0.42, bass: 0.5, drums: 0.72, taiko: 0.55, choir: 0.22 },
+      arps: [K('0 2 1 3 2 4 3 2 0 2 1 3 4 3 2 4'), K('0 1 0 2 1 3 2 1 0 1 0 2 3 2 1 0')],
       bass: K('0 0 . 0 0 . 0 0 0 0 . 0 7 . 12 .'),
-      kick: H('1 . . 1 . . 1 . 1 . . 1 . . 1 .'),
-      snare: H('. . . . 2 . . 1 . . . . 2 . . 1'),
-      hat: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 .'),
+      dum: H('1 . . 1 . . 1 . 1 . . 1 . . 1 .'),
+      tek: H('. . . . 2 . . 1 . . . . 2 . . 1'),
+      frame: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 .'),
       taiko: H('1 . . . 1 . . . 1 . . . 1 . 1 .'),
       crash: H('1 . . . . . . . . . . . . . . .'),
     },
     danger: {
-      bpm: 116, scale: 'phrygian', cut: 950, heatCut: 1100, swing: 0.05, oct: 12,
-      prog: [[48, 'min'], [44, 'maj'], [53, 'min'], [55, 'maj']],
-      pad: 0.065, padShape: 'sawtooth', arpVol: 0.045, leadVol: 0.04, bassVol: 0.27, drum: 0.95,
-      arp: K('0 1 0 2 1 3 2 1 0 1 0 2 3 2 1 0'),
-      leadA: K('. 1 . 2 1 . 0 . . 1 . 2 3 2 1 .'),
-      leadB: K('. . 3 2 1 . 2 . . 1 . 2 1 0 . .'),
+      bpm: 122, root: 48, scale: 'phrygian', swing: 0.04,
+      prog: [[0, 'min'], [1, 'maj'], [0, 'min'], [5, 'min'], [1, 'maj'], [0, 'min'], [8, 'maj'], [7, 'min']],
+      motifs: ['battleB', 'pharaohB'],
+      layers: { pad: 0.58, strings: 0.34, oud: 0.46, ney: 0.42, brass: 0.36, bass: 0.52, drums: 0.66, taiko: 0.5, choir: 0.3 },
+      arps: [K('0 1 0 2 1 3 2 1 0 1 0 2 3 2 1 0'), K('0 . 1 0 2 1 3 1 0 . 1 0 2 3 2 1')],
       bass: K('0 . 0 . 1 . 0 . 0 . 0 . 1 . 5 .'),
-      kick: H('1 . . 1 . . 1 . 1 . 1 . . . 1 .'),
-      snare: H('. . . . 2 . . . . . 1 . 2 . . 2'),
-      hat: H('1 1 . 1 1 . 1 1 1 . 1 1 . 1 1 .'),
+      dum: H('1 . . 1 . . 1 . 1 . 1 . . . 1 .'),
+      tek: H('. . . . 2 . . . . . 1 . 2 . . 2'),
+      frame: H('1 1 . 1 1 . 1 1 1 . 1 1 . 1 1 .'),
       taiko: H('1 . . . . . 1 . . . . . 1 . . .'),
     },
     victory: {
-      bpm: 126, scale: 'major', cut: 4200, heatCut: 600, swing: 0, oct: 24,
-      prog: [[48, 'maj'], [53, 'maj'], [55, 'maj'], [48, 'maj']],
-      pad: 0.06, padShape: 'sawtooth', arpVol: 0.06, leadVol: 0.06, bassVol: 0.24, drum: 0.9,
-      arp: K('0 1 2 3 4 3 2 1 0 1 2 3 4 5 4 3'),
-      leadA: K('4 7 . 5 4 5 . 7 4 7 . 9 7 5 4 .'),
-      leadB: K('7 9 7 5 4 5 7 . 9 7 5 4 5 7 . .'),
+      bpm: 130, root: 50, scale: 'major', swing: 0,
+      prog: [[0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj'], [3, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj']],
+      motifs: ['battleA', 'bazaarB'],
+      layers: { pad: 0.5, strings: 0.4, oud: 0.5, ney: 0.42, brass: 0.5, bass: 0.46, drums: 0.7, taiko: 0.5, choir: 0.24 },
+      arps: [K('0 1 2 3 4 3 2 1 0 1 2 3 4 5 4 3')],
       bass: K('0 0 . 0 0 . 7 . 0 0 . 0 7 . 12 .'),
-      kick: H('1 . . 1 . . 1 . 1 . . 1 . . 1 .'),
-      snare: H('. . . . 2 . . . . . . . 2 . . 1'),
-      hat: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 1'),
+      dum: H('1 . . 1 . . 1 . 1 . . 1 . . 1 .'),
+      tek: H('. . . . 2 . . . . . . . 2 . . 1'),
+      frame: H('1 . 1 . 1 . 1 . 1 . 1 . 1 . 1 1'),
       crash: H('1 . . . . . . . 1 . . . . . . .'),
     },
     defeat: {
-      bpm: 66, scale: 'minor', cut: 750, heatCut: 0, swing: 0.08, oct: 12,
-      prog: [[50, 'min'], [46, 'maj7'], [43, 'min'], [45, 'maj']],
-      pad: 0.075, padShape: 'triangle', arpVol: 0.035, leadVol: 0.04, bassVol: 0.18, drum: 0.12,
-      arp: K('0 . . 2 . . 1 . . . 0 . . . . .'),
-      leadA: K('. . 4 . . 3 . . 2 . . 1 . . . .'),
-      leadB: K('. . . 3 . . 2 . . 1 . . 0 . . .'),
+      bpm: 66, root: 48, scale: 'harmonic', swing: 0.08,
+      prog: [[0, 'min'], [5, 'min'], [3, 'maj'], [0, 'min'], [8, 'maj'], [5, 'min'], [1, 'maj'], [0, 'min']],
+      motifs: ['mournA', 'mournB'],
+      layers: { pad: 0.62, strings: 0.35, oud: 0.28, ney: 0.56, bass: 0.24, drums: 0.1, taiko: 0, choir: 0.3 },
+      arps: [K('0 . . 2 . . 1 . . . 0 . . . . .')],
       bass: K('0 . . . . . . . 0 . . . 7 . . .'),
-      kick: H('1 . . . . . . . . . . . . . . .'),
-      hat: H('. . . . 1 . . . . . . . 1 . . .'),
+      dum: H('1 . . . . . . . . . . . . . . .'),
+      frame: H('. . . . 1 . . . . . . . 1 . . .'),
     },
   };
 
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
   const Music = {
-    want: 'lobby', now: 'lobby', heat: 0, bpm: 84, step: 0, bar: 0,
-    playing: false, timer: null, nextTime: 0, ctx: null,
+    want: 'lobby', now: 'lobby', heat: 0, step: 0, bar: 0, phrase: 0,
+    playing: false, timer: null, nextTime: 0, ctx: null, notes: {}, phraseNotes: [], motifPick: 0,
 
     init(ctx, dest) {
       this.ctx = ctx;
       const c = ctx;
 
-      this.out = c.createGain();            // master music volume (owned by SoundManager)
+      this.out = c.createGain();
       this.out.connect(dest);
 
-      // gentle bus compression so layers never clip
       this.comp = c.createDynamicsCompressor();
       this.comp.threshold.value = -16; this.comp.knee.value = 18; this.comp.ratio.value = 5;
       this.comp.attack.value = 0.006; this.comp.release.value = 0.22;
       this.comp.connect(this.out);
-
       this.dry = c.createGain(); this.dry.gain.value = 0.9; this.dry.connect(this.comp);
 
-      // reverb: short generated impulse response
+      // reverb: desert-hall impulse
       this.reverb = c.createConvolver();
-      this.reverb.buffer = this.makeImpulse(2.4, 2.6);
-      this.revGain = c.createGain(); this.revGain.gain.value = 0.38;
+      this.reverb.buffer = this.makeImpulse(2.8, 2.3);
+      this.revGain = c.createGain(); this.revGain.gain.value = 0.4;
       this.reverb.connect(this.revGain).connect(this.comp);
 
-      // tempo-synced feedback delay for arps and lead
-      this.delay = c.createDelay(1.2);
-      this.delay.delayTime.value = 0.36;
-      this.delayFilter = c.createBiquadFilter(); this.delayFilter.type = 'lowpass'; this.delayFilter.frequency.value = 2400;
-      this.delayFb = c.createGain(); this.delayFb.gain.value = 0.32;
-      this.delayMix = c.createGain(); this.delayMix.gain.value = 0.26;
+      // tempo-synced feedback delay
+      this.delay = c.createDelay(1.5);
+      this.delay.delayTime.value = 0.42;
+      this.delayFilter = c.createBiquadFilter(); this.delayFilter.type = 'lowpass'; this.delayFilter.frequency.value = 2000;
+      this.delayFb = c.createGain(); this.delayFb.gain.value = 0.3;
+      this.delayMix = c.createGain(); this.delayMix.gain.value = 0.22;
       this.delay.connect(this.delayFilter).connect(this.delayFb).connect(this.delay);
       this.delayFilter.connect(this.delayMix).connect(this.comp);
 
-      // instrument buses
+      // buses
       this.padBus = c.createGain(); this.padBus.gain.value = 0.9;
-      this.padFilter = c.createBiquadFilter(); this.padFilter.type = 'lowpass'; this.padFilter.frequency.value = 1500; this.padFilter.Q.value = 0.6;
+      this.padFilter = c.createBiquadFilter(); this.padFilter.type = 'lowpass'; this.padFilter.frequency.value = 1400; this.padFilter.Q.value = 0.7;
       this.padBus.connect(this.padFilter);
       this.padFilter.connect(this.comp);
       this.padFilter.connect(this.reverb);
 
-      this.arpBus = c.createGain(); this.arpBus.gain.value = 1;
-      this.arpFilter = c.createBiquadFilter(); this.arpFilter.type = 'lowpass'; this.arpFilter.frequency.value = 3000;
-      this.arpBus.connect(this.arpFilter).connect(this.dry);
-      this.arpFilter.connect(this.delay);
-      this.arpFilter.connect(this.reverb);
+      this.pluckBus = c.createGain(); this.pluckBus.gain.value = 1;
+      this.pluckFilter = c.createBiquadFilter(); this.pluckFilter.type = 'lowpass'; this.pluckFilter.frequency.value = 2800;
+      this.pluckBus.connect(this.pluckFilter).connect(this.dry);
+      this.pluckFilter.connect(this.delay);
+      this.pluckFilter.connect(this.reverb);
 
       this.leadBus = c.createGain(); this.leadBus.gain.value = 1;
       this.leadBus.connect(this.dry);
       this.leadBus.connect(this.delay);
       this.leadBus.connect(this.reverb);
+
+      this.stringsBus = c.createGain(); this.stringsBus.gain.value = 1;
+      this.stringsBus.connect(this.comp);
+      this.stringsBus.connect(this.reverb);
 
       this.bassBus = c.createGain(); this.bassBus.gain.value = 1;
       this.bassBus.connect(this.comp);
@@ -204,12 +224,10 @@
       this.drumBus.connect(this.comp);
       this.drumBus.connect(this.reverb);
 
-      // shared noise buffer
       this.noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 
-      // resume after a user gesture; pause when the tab is hidden
       for (const ev of ['pointerup', 'click', 'keydown', 'touchstart']) {
         document.addEventListener(ev, () => {
           if (this.playing && c.state === 'suspended' && !document.hidden) c.resume().catch(() => {});
@@ -222,7 +240,6 @@
       });
     },
 
-    // stereo decaying-noise impulse for the convolver
     makeImpulse(seconds, decay) {
       const c = this.ctx;
       const len = Math.floor(c.sampleRate * seconds);
@@ -244,7 +261,8 @@
       this.playing = true;
       if (this.timer) return;
       this.nextTime = ctx.currentTime + 0.08;
-      this.step = 0; this.bar = 0; this.now = this.want;
+      this.step = 0; this.bar = 0; this.phrase = 0;
+      this.now = this.want;
       this.applyMood(this.now, true);
       this.timer = setInterval(() => this.tick(), 60);
     },
@@ -264,12 +282,10 @@
       if (!this.playing || !this.ctx) return;
       const m = MOODS[this.want];
       const t = this.ctx.currentTime;
-      // filter and energy sweep immediately; harmony and drums swap on the next bar line
-      const cut = m.cut + this.heat * (m.heatCut || 0);
+      const cut = 1100 + this.heat * 1400;
       this.padFilter.frequency.setTargetAtTime(cut, t, 1.4);
-      this.arpFilter.frequency.setTargetAtTime(Math.min(9000, cut * 2.2 + this.heat * 1500), t, 1.0);
+      this.pluckFilter.frequency.setTargetAtTime(2000 + this.heat * 1800, t, 1.0);
       if (changed) {
-        // big changes (victory / defeat) restart at once; UI changes wait for the bar line
         const instant = ['victory', 'defeat'].includes(mood) || ['victory', 'defeat'].includes(this.now);
         if (instant) this.swapMood(mood);
         else this.pendingMood = mood;
@@ -279,76 +295,176 @@
     swapMood(mood) {
       this.now = mood;
       this.applyMood(mood, true);
-      this.bar = 0;
+      this.bar = 0; this.step = 0; this.phrase = 0;
     },
 
     applyMood(mood, reset) {
       const m = MOODS[mood];
       if (!m || !this.ctx) return;
       const beat = 60 / m.bpm;
-      this.delay.delayTime.setTargetAtTime(beat * 0.75, this.ctx.currentTime, 0.3); // dotted eighth
-      this.delayFb.gain.value = mood === 'defeat' ? 0.42 : 0.3;
-      this.delayMix.gain.value = mood === 'defeat' ? 0.4 : 0.24;
-      this.revGain.gain.value = mood === 'power' || mood === 'victory' ? 0.28 : 0.4;
-      this.padFilter.frequency.setTargetAtTime(m.cut, this.ctx.currentTime, 0.8);
-      if (reset) this.bpm = m.bpm;
+      this.delay.delayTime.setTargetAtTime(beat * 0.75, this.ctx.currentTime, 0.3);
+      this.delayFb.gain.value = mood === 'defeat' ? 0.42 : 0.28;
+      this.delayMix.gain.value = mood === 'defeat' ? 0.38 : 0.22;
+      this.revGain.gain.value = mood === 'power' || mood === 'victory' ? 0.26 : 0.4;
+      this.padFilter.frequency.setTargetAtTime(1100, this.ctx.currentTime, 0.8);
+      if (reset) { this.motifPick = 0; this.phraseNotes = []; }
     },
 
     tick() {
       const c = this.ctx;
       if (!c || c.state !== 'running' || !this.playing) return;
       if (this.nextTime < c.currentTime) this.nextTime = c.currentTime + 0.05;
-      // look ahead ~180 ms so the beat stays steady even if the main thread is busy
-      while (this.nextTime < c.currentTime + 0.18) {
+      while (this.nextTime < c.currentTime + 0.2) {
         this.playStep(this.nextTime);
         this.nextTime += this.stepDur();
         this.step++;
         if (this.step % 16 === 0) {
           this.bar++;
-          if (this.pendingMood) { this.now = this.pendingMood; this.pendingMood = null; this.bar = 0; this.applyMood(this.now, true); }
+          if (this.pendingMood && this.bar % 8 === 0) {
+            this.now = this.pendingMood; this.pendingMood = null; this.applyMood(this.now, true);
+          }
         }
       }
     },
 
     stepDur() {
       const m = MOODS[this.now];
-      const bpm = m.bpm + this.heat * (this.now === 'victory' || this.now === 'defeat' ? 0 : 10);
-      return 60 / bpm / 4; // one sixteenth note
+      const bpm = m.bpm + (this.now === 'victory' || this.now === 'defeat' ? 0 : this.heat * 8);
+      return 60 / bpm / 4;
+    },
+
+    // ---- phrase generator: the part that keeps the music from repeating ----------------
+
+    buildPhrase(m, phrase) {
+      const scale = SCALES[m.scale] || SCALES.egyptian;
+      const barInPhrase = 0;
+      const list = [];
+      const [A, B] = m.motifs;
+      // 4 two-bar cells. Every phrase uses a different order / variation of A and B.
+      const orders = [
+        [A, A, B, A], [A, B, A, B], [B, A, B, A], [A, B, B, A],
+        [A, A, B, B], [B, A, A, B], [A, B, A, A], [B, B, A, A],
+      ];
+      const order = orders[(phrase * 3 + this.motifPick) % orders.length];
+      this.motifPick++;
+      // every 4th phrase lifts the melody by one scale step (new colour, same theme)
+      const shift = [0, 0, 1, 0, -1, 0, 2, 0][phrase % 8];
+      const octLift = phrase % 8 >= 6 ? 7 : 0;
+
+      order.forEach((name, cell) => {
+        const motif = MOTIFS[name] || MOTIFS[A];
+        for (const [st, deg, len] of motif) {
+          let d = deg + shift + octLift;
+          // occasional ornament: grace note into the main note
+          if (Math.random() < 0.16 && st > 0) {
+            list.push({ s: cell * 32 + st - 1, deg: d - 1, len: 1, vol: 0.6 });
+          }
+          // occasional rhythmic variation: turn a long note into two shorter ones
+          if (len >= 6 && Math.random() < 0.35) {
+            const split = 2 + Math.floor(Math.random() * 2);
+            list.push({ s: cell * 32 + st, deg: d, len: split, vol: 1 });
+            list.push({ s: cell * 32 + st + split, deg: d + (Math.random() < 0.5 ? 1 : -1), len: len - split, vol: 0.85 });
+          } else {
+            list.push({ s: cell * 32 + st, deg: d, len, vol: 1 });
+          }
+        }
+      });
+
+      // occasional high answer at the end of the phrase (only in some phrases)
+      if (phrase % 2 === 1) {
+        const last = list[list.length - 1];
+        if (last) list.push({ s: Math.min(127, last.s + last.len), deg: last.deg + 2, len: 3, vol: 0.6 });
+      }
+      return list;
     },
 
     // ---- instruments ------------------------------------------------------
 
-    // warm detuned pad: two oscillators + slow filter envelope
+    // oud / plucked string: quick attack, woody decay
+    oud(freq, t, dur, vol) {
+      const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      for (const [type, det, mult] of [['sawtooth', 0, 1], ['triangle', 4, 2]]) {
+        const o = c.createOscillator();
+        o.type = type; o.frequency.value = freq * mult; o.detune.value = det;
+        o.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+      }
+      lp.connect(g); g.connect(this.pluckBus);
+    },
+
+    // ney / duduk flute: breathy, slow attack, vibrato and a scoop into the note
+    ney(freq, t, dur, vol) {
+      const c = this.ctx, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator();
+      const lfo = c.createOscillator(), lfoG = c.createGain();
+      o.type = 'sine'; o2.type = 'triangle';
+      o.frequency.setValueAtTime(freq * 0.985, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.07);
+      o2.frequency.value = freq;
+      lfo.frequency.value = 5.2; lfoG.gain.value = freq * 0.007;
+      lfo.connect(lfoG); lfoG.connect(o.frequency); lfoG.connect(o2.frequency);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2300;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.09, dur * 0.3));
+      g.gain.setValueAtTime(vol * 0.85, t + dur * 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.leadBus);
+      for (const n of [o, o2, lfo]) { n.start(t); n.stop(t + dur + 0.2); }
+      // breath noise
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), ng = c.createGain();
+      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = freq * 3.5; f.Q.value = 3;
+      ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(vol * 0.22, t + 0.05);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(0.3, dur));
+      s.connect(f).connect(ng).connect(this.leadBus); s.start(t); s.stop(t + Math.min(0.4, dur + 0.1));
+    },
+
+    strings(freq, t, dur, vol) {
+      const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(2200, t + dur * 0.5);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.7, dur * 0.35));
+      g.gain.setValueAtTime(vol * 0.8, t + dur * 0.75);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.5);
+      for (const det of [-8, 0, 7]) {
+        const o = c.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = det;
+        o.connect(lp); o.start(t); o.stop(t + dur + 0.6);
+      }
+      lp.connect(g); g.connect(this.stringsBus);
+    },
+
     padVoice(freq, t, dur, vol, shape) {
       const c = this.ctx, g = c.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.8, dur * 0.35));
+      g.gain.linearRampToValueAtTime(vol, t + Math.min(0.9, dur * 0.35));
       g.gain.setValueAtTime(vol, t + dur * 0.7);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.6);
       for (const det of [-7, 6]) {
         const o = c.createOscillator();
         o.type = shape; o.frequency.value = freq; o.detune.value = det;
-        o.connect(g); o.start(t); o.stop(t + dur + 0.6);
+        o.connect(g); o.start(t); o.stop(t + dur + 0.7);
       }
       g.connect(this.padBus);
     },
 
-    pluck(freq, t, dur, vol, type, dest) {
-      const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-      o.type = type; o.frequency.value = freq;
-      o2.type = 'sine'; o2.frequency.value = freq * 2;
+    brass(freq, t, dur, vol) {
+      const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter(), o = c.createOscillator(), o2 = c.createOscillator();
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.exponentialRampToValueAtTime(2400, t + 0.09); lp.frequency.exponentialRampToValueAtTime(1200, t + dur);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); o2.connect(g);
-      g.connect(dest);
-      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.setValueAtTime(vol * 0.8, t + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+      o.type = 'sawtooth'; o.frequency.value = freq;
+      o2.type = 'square'; o2.frequency.value = freq; o2.detune.value = 6;
+      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.leadBus);
+      for (const n of [o, o2]) { n.start(t); n.stop(t + dur + 0.12); }
     },
 
     bassVoice(freq, t, dur, vol) {
       const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
       o.type = 'triangle'; o.frequency.value = freq;
-      o2.type = 'sine'; o2.frequency.value = freq / 2;
+      o2.type = 'sawtooth'; o2.frequency.value = freq / 2;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
       g.gain.setValueAtTime(vol * 0.85, t + dur * 0.6);
@@ -357,38 +473,36 @@
       o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
     },
 
-    // lead with a short pitch scoop and vibrato — gives the melody a "voice"
-    leadVoice(freq, t, dur, vol) {
-      const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lfoG = c.createGain();
-      o.type = 'square'; o.frequency.setValueAtTime(freq * 0.985, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.04);
-      o2.type = 'triangle'; o2.frequency.value = freq;
-      lfo.frequency.value = 5.5; lfoG.gain.value = freq * 0.006;
-      lfo.connect(lfoG); lfoG.connect(o.frequency); lfoG.connect(o2.frequency);
-      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(vol * 0.7, t + dur * 0.6);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.leadBus);
-      for (const n of [o, o2, lfo]) { n.start(t); n.stop(t + dur + 0.05); }
-    },
-
-    kick(t, vol) {
+    dum(t, vol) {
       const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      o.connect(g).connect(this.drumBus); o.start(t); o.stop(t + 0.28);
+      o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.2);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g).connect(this.drumBus); o.start(t); o.stop(t + 0.32);
     },
 
-    snare(t, vol) {
+    tek(t, vol) {
       const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 0.7;
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + 0.18);
+      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.1;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + 0.13);
       const o = c.createOscillator(), og = c.createGain();
-      o.type = 'triangle'; o.frequency.value = 180;
-      og.gain.setValueAtTime(vol * 0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      o.connect(og).connect(this.drumBus); o.start(t); o.stop(t + 0.1);
+      o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.06);
+      og.gain.setValueAtTime(vol * 0.6, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(og).connect(this.drumBus); o.start(t); o.stop(t + 0.09);
+    },
+
+    frame(t, vol) {
+      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.8;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + 0.1);
+    },
+
+    shaker(t, vol) {
+      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 1.4;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + 0.1);
     },
 
     hat(t, vol, open = false) {
@@ -399,19 +513,12 @@
       s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + len + 0.02);
     },
 
-    shaker(t, vol) {
-      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 5200; f.Q.value = 1.4;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      s.connect(f).connect(g).connect(this.drumBus); s.start(t); s.stop(t + 0.1);
-    },
-
     taiko(t, vol) {
       const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.3);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-      o.connect(g).connect(this.drumBus); o.start(t); o.stop(t + 0.44);
-      this.hat(t, vol * 0.25, true);
+      o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.3);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      o.connect(g).connect(this.drumBus); o.start(t); o.stop(t + 0.47);
+      this.hat(t, vol * 0.22, true);
     },
 
     rim(t, vol) {
@@ -432,71 +539,108 @@
 
     playStep(t) {
       const m = MOODS[this.now];
-      const s = this.step % 16;
-      const barInPhrase = this.bar % 4;
-      const chord = m.prog[barInPhrase % m.prog.length];
-      const [root, quality] = chord;
-      const intervals = QUAL[quality] || QUAL.maj;
-      const scale = SCALES[m.scale] || SCALES.minor;
       const beat = this.stepDur();
+      const s = this.step % 16;
+      const bar = Math.floor(this.step / 16);
+      const barInPhrase = bar % 8;
+      const phrase = Math.floor(bar / 8);
+      const chord = m.prog[barInPhrase % m.prog.length];
+      const [off, quality] = chord;
+      const root = m.root + off;
+      const intervals = QUAL[quality] || QUAL.min;
+      const scale = SCALES[m.scale] || SCALES.egyptian;
+      const L = m.layers;
       const heat = this.now === 'victory' || this.now === 'defeat' ? 0 : this.heat;
-      const volScale = 0.85 + heat * 0.25;
+      const volScale = 0.86 + heat * 0.22;
 
-      // --- pad: sustained chord once per bar (re-voiced on bar 0, 2 for motion)
+      // new melody phrase every 8 bars
+      if (barInPhrase === 0 && s === 0) {
+        this.phrase = phrase;
+        this.phraseNotes = this.buildPhrase(m, phrase);
+        this.notes = {};
+        for (const n of this.phraseNotes) this.notes[n.s] = n;
+      }
+      const absStep = barInPhrase * 16 + s;
+
+      // pad + strings (once per bar)
       if (s === 0) {
         const dur = beat * 16;
-        const notes = quality === 'maj7' || quality === 'min7' ? intervals : intervals.slice(0, 3);
-        notes.forEach((iv, i) => this.padVoice(midiToHz(root + 12 + iv), t, dur, m.pad * (i === 0 ? 1 : 0.72), m.padShape));
-        if (barInPhrase === 3) this.padVoice(midiToHz(root + 12 + 12), t, dur * 0.9, m.pad * 0.45, m.padShape);
+        const notes = quality.endsWith('7') ? intervals : intervals.slice(0, 3);
+        notes.forEach((iv, i) => {
+          this.padVoice(mtof(root + 12 + iv), t, dur, 0.055 * L.pad * (i === 0 ? 1 : 0.72), 'sawtooth');
+        });
+        if (L.strings > 0) {
+          // strings enter in the second half of the phrase, a small arranging lift
+          const strVol = L.strings * (barInPhrase < 4 ? 0.7 : 1);
+          intervals.slice(0, 3).forEach((iv) => this.strings(mtof(root + 12 + iv), t, dur, 0.032 * strVol));
+
+        }
+        if (L.choir > 0) this.padVoice(mtof(root + 24 + intervals[intervals.length - 1]), t, dur * 0.95, 0.028 * L.choir, 'triangle');
       }
 
-      // --- bass
+      // bass
       const b = m.bass[s];
-      if (b !== null && b !== undefined) {
-        const note = root - 12 + b;
-        this.bassVoice(midiToHz(note), t, beat * (s === 6 || s === 14 ? 1.6 : 1.1), m.bassVol * volScale);
+      if (b !== null && b !== undefined && L.bass > 0) {
+        this.bassVoice(mtof(root - 12 + b), t, beat * (s % 8 === 2 ? 1.6 : 1.1), 0.22 * L.bass * volScale);
       }
 
-      // --- arpeggio
-      const a = m.arp[s];
-      if (a !== null && a !== undefined) {
+      // oud arpeggio: pattern changes per phrase, notes vary with the chord
+      const arp = m.arps[(phrase + barInPhrase) % m.arps.length] || m.arps[0];
+      const a = arp[s];
+      if (a !== null && a !== undefined && L.oud > 0) {
         const chordTones = [];
-        for (let o = 0; o < 3; o++) for (const iv of intervals.slice(0, 3)) chordTones.push(m.oct + iv + o * 12);
-        const note = root + chordTones[a % chordTones.length];
-        const accent = s % 4 === 0 ? 1.15 : 0.85;
-        this.pluck(midiToHz(note), t, Math.min(0.5, beat * 2.4), m.arpVol * accent * (0.9 + heat * 0.3), 'triangle', this.arpBus);
-        if (heat > 0.55 && s % 8 === 0) this.pluck(midiToHz(note + 12), t, beat * 1.6, m.arpVol * 0.5, 'square', this.arpBus);
+        for (let o = 0; o < 3; o++) for (const iv of intervals.slice(0, 3)) chordTones.push(m.root + 24 + iv + o * 12);
+        const note = chordTones[a % chordTones.length];
+        const accent = s % 4 === 0 ? 1.15 : 0.82;
+        this.oud(mtof(note), t, Math.min(0.5, beat * 2.6), 0.075 * L.oud * accent * (0.9 + heat * 0.25));
+        // sparse high echo in soft moods
+        if (heat > 0.6 && s % 8 === 0) this.oud(mtof(note + 12), t, beat * 1.8, 0.04 * L.oud);
       }
 
-      // --- lead hook: A/B melody, swaps every two bars
-      const lead = (this.bar % 4 < 2 ? m.leadA : m.leadB);
-      const l = lead[s];
-      if (l !== null && l !== undefined) {
-        const oct = scale[l % scale.length] + 12 * Math.floor(l / scale.length);
-        const note = root + 12 + oct + (m.oct === 12 ? -12 : 0);
-        const dur = Math.min(1.4, beat * (m === MOODS.defeat ? 4 : 2.6));
-        this.leadVoice(midiToHz(note), t, dur, m.leadVol * volScale);
+      // lead: ney flute carries the composed phrase; power moods add brass octave
+      const n = this.notes[absStep];
+      if (n) {
+        const deg = n.deg;
+        const oct = scale[((deg % scale.length) + scale.length) % scale.length] + 12 * Math.floor(deg / scale.length);
+        const note = root + 12 + oct;
+        const dur = Math.min(1.8, beat * Math.max(2, n.len) * 0.95);
+        if (L.ney > 0) this.ney(mtof(note), t, dur, 0.1 * L.ney * n.vol * volScale);
+        if (L.brass > 0 && barInPhrase >= 2) this.brass(mtof(note - 12), t, dur * 0.8, 0.055 * L.brass * n.vol * (0.8 + heat * 0.2));
+        // call-and-answer oud echo at the end of each phrase
+        if (barInPhrase >= 6 && n.len >= 4) this.oud(mtof(note + 12), t + beat * 2, beat * 3, 0.05 * L.oud);
       }
 
-      // --- drums
-      if (m.kick?.[s]) this.kick(t, 0.5 * m.kick[s] * m.drum * (0.85 + heat * 0.25));
-      if (m.snare?.[s]) this.snare(t, 0.24 * m.snare[s] * m.drum);
-      if (m.hat?.[s]) this.hat(t, 0.07 * m.hat[s] * m.drum, s === 14 && m.drum > 0.7);
-      if (m.shaker?.[s]) this.shaker(t, 0.05 * m.shaker[s] * m.drum);
-      if (m.rim?.[s]) this.rim(t, 0.1 * m.rim[s] * m.drum);
-      if (m.taiko?.[s]) this.taiko(t, 0.26 * m.taiko[s] * m.drum);
-      if (m.crash?.[s]) this.crash(t, 0.14 * m.crash[s] * m.drum);
+      // percussion
+      const dm = L.drums * (0.82 + heat * 0.3);
+      const swingShift = (s % 2 === 1 ? m.swing * 0.5 : 0) * beat;
+      const pt = t + swingShift;
+      if (m.dum?.[s] && L.drums > 0) this.dum(pt, 0.42 * m.dum[s] * dm);
+      if (m.tek?.[s] && L.drums > 0) this.tek(pt, 0.2 * m.tek[s] * dm);
+      if (m.frame?.[s] && L.drums > 0) this.frame(pt, 0.11 * m.frame[s] * dm);
+      if (m.shaker?.[s] && L.drums > 0) this.shaker(pt, 0.05 * m.shaker[s] * dm);
+      if (m.hat?.[s] && L.drums > 0) this.hat(pt, 0.05 * m.hat[s] * dm, s === 14);
+      if (m.rim?.[s] && L.drums > 0) this.rim(pt, 0.09 * m.rim[s] * dm);
+      if (m.taiko?.[s] && L.taiko > 0) this.taiko(pt, 0.24 * m.taiko[s] * L.taiko * (0.85 + heat * 0.2));
+      if (m.crash?.[s] && L.drums > 0) this.crash(pt, 0.1 * m.crash[s] * dm);
 
-      // --- variation: fill + added energy every 4th bar when hot
-      if (barInPhrase === 3 && s >= 12 && (heat > 0.35 || m.drum >= 0.8)) {
-        const fill = [0.7, 0.5, 0.8, 1][s - 12];
-        this.snare(t, 0.2 * fill * m.drum);
+      // phrase fill at the end of every 8-bar phrase, sparser in quiet moods
+      if (barInPhrase === 7 && s >= 12 && L.drums > 0.2) {
+        const fill = [0.7, 0.45, 0.8, 1][s - 12];
+        this.tek(t + beat * (s - 12) * 0.15, 0.2 * fill * dm);
+        if (s === 15) this.dum(t, 0.3 * dm);
       }
-      if (heat > 0.6 && s === 0 && barInPhrase === 0) this.crash(t, 0.08);
-      // counter-arp layer in the second half of each phrase when energy is high
-      if (heat > 0.45 && s % 2 === 1 && (m === MOODS.power || m === MOODS.danger)) {
-        const note = root + 24 + scale[(s * 3 + barInPhrase) % scale.length];
-        this.pluck(midiToHz(note), t, beat, m.arpVol * 0.4, 'square', this.arpBus);
+      // occasional hand-drum pickup before the next phrase
+      if (barInPhrase === 0 && s === 0 && phrase > 0) {
+        if (L.taiko > 0) this.taiko(t, 0.28 * L.taiko);
+        if (L.drums > 0.35) this.crash(t, 0.08);
+      }
+      // desert-wind swell in quiet moods: soft filtered noise once per phrase
+      if (barInPhrase === 0 && s === 8 && !['power', 'danger'].includes(this.now)) {
+        const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = this.noiseBuf; src.loop = true; f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.02, t + beat * 8);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + beat * 24);
+        src.connect(f).connect(g).connect(this.reverb); src.start(t); src.stop(t + beat * 26);
       }
     },
 
@@ -511,8 +655,6 @@
     lobby: 'lobby', 'deck-builder': 'deck', deck: 'deck', shop: 'shop', learn: 'learn',
     duel: 'calm', victory: 'victory', defeat: 'defeat',
   };
-
-  // moods where the heat parameter would sound wrong: force 0
   const FIXED = new Set(['lobby', 'deck', 'shop', 'learn', 'victory', 'defeat']);
 
   Object.assign(SoundManager.prototype, {
@@ -542,7 +684,6 @@
       const count = (p) => [...(p.field?.monsterZones || []), ...(p.field?.extraMonsterZones || [])].filter((c) => Number(c?.instanceId) > 0).length;
       const me = s.player, opp = s.opponent;
       const score = Math.max(-1, Math.min(1, (me.lifePoints - opp.lifePoints) / 6000 + (count(me) - count(opp)) * 0.15));
-      // hysteresis: it is easier to stay in a mood than to enter it, so the music never flaps
       const mood = score > (Music.want === 'power' ? 0.1 : 0.25) ? 'power'
         : score < (Music.want === 'danger' ? -0.1 : -0.25) || me.lifePoints <= 2000 ? 'danger' : 'calm';
       Music.set(mood, Math.abs(score));

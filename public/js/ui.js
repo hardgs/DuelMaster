@@ -319,7 +319,7 @@ class UI {
         ${message ? `<div class="toast-message">${this.escapeHtml(message)}</div>` : ''}
         <div class="toast-pin-hint">${this.app.i18n?.t('toast.pinHint') || 'Pinned — click again to resume'}</div>
       </div>
-      <button class="toast-close" aria-label="${this.app.i18n?.t('ui.dismiss') || 'Dismiss'}">&times;</button>
+      <button class="toast-close" aria-label="${this.app.i18n?.t('ui.dismiss') || 'Dismiss'}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       <div class="toast-progress" style="animation-duration:${duration}ms"></div>
     `;
 
@@ -542,7 +542,7 @@ class UI {
           ${n.message ? `<span class="notif-item-msg">${this.escapeHtml(n.message)}</span>` : ''}
           <span class="notif-item-time">${this.formatDate(new Date(n.at).toISOString())}</span>
         </span>
-        <button type="button" class="notif-item-remove" data-idx="${i}" aria-label="${t('bell.remove')}">&times;</button>
+        <button type="button" class="notif-item-remove" data-idx="${i}" aria-label="${t('bell.remove')}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>`).join('');
   }
 
@@ -1123,7 +1123,7 @@ class GlobalPanel {
       <div class="gp-room">
         <div class="gp-room-main">
           <b>${this.esc(r.hostName)}</b>
-          <span>${r.players}/${r.maxPlayers} ${r.hasPassword ? '🔒' : ''}${r.isRanked ? ' · ' + this.t('lobby.ranked') : ''}</span>
+          <span>${r.players}/${r.maxPlayers} ${r.hasPassword ? '<i class="fa-solid fa-lock" aria-hidden="true"></i>' : ''}${r.isRanked ? ' · ' + this.t('lobby.ranked') : ''}</span>
         </div>
         <button class="btn btn-primary btn-sm" data-gp-join="${r.roomId}" ${r.players >= r.maxPlayers ? 'disabled' : ''}>${r.players >= r.maxPlayers ? this.t('lobby.full') : this.t('lobby.join')}</button>
       </div>`).join('') : `<div class="gp-empty"><i class="fa-solid fa-door-closed"></i><p>${this.t('panel.noRooms')}</p></div>`;

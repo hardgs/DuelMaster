@@ -162,7 +162,7 @@ class Profile {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t('profile.changeAvatar')}</h2>
-              <button class="modal-close" data-avatar-close aria-label="${t('common.close')}">&times;</button>
+              <button class="modal-close" data-avatar-close aria-label="${t('common.close')}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div class="avatar-options" id="avatar-options" role="radiogroup" aria-label="${t('profile.changeAvatar')}"></div>

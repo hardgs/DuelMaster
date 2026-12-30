@@ -39,6 +39,8 @@ class DeckBuilder {
 
   async show(deckId = null) {
     this.currentDeckId = deckId || null;
+    document.body.classList.remove('deck-editing');
+    document.getElementById('db-peek')?.remove();
 
     const mainContent = document.getElementById('main-content');
     mainContent.innerHTML = this.getDeckBuilderHTML();
@@ -71,14 +73,14 @@ class DeckBuilder {
     return `
       <div class="db">
         <div class="page-header">
-          <h1 class="page-title">${t('deck.title', 'Deck Builder')}</h1>
+          <h1 class="page-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${t('deck.title', 'Deck Builder')}</h1>
           <p class="page-subtitle">${t('deck.subtitle', 'Create and manage your duel decks')}</p>
         </div>
 
         <div class="db-main">
           <aside class="db-list deck-list-sidebar" id="deck-list-sidebar">
             <div class="sidebar-header">
-              <h2>${t('deck.yourDecks', 'Your Decks')}</h2>
+              <h2><i class="fa-solid fa-album" aria-hidden="true"></i> ${t('deck.yourDecks', 'Your Decks')}</h2>
               <button class="btn btn-primary btn-sm" id="create-deck-btn" type="button">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 ${t('deck.newDeck', 'New Deck')}
@@ -91,12 +93,23 @@ class DeckBuilder {
 
           <section class="db-deck" id="deck-editor" style="display:none;">
             <div class="db-top">
-              <button class="btn btn-ghost btn-sm" id="back-to-decks" type="button" aria-label="Back to decks"><i class="fa-solid fa-arrow-left"></i></button>
-              <input type="text" class="db-name" id="deck-name" maxlength="40" placeholder="${t('deck.deckName', 'Deck Name')}" />
+              <button class="btn btn-ghost btn-sm db-back" id="back-to-decks" type="button" aria-label="Back to decks"><i class="fa-solid fa-arrow-left"></i></button>
+              <div class="db-name-wrap">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                <input type="text" class="db-name" id="deck-name" maxlength="40" placeholder="${t('deck.deckName', 'Deck Name')}" />
+              </div>
               <button class="btn btn-primary btn-sm" id="save-deck-btn" type="button"><i class="fa-solid fa-floppy-disk"></i> ${t('deck.save', 'Save')}</button>
             </div>
             <div class="db-meter"><i id="db-meter"></i></div>
-            <div class="db-row"><b><span id="main-count">0</span>/40</b><span id="db-need"></span><button class="btn btn-ghost btn-sm" id="validate-deck-btn" type="button">${t('deck.validate', 'Validate')}</button></div>
+            <div class="db-status">
+              <div class="db-status-counts">
+                <span class="db-chip main"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <b><span id="main-count">0</span>/40</b></span>
+                <span class="db-chip extra"><i class="fa-solid fa-star" aria-hidden="true"></i> <b><span id="extra-count">0</span>/15</b></span>
+                <span class="db-chip side"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> <b><span id="side-count">0</span>/15</b></span>
+              </div>
+              <span id="db-need" class="db-need"></span>
+              <button class="btn btn-ghost btn-sm" id="validate-deck-btn" type="button"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${t('deck.validate', 'Validate')}</button>
+            </div>
             <div class="db-tabs deck-section-tabs" role="tablist"><button class="tab-btn active" data-section="main" type="button">${t('deck.main', 'Main')} <span id="tab-main-count">0</span></button><button class="tab-btn" data-section="extra" type="button">${t('deck.extra', 'Extra')} <span id="tab-extra-count">0</span></button><button class="tab-btn" data-section="side" type="button">${t('deck.side', 'Side')} <span id="tab-side-count">0</span></button></div>
             
             <details class="db-analysis" id="analysis-details"><summary id="deck-quick"></summary><div class="deck-analysis" id="deck-analysis"></div></details>
@@ -107,11 +120,18 @@ class DeckBuilder {
             </div>
           </section>
           <aside class="db-lib" id="card-search-panel">
-            <div class="db-row">
-              <input type="text" class="db-name" id="card-search" placeholder="${t('deck.searchPh', 'Search cards...')}" />
-              <label><input type="checkbox" id="filter-owned" /> ${t('deck.ownedOnly', 'Owned only')}</label>
+            <div class="db-panel-head">
+              <h2><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${t('deck.cardLibrary', 'Card Library')}</h2>
+              <span class="db-panel-count" id="library-count"></span>
             </div>
-            <details class="db-filters"><summary>${t('deck.filters', 'Filters and sort')}</summary><div class="db-row"><select class="filter-select" id="type-filter">
+            <div class="db-search-row">
+              <div class="db-search-wrap">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="text" class="db-name" id="card-search" placeholder="${t('deck.searchPh', 'Search cards...')}" />
+              </div>
+              <label class="db-check"><input type="checkbox" id="filter-owned" /> <span>${t('deck.ownedOnly', 'Owned only')}</span></label>
+            </div>
+            <details class="db-filters"><summary><i class="fa-solid fa-sliders" aria-hidden="true"></i> ${t('deck.filters', 'Filters and sort')}</summary><div class="db-row"><select class="filter-select" id="type-filter">
                   <option value="">${t('deck.allTypes', 'All Types')}</option>
                   <option value="Monster">${t('deck.typeMonster', 'Monster')}</option>
                   <option value="Spell">${t('deck.typeSpell', 'Spell')}</option>
@@ -155,8 +175,8 @@ class DeckBuilder {
         </div>
 
         <nav class="db-nav">
-          <button type="button" data-mtab="deck" class="active">${t('deck.tabDeck', 'My Deck')} <span id="nav-count"></span></button>
-          <button type="button" data-mtab="add">+ ${t('deck.tabAdd', 'Add Cards')}</button>
+          <button type="button" data-mtab="deck" class="active"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${t('deck.tabDeck', 'My Deck')} <span id="nav-count"></span></button>
+          <button type="button" data-mtab="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> ${t('deck.tabAdd', 'Add Cards')}</button>
         </nav>
 
         <!-- Create Deck Modal -->
@@ -164,7 +184,7 @@ class DeckBuilder {
           <div class="modal">
             <div class="modal-header">
               <h3>${t('deck.newDeck', 'New Deck')}</h3>
-              <button class="modal-close" id="close-create-deck" type="button" aria-label="Close">&times;</button>
+              <button class="modal-close" id="close-create-deck" type="button" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <form id="create-deck-form">
               <div class="form-group">
@@ -216,10 +236,7 @@ class DeckBuilder {
     document.getElementById('validate-deck-btn')?.addEventListener('click', () => this.validateDeck());
     document.getElementById('back-to-decks')?.addEventListener('click', async () => {
       if (this.dirty) { await this.saveDeck(); if (this.dirty) { this.dirty = false; return; } }
-      document.getElementById('deck-editor').style.display = 'none';
-      document.getElementById('deck-list-sidebar')?.classList.remove('collapsed');
-      document.querySelector('.db')?.classList.remove('mobile-add');
-      document.querySelector('.db')?.classList.remove('editing');
+      this.closeEditor();
       this.loadDecks();
     });
 
@@ -260,29 +277,47 @@ class DeckBuilder {
   renderDeckList(decks) {
     const container = document.getElementById('deck-list');
     const t = (k, fb, prm) => this.t(k, fb, prm);
+    this.decks = decks;
     if (!decks.length) {
       container.innerHTML = `
         <div class="empty-state">
-          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-          <h3>${t('deck.noDecks', 'No Decks Yet')}</h3>
-          <p>${t('deck.noDecksHint', 'Create your first deck to start dueling!')}</p>
-          <button class="btn btn-primary" id="empty-create-btn" type="button">${t('deck.newDeck', 'New Deck')}</button>
+          <i class="fa-solid fa-layer-group empty-state-icon" aria-hidden="true"></i>
+          <h3 class="empty-state-title">${t('deck.noDecks', 'No Decks Yet')}</h3>
+          <p class="empty-state-message">${t('deck.noDecksHint', 'Create your first deck to start dueling!')}</p>
+          <button class="btn btn-primary" id="empty-create-btn" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> ${t('deck.newDeck', 'New Deck')}</button>
         </div>`;
       document.getElementById('empty-create-btn')?.addEventListener('click', () => this.openCreateDeckModal());
       return;
     }
-    container.innerHTML = decks.map((deck) => `
-      <div class="deck-item ${this.currentDeckId === deck.id ? 'active' : ''}" data-deck-id="${deck.id}" role="button" tabindex="0">
+    container.innerHTML = decks.map((deck) => {
+      const main = Number(deck.main_count || 0), extra = Number(deck.extra_count || 0), side = Number(deck.side_count || 0);
+      const pct = Math.min(100, Math.round((main / 40) * 100));
+      const state = main > 60 ? 'over' : main >= 40 ? 'ok' : '';
+      return `
+      <div class="deck-item ${this.currentDeckId === deck.id ? 'active' : ''} ${deck.is_active ? 'is-active-deck' : ''}" data-deck-id="${deck.id}" role="button" tabindex="0" aria-label="${this.escapeHtml(deck.name || '')}">
+        <div class="deck-item-cover" aria-hidden="true">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="deck-item-cover-count">${main}</span>
+        </div>
         <div class="deck-item-info">
-          <div class="deck-item-name">${this.escapeHtml(deck.name || `Deck #${deck.id}`)}</div>
+          <div class="deck-item-name">${this.escapeHtml(deck.name || `Deck #${deck.id}`)}
+            ${deck.is_active ? `<span class="deck-active-pill"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${t('deck.active', 'Active')}</span>` : ''}
+          </div>
           ${deck.description ? `<div class="deck-item-desc">${this.escapeHtml(deck.description)}</div>` : ''}
+          <div class="deck-item-stats">
+            <span title="Main deck"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${main}/40</span>
+            <span title="Extra deck"><i class="fa-solid fa-star" aria-hidden="true"></i> ${extra}</span>
+            <span title="Side deck"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> ${side}</span>
+          </div>
+          <div class="deck-item-meter"><i class="${state}" style="width:${pct}%"></i></div>
         </div>
         <div class="deck-item-actions">
-          <button class="btn-icon deck-edit-btn" data-deck-id="${deck.id}" type="button" aria-label="Edit deck"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-          <button class="btn-icon deck-delete-btn" data-deck-id="${deck.id}" type="button" aria-label="Delete deck"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+          ${!deck.is_active && this.app.api.activateDeck ? `<button class="btn-icon deck-active-btn" data-deck-id="${deck.id}" type="button" aria-label="Set active" title="Set active"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></button>` : ''}
+          <button class="btn-icon deck-edit-btn" data-deck-id="${deck.id}" type="button" aria-label="Edit deck" title="Edit"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+          <button class="btn-icon deck-delete-btn" data-deck-id="${deck.id}" type="button" aria-label="Delete deck" title="Delete"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
     container.querySelectorAll('.deck-item').forEach((el) => {
       const open = () => this.loadDeck(el.dataset.deckId);
@@ -295,6 +330,27 @@ class DeckBuilder {
     container.querySelectorAll('.deck-edit-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => { e.stopPropagation(); this.loadDeck(btn.dataset.deckId); });
     });
+    container.querySelectorAll('.deck-active-btn').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          await this.app.api.activateDeck(btn.dataset.deckId);
+          this.app.ui?.showToast('success', 'Deck', t('deck.activated', 'Deck set as active'));
+          this.loadDecks();
+        } catch (err) {
+          this.app.ui?.showToast('error', 'Deck', err.message || 'Failed');
+        }
+      });
+    });
+  }
+
+  closeEditor() {
+    document.body.classList.remove('deck-editing');
+    document.getElementById('db-peek')?.remove();
+    const editor = document.getElementById('deck-editor');
+    if (editor) editor.style.display = 'none';
+    document.getElementById('deck-list-sidebar')?.classList.remove('collapsed');
+    document.querySelector('.db')?.classList.remove('mobile-add', 'editing');
   }
 
   async loadDeck(deckId) {
@@ -333,6 +389,7 @@ class DeckBuilder {
     document.getElementById('deck-list-sidebar')?.classList.add('collapsed');
     document.querySelector('.db-main')?.classList.add('editor-open');
     document.querySelector('.db')?.classList.add('editing');
+    document.body.classList.add('deck-editing');
 
     this.setMobileTab('deck'); // phones always land on "My Deck"
     this.renderDeckSection('main');
@@ -373,8 +430,8 @@ class DeckBuilder {
     const nm = this.escapeHtml(this.name(card));
     return `<div class="db-card ${cls}" data-card-id="${id}" role="button" tabindex="0" aria-label="${nm}" title="${nm}" draggable="true">
       ${new CardFace(card, this.app.i18n).svg()}${badge}
-      <button class="db-minus" type="button" aria-label="Remove one">−</button>${cls === 'db-tile' ? '<button class="db-plus" type="button" aria-label="Add one">+</button>' : ''}
-<button class="db-info" type="button" aria-label="${this.t('deck.info', 'Card details')}">i</button></div>`;
+      <button class="db-minus" type="button" aria-label="Remove one"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>${cls === 'db-tile' ? '<button class="db-plus" type="button" aria-label="Add one"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>' : ''}
+<button class="db-info" type="button" aria-label="${this.t('deck.info', 'Card details')}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></div>`;
   }
 
   // tap = add / remove, "i" = read the card, drag = move between sections
@@ -422,7 +479,7 @@ class DeckBuilder {
   markLibrary() {
     document.querySelectorAll('#card-results .db-card').forEach((el) => {
       const n = this.usedCopies(Number(el.dataset.cardId));
-      el.querySelector('.db-in').textContent = n ? `✓ ${n}` : '';
+      el.querySelector('.db-in').innerHTML = n ? `<i class="fa-solid fa-check" aria-hidden="true"></i> ${n}` : '';
       el.classList.toggle('picked', n > 0);
     });
   }
@@ -491,6 +548,8 @@ class DeckBuilder {
       const response = await this.app.api.searchCards(params);
       this.searchResults = response.cards || response.data?.cards || [];
       this.totalResults = response.total ?? response.data?.total ?? this.searchResults.length;
+      const libCount = document.getElementById('library-count');
+      if (libCount) libCount.textContent = `${this.totalResults}`;
       this.applyClientFilters();
     } catch (error) {
       results.innerHTML = `<div class="empty-state">${this.escapeHtml(this.t('deck.searchFailed', error.message || 'Search failed'))}</div>`;
@@ -820,8 +879,7 @@ class DeckBuilder {
       if (String(this.currentDeckId) === String(deckId)) {
         this.currentDeck = null;
         this.currentDeckId = null;
-        document.getElementById('deck-editor').style.display = 'none';
-        document.getElementById('deck-list-sidebar').classList.remove('collapsed');
+        this.closeEditor();
       }
       this.loadDecks();
     } catch (error) {

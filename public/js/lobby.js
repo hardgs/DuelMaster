@@ -19,6 +19,9 @@ class Lobby {
     mainContent.innerHTML = this.getLobbyHTML();
     
     this.setupEventListeners();
+    // Show the empty states at once; live data fills them when the socket answers
+    this.renderRooms();
+    this.renderOnlineUsers();
     
     // Join lobby via WebSocket. Protobuf is normally preloaded by app.init(),
     // but await it here too so a slow first load can never throw
@@ -114,7 +117,7 @@ class Lobby {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("lobby.createRoom")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <form id="create-room-form">
@@ -149,7 +152,7 @@ class Lobby {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("lobby.inviteFriend")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <form id="create-invite-form">
@@ -185,7 +188,7 @@ class Lobby {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("lobby.inviteCreated")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div class="invite-result">
@@ -211,7 +214,7 @@ class Lobby {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("lobby.quickDuel")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <p>${t("lobby.selectDeckHint")}</p>
@@ -280,8 +283,10 @@ class Lobby {
   handleLobbyState(state) {
     this.rooms = state.openRooms || [];
     this.onlineUsers = state.onlineUsers || [];
-    this.app.state.user.coins = state.yourCoins;
-    this.app.ui.updateUserDisplay(this.app.state.user);
+    if (state.yourCoins !== undefined && this.app.state.user) {
+      this.app.state.user.coins = state.yourCoins;
+      this.app.ui.updateUserDisplay(this.app.state.user);
+    }
     
     this.renderRooms();
     this.renderOnlineUsers();
@@ -303,16 +308,22 @@ class Lobby {
     }
   }
   
+  t(key, fallback) {
+    const v = this.app.i18n?.t ? this.app.i18n.t(key) : null;
+    return v && v !== key ? v : (fallback || key);
+  }
+
   renderRooms() {
     const container = document.getElementById('rooms-grid');
     if (!container) return; // lobby page isn't on screen (e.g. mid-duel)
+    const t = (k, fb) => this.t(k, fb);
     
     if (!this.rooms.length) {
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <i class="fa-solid fa-door-closed empty-state-icon" aria-hidden="true"></i>
-          <h3 class="empty-state-title">${t("lobby.noOpenRooms")}</h3>
-          <p class="empty-state-message">${t("lobby.noOpenRoomsHint")}</p>
+          <h3 class="empty-state-title">${t("lobby.noOpenRooms", 'No Open Rooms')}</h3>
+          <p class="empty-state-message">${t("lobby.noOpenRoomsHint", 'Create a room or invite a friend to start a duel.')}</p>
         </div>
       `;
       return;
@@ -323,7 +334,7 @@ class Lobby {
         <div class="room-header">
           <span class="room-host">${this.escapeHtml(room.hostName)}'s Room</span>
           ${room.isRanked ? '<span class="badge badge-warning">' + this.app.i18n.t('lobby.ranked') + '</span>' : ''}
-          ${room.hasPassword ? '<span class="badge badge-info">🔒</span>' : ''}
+          ${room.hasPassword ? '<span class="badge badge-info" aria-label="Password"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>' : ''}
         </div>
         <div class="room-meta">
           <span class="room-players">${room.players}/${room.maxPlayers} Players</span>
@@ -343,14 +354,15 @@ class Lobby {
     const container = document.getElementById('online-users');
     const countEl = document.getElementById('online-count');
     if (!container) return;
+    const t = (k, fb) => this.t(k, fb);
     
     if (countEl) countEl.textContent = this.onlineUsers.length;
     if (!this.onlineUsers.length) {
       container.innerHTML = `
         <div class="empty-state compact">
           <i class="fa-solid fa-users empty-state-icon" aria-hidden="true"></i>
-          <h3 class="empty-state-title">${t("lobby.noOnline")}</h3>
-          <p class="empty-state-message">${t("lobby.noOnlineHint")}</p>
+          <h3 class="empty-state-title">${t("lobby.noOnline", 'No One Online')}</h3>
+          <p class="empty-state-message">${t("lobby.noOnlineHint", 'Invite a friend with a code to duel together.')}</p>
         </div>`;
       return;
     }
@@ -491,7 +503,7 @@ class Lobby {
           <span class="room-player-deck">${player.deck ? player.deck.name : 'No Deck'}</span>
         </div>
         <span class="room-player-status ${player.ready ? 'ready' : 'not-ready'}">
-          ${player.ready ? '✓ Ready' : '✗ Not Ready'}
+          ${player.ready ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Ready' : '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Not Ready'}
         </span>
       </div>
     `).join('');

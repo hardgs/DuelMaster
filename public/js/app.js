@@ -150,6 +150,7 @@ class App {
   
   async handleRoute(route, params) {
     document.body.classList.remove('auth-mode');
+    if (!route.startsWith('#deck')) document.body.classList.remove('deck-editing');
     this.ui.showLoading('Loading...');
     if (!route.startsWith('#duel')) { this.duel.hide?.(); this.learn.stopPractice(); }
     

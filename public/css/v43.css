@@ -1,0 +1,111 @@
+/* ============================================================
+   v43 — header fit, lobby polish, icon fixes, restored card face
+   ============================================================ */
+
+/* ---------- Header: never overflow, ever ---------- */
+.header-content { min-width: 0; }
+.header-user { min-width: 0; }
+.header-system { flex-shrink: 0; }
+.user-menu-btn { min-width: 0; }
+.username-display { max-width: 7rem; }
+.coin-display { flex-shrink: 0; }
+
+html { color-scheme: dark; }
+
+/* 1024–1439px: icons only in the nav, no username, so everything fits */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .header-content { gap: 0.5rem; padding-inline: 1rem; }
+  .nav-label { display: none; }
+  .username-display { display: none; }
+  .nav-btn { padding: 0.5rem 0.62rem; }
+  .main-nav { gap: 0; flex: 1 1 auto; min-width: 0; justify-content: center; }
+  .sys-btn { min-width: 2.2rem; padding: 0 0.4rem; }
+}
+
+/* 1440px+: show nav labels only when there is room */
+@media (min-width: 1440px) {
+  .nav-label { display: inline; }
+}
+
+/* ---------- Lobby polish ---------- */
+.lobby-page { max-width: 82rem; margin-inline: auto; }
+.lobby-page .page-title { flex-wrap: wrap; overflow-wrap: anywhere; }
+.lobby-page .quick-actions {
+  grid-template-columns: repeat(auto-fit, minmax(9.2rem, 1fr));
+}
+.lobby-page .quick-actions .btn {
+  min-width: 0;
+  height: auto;
+  min-height: 3.2rem;
+  padding-block: 0.7rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+.lobby-page .quick-actions .btn i { margin-right: 0.4rem; }
+.lobby-page .quick-actions .btn .fa-solid { flex-shrink: 0; }
+.lobby-page .rooms-grid { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.lobby-page .room-card .btn-block { width: 100%; }
+.lobby-page .room-host { overflow-wrap: anywhere; }
+.lobby-page .online-users .empty-state { padding: var(--space-4) var(--space-2); }
+
+@media (max-width: 639px) {
+  .lobby-page { padding: var(--space-4) var(--space-3); }
+  .lobby-page .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .lobby-page .quick-actions .btn { font-size: 0.82rem; padding: 0.6rem 0.45rem; gap: 0.3rem; }
+  .lobby-page .quick-actions .btn i { margin-right: 0.3rem; }
+  .lobby-page .lobby-layout { grid-template-columns: minmax(0, 1fr); }
+  .lobby-page .lobby-sidebar { order: 2; }
+}
+@media (max-width: 349px) {
+  .lobby-page .quick-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Lobby content must be able to scroll with the page on phones */
+.main-content { overflow-x: clip; }
+
+/* ---------- Restored classic card face ---------- */
+.cf { display: block; width: 100%; height: 100%; overflow: visible; }
+.cf-desc {
+  height: 100%;
+  overflow: hidden;
+  font: 500 4.2px/1.28 Inter, Vazirmatn, sans-serif;
+  color: #211708;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cf-desc-sm { font-size: 3.8px; line-height: 1.24; }
+.cf-desc-xs { font-size: 3.2px; line-height: 1.22; }
+
+/* keep the Scripted Effect badge above the card face, never on the card name */
+.cd-art { margin-top: 1.15rem; }
+.cd-art .cd-scripted-badge { top: -1.15rem; inset-inline-start: 0.2rem; }
+.cf-modal .cf { height: auto; aspect-ratio: 59 / 86; filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55)); }
+#card-results .db-card .cf, .db-card .cf { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
+.cd-art .cf-modal { width: 100%; }
+.cf text { font-family: Inter, Vazirmatn, sans-serif; }
+
+/* ---------- Font Awesome icon tidy-up ---------- */
+.modal-close, .practice-hint-close, #chat-fab { display: grid; place-items: center; }
+.modal-close i, .practice-hint-close i, #chat-box button i, .notif-item-remove i, .db-info i, .db-minus i, .db-plus i { pointer-events: none; line-height: 1; }
+#chat-fab { color: var(--color-primary); font-size: 1.2rem; }
+#chat-fab b { font-size: 0.7rem; line-height: 1.4; }
+.chat-online { color: #3fcf7a; font-size: 0.7rem; }
+.chat-offline { color: var(--color-text-muted); font-size: 0.6rem; }
+.btn i:only-child { margin: 0; }
+.btn-icon i { margin: 0; pointer-events: none; }
+.badge i { font-size: 0.8em; }
+.language-flag { line-height: 1; }
+
+/* Library grid: compact visual card grid on every screen (overrides old page rules) */
+#card-results.db-grid {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(78px, 8.5vw, 102px), 1fr));
+  max-height: none;
+}
+@media (min-width: 1024px) {
+  #card-results.db-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+}
+
+/* Deck editor scrollbars always usable on iOS */
+.db-scroll, .deck-list, .modal { -webkit-overflow-scrolling: touch; }

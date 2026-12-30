@@ -240,7 +240,7 @@ export async function searchCards(params) {
   const { sql, args } = buildCardFilter(params);
   const limit = Math.max(1, Math.min(parseInt(params.limit, 10) || 50, 100));
   const offset = Math.max(0, parseInt(params.offset, 10) || 0);
-  return runQuery(`SELECT * FROM cards ${sql} ORDER BY name LIMIT ? OFFSET ?`, [...args, limit, offset]);
+  return runQuery(`SELECT * FROM cards ${sql} ORDER BY name, id LIMIT ? OFFSET ?`, [...args, limit, offset]);
 }
 
 export async function countSearchCards(params) {

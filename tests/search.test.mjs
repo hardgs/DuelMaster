@@ -69,7 +69,7 @@ test('translated search keeps the other filters and pagination', async () => {
   const cards = await queries.searchCards({ q: 'اژدها', lang: 'fa', type: 'Monster', limit: 5, offset: 0 });
   assert.ok(cards.length > 0 && cards.length <= 5);
   for (const c of cards) assert.ok(/Monster/.test(c.type), c.type);
-  const page2 = await queries.searchCards({ q: 'اژدها', lang: 'fa', limit: 5, offset: 5 });
+  const page2 = await queries.searchCards({ q: 'اژدها', lang: 'fa', type: 'Monster', limit: 5, offset: 5 });
   for (const c of page2) assert.ok(!cards.some((x) => x.id === c.id), 'page 2 repeats page 1');
 });
 

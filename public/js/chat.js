@@ -7,11 +7,11 @@ class Chat {
     this.friends = [];
     this.requests = [];
     document.body.insertAdjacentHTML('beforeend', `
-      <button id="chat-fab" type="button" aria-label="Chat">💬<b hidden></b></button>
+      <button id="chat-fab" type="button" aria-label="Chat"><i class="fa-solid fa-comments" aria-hidden="true"></i><b hidden></b></button>
       <section id="chat-box" hidden aria-label="Chat">
-        <header><button type="button" data-ch="world" class="on">World</button><button type="button" data-ch="duel">Duel</button><button type="button" data-ch="friends">Friends</button><button type="button" data-close aria-label="Close">✕</button></header>
+        <header><button type="button" data-ch="world" class="on">World</button><button type="button" data-ch="duel">Duel</button><button type="button" data-ch="friends">Friends</button><button type="button" data-close aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
         <ul aria-live="polite"></ul>
-        <form><button type="button" data-invite title="Invite to my room">🎮</button><input maxlength="200" placeholder="Message" aria-label="Message"><button type="submit">Send</button></form>
+        <form><button type="button" data-invite title="Invite to my room" aria-label="Invite to my room"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></button><input maxlength="200" placeholder="Message" aria-label="Message"><button type="submit">Send</button></form>
       </section>`);
     this.fab = document.getElementById('chat-fab');
     this.box = document.getElementById('chat-box');
@@ -99,9 +99,15 @@ class Chat {
     }
   }
 
-  row(text, actions) {
+  row(text, actions, icon) {
     const li = document.createElement('li');
     li.className = 'row';
+    if (icon) {
+      const dot = document.createElement('i');
+      dot.className = icon;
+      dot.setAttribute('aria-hidden', 'true');
+      li.append(dot, ' ');
+    }
     li.append(`${text} `);
     for (const [label, act, id] of actions) {
       const b = document.createElement('button');
@@ -121,7 +127,7 @@ class Chat {
     if (this.channel === 'friends') {
       list.replaceChildren(
         ...this.requests.map((r) => this.row(`${r.username} #${r.id} wants to be friends`, [['Accept', 'friend-add', r.id], ['Decline', 'friend-remove', r.id]])),
-        ...this.friends.map((f) => this.row(`${f.online ? '🟢' : '⚪'} ${f.username} #${f.id}`, [['Chat', 'dm', f.id], ['Invite', 'invite', f.id], ['Remove', 'friend-remove', f.id]])),
+        ...this.friends.map((f) => this.row(`${f.username} #${f.id}`, [['Chat', 'dm', f.id], ['Invite', 'invite', f.id], ['Remove', 'friend-remove', f.id]], f.online ? 'fa-solid fa-circle chat-online' : 'fa-regular fa-circle chat-offline')),
       );
       return;
     }
@@ -136,7 +142,7 @@ class Chat {
         join.type = 'button';
         join.dataset.join = m.invite;
         if (m.locked) join.dataset.locked = '1';
-        join.textContent = m.locked ? '🔒 Join' : 'Join';
+        join.innerHTML = m.locked ? '<i class="fa-solid fa-lock" aria-hidden="true"></i> Join' : 'Join';
         li.append(join);
       }
       return li;

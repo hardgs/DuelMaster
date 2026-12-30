@@ -91,7 +91,7 @@ class Shop {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("shop.confirmPurchase")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div id="purchase-details"></div>
@@ -108,7 +108,7 @@ class Shop {
           <div class="modal modal-lg">
             <div class="modal-header">
               <h2 class="modal-title">Pack Opening</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div class="pack-opening-animation" id="pack-animation">
@@ -131,7 +131,7 @@ class Shop {
           <div class="modal">
             <div class="modal-header">
               <h2 class="modal-title">${t("shop.giftCard")}</h2>
-              <button class="modal-close">&times;</button>
+              <button class="modal-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
             </div>
             <div class="modal-body">
               <div class="form-group">
@@ -366,7 +366,7 @@ class Shop {
           <span class="inventory-card-name">${this.escapeHtml(item.name)}</span>
           <span class="inventory-card-count">×${item.count}</span>
         </div>
-        <button class="btn btn-ghost btn-sm gift-btn" data-card-id="${item.card_id}" title="${this.app.i18n.t('ui.gift')}" aria-label="${this.app.i18n.t('ui.gift')}">🎁</button>
+        <button class="btn btn-ghost btn-sm gift-btn" data-card-id="${item.card_id}" title="${this.app.i18n.t('ui.gift')}" aria-label="${this.app.i18n.t('ui.gift')}"><i class="fa-solid fa-gift" aria-hidden="true"></i></button>
       </div>
     `).join('');
     
@@ -394,7 +394,7 @@ class Shop {
           <span class="inventory-card-name">${this.escapeHtml(item.name)}</span>
           <span class="inventory-card-count">×${item.count}</span>
         </div>
-        <button class="btn btn-ghost btn-sm gift-btn" data-card-id="${item.card_id}" title="${this.app.i18n.t('ui.gift')}" aria-label="${this.app.i18n.t('ui.gift')}">🎁</button>
+        <button class="btn btn-ghost btn-sm gift-btn" data-card-id="${item.card_id}" title="${this.app.i18n.t('ui.gift')}" aria-label="${this.app.i18n.t('ui.gift')}"><i class="fa-solid fa-gift" aria-hidden="true"></i></button>
       </div>
     `).join('');
     

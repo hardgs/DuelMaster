@@ -12,6 +12,15 @@ const INSERT_SQL = `
     link_rating, link_markers, pendulum_scale, pendulum_effect, is_tuner
   ) VALUES (${Array(32).fill('?').join(', ')})`;
 
+// Some older rows carried literal quotes around the name (e.g. "\"A Case for K9\"").
+export function cleanCardName(name) {
+  let s = String(name ?? '').trim();
+  while (s.length > 2 && ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")))) {
+    s = s.slice(1, -1).trim();
+  }
+  return s;
+}
+
 export function mapCard(card) {
   const localArt = `/card-images/cards_cropped/${card.id}.jpg`;
   const type = card.type || '';
@@ -21,7 +30,7 @@ export function mapCard(card) {
   const typeline = Array.isArray(card.typeline) ? card.typeline : [];
 
   return [
-    card.id, card.name, type, humanType, frameType, card.desc || '', card.race || '', card.attribute || '',
+    card.id, cleanCardName(card.name), type, humanType, frameType, card.desc || '', card.race || '', card.attribute || '',
     card.level || 0, card.atk ?? null, card.def ?? null, card.archetype || null,
     card.card_sets ? JSON.stringify(card.card_sets) : null,
     localArt, localArt, localArt,
@@ -60,6 +69,21 @@ export function migrateCardsTable(db, log = console.log) {
 }
 
 // Older databases stored remote card art links. Point them at the local copy in public/card-images.
+export function migrateCardNames(db, log = console.log) {
+  const res = db.exec("SELECT id, name FROM cards WHERE length(name) > 2 AND ((substr(name,1,1)='\"' AND substr(name,-1,1)='\"') OR (substr(name,1,1)='''' AND substr(name,-1,1)=''''))");
+  const rows = res[0]?.values || [];
+  const fix = rows.map(([id, name]) => [id, cleanCardName(name)]).filter(([id, name], i) => name && name !== rows[i][1]);
+  if (!fix.length) return;
+  db.run('BEGIN TRANSACTION;');
+  try {
+    const stmt = db.prepare('UPDATE cards SET name = ? WHERE id = ?');
+    for (const [id, name] of fix) stmt.run([name, id]);
+    stmt.free();
+    db.run('COMMIT;');
+  } catch (err) { db.run('ROLLBACK;'); throw err; }
+  log(`[pool] cleaned ${fix.length} quoted card names`);
+}
+
 export function migrateCardImages(db, log = console.log) {
   const remote = '%images.ygoprodeck.com/images%';
   const row = db.exec('SELECT COUNT(*) FROM cards WHERE image_url LIKE ? OR image_url_small LIKE ? OR image_url_cropped LIKE ?', [remote, remote, remote]);
@@ -77,6 +101,7 @@ export function migrateCardImages(db, log = console.log) {
 export function syncCardPool(db, jsonPath, log = console.log) {
   migrateCardsTable(db, log);
   migrateCardImages(db, log);
+  migrateCardNames(db, log);
   const have = new Set((db.exec('SELECT id FROM cards')[0]?.values || []).map((r) => r[0]));
   const cards = JSON.parse(readFileSync(jsonPath, 'utf8')).data || [];
   const want = new Set(cards.map((c) => c.id));

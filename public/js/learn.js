@@ -219,7 +219,7 @@ class Learn {
       <span class="practice-badge">${t('duel.practiceBadge')}</span>
       <i class="fa-solid ${tip.icon}" aria-hidden="true"></i>
       <span><strong>${t(tip.key)}:</strong> ${t(tip.hint)}</span>
-      <button class="practice-hint-close" aria-label="${t('common.close')}">&times;</button>`;
+      <button class="practice-hint-close" aria-label="${t('common.close')}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
     bar.querySelector('.practice-hint-close')?.addEventListener('click', () => bar.remove());
   }
 

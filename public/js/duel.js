@@ -1455,7 +1455,7 @@ class Duel {
         const info = document.createElement('button'); // iPhones have no right-click
         info.type = 'button';
         info.className = 'dl-grid-info';
-        info.textContent = 'ⓘ';
+        info.innerHTML = '<i class="fa-solid fa-circle-info" aria-hidden="true"></i>';
         info.setAttribute('aria-label', 'Card info');
         info.addEventListener('click', (e) => { e.stopPropagation(); this.showCardInfo(card, true); });
         wrap.appendChild(info);
@@ -1497,7 +1497,7 @@ class Duel {
       const read = document.createElement('button');
       read.type = 'button';
       read.className = 'btn btn-secondary btn-sm';
-      read.textContent = `ⓘ ${this.ln(source)}`;
+      read.innerHTML = `<i class="fa-solid fa-circle-info" aria-hidden="true"></i> ${this.esc(this.ln(source))}`;
       read.addEventListener('click', () => this.showCardInfo(source, true));
       box.appendChild(read);
     }
