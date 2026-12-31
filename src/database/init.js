@@ -5,6 +5,7 @@ import { writeFileSync, renameSync, existsSync, mkdirSync, readFileSync } from '
 import { dirname } from 'path';
 import { config, PROJECT_ROOT } from '../config.js';
 import { syncCardPool, syncBanlist, syncCardNames } from './import-cards.js';
+import { ensureSocialSchema } from './social-schema.js';
 
 const DB_PATH = config.database.path; // honours DB_PATH from .env (it was hard-coded before)
 const DB_DIR = dirname(DB_PATH);
@@ -314,6 +315,9 @@ export async function initializeDatabase() {
   db.run(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);`);
   db.run(`CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);`);
   
+  // Social tables + one-time migration from the legacy directional friends table
+  ensureSocialSchema(db);
+
   // First start: import the card database so starter decks / shop packs actually work
   syncCardPool(db, config.database.cardsJson);
 

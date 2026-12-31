@@ -12,7 +12,8 @@ console.log('REST api closed:', (await api('/api/decks',{},cookie)).r.status);
 
 const ws = new WebSocket('ws://localhost:'+PORT+'/ws',{headers:{cookie}});
 const inbox=[]; let waiters=[]; let rid=0; const pend=new Map();
-ws.on('message',d=>{ const m=decodeServerMessage(new Uint8Array(d)); if(m.rpc){ const p=pend.get(m.rpc.id); if(p){pend.delete(m.rpc.id); p({status:m.rpc.status,data:JSON.parse(m.rpc.data)});} return;} inbox.push(m); waiters=waiters.filter(w=>!w(m)); });
+ws.on('message',(d,isBinary)=>{ if(!isBinary) return; // text frames are social JSON events
+ const m=decodeServerMessage(new Uint8Array(d)); if(m.rpc){ const p=pend.get(m.rpc.id); if(p){pend.delete(m.rpc.id); p({status:m.rpc.status,data:JSON.parse(m.rpc.data)});} return;} inbox.push(m); waiters=waiters.filter(w=>!w(m)); });
 const waitFor=(pred,ms=4000)=>new Promise((res,rej)=>{ const hit=inbox.find(pred); if(hit) return res(hit); const t=setTimeout(()=>rej(new Error('timeout')),ms); waiters.push(m=>{ if(pred(m)){clearTimeout(t);res(m);return true} return false}); });
 const rpc=(route,body)=>new Promise(res=>{ const id=++rid; pend.set(id,res); ws.send(Messages.rpc(id,route,body)); });
 await new Promise(r=>ws.on('open',r));

@@ -110,6 +110,7 @@ class WebSocketClient {
     const wasOffline = this.offline;
     this.offline = false;
     if (wasOffline) this.app.ui?.refreshLiveStatus?.();
+    window.dispatchEvent(new CustomEvent('dm-ws-open'));
 
     clearInterval(this.pingInterval);
     this.pingInterval = setInterval(() => this.ping(), 30000);

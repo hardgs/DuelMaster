@@ -1,5 +1,6 @@
-import { handleChat } from './chat.js';
 import { transaction } from '../database/queries.js';
+import { setSocialRuntime } from '../social/runtime.js';
+import { listFriends } from '../social/service.js';
 import { randomUUID } from 'crypto';
 import {
   loadProtobuf, decodeClientMessage, ServerMessages, MessageType, ActionType, AIDifficulty, PromptType,
@@ -44,12 +45,20 @@ class WebSocketHandler {
   constructor(wss) {
     this.wss = wss;
     this.clients = new Map(); // ws -> client
-    this.userSockets = new Map(); // userId -> ws
+    this.userSockets = new Map(); // userId -> Set<ws> (multiple tabs/devices supported)
     this.rooms = new Map(); // roomId -> room
     this.duels = new Map(); // duelId -> duel
     this.userDuel = new Map(); // userId -> duel
     this.lobbyClients = new Set();
     this.graceTimers = new Map(); // userId -> timeout
+
+    setSocialRuntime({
+      isOnline: (userId) => this.isOnline(userId),
+      socketsOf: (userId) => this.socketsOf(userId),
+      currentRoomOf: (userId) => this.getClient(userId)?.roomId || null,
+      roomInfo: (roomId) => this.roomInfo(roomId),
+      notify: (userId, payload) => this.sendTextToUser(userId, payload),
+    });
 
     this.init();
   }
@@ -71,7 +80,8 @@ class WebSocketHandler {
       ws.host = req.headers.host || 'localhost';
       ws.secure = req.headers['x-forwarded-proto'] === 'https' || !!req.socket.encrypted;
       ws.on('pong', () => { ws.isAlive = true; });
-      ws.on('message', (data, isBinary) => (isBinary ? this.handleMessage(ws, data) : handleChat(this, ws, data, transaction)));
+      // Binary frames = protobuf game protocol; text frames are reserved for server-push JSON events.
+      ws.on('message', (data, isBinary) => { if (isBinary) this.handleMessage(ws, data); });
       ws.on('close', () => this.handleDisconnect(ws));
       ws.on('error', (err) => console.error('WS error:', err.message));
 
@@ -207,12 +217,11 @@ class WebSocketHandler {
       return;
     }
 
-    // One live socket per user: a new login replaces the old tab's connection
-    const old = this.userSockets.get(user.id);
-    if (old && old !== ws) {
-      this.detachClient(old, { keepDuel: true });
-      old.close(4000, 'Logged in elsewhere');
-    }
+    // Multiple connections per user are allowed (tabs / phone + desktop).
+    let sockets = this.userSockets.get(user.id);
+    const wasOnline = !!sockets?.size;
+    if (!sockets) { sockets = new Set(); this.userSockets.set(user.id, sockets); }
+    sockets.add(ws);
 
     const client = {
       userId: user.id,
@@ -223,13 +232,13 @@ class WebSocketHandler {
       roomId: null,
     };
     this.clients.set(ws, client);
-    this.userSockets.set(user.id, ws);
 
     // Returning during the reconnect grace period -> resume the duel
     clearTimeout(this.graceTimers.get(user.id));
     this.graceTimers.delete(user.id);
 
     this.sendAuthOk(ws, client);
+    if (!wasOnline) this.socialPresence(user.id, true);
 
     const duel = this.userDuel.get(user.id);
     if (duel && !duel.ended) {
@@ -279,12 +288,56 @@ class WebSocketHandler {
   }
 
   onlineUsers(excludeWs = null) {
+    const seen = new Set();
     const users = [];
     for (const ws of this.lobbyClients) {
       const c = this.clients.get(ws);
-      if (c && ws !== excludeWs) users.push({ id: c.userId, username: c.username, avatarUrl: c.avatar_url, inDuel: !!this.userDuel.get(c.userId) });
+      if (c && ws !== excludeWs && !seen.has(c.userId)) {
+        seen.add(c.userId);
+        users.push({ id: c.userId, username: c.username, avatarUrl: c.avatar_url, inDuel: !!this.userDuel.get(c.userId) });
+      }
     }
     return users;
+  }
+
+  // ---- presence: per-user socket map, never a scan over all clients ----
+  entriesOf(userId) {
+    const entry = this.userSockets?.get?.(userId);
+    if (!entry) return [];
+    if (entry instanceof Set) return [...entry];
+    if (Array.isArray(entry)) return entry;
+    return [entry]; // legacy/test single-socket entries
+  }
+
+  isOnline(userId) {
+    return this.entriesOf(userId).some((ws) => ws?.readyState === 1);
+  }
+
+  socketsOf(userId) {
+    return this.entriesOf(userId).filter((ws) => ws?.readyState === 1);
+  }
+
+  roomInfo(roomId) {
+    const room = this.rooms.get(String(roomId || ''));
+    if (!room) return { roomId, state: 'gone', locked: false, players: 0, maxPlayers: 0 };
+    const state = room.started ? 'started' : room.players.length >= room.maxPlayers ? 'full' : 'open';
+    return { roomId: room.id, state, locked: !!room.password, players: room.players.length, maxPlayers: room.maxPlayers };
+  }
+
+  sendText(ws, payload) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(payload));
+  }
+
+  sendTextToUser(userId, payload) {
+    for (const ws of this.socketsOf(userId)) this.sendText(ws, payload);
+  }
+
+  // Only friends need presence updates — never broadcast to every user.
+  async socialPresence(userId, online) {
+    try {
+      const { friends } = await listFriends(userId);
+      for (const f of friends) this.sendTextToUser(f.id, { type: 'presence', userId, online });
+    } catch (e) { /* database not ready */ }
   }
 
   broadcastLobbyState() {
@@ -363,7 +416,7 @@ class WebSocketHandler {
     this.queue ||= [];
     const drop = () => {
       this.queue = this.queue.filter((q) => q.client.userId !== client.userId
-        && this.userSockets.get(q.client.userId) === q.ws && !q.client.roomId && !this.userDuel.has(q.client.userId));
+        && this.userSockets.get(q.client.userId)?.has(q.ws) && !q.client.roomId && !this.userDuel.has(q.client.userId));
     };
     if (cancel) { drop(); return { success: true }; }
     const mine = await this.loadDeck(client.userId);
@@ -707,11 +760,12 @@ class WebSocketHandler {
     this.duels.delete(duel.id);
     for (const playerId of humans) {
       this.userDuel.delete(playerId);
-      const ws = this.userSockets.get(playerId);
-      const client = this.clients.get(ws);
-      if (client) {
-        client.roomId = null;
-        if (this.lobbyClients.has(ws)) this.broadcastLobbyState();
+      for (const ws of this.socketsOf(playerId)) {
+        const client = this.clients.get(ws);
+        if (client) {
+          client.roomId = null;
+          if (this.lobbyClients.has(ws)) this.broadcastLobbyState();
+        }
       }
     }
   }
@@ -856,7 +910,7 @@ class WebSocketHandler {
   }
 
   sendToUser(userId, data) {
-    this.send(this.userSockets.get(userId), data);
+    for (const ws of this.socketsOf(userId)) this.send(ws, data);
   }
 
   sendError(ws, code, message) {
@@ -872,28 +926,38 @@ class WebSocketHandler {
   }
 
   getClient(userId) {
-    return this.clients.get(this.userSockets.get(userId)) || null;
+    for (const ws of this.socketsOf(userId)) {
+      const c = this.clients.get(ws);
+      if (c) return c;
+    }
+    return null;
   }
 
-  // Removes a socket's room/lobby presence. Duels survive (reconnect grace period).
-  detachClient(ws, { keepDuel = false } = {}) {
+  // Removes one socket. Room/lobby/presence cleanup happens only when the last socket of the user closes.
+  detachClient(ws) {
     const client = this.clients.get(ws);
-    if (!client) return;
+    if (!client) return null;
 
     if (client.roomId) this.handleLeaveRoom(ws, client);
     this.lobbyClients.delete(ws);
     this.clients.delete(ws);
-    if (this.userSockets.get(client.userId) === ws) this.userSockets.delete(client.userId);
-    this.broadcastToLobby(ServerMessages.userLeft({ id: client.userId, username: client.username }));
+    const set = this.userSockets.get(client.userId);
+    if (set) {
+      set.delete(ws);
+      if (!set.size) this.userSockets.delete(client.userId);
+    }
+    if (!this.isOnline(client.userId)) {
+      this.broadcastToLobby(ServerMessages.userLeft({ id: client.userId, username: client.username }));
+      this.socialPresence(client.userId, false);
+    }
     return client;
   }
 
   handleDisconnect(ws) {
-    const wasCurrent = this.clients.get(ws) && this.userSockets.get(this.clients.get(ws).userId) === ws;
     const client = this.detachClient(ws);
-    if (!client || !wasCurrent) return;
+    if (!client || this.isOnline(client.userId)) return;
 
-    // Disconnected mid-duel: forfeit only if they don't come back within the grace period
+    // Disconnected mid-duel: forfeit only if the last connection doesn't come back within the grace period
     const duel = this.userDuel.get(client.userId);
     if (duel && !duel.ended) {
       this.graceTimers.set(client.userId, setTimeout(() => {

@@ -4,7 +4,7 @@
 //    prompts, chain panel, piles, replay  (from DuelMaster v5/v6)
 //  * Animation/VFX layer: update queue, card flights, attack lunges with
 //    beams, destruction explosions, banish vortex, activation cut-ins,
-//    three.js particles, screen shake, LP float numbers, action feed,
+//    CSS particles, screen shake, LP float numbers, action feed,
 //    turn banners, low-LP heartbeat vignette  (from the "fixed" round 4)
 //  * v10 layout — EVERY pixel works: nothing floats over the board and
 //    nothing sits empty. Top strip = turn + phases + opponent hand peek;
@@ -61,7 +61,7 @@ class Duel {
     // preferences (duel settings panel)
     this.prefs = { fx: window.DM_LITE ? 'off' : 'high', speed: 'normal', sfx: true, hints: true };
     this.loadPrefs();
-    this.fx = (window.THREE && window.DuelFX && this.prefs.fx !== 'off') ? new DuelFX() : DuelFX.none();
+    this.fx = DuelEffects.none();
     this._resize = () => this.fitBoard();
   }
 
@@ -92,10 +92,6 @@ class Duel {
     // remember the live duel so shop/lobby can offer "return to duel" (and page
     // reloads can re-sync from the server, which keeps duels in memory)
     try { sessionStorage.setItem('dm_live_duel', String(duelId || '')); } catch (e) { /* ignore */ }
-
-    // The 3D page background isn't used on this screen (the duel has its own FX layer)
-    const three = document.getElementById('three-canvas-container');
-    if (three) three.style.display = 'none';
 
     document.getElementById('main-content').innerHTML = this.template();
     document.body.classList.add('in-duel');
@@ -499,25 +495,21 @@ class Duel {
   }
 
   // ------------------------------------------------------------------
-  // three.js FX layer lifecycle
+  // 2D CSS FX layer lifecycle (no WebGL, no canvas)
   // ------------------------------------------------------------------
 
   initFX() {
     this.disposeFX();
-    if (this.prefs.fx !== 'off' && !window.THREE) { // lite device: fetch three.js only if effects are turned on
-      const s = document.createElement('script');
-      s.src = '/vendor/three.min.js';
-      s.onload = () => this.initFX();
-      document.head.appendChild(s);
-    }
-    this.fx = (window.THREE && window.DuelFX && this.prefs.fx !== 'off')
-      ? new DuelFX().init(document.getElementById('duel-root'), this.prefs.fx)
-      : DuelFX.none();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const quality = (this.prefs.fx === 'off' || window.DM_LITE || reduced) ? 'off' : 'high';
+    this.fx = quality === 'off'
+      ? DuelEffects.none()
+      : new DuelEffects(document.getElementById('duel-root'), quality);
   }
 
   disposeFX() {
-    if (this.fx?.dispose && this.fx.ok) this.fx.dispose();
-    this.fx = DuelFX.none();
+    if (this.fx?.dispose) this.fx.dispose();
+    this.fx = DuelEffects.none();
   }
 
   // ------------------------------------------------------------------
@@ -615,7 +607,7 @@ class Duel {
   }
 
   // ------------------------------------------------------------------
-  // Animation pipeline (update queue + FLIP flights + three.js + sounds)
+  // Animation pipeline (update queue + FLIP flights + CSS effects + sounds)
   // ------------------------------------------------------------------
 
   // Web Animations helper: no-op where unsupported (old browsers, jsdom) so the game never breaks on an animation
@@ -753,7 +745,7 @@ class Duel {
     const name = this.ln(card);
     const box = document.createElement('div');
     box.className = `dl-hero cf-hero-${face.theme}`;
-    box.innerHTML = `<i class="rays"></i><i class="sigil"></i><div class="card">${face.svg(false)}</div>
+    box.innerHTML = `<i class="rays"></i><i class="sigil"></i><div class="card">${face.html()}</div>
       <p dir="auto">${this.esc(opp ? this.t('duel.spot_summon', { card: name }) : name)}<small>${this.esc(this.app.i18n.typeText?.(card) || card.type || '')}</small></p>`;
     root.appendChild(box);
     return new Promise((resolve) => {
@@ -926,6 +918,10 @@ class Duel {
           break;
         case 'position':
           this.app.sound?.playSafe('card-flip');
+          break;
+        case 'chain':
+          if (el) this.fx.chain?.(el);
+          extra = Math.max(extra, 250);
           break;
         case 'activate':
           if (el) this.fx.activate?.(el, e.reason === 'continuous' ? 0x6affc0 : 0x4ad4ff);
@@ -1273,7 +1269,7 @@ class Duel {
 
   // ---- cards -----------------------------------------------------------------
 
-  face(card, full) { return new CardFace(card, this.app.i18n).svg(full); }
+  face(card, full) { return new CardFace(card, this.app.i18n).html(full); }
 
   imgUrl(card, size = 'normal') {
     const id = card.cardId || card.id;

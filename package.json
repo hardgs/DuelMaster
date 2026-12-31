@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "gen:proto": "node scripts/generate-protobuf.js",
     "import:cards": "node scripts/import-cards.js",
-    "test": "npm run test:lua && npm run test:soak && npm run test:smoke",
+    "test": "npm run test:lua && npm run test:social && npm run test:search && npm run test:soak && npm run test:smoke",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "build": "echo 'No build step - vanilla JS'",
@@ -19,6 +19,7 @@
     "pool:extract": "node scripts/extract-pool.js",
     "test:lua": "node --test --test-force-exit tests/lua-compiler.test.mjs tests/cards.test.mjs tests/prompt-flow.test.mjs tests/cards-generated.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
+    "test:social": "node --test tests/social.test.mjs",
     "script:new": "node scripts/script-new.js",
     "script:coverage": "node scripts/script-coverage.js",
     "test:soak": "node tests/soak.mjs 200",
@@ -44,7 +45,6 @@
     "luaparse": "^0.3.1",
     "protobufjs": "^7.4.0",
     "sql.js": "^1.10.3",
-    "three": "^0.147.0",
     "ws": "^8.17.0"
   },
   "devDependencies": {

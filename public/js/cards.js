@@ -65,7 +65,7 @@ class CardRenderer {
     // ATK/DEF footer) so every screen shows the same card design as the duel board.
     const face = faceDown || !window.CardFace
       ? `<img class="card-image" src="${imageUrl}" alt="${this.escapeHtml(this.app.i18n?.cardName(card) || card.name)}" loading="lazy" decoding="async" onerror="this.src='/assets/cards/back.png?v=2'">`
-      : new window.CardFace(card, this.app.i18n).svg(false);
+      : new window.CardFace(card, this.app.i18n).html(false);
     cardEl.innerHTML = `
       ${face}
       ${showCount && count > 1 ? `<div class="card-count">${count}</div>` : ''}

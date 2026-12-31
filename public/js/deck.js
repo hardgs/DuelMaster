@@ -429,7 +429,7 @@ class DeckBuilder {
   cardTile(card, id, badge, cls) {
     const nm = this.escapeHtml(this.name(card));
     return `<div class="db-card ${cls}" data-card-id="${id}" role="button" tabindex="0" aria-label="${nm}" title="${nm}" draggable="true">
-      ${new CardFace(card, this.app.i18n).svg()}${badge}
+      ${new CardFace(card, this.app.i18n).html()}${badge}
       <button class="db-minus" type="button" aria-label="Remove one"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>${cls === 'db-tile' ? '<button class="db-plus" type="button" aria-label="Add one"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>' : ''}
 <button class="db-info" type="button" aria-label="${this.t('deck.info', 'Card details')}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button></div>`;
   }
@@ -471,7 +471,7 @@ class DeckBuilder {
       document.querySelector('.db')?.appendChild(box);
     }
     const desc = this.app.i18n?.cardDesc?.(card) || card.desc || '';
-    box.innerHTML = `${new CardFace(card, this.app.i18n).svg(true)}<p dir="auto">${this.escapeHtml(desc)}</p>`;
+    box.innerHTML = `${new CardFace(card, this.app.i18n).html(true)}<p dir="auto">${this.escapeHtml(desc)}</p>`;
     box.classList.toggle('left', tile.getBoundingClientRect().left > window.innerWidth / 2);
     box.hidden = false;
   }

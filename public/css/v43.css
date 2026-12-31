@@ -64,33 +64,13 @@ html { color-scheme: dark; }
 /* Lobby content must be able to scroll with the page on phones */
 .main-content { overflow-x: clip; }
 
-/* ---------- Restored classic card face ---------- */
-.cf { display: block; width: 100%; height: 100%; overflow: visible; }
-.cf-desc {
-  height: 100%;
-  overflow: hidden;
-  font: 500 4.2px/1.28 Inter, Vazirmatn, sans-serif;
-  color: #211708;
-  text-align: start;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.cf-desc-sm { font-size: 3.8px; line-height: 1.24; }
-.cf-desc-xs { font-size: 3.2px; line-height: 1.22; }
-
-/* keep the Scripted Effect badge above the card face, never on the card name */
+/* Card face styles now live in card.css (HTML/CSS card component) */
 .cd-art { margin-top: 1.15rem; }
 .cd-art .cd-scripted-badge { top: -1.15rem; inset-inline-start: 0.2rem; }
-.cf-modal .cf { height: auto; aspect-ratio: 59 / 86; filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55)); }
-#card-results .db-card .cf, .db-card .cf { width: 100%; height: 100%; aspect-ratio: 59 / 86; }
-.cd-art .cf-modal { width: 100%; }
-.cf text { font-family: Inter, Vazirmatn, sans-serif; }
 
 /* ---------- Font Awesome icon tidy-up ---------- */
-.modal-close, .practice-hint-close, #chat-fab { display: grid; place-items: center; }
-.modal-close i, .practice-hint-close i, #chat-box button i, .notif-item-remove i, .db-info i, .db-minus i, .db-plus i { pointer-events: none; line-height: 1; }
-#chat-fab { color: var(--color-primary); font-size: 1.2rem; }
-#chat-fab b { font-size: 0.7rem; line-height: 1.4; }
+.modal-close, .practice-hint-close { display: grid; place-items: center; }
+.modal-close i, .practice-hint-close i, .notif-item-remove i, .db-info i, .db-minus i, .db-plus i { pointer-events: none; line-height: 1; }
 .chat-online { color: #3fcf7a; font-size: 0.7rem; }
 .chat-offline { color: var(--color-text-muted); font-size: 0.6rem; }
 .btn i:only-child { margin: 0; }

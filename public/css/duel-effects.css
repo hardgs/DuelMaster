@@ -1,0 +1,299 @@
+/* ============================================================
+   DuelEffects — 2D CSS keyframe effects (public/js/duel-effects.js)
+   Only transform, opacity and small one-shot DOM nodes are animated.
+   ============================================================ */
+
+.dfx-layer { position: absolute; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; contain: layout style paint; }
+.dfx-temp {
+  position: absolute;
+  width: 0; height: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  --dfx-color: #4ad4ff;
+}
+
+/* ---------- draw: card back flies from the deck to the hand ---------- */
+.dfx-draw {
+  width: 46px; height: 67px; margin: -34px 0 0 -23px;
+  border-radius: 5px; background: #0d1226; border: 1px solid #e8c36a;
+  box-shadow: 0 6px 16px #000c;
+  animation: dfx-draw .46s cubic-bezier(.2,.8,.2,1) both;
+}
+.dfx-draw img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+@keyframes dfx-draw {
+  from { transform: translate(var(--dx), var(--dy)) scale(.42) rotate(-8deg); opacity: .2; }
+  to { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+}
+
+/* ---------- summon / set / flip ---------- */
+.dfx-summon { animation: dfx-summon .55s cubic-bezier(.2,1.25,.3,1) both; }
+@keyframes dfx-summon {
+  0% { transform: scale(.7) translateY(14px); filter: brightness(1); }
+  55% { transform: scale(1.06) translateY(-3px); filter: brightness(1.35); }
+  100% { transform: scale(1) translateY(0); filter: brightness(1); }
+}
+.dfx-special-summon { animation: dfx-special .85s cubic-bezier(.2,1.2,.3,1) both; }
+@keyframes dfx-special {
+  0% { transform: scale(.55) rotate(-5deg); opacity: .2; filter: brightness(2); }
+  45% { transform: scale(1.1) rotate(2deg); opacity: 1; filter: brightness(1.5); }
+  100% { transform: scale(1) rotate(0); filter: brightness(1); }
+}
+.dfx-set { animation: dfx-set .5s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes dfx-set {
+  0% { transform: translateY(-26px) rotate(-4deg) scale(.96); opacity: .3; }
+  70% { transform: translateY(2px) rotate(1deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+.dfx-flip { animation: dfx-flip .6s ease-out both; }
+@keyframes dfx-flip {
+  0% { transform: scaleX(.15) scale(1.04); filter: brightness(1.6); }
+  55% { transform: scaleX(1.04); }
+  100% { transform: scaleX(1) scale(1); filter: brightness(1); }
+}
+
+/* reusable faint ring under a card effect */
+.dfx-ring {
+  width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 2px solid var(--dfx-color);
+  box-shadow: 0 0 14px var(--dfx-color), inset 0 0 8px var(--dfx-color);
+  animation: dfx-ring .72s ease-out both;
+}
+.dfx-ring-special { border-color: #d9a5ff; box-shadow: 0 0 20px #b968ff; animation-duration: .85s; }
+.dfx-ring-set { border-color: #8b96b8; box-shadow: 0 0 10px #8b96b8; animation-duration: .55s; }
+.dfx-ring-flip { border-color: #ffe39a; box-shadow: 0 0 14px #ffe39a; }
+.dfx-ring-activate { border-color: var(--dfx-color); animation-duration: .72s; }
+@keyframes dfx-ring {
+  0% { transform: scale(.35); opacity: .9; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.dfx-flare {
+  width: 70px; height: 70px; margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 8%, #d9a5ff 22%, transparent 66%);
+  animation: dfx-flare .8s ease-out both;
+}
+@keyframes dfx-flare {
+  0% { transform: scale(.2); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ---------- attack slash, impact, hit sparks ---------- */
+.dfx-attacker { animation: dfx-attacker .46s ease-in-out both; }
+@keyframes dfx-attacker {
+  40% { transform: scale(1.08) translateY(-2px); filter: brightness(1.18); }
+}
+.dfx-slash {
+  width: var(--len, 120px); height: 3px;
+  margin-top: -1.5px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, #fff 25%, #9fe8ff 65%, transparent);
+  box-shadow: 0 0 12px #7fdcff;
+  rotate: var(--ang, 0deg);
+  animation: dfx-slash .48s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes dfx-slash {
+  0% { scale: 0 1; opacity: 0; }
+  35% { scale: 1 1.8; opacity: 1; }
+  100% { scale: 1 .2; opacity: 0; }
+}
+.dfx-impact {
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 10%, #ffd36a 24%, #ff7a4a 42%, transparent 68%);
+  animation: dfx-impact .5s ease-out both;
+}
+@keyframes dfx-impact {
+  0% { transform: scale(.2); opacity: 1; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
+.dfx-hit { animation: dfx-hit .38s ease-out both; }
+@keyframes dfx-hit {
+  0% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(-6px) rotate(-1.5deg); filter: brightness(1.9); }
+  45% { transform: translateX(5px) rotate(1.2deg); }
+  70% { transform: translateX(-3px); }
+  100% { transform: translateX(0) rotate(0); filter: brightness(1); }
+}
+.dfx-hit-big { animation-duration: .55s; }
+@keyframes dfx-hit-big {
+  0% { transform: translateX(0) scale(1); filter: brightness(1); }
+  15% { transform: translateX(-10px) rotate(-2.5deg) scale(1.03); filter: brightness(2.4); }
+  40% { transform: translateX(8px) rotate(2deg) scale(1.02); }
+  65% { transform: translateX(-5px); }
+  100% { transform: translateX(0) rotate(0) scale(1); filter: brightness(1); }
+}
+.dfx-sparks {
+  width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  background:
+    radial-gradient(circle, #ffe7a8 0 3px, transparent 4px) 50% 0,
+    radial-gradient(circle, #ffe7a8 0 3px, transparent 4px) 100% 50%,
+    radial-gradient(circle, #ffe7a8 0 3px, transparent 4px) 50% 100%,
+    radial-gradient(circle, #ffe7a8 0 3px, transparent 4px) 0 50%;
+  animation: dfx-sparks .5s ease-out both;
+}
+.dfx-sparks-big { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+@keyframes dfx-sparks {
+  0% { transform: scale(.3) rotate(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(2.4) rotate(45deg); opacity: 0; }
+}
+.dfx-flash {
+  width: 120vw; height: 120vh; margin: -60vh 0 0 -60vw;
+  background: radial-gradient(circle, #ff5b4a55, transparent 62%);
+  animation: dfx-flash .46s ease-out both;
+}
+@keyframes dfx-flash {
+  0% { opacity: 0; }
+  25% { opacity: .85; }
+  100% { opacity: 0; }
+}
+
+/* ---------- heal ---------- */
+.dfx-heal { animation: dfx-heal .7s ease-out both; }
+@keyframes dfx-heal {
+  0% { filter: brightness(1); }
+  35% { filter: brightness(1.5) drop-shadow(0 0 10px #58e08a); }
+  100% { filter: brightness(1); }
+}
+.dfx-heal-ring {
+  width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 2px solid #58e08a;
+  box-shadow: 0 0 16px #58e08a;
+  animation: dfx-heal-ring .68s ease-out both;
+}
+@keyframes dfx-heal-ring {
+  0% { transform: translateY(8px) scale(.4); opacity: .9; }
+  100% { transform: translateY(-26px) scale(1.7); opacity: 0; }
+}
+
+/* ---------- destroy / banish ---------- */
+.dfx-destroy { animation: dfx-destroy .52s ease-in both; }
+@keyframes dfx-destroy {
+  0% { transform: scale(1) rotate(0); filter: brightness(1); opacity: 1; }
+  30% { transform: scale(1.08) rotate(2deg); filter: brightness(2.2); opacity: 1; }
+  100% { transform: scale(.55) rotate(-8deg); filter: brightness(.6) sepia(1); opacity: 0; }
+}
+.dfx-shatter {
+  width: 60px; height: 60px; margin: -30px 0 0 -30px;
+  background:
+    radial-gradient(circle, #ffca6a 0 4px, transparent 5px) 20% 25% / 50% 50% no-repeat,
+    radial-gradient(circle, #ff8a5a 0 4px, transparent 5px) 78% 30% / 50% 50% no-repeat,
+    radial-gradient(circle, #ffe6b0 0 3px, transparent 4px) 35% 80% / 50% 50% no-repeat,
+    radial-gradient(circle, #ff9f5a 0 3px, transparent 4px) 80% 78% / 50% 50% no-repeat;
+  animation: dfx-shatter .6s ease-out both;
+}
+@keyframes dfx-shatter {
+  0% { transform: scale(.4); opacity: 1; }
+  100% { transform: scale(2.2) rotate(24deg); opacity: 0; }
+}
+.dfx-banish { animation: dfx-banish .64s ease-in both; }
+@keyframes dfx-banish {
+  0% { transform: scale(1) rotate(0); filter: brightness(1); opacity: 1; }
+  40% { transform: scale(.86) rotate(20deg); filter: brightness(2) hue-rotate(180deg); opacity: .9; }
+  100% { transform: scale(.1) rotate(160deg); filter: brightness(3) hue-rotate(200deg); opacity: 0; }
+}
+.dfx-portal {
+  width: 58px; height: 58px; margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  border: 2px solid #7fd8ff;
+  background: radial-gradient(circle, #0b2b4a 0 30%, transparent 62%);
+  box-shadow: 0 0 18px #35b6ff, inset 0 0 12px #35b6ff;
+  animation: dfx-portal .68s ease-in both;
+}
+@keyframes dfx-portal {
+  0% { transform: scale(.3) rotate(0); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scale(1.9) rotate(180deg); opacity: 0; }
+}
+
+/* ---------- activate / chain / negate ---------- */
+.dfx-activate { animation: dfx-activate .8s ease-out both; }
+@keyframes dfx-activate {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.5) drop-shadow(0 0 14px var(--dfx-color, #4ad4ff)); }
+  100% { filter: brightness(1); }
+}
+.dfx-chain { animation: dfx-chain .6s ease-out both; }
+@keyframes dfx-chain {
+  0% { transform: translateY(0); filter: brightness(1); }
+  35% { transform: translateY(-6px) scale(1.04); filter: brightness(1.45) drop-shadow(0 0 12px #ffd36a); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+.dfx-chain-ring {
+  width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 2px dashed #ffd36a;
+  animation: dfx-chain-ring .62s ease-out both;
+}
+@keyframes dfx-chain-ring {
+  0% { transform: scale(.5) rotate(0); opacity: 1; }
+  100% { transform: scale(2.4) rotate(120deg); opacity: 0; }
+}
+.dfx-negate { animation: dfx-negate .7s ease-out both; }
+@keyframes dfx-negate {
+  0% { filter: brightness(1); }
+  30% { filter: grayscale(1) brightness(1.6); opacity: .7; }
+  100% { filter: none; opacity: 1; }
+}
+.dfx-negate-mark {
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  animation: dfx-negate-mark .7s ease-out both;
+}
+.dfx-negate-mark i {
+  position: absolute; inset: 0;
+  display: block; height: 4px; margin-top: 17px;
+  border-radius: 2px; background: #ff5d6a; box-shadow: 0 0 10px #ff5d6a;
+  transform: rotate(45deg);
+}
+.dfx-negate-mark i + i { transform: rotate(-45deg); }
+@keyframes dfx-negate-mark {
+  0% { transform: scale(.3); opacity: 0; }
+  30% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* ---------- turn transition / victory ---------- */
+.dfx-turn-ring {
+  width: calc(var(--r, 200px) * 2); height: calc(var(--r, 200px) * 2);
+  margin: calc(var(--r, 200px) * -1) 0 0 calc(var(--r, 200px) * -1);
+  border-radius: 50%;
+  border: 2px solid var(--dfx-color, #4a8bff);
+  box-shadow: 0 0 26px var(--dfx-color, #4a8bff), inset 0 0 26px var(--dfx-color, #4a8bff);
+  animation: dfx-turn-ring .8s ease-out both;
+}
+@keyframes dfx-turn-ring {
+  0% { transform: scale(.35); opacity: .9; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+#duel-root.dfx-victory::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 79; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, #ffd36a44 0, transparent 55%);
+  animation: dfx-victory 1.6s ease-out both;
+}
+@keyframes dfx-victory {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.dfx-victory-pulse { animation: dfx-victory-pulse 1.3s ease-out both; }
+@keyframes dfx-victory-pulse {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.25); }
+  100% { filter: brightness(1); }
+}
+
+/* turn mood tint (blue = your turn, warm = opponent turn) */
+#duel-root.dfx-turn-me .dl-board { --dfx-turn: #3a6bff; }
+#duel-root.dfx-turn-opp .dl-board { --dfx-turn: #c0392b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dfx-temp, .dfx-summon, .dfx-special-summon, .dfx-set, .dfx-flip, .dfx-attacker, .dfx-hit,
+  .dfx-destroy, .dfx-banish, .dfx-activate, .dfx-chain, .dfx-negate, .dfx-drawn,
+  .dfx-heal, .dfx-victory-pulse { animation: none !important; }
+  #duel-root.dfx-victory::after { display: none; }
+}

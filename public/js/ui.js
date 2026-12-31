@@ -589,7 +589,7 @@ class UI {
       <div class="card-details" style="--cd-accent: ${typeColor}">
         <div class="cd-layout">
           <div class="cd-art">
-            <div class="cf-modal">${new CardFace(card, this.app.i18n).svg(true)}</div>
+            <div class="cf-modal">${new CardFace(card, this.app.i18n).html(true)}</div>
             ${scripted ? `<div class="cd-scripted-badge"><i class="fa-solid fa-bolt" aria-hidden="true"></i>${t('cards.scripted')}</div>` : ''}
           </div>
           <div class="cd-info">
@@ -802,7 +802,7 @@ class UI {
     const typeColor = this.app.getTypeColor(card.type);
     
     this.cardTooltip.innerHTML = `
-      <div class="cf-modal">${new CardFace(card, this.app.i18n).svg(true)}</div>
+      <div class="cf-modal">${new CardFace(card, this.app.i18n).html(true)}</div>
       <div class="card-tooltip-info">
         <div class="card-tooltip-name" style="border-left: 3px solid ${typeColor}">${this.escapeHtml(card.name)}</div>
         <div class="card-tooltip-type">${this.escapeHtml(card.human_readable_type || card.type)}</div>
@@ -1017,7 +1017,6 @@ window.UI = UI;
 class GlobalPanel {
   constructor(app) {
     this.app = app;
-    this.tab = 'log';
     this.open = this.open.bind(this);
     this.close = this.close.bind(this);
     this._onKey = (e) => { if (e.key === 'Escape' && this.isOpen) this.close(); };
@@ -1033,16 +1032,12 @@ class GlobalPanel {
     el.hidden = true;
     el.innerHTML = `
       <div class="gp-backdrop" data-gp-close></div>
-      <aside class="gp-drawer" role="dialog" aria-label="${this.t('panel.title')}">
+      <aside class="gp-drawer" role="dialog" aria-label="${this.t('panel.log')}">
         <div class="gp-head">
-          <h3><i class="fa-solid fa-scroll"></i> ${this.t('panel.title')}</h3>
+          <h3><i class="fa-solid fa-scroll"></i> ${this.t('panel.log')}</h3>
           <button class="gp-close" data-gp-close aria-label="${this.t('common.close')}"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="gp-tabs">
-          <button class="gp-tab" data-gp-tab="log"><i class="fa-solid fa-scroll"></i> ${this.t('panel.log')}</button>
-          <button class="gp-tab" data-gp-tab="rooms"><i class="fa-solid fa-door-open"></i> ${this.t('panel.rooms')}</button>
-          <button class="gp-tab" data-gp-tab="friends"><i class="fa-solid fa-user-plus"></i> ${this.t('panel.friends')}</button>
-        </div>
+        <div class="gp-hint">${this.t('panel.logHint')}</div>
         <div class="gp-body" id="gp-body"></div>
       </aside>`;
     document.body.appendChild(el);
@@ -1050,42 +1045,15 @@ class GlobalPanel {
     this.body = el.querySelector('#gp-body');
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-gp-close]')) return this.close();
-      const tab = e.target.closest('[data-gp-tab]');
-      if (tab) { this.tab = tab.dataset.gpTab; this.render(); }
-      const join = e.target.closest('[data-gp-join]');
-      if (join) {
-        this.close();
-        this.app.lobby.joinRoom(join.dataset.gpJoin);
-        if (!window.location.hash.startsWith('#lobby')) this.app.router.navigate('#lobby');
-      }
-      if (e.target.closest('#gp-create-invite')) this.createInvite();
-      if (e.target.closest('#gp-copy-code')) {
-        const code = this.el.querySelector('#gp-invite-code')?.textContent;
-        if (code) { navigator.clipboard.writeText(code); this.app.ui.showToast('success', this.t('lobby.inviteCopied')); }
-      }
-      if (e.target.closest('#gp-accept')) {
-        const input = this.el.querySelector('#gp-invite-input');
-        const code = (input?.value || '').trim().toUpperCase();
-        if (code) {
-          this.app.ws.sendAcceptInvite(code);
-          this.app.ui.showToast('info', this.t('panel.joining'));
-          this.close();
-          if (!window.location.hash.startsWith('#lobby')) this.app.router.navigate('#lobby');
-        }
-      }
     });
     document.addEventListener('keydown', this._onKey);
   }
 
-  open(tab) {
+  open() {
     this.ensure();
-    if (tab) this.tab = tab;
     this.el.hidden = false;
     this.isOpen = true;
     this.render();
-    if (this.tab === 'rooms') { try { this.app.ws.sendJoinLobby(); } catch (e) { /* socket not ready */ } }
-    clearInterval(this._poll);
-    this._poll = setInterval(() => { if (this.isOpen && this.tab === 'rooms') this.render(); }, 4000);
     this.app.sound?.playSafe('modal-open');
   }
 
@@ -1093,89 +1061,23 @@ class GlobalPanel {
     if (!this.el) return;
     this.el.hidden = true;
     this.isOpen = false;
-    clearInterval(this._poll);
   }
 
-  // the duel calls this after every applied update so the Log tab stays live
+  // the duel calls this after every applied update so the log stays live
   refreshLog() {
-    if (this.isOpen && this.tab === 'log') this.render();
+    if (this.isOpen) this.render();
   }
 
   render() {
     if (!this.el) return;
-    this.el.querySelectorAll('.gp-tab').forEach((b) => b.classList.toggle('on', b.dataset.gpTab === this.tab));
-    if (this.tab === 'log') this.renderLog();
-    else if (this.tab === 'rooms') this.renderRooms();
-    else this.renderFriends();
+    this.renderLog();
   }
 
   renderLog() {
     const entries = this.app.duel?.logEntries || [];
-    const inDuel = !!this.app.duel?.duelState && !document.getElementById('duel-root')?.hidden;
     this.body.innerHTML = entries.length ? entries.slice().reverse().map((e) =>
       `<div class="gp-log-row"><i class="fa-solid ${e.icon}"></i><span><b>${e.player}</b> ${e.text}</span></div>`).join('')
       : `<div class="gp-empty"><i class="fa-solid fa-scroll"></i><p>${this.t('panel.noLog')}</p></div>`;
-  }
-
-  renderRooms() {
-    const rooms = this.app.lobby?.rooms || [];
-    const rows = rooms.length ? rooms.map((r) => `
-      <div class="gp-room">
-        <div class="gp-room-main">
-          <b>${this.esc(r.hostName)}</b>
-          <span>${r.players}/${r.maxPlayers} ${r.hasPassword ? '<i class="fa-solid fa-lock" aria-hidden="true"></i>' : ''}${r.isRanked ? ' · ' + this.t('lobby.ranked') : ''}</span>
-        </div>
-        <button class="btn btn-primary btn-sm" data-gp-join="${r.roomId}" ${r.players >= r.maxPlayers ? 'disabled' : ''}>${r.players >= r.maxPlayers ? this.t('lobby.full') : this.t('lobby.join')}</button>
-      </div>`).join('') : `<div class="gp-empty"><i class="fa-solid fa-door-closed"></i><p>${this.t('panel.noRooms')}</p></div>`;
-    this.body.innerHTML = `
-      <div class="gp-hint">${this.t('panel.roomsHint')}</div>
-      <div class="gp-room-list">${rows}</div>`;
-  }
-
-  async renderFriends() {
-    this.body.innerHTML = `
-      <div class="gp-hint">${this.t('panel.friendsHint')}</div>
-      <div class="gp-friend-actions">
-        <button class="btn btn-primary" id="gp-create-invite"><i class="fa-solid fa-user-plus"></i> ${this.t('panel.createInvite')}</button>
-        <div class="gp-invite-result" id="gp-invite-result" hidden>
-          <span class="gp-invite-code" id="gp-invite-code"></span>
-          <button class="btn btn-ghost btn-sm" id="gp-copy-code"><i class="fa-solid fa-copy"></i> ${this.t('common.copy')}</button>
-        </div>
-      </div>
-      <div class="gp-accept">
-        <input id="gp-invite-input" class="form-input" placeholder="${this.t('panel.joinCodePh')}" maxlength="12" autocomplete="off">
-        <button class="btn btn-secondary" id="gp-accept"><i class="fa-solid fa-right-to-bracket"></i> ${this.t('panel.joinCode')}</button>
-      </div>`;
-    try {
-      const res = await this.app.api.getInvites();
-      const list = (res.invites || []).filter((i) => i.is_active !== 0).slice(0, 6);
-      if (list.length) {
-        this.body.insertAdjacentHTML('beforeend', `<div class="gp-invites"><h4>${this.t('panel.yourInvites')}</h4>${list.map((i) =>
-          `<div class="gp-invite-row"><code>${this.esc(i.code)}</code><span>${i.uses}/${i.max_uses}</span></div>`).join('')}</div>`);
-      }
-    } catch (e) { /* not logged in / offline: fine */ }
-  }
-
-  async createInvite() {
-    try {
-      const result = await this.app.api.createInvite(1, 24);
-      if (result.success) {
-        const box = this.el.querySelector('#gp-invite-result');
-        this.el.querySelector('#gp-invite-code').textContent = result.invite_code;
-        box.hidden = false;
-        navigator.clipboard.writeText(result.invite_url || result.invite_code).catch(() => {});
-        this.app.ui.showToast('success', this.t('lobby.inviteCopied'));
-        this.renderFriends();
-      }
-    } catch (e) {
-      this.app.ui.showToast('error', e.message || this.t('panel.inviteFailed'));
-    }
-  }
-
-  esc(text) {
-    const d = document.createElement('div');
-    d.textContent = text ?? '';
-    return d.innerHTML.replace(/"/g, '&quot;');
   }
 }
 

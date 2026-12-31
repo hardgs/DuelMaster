@@ -17,7 +17,7 @@ function resultToObject(result) {
   return arr[0] || null;
 }
 
-function runQuery(sql, params = []) {
+export function runQuery(sql, params = []) {
   const db = getDbInstance();
   if (!db) throw new Error('Database not initialized');
   
@@ -31,12 +31,12 @@ function runQuery(sql, params = []) {
   return results;
 }
 
-function runQueryOne(sql, params = []) {
+export function runQueryOne(sql, params = []) {
   const results = runQuery(sql, params);
   return results[0] || null;
 }
 
-function runExec(sql, params = []) {
+export function runExec(sql, params = []) {
   const db = getDbInstance();
   if (!db) throw new Error('Database not initialized');
   

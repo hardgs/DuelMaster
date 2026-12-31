@@ -537,8 +537,6 @@
 body.deck-editing .header,
 body.deck-editing .bottom-nav,
 body.deck-editing .footer,
-body.deck-editing #chat-fab,
-body.deck-editing #chat-box { display: none !important; }
 body.deck-editing { overflow: hidden; }
 
 .db.editing > .page-header,

@@ -18,7 +18,6 @@ router.get('/protobuf-descriptor.json', (req, res) => {
 const VENDOR_FILES = {
   '/vendor/fa/css/all.min.css': 'node_modules/@fortawesome/fontawesome-free/css/all.min.css',
   '/vendor/protobuf.min.js': 'node_modules/protobufjs/dist/protobuf.min.js',
-  '/vendor/three.min.js': 'node_modules/three/build/three.min.js',
 };
 // Font Awesome webfonts (referenced as ../webfonts/* by its CSS)
 router.use('/vendor/fa/webfonts', express.static(resolve(PROJECT_ROOT, 'node_modules/@fortawesome/fontawesome-free/webfonts'), { maxAge: '7d', index: false }));

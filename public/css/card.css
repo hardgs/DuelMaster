@@ -1,0 +1,209 @@
+/* ============================================================
+   HTML/CSS card component (public/js/card-face.js)
+   Classic Yu-Gi-Oh! layout, 59/86 proportions, no SVG renderer
+   ============================================================ */
+
+.cf {
+  --cf-frame-a: #b88a4a;
+  --cf-frame-b: #4b3115;
+  --cf-ink: #f9efd4;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 59 / 86;
+  isolation: isolate;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* special-card aura sits BEHIND the frame, never over the text */
+.cf-aura {
+  position: absolute;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: .55;
+  background: radial-gradient(closest-side, var(--cf-aura, transparent), transparent 72%);
+}
+.cf-normal { --cf-frame-a: #e3c47c; --cf-frame-b: #8a6628; }
+.cf-effect { --cf-frame-a: #e58f52; --cf-frame-b: #77340f; }
+.cf-ritual { --cf-frame-a: #74a0e8; --cf-frame-b: #1b3470; --cf-aura: #4f8dff; }
+.cf-fusion { --cf-frame-a: #b57fdc; --cf-frame-b: #451f62; --cf-aura: #b968ff; }
+.cf-synchro { --cf-frame-a: #fbf9f0; --cf-frame-b: #97927f; --cf-aura: #fff1a8; }
+.cf-xyz { --cf-frame-a: #50505e; --cf-frame-b: #08080c; --cf-aura: #ffc933; }
+.cf-link { --cf-frame-a: #3f93e6; --cf-frame-b: #082450; --cf-aura: #22c6ff; }
+.cf-spell { --cf-frame-a: #41b79d; --cf-frame-b: #0d463c; }
+.cf-trap { --cf-frame-a: #c65f9f; --cf-frame-b: #4f183c; }
+.cf-token { --cf-frame-a: #b0ada2; --cf-frame-b: #4f4c44; }
+.cf-pendulum { --cf-frame-a: #55d4b4; --cf-frame-b: #0d5a4f; --cf-aura: #2ff0c4; }
+.cf-pendulum .cf-frame { background: linear-gradient(180deg, var(--cf-frame-a) 0 63%, #1b7f6d 63% 100%); }
+
+.cf-frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 3.2%;
+  gap: 2.2%;
+  border-radius: 5.5% / 3.8%;
+  background: linear-gradient(155deg, var(--cf-frame-a), var(--cf-frame-b) 92%);
+  box-shadow: inset 0 0 0 1px #0008, inset 0 1px 0 #fff5, 0 2px 5px #0008;
+  overflow: hidden;
+}
+
+.cf-top { display: flex; align-items: center; gap: 2.5%; height: 11.5%; flex: none; }
+.cf-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 3.5%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b140c, #0e0905);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #000a;
+}
+.cf-name {
+  display: block;
+  width: 100%;
+  color: var(--cf-ink);
+  font: 700 clamp(7px, 4.2cqw, 15px)/1.05 Cinzel, Inter, Vazirmatn, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+.cf-attr {
+  flex: none;
+  width: 12%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #f3d489;
+  background: #444;
+  color: #fff;
+  font: 700 clamp(5px, 2.4cqw, 8px)/1 Inter, sans-serif;
+  box-shadow: inset 0 0 4px #0008, 0 1px 2px #0008;
+}
+.cf-attr-DARK { background: #5b3a78; }
+.cf-attr-LIGHT { background: #a87f14; }
+.cf-attr-FIRE { background: #a83a27; }
+.cf-attr-WATER { background: #23609c; }
+.cf-attr-EARTH { background: #70512f; }
+.cf-attr-WIND { background: #347038; }
+.cf-attr-DIVINE { background: #96691f; }
+
+.cf-levelrow { display: flex; align-items: center; justify-content: flex-end; gap: 2%; height: 8%; flex: none; padding-inline: 1%; }
+.cf-level { display: inline-flex; gap: 1px; color: #ffcf3f; font-size: clamp(5px, 2.7cqw, 10px); line-height: 1; filter: drop-shadow(0 1px 0 #4a2f00); }
+.cf-level i { font-size: inherit; }
+.cf-rank {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 0 5px; border-radius: 999px;
+  background: #0a0a0f; border: 1px solid #ffd45e; color: #ffd45e;
+  font: 800 clamp(6px, 3cqw, 11px)/1.35 Inter, sans-serif;
+}
+.cf-rank-link { border-color: #35d6ff; color: #8fe9ff; background: #06101f; }
+.cf-pend { margin-inline-start: auto; padding: 0 5px; border-radius: 999px; background: #06302a; border: 1px solid #2ff0c4; color: #8ffbef; font: 800 clamp(6px, 3cqw, 11px)/1.4 Inter, sans-serif; }
+
+.cf-artwrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 2.5% / 2%;
+  border: 1.5px solid #e8c36a;
+  background: #17120d;
+  overflow: hidden;
+  box-shadow: inset 0 0 8px #000c;
+}
+.cf-art { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.cf-arrows {
+  position: absolute; top: 4px; inset-inline-end: 4px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  padding: 2px; border-radius: 3px; background: #06101fe6; border: 1px solid #35d6ff;
+}
+.cf-arrows i { width: 4px; height: 4px; border-radius: 1px; background: #ffffff30; }
+.cf-arrows i.on { background: #ffd45e; }
+.cf-arrows i.mid { background: transparent; }
+
+.cf-typerow {
+  flex: none;
+  height: 8%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 3%;
+  border-radius: 2px;
+  background: #f4ebd6;
+  border: 1px solid #8a6628;
+  color: #5b3d12;
+  font: 700 clamp(5px, 2.9cqw, 10px)/1 Inter, Vazirmatn, sans-serif;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cf-typerow span { overflow: hidden; text-overflow: ellipsis; }
+
+.cf-text {
+  flex: 1 1 40%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 3.5% 4%;
+  border-radius: 2px;
+  background: #f4ebd6;
+  border: 1px solid #8a6628;
+  color: #211708;
+  font: 500 clamp(6px, 3.25cqw, 11px)/1.28 Inter, Vazirmatn, sans-serif;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cf-text.cf-desc-sm { font-size: clamp(5.5px, 2.95cqw, 10px); line-height: 1.22; }
+.cf-text.cf-desc-xs { font-size: clamp(5px, 2.65cqw, 9px); line-height: 1.18; }
+
+.cf-stats {
+  flex: none;
+  height: 10%;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #1b140c, #0d0905);
+  border: 1px solid #e8c36a;
+  font: 800 clamp(6px, 3.4cqw, 12px)/1 Inter, sans-serif;
+}
+.cf-atk { color: #ffd77a; }
+.cf-def { color: #a9d6ff; }
+
+/* full (details/preview) cards give text more room and drop the footer for monsters */
+.cf-full .cf-frame { gap: 1.7%; }
+.cf-full .cf-top { height: 10.5%; }
+.cf-full .cf-levelrow { height: 6.5%; }
+.cf-full .cf-artwrap { flex: 0 0 36%; }
+.cf-full .cf-text { flex: 1 1 auto; }
+.cf-full .cf-stats { height: 9%; }
+.cf-full .cf-typerow { height: 7.5%; }
+
+/* thumbnail cards used in grids/duel: compact, no text box */
+:is(.db-card, .dc, .card-item, .dl-prompt-src) .cf:not(.cf-full) .cf-aura { display: none; }
+
+/* special-card glow + restrained life on full previews */
+.cf-special .cf-aura::after {
+  content: "";
+  position: absolute; inset: 8%;
+  border-radius: 50%;
+  border: 1px solid var(--cf-aura);
+  opacity: .35;
+  animation: cf-aura-pulse 3.2s ease-in-out infinite alternate;
+}
+@keyframes cf-aura-pulse { from { transform: scale(.94); opacity: .2; } to { transform: scale(1.04); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-special .cf-aura::after { animation: none; }
+}
+
+/* the modal preview gets a drop shadow, never the 3D-ish glow */
+.cf-modal { width: min(100%, 280px); margin: 0 auto; }
+.cf-modal .cf { width: 100%; height: auto; aspect-ratio: 59 / 86; filter: drop-shadow(0 16px 28px #000a); }
+.dl-zoom .cf, .dl-cut-card .cf, .dl-info-img .cf, .dl-prompt-src .cf, .dl-spot .cf { height: auto; aspect-ratio: 59 / 86; }
+.dl-info-img .cf, .dl-zoom .cf, .dl-cut-card .cf { width: 100%; }
+.dl-cut-card .cf, .dl-info-img .cf { filter: drop-shadow(0 14px 26px #000c); }

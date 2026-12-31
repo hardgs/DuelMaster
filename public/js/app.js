@@ -13,7 +13,8 @@ class App {
     this.api = new window.API(this);
     this.auth = new window.Auth(this);
     this.ws = new window.WebSocketClient(this);
-    this.chat = new window.Chat(this);
+    this.social = new window.SocialStore(this);
+    this.chat = new window.SocialView(this, this.social);
     this.ui = new window.UI(this);
     this.globalPanel = new window.GlobalPanel(this);
     this.deckBuilder = new window.DeckBuilder(this);
@@ -25,7 +26,6 @@ class App {
     this.history = new window.History(this);
     this.cards = new window.CardRenderer(this);
     this.sound = new window.SoundManager(this);
-    this.three = new window.ThreeManager(this);
     // ids of the special (scripted) cards, used for the "Scripted Effect" badge
     this.scriptedCardIds = new Set((window.SCRIPTED_CARD_IDS || []).map(Number));
     this.initialized = false;
@@ -59,11 +59,6 @@ class App {
       document.addEventListener('click', armMusic, { once: false });
       document.addEventListener('keydown', armMusic, { once: false });
       document.addEventListener('touchstart', armMusic, { once: false });
-
-      const threeContainer = document.getElementById('three-canvas-container');
-      if (threeContainer && window.THREE && !window.DM_LITE) {
-        try { await this.three.init(threeContainer); } catch (e) { console.warn('3D effects disabled:', e); }
-      }
 
       // Restore the session from cookies (silently refreshing an expired access token)
       const loggedIn = await this.auth.init();
@@ -151,6 +146,11 @@ class App {
   async handleRoute(route, params) {
     document.body.classList.remove('auth-mode');
     if (!route.startsWith('#deck')) document.body.classList.remove('deck-editing');
+    if (!route.startsWith('#lobby')) {
+      this.chat?.destroy?.();
+      this.social?.stop?.();
+      document.body.classList.remove('social-chat-open');
+    }
     this.ui.showLoading('Loading...');
     if (!route.startsWith('#duel')) { this.duel.hide?.(); this.learn.stopPractice(); }
     
@@ -241,6 +241,8 @@ class App {
     this.sound.stopMusic();
     this.learn?.stopPractice();
     this.duel?.clearLiveDuel();
+    this.chat?.destroy?.();
+    this.social?.reset?.();
     this.state.clear();
     this.ui.clearUserDisplay();
     this.ui.closeUserDropdown();

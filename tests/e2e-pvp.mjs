@@ -5,7 +5,7 @@ const PORT = process.env.PORT || 3000, base = `http://localhost:${PORT}`;
 const guest = async () => { const r = await fetch(base + '/api/auth/guest', { method: 'POST' }); return r.headers.getSetCookie().map(c => c.split(';')[0]).join('; '); };
 async function connect(cookie) {
   const ws = new WebSocket(`ws://localhost:${PORT}/ws`, { headers: { cookie } }); const inbox = [];
-  ws.on('message', d => inbox.push(decodeServerMessage(new Uint8Array(d))));
+  ws.on('message', (d, isBinary) => { if (isBinary) inbox.push(decodeServerMessage(new Uint8Array(d))); });
   await new Promise(r => ws.on('open', r));
   const wait = async (pred, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { const h = inbox.find(pred); if (h) return h; await new Promise(r => setTimeout(r, 25)); } throw new Error('timeout'); };
   await wait(m => m.auth?.success);

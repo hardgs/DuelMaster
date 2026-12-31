@@ -287,6 +287,63 @@ class API {
   async getLeaderboard() {
     return this.request('/leaderboard');
   }
+
+  // ============================================
+  // SOCIAL
+  // ============================================
+
+  async getSocialState() {
+    return this.request('/social/state');
+  }
+
+  async searchPlayers(q) {
+    return this.request(`/social/players?q=${encodeURIComponent(q || '')}`);
+  }
+
+  async getFriends() {
+    return this.request('/social/friends');
+  }
+
+  async sendFriendRequest(userId) {
+    return this.request('/social/requests', { method: 'POST', body: { user_id: userId } });
+  }
+
+  async acceptFriendRequest(payload) {
+    const body = typeof payload === 'object' ? payload : { user_id: payload };
+    return this.request('/social/requests/accept', { method: 'POST', body });
+  }
+
+  async declineFriendRequest(payload) {
+    const body = typeof payload === 'object' ? payload : { user_id: payload };
+    return this.request('/social/requests/decline', { method: 'POST', body });
+  }
+
+  async cancelFriendRequest(userId) {
+    return this.request('/social/requests/cancel', { method: 'POST', body: { user_id: userId } });
+  }
+
+  async removeFriend(userId) {
+    return this.request(`/social/friends/${userId}`, { method: 'DELETE' });
+  }
+
+  async getConversations() {
+    return this.request('/social/conversations');
+  }
+
+  async getMessages(userId, { limit = 50, before = null } = {}) {
+    const query = new URLSearchParams();
+    query.set('limit', String(limit));
+    if (before) query.set('before', String(before));
+    return this.request(`/social/messages/${userId}?${query.toString()}`);
+  }
+
+  async sendMessage(to, body = '', { client_id = null, invite = false } = {}) {
+    return this.request('/social/messages', { method: 'POST', body: { to, body, client_id, invite } });
+  }
+
+  async markRead(peer, upToId = null) {
+    return this.request('/social/messages/read', { method: 'POST', body: { peer, up_to_id: upToId } });
+  }
 }
 
 // Custom error class

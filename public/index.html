@@ -12,28 +12,31 @@
   <!-- Stylesheets -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="/js/perf.js?v=v47"></script>
+  <script src="/js/perf.js?v=v56"></script>
   <script src="/img-config.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
-  <link rel="stylesheet" href="/css/variables.css?v=v47">
-  <link rel="stylesheet" href="/css/reset.css?v=v47">
-  <link rel="stylesheet" href="/css/layout.css?v=v47">
-  <link rel="stylesheet" href="/css/components.css?v=v47">
-  <link rel="stylesheet" href="/css/duel.css?v=v47">
-  <link rel="stylesheet" href="/css/deck.css?v=v47">
-  <link rel="stylesheet" href="/css/duel-board.css?v=v47">
-  <link rel="stylesheet" href="/css/animations.css?v=v47">
-  <link rel="stylesheet" href="/css/pages.css?v=v47">
-  <link rel="stylesheet" href="/css/responsive.css?v=v47">
-  <link rel="stylesheet" href="/css/ui-v3.css?v=v47">
+  <link rel="stylesheet" href="/css/variables.css?v=v56">
+  <link rel="stylesheet" href="/css/reset.css?v=v56">
+  <link rel="stylesheet" href="/css/layout.css?v=v56">
+  <link rel="stylesheet" href="/css/components.css?v=v56">
+  <link rel="stylesheet" href="/css/duel.css?v=v56">
+  <link rel="stylesheet" href="/css/deck.css?v=v56">
+  <link rel="stylesheet" href="/css/duel-board.css?v=v56">
+  <link rel="stylesheet" href="/css/card.css?v=v56">
+  <link rel="stylesheet" href="/css/duel-effects.css?v=v56">
+  <link rel="stylesheet" href="/css/social.css?v=v56">
+  <link rel="stylesheet" href="/css/animations.css?v=v56">
+  <link rel="stylesheet" href="/css/pages.css?v=v56">
+  <link rel="stylesheet" href="/css/responsive.css?v=v56">
+  <link rel="stylesheet" href="/css/ui-v3.css?v=v56">
   <link rel="stylesheet" href="/css/polish.css?v=v42">
-  <link rel="stylesheet" href="/css/v43.css?v=v47">
+  <link rel="stylesheet" href="/css/v43.css?v=v56">
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/css/fx.css?v=v47">
+  <link rel="stylesheet" href="/css/fx.css?v=v56">
 </head>
 <body>
   <!-- Ambient background (pure CSS, no perf cost) -->
@@ -112,7 +115,7 @@
 
         <!-- System controls: duel panel / music / notifications / language -->
         <div class="header-system" id="header-system">
-          <button class="sys-btn" id="global-panel-btn" aria-haspopup="dialog" aria-label="Duel panel" title="Duel panel — log, rooms, friends">
+          <button class="sys-btn" id="global-panel-btn" aria-haspopup="dialog" aria-label="Duel log" title="Duel log">
             <i class="fa-solid fa-scroll" aria-hidden="true"></i>
           </button>
           <button class="sys-btn" id="music-btn" aria-pressed="false" aria-label="Music" title="Background music">
@@ -152,8 +155,6 @@
 
     <!-- Main Content -->
     <main class="main-content" role="main" id="main-content">
-      <!-- Three.js canvas container for duel -->
-      <div id="three-canvas-container" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;"></div>
       <!-- Pages will be rendered here -->
     </main>
 
@@ -209,37 +210,36 @@
   </div>
 
   <!-- Scripts (load in dependency order) -->
-  <script>window.DM_LITE || document.head.insertAdjacentHTML('beforeend', '<link rel="prefetch" href="/vendor/three.min.js">')</script>
   <script src="/vendor/protobuf.min.js"></script>
-  <script src="/js/protobuf-loader.js?v=v47"></script>
-  <script src="/js/i18n.js?v=v47"></script>
-  <script src="/js/lang-en.js?v=v47"></script>
-  <script src="/js/lang-fa.js?v=v47"></script>
-  <script src="/js/lang-ar.js?v=v47"></script>
-  <script src="/js/lang-server.js?v=v47"></script>
-  <script src="/js/cards-i18n.js?v=v47"></script>
-  <script src="/js/scripted-cards.js?v=v47"></script>
-  <script src="/js/sound.js?v=v47"></script>
-  <script src="/js/music.js?v=v47"></script>
-  <script src="/js/three-manager.js?v=v47"></script>
-  <script src="/js/duel-fx.js?v=v47"></script>
-  <script src="/js/router.js?v=v47"></script>
-  <script src="/js/state.js?v=v47"></script>
-  <script src="/js/api.js?v=v47"></script>
-  <script src="/js/auth.js?v=v47"></script>
-  <script src="/js/websocket.js?v=v47"></script>
-  <script src="/js/ui.js?v=v47"></script>
-  <script src="/js/cards.js?v=v47"></script>
-  <script src="/js/deck.js?v=v47"></script>
-  <script src="/js/shop.js?v=v47"></script>
-  <script src="/js/lobby.js?v=v47"></script>
-  <script src="/js/learn.js?v=v47"></script>
-  <script src="/js/card-face.js?v=v47"></script>
-  <script src="/js/duel.js?v=v47"></script>
-  <script src="/js/profile.js?v=v47"></script>
-  <script src="/js/history.js?v=v47"></script>
-  <script src="/js/chat.js?v=v47"></script>
-  <script src="/js/match.js?v=v47"></script>
-  <script src="/js/app.js?v=v47"></script>
+  <script src="/js/protobuf-loader.js?v=v56"></script>
+  <script src="/js/i18n.js?v=v56"></script>
+  <script src="/js/lang-en.js?v=v56"></script>
+  <script src="/js/lang-fa.js?v=v56"></script>
+  <script src="/js/lang-ar.js?v=v56"></script>
+  <script src="/js/lang-server.js?v=v56"></script>
+  <script src="/js/cards-i18n.js?v=v56"></script>
+  <script src="/js/scripted-cards.js?v=v56"></script>
+  <script src="/js/sound.js?v=v56"></script>
+  <script src="/js/music.js?v=v56"></script>
+  <script src="/js/duel-effects.js?v=v56"></script>
+  <script src="/js/router.js?v=v56"></script>
+  <script src="/js/state.js?v=v56"></script>
+  <script src="/js/api.js?v=v56"></script>
+  <script src="/js/auth.js?v=v56"></script>
+  <script src="/js/websocket.js?v=v56"></script>
+  <script src="/js/ui.js?v=v56"></script>
+  <script src="/js/cards.js?v=v56"></script>
+  <script src="/js/deck.js?v=v56"></script>
+  <script src="/js/shop.js?v=v56"></script>
+  <script src="/js/lobby.js?v=v56"></script>
+  <script src="/js/learn.js?v=v56"></script>
+  <script src="/js/card-face.js?v=v56"></script>
+  <script src="/js/duel.js?v=v56"></script>
+  <script src="/js/profile.js?v=v56"></script>
+  <script src="/js/history.js?v=v56"></script>
+  <script src="/js/social.js?v=v56"></script>
+  <script src="/js/chat.js?v=v56"></script>
+  <script src="/js/match.js?v=v56"></script>
+  <script src="/js/app.js?v=v56"></script>
 </body>
 </html>

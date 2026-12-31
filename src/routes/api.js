@@ -4,6 +4,8 @@ import { requireAuth } from '../auth/middleware.js';
 import { config } from '../config.js';
 import * as queries from '../database/queries.js';
 import { setEmail } from '../auth/register.js';
+import * as social from '../social/service.js';
+import { getSocialRuntime } from '../social/runtime.js';
 
 const router = express.Router();
 
@@ -464,6 +466,100 @@ router.post('/invites/accept', handler('Failed to accept invite', async (req, re
 
 router.get('/leaderboard', handler('Failed to load leaderboard', async (req, res) => {
   res.json({ success: true, leaders: await queries.getLeaderboard() });
+}));
+
+// ============================================
+// SOCIAL: friends, requests, direct messages, room invites
+// (same routes serve WebSocket RPC and HTTP fallback)
+// ============================================
+
+const notify = (userId, payload) => { try { getSocialRuntime().notify?.(userId, payload); } catch { /* offline */ } };
+const refreshSocial = (...ids) => { for (const id of new Set(ids.filter(Boolean))) notify(id, { type: 'social', event: 'update' }); };
+
+router.get('/social/state', requireAuth, handler('Failed to load social state', async (req, res) => {
+  res.json({ success: true, ...(await social.getSocialState(req.user.id)) });
+}));
+
+router.get('/social/players', requireAuth, handler('Failed to search players', async (req, res) => {
+  res.json({ success: true, players: await social.searchPlayers(req.user.id, req.query.q || '') });
+}));
+
+router.get('/social/friends', requireAuth, handler('Failed to load friends', async (req, res) => {
+  res.json({ success: true, ...(await social.listFriends(req.user.id)) });
+}));
+
+router.post('/social/requests', requireAuth, handler('Failed to send friend request', async (req, res) => {
+  const target = toInt(req.body?.user_id ?? req.body?.id);
+  if (target === null) return fail(res, 400, 'Unknown player');
+  const result = await social.sendFriendRequest(req.user.id, target);
+  if (result.status === 'outgoing') notify(target, { type: 'social', event: 'friend_request', from: req.user.username });
+  refreshSocial(req.user.id, target);
+  res.json({ success: true, ...result });
+}));
+
+router.post('/social/requests/accept', requireAuth, handler('Failed to accept friend request', async (req, res) => {
+  const ref = { requestId: toInt(req.body?.request_id), userId: toInt(req.body?.user_id) };
+  const result = await social.acceptFriendRequest(req.user.id, ref);
+  refreshSocial(req.user.id, result.userId);
+  res.json({ success: true, ...result });
+}));
+
+router.post('/social/requests/decline', requireAuth, handler('Failed to decline friend request', async (req, res) => {
+  const ref = { requestId: toInt(req.body?.request_id), userId: toInt(req.body?.user_id) };
+  const result = await social.declineFriendRequest(req.user.id, ref);
+  refreshSocial(req.user.id, result.userId);
+  res.json({ success: true, ...result });
+}));
+
+router.post('/social/requests/cancel', requireAuth, handler('Failed to cancel friend request', async (req, res) => {
+  const target = toInt(req.body?.user_id ?? req.body?.id);
+  if (target === null) return fail(res, 400, 'Unknown player');
+  const result = await social.cancelFriendRequest(req.user.id, target);
+  refreshSocial(req.user.id, target);
+  res.json({ success: true, ...result });
+}));
+
+router.delete('/social/friends/:id', requireAuth, handler('Failed to remove friend', async (req, res) => {
+  const target = toInt(req.params.id);
+  if (target === null) return fail(res, 400, 'Unknown player');
+  const result = await social.removeFriend(req.user.id, target);
+  refreshSocial(req.user.id, target);
+  res.json({ success: true, ...result });
+}));
+
+router.get('/social/conversations', requireAuth, handler('Failed to load conversations', async (req, res) => {
+  res.json({ success: true, ...(await social.listConversations(req.user.id)) });
+}));
+
+router.get('/social/messages/:id', requireAuth, handler('Failed to load messages', async (req, res) => {
+  const peer = toInt(req.params.id);
+  if (peer === null) return fail(res, 400, 'Invalid player');
+  const result = await social.getMessages(req.user.id, peer, { limit: optInt(req.query.limit) ?? 50, beforeId: optInt(req.query.before) ?? null });
+  res.json({ success: true, ...result });
+}));
+
+router.post('/social/messages', requireAuth, handler('Failed to send message', async (req, res) => {
+  const target = toInt(req.body?.to ?? req.body?.user_id);
+  if (target === null) return fail(res, 400, 'Invalid player');
+  if (!social.checkSendRateLimit(req.user.id)) return fail(res, 429, 'You are sending messages too fast');
+  const result = await social.sendMessage(req.user.id, target, {
+    body: req.body?.body ?? req.body?.text,
+    clientId: req.body?.client_id,
+    invite: !!req.body?.invite,
+  });
+  if (result.duplicate) return res.json({ success: true, ...result });
+  const envelope = { type: 'direct_message', message: result.message };
+  notify(req.user.id, envelope);
+  notify(target, envelope);
+  res.json({ success: true, ...result });
+}));
+
+router.post('/social/messages/read', requireAuth, handler('Failed to mark messages read', async (req, res) => {
+  const peer = toInt(req.body?.peer ?? req.body?.user_id);
+  if (peer === null) return fail(res, 400, 'Invalid player');
+  const result = await social.markRead(req.user.id, peer, toInt(req.body?.up_to_id));
+  notify(req.user.id, { type: 'social', event: 'unread', peer, unread: result.unread });
+  res.json({ success: true, ...result });
 }));
 
 // Unknown API routes -> JSON 404 (instead of falling through to the SPA)

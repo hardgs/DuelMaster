@@ -53,6 +53,14 @@ Use the existing ranges consistently — do not invent new ones:
    short landscape = centered again.
 9. **Duel focus mode:** header/bottom bars collapse into `.duel-fab`; the board must fit the viewport in portrait and landscape.
 10. **RTL:** use `inset-inline-*`, `margin-inline-*`, `padding-inline-*`. Test fa and ar at 390px and 1440px.
+11. **Social workspace:** desktop/tablet (≥ 820px) shows a two-pane layout (friends + requests list beside the
+    conversation). Below 820px the list is one pane and an open conversation is a fixed full-screen layer
+    (`body.social-chat-open` hides the header, bottom nav and footer) with a back button. Use
+    `--social-vh` (from `visualViewport`) and `env(safe-area-inset-*)` so the composer stays above the
+    mobile keyboard and notch. Escape or the back button returns to the list.
+12. **Lobby tabs:** Play and Social share one row; buttons stay ≥ 44px high and wrap cleanly at 320px.
+13. **Card component:** `.cf` is fluid (`container-type: inline-size`); do not hard-code card widths in
+    new grids. It must keep the 59/86 ratio from 50px thumbnails up to the 280px modal preview.
 
 ## 5. Testing tool
 

@@ -24,3 +24,8 @@ Each folder has one `SKILL.md` with rules, checklists and code pointers into thi
 - All UI text goes through `t('key')` / `data-i18n` and exists in `lang-en.js`, `lang-fa.js`, `lang-ar.js`.
 - RTL (fa/ar) must be checked for every new layout. Use logical properties (`inset-inline-start`, `margin-inline`).
 - API calls go through `public/js/api.js` → WebSocket RPC first, HTTP `/api/*` fallback second.
+- Cards are HTML/CSS (`public/js/card-face.js` + `public/css/card.css`); duel effects are CSS
+  (`public/js/duel-effects.js` + `public/css/duel-effects.css`). There is no WebGL, Canvas or SVG renderer.
+- Social state lives in `public/js/social.js` (`SocialStore`) and is rendered by `public/js/chat.js`
+  (`SocialView`) inside the Lobby → Social tab. The backend is shared by API/RPC through
+  `src/social/service.js`; real-time events go through `src/social/runtime.js` and the WebSocket handler.
