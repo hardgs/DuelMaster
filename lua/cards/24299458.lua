@@ -1,12 +1,11 @@
--- GENERATED from src/game/scripts/gen/24299458.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(24299458, "Forbidden Droplet", function(c)
   c:activate{
-    speed = 3,
-    description = "Send any number of other cards from your hand and/or field to the GY; choose that many Effect Monsters your opponent controls, and until the end of this turn, their ATK is halved, also their effects are negated. In response to this card's activation, your opponent cannot activate cards, or the effects of cards, with the same original type (Monster/Spell/Trap) as the cards sent to the GY to activate this card. You can only activate 1 \"Forbidden Droplet\" per turn.",
-    condition = function(g) return ((not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) and g.chainLink.card.isTrap()) end,
+    range = { "hand", "set" },
+    speed = 2,
+    description = "Send any number of other cards from your hand and/or field to the GY; choose that many Effect Monsters your opponent controls, and until the end of this turn, their ATK is halved, also their effects are negated. In response to this card's activation, your opponent cannot activate cards, or the effec",
     operation = function(g)
-      g:negate(g.chainLink, { destroy = false })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "hand", filter = { excludeSelf = true }, n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

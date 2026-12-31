@@ -1,46 +1,41 @@
 // GENERATED from 76660178.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(76660178, (c) => {
   c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "Special Summon this card from your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "destroy it, also during the End Phase of this turn",
+    range: ["monster", "hand"],
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent activates a monster effect on the field, or when an opponent's monster declares an attack, and \"Umi\" or a card that mentions \"Dark Time Wizard\" (except \"Fisherman of Legend\") is on the field (except during the Damage Step): Special Summon this card from your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return (((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster()) && (g.freeMonsterZones(g.player) > 0));
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target 1 monster your opponent controls; destroy it, also during the End Phase of this turn, return this card from the field to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,11 +43,9 @@ export default defineCard(76660178, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -62,6 +55,22 @@ export default defineCard(76660178, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

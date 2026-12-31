@@ -1,4 +1,31 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(59712426, "Arcana Force XV - The Fiend", function(c)
-  c:ignition{ range = { "monster" }, description = "destroy it", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) kit.op(g, { op = "damage", n = 500, who = "opponent" }) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 1, max = 99, all = true } } }) end }
+  c:ignition{
+    range = { "hand" },
+    description = "You can discard this card; add 1 \"Light Barrier\" from your Deck or GY to your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = { "deck", "grave" }, filter = { names = { "light barrier" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    mandatory = true,
+    description = "If this card is Summoned: Toss a coin and this card gains the appropriate effect.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Heads: When an attack is declared involving this card: You can target 1 monster ", "Tails: If an attack is declared involving this card: Destroy all monsters on the" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "destroy", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

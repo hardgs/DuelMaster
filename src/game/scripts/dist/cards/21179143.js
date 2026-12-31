@@ -6,30 +6,16 @@ export default defineCard(21179143, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 2 \"Reptilianne Tokens\" (Reptile-Type/EARTH/Level 1/ATK 0/DEF 0) to your side of the field.",
+    description: "Remove from play 1 \"Reptilianne\" monster from your Graveyard. Special Summon 2 \"Reptilianne Tokens\" (Reptile-Type/EARTH/Level 1/ATK 0/DEF 0) to your side of the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-            attribute: "EARTH",
-            names: ["reptilianne tokens"],
-            level: 1,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 2,
+        name: "Reptilianne Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
       });
     },
   });

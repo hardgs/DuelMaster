@@ -1,41 +1,53 @@
 // GENERATED from 53329234.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(53329234, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "change it to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
+    description: "Target 1 face-up Special Summoned monster on the field; change it to face-down Defense Position. If you control a Level 5 or higher Illusion monster, while this card is in your GY: You can Set this card, but banish it when it leaves the field.",
+    condition: (g) => {
+      return (len(kit_candidates({
+        t: "cards",
+        who: "me",
         where: "field",
-        who: "both",
         filter: {
-          where: "field",
-          who: "both",
+          race: "Illusion",
           kind: "monster",
-          faceUp: true,
+          levelMin: 5,
         },
-      });
+      }, g)) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "changePos",
+        op: "setCard",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "facedown",
       });
     },
   });

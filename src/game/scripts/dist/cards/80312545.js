@@ -1,22 +1,17 @@
 // GENERATED from 80312545.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(80312545, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Uria, Lord of Searing Flames\", \"Hamon, Lord of Striking Thunder\", or \"Raviel, Lord of Phantasms\", OR 1 monster that specifically lists any of those cards in its text, from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: Add 1 \"Uria, Lord of Searing Flames\", \"Hamon, Lord of Striking Thunder\", or \"Raviel, Lord of Phantasms\", OR 1 monster that specifically lists any of those cards in its text, from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,11 +20,9 @@ export default defineCard(80312545, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["uria, lord of searing flames", "hamon, lord of striking thunder", "raviel, lord of phantasms"],
+            race: "Thunder",
             kind: "monster",
-            names: ["uria, lord of searing flames"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -40,18 +33,20 @@ export default defineCard(80312545, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card; Special Summon 1 Fiend monster with 0 ATK/DEF from your GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -65,10 +60,8 @@ export default defineCard(80312545, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Fiend",
+            kind: "monster",
             atk: 0,
           },
           n: {
@@ -81,8 +74,14 @@ export default defineCard(80312545, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can add 1 Continuous Spell from your GY to your hand.",
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you control a Level 10 monster: You can add 1 Continuous Spell from your GY to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -91,10 +90,8 @@ export default defineCard(80312545, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            exclude: "gy",
+            kind: "spell",
+            isContinuous: true,
           },
           n: {
             min: 1,

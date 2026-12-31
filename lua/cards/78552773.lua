@@ -1,20 +1,15 @@
--- GENERATED from src/game/scripts/gen/78552773.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(78552773, "Supay", function(c)
   c:trigger{
-    event = "sent_to_grave",
     range = { "grave" },
-    description = "If sent from the field to the GY by a card effect: Special Summon 1 \"oracle of the sun\" from your Deck.",
-    condition = function(g) return (truthy((truthy((truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g.event.from == "monster")))) and (g:deck(g.player).some(function(h) return h.name.toLowerCase().includes("oracle of the sun") end)))) and ((g:freeMonsterZones(g.player) > 0))) end,
+    speed = 1,
+    event = "sent_to_grave",
+    description = "When this card is sent from the field to the GY by card effect: You can Special Summon 1 \"Oracle of the Sun\" from your Deck, and if you do, double its ATK, also return it to the hand during the End Phase of this turn.",
+    condition = function(g) return kit.self_ok(g, "card") and g.event.from ~= "hand" and g.event.from ~= "deck" and g.event.from ~= "extra" end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return h.name.toLowerCase().includes("oracle of the sun") end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 oracle of the sun" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1])
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "oracle of the sun" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "scaleStat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, key = "atk", factor = 2, dur = "end_turn" })
+      kit.op(g, { op = "toHand", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

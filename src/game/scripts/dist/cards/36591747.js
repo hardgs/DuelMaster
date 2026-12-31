@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(36591747, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "equip this card to it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Amazement\" monster you control or 1 face-up monster your opponent controls; equip this card to it. You can activate the following effect, based on which player controls the equipped monster; ● You: Change the equipped monster's battle position, then, your opponent chooses 1 \"Attraction\" Tr",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,37 +19,30 @@ export default defineCard(36591747, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["amazement"],
           kind: "monster",
           faceUp: true,
-          names: ["amazement"],
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      let opt = await g.selectOption(g.player, ["Your opponent: Banish the equipped monster until the End Phase."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Amaze Attraction Thrill Train" });

@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(94432298, "Void Launch", function(c)
-  c:ignition{ range = { "monster" }, description = "send this card to the Graveyard.", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "standby", who = "both" }) and kit.check_cond(g, { t = "and", c = { { t = "phase", phase = "standby", who = "both" }, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "infernoid" } }, n = { min = 1, max = 1 } } } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 2,
+    event = "phase_start",
+    description = "During each of your Standby Phases: You can send up to 2 \"Infernoid\" monsters from your Deck to the Graveyard. If you control a monster that is not an \"Infernoid\" monster, send this card to the Graveyard.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "infernoid" }, kind = "monster" }, n = { min = 1, max = 2 } } })
+      kit.op(g, { op = "toGrave", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

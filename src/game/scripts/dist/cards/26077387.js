@@ -1,35 +1,61 @@
 // GENERATED from 26077387.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(26077387, (c) => {
   c.quick({
-    description: "Tribute this card: Special Summon 1 \"Sky Striker Ace\" monster from your Extra Deck.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && g.extraDeck(g.player).some((h) => {
-        return h.name.toLowerCase().includes("sky striker ace");
-      }));
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    cost: (g) => {
-      g.sendToGrave(g.card, {
-        reason: "tribute",
-      });
+    description: "You can Tribute this card; Special Summon 1 \"Sky Striker Ace\" monster from your Extra Deck to the Extra Monster Zone.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let pool = g.extraDeck(g.player).filter((h) => {
-        return h.name.toLowerCase().includes("sky striker ace");
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            names: ["sky striker ace"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 Sky Striker Ace",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0]);
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "While this card is in your GY, if a face-up \"Sky Striker Ace\" Link Monster you control is destroyed by battle, or leaves the field because of an opponent's card effect: You can Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
       }
     },
   });

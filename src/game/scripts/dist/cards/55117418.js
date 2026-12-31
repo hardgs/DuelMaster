@@ -5,12 +5,23 @@ import { kit_op } from '../kit.js';
 export default defineCard(55117418, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Negate the activation of an Effect Monster's effect, and destroy it.",
+    speed: 3,
+    description: "Activate only if you control a face-up \"Koa'ki Meiru\" monster and have \"Iron Core of Koa'ki Meiru\" in your Graveyard. Negate the activation of an Effect Monster's effect, and destroy it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

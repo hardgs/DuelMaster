@@ -6,12 +6,12 @@ export default defineCard(98696958, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Dark World\" monster from your Deck to your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Dark World\" monster from your Deck to your hand, then discard 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(98696958, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark world"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -36,7 +33,7 @@ export default defineCard(98696958, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

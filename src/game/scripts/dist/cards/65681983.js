@@ -1,17 +1,30 @@
 // GENERATED from 65681983.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(65681983, (c) => {
   c.activate({
-    speed: 3,
-    description: "Declare 1 card name; banish 1 of that declared card from your Main Deck, and if you do, negate its effects, as well as the activated effects and effects on the field of cards with the same original name, until the end of this turn. You can only activate 1 \"Crossout Designator\" per turn.",
-    condition: (g) => {
-      return (!(!(T(truthy(g.chainLink)))) && (g.chainLink.player !== g.player));
+    range: ["hand", "set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      g.negate(g.chainLink, {
-        destroy: false,
+    description: "Declare 1 card name; banish 1 of that declared card from your Main Deck, and if you do, negate its effects, as well as the activated effects and effects on the field of cards with the same original name, until the end of this turn.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

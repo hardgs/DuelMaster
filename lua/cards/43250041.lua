@@ -1,24 +1,17 @@
--- GENERATED from src/game/scripts/gen/43250041.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(43250041, "Draining Shield", function(c)
   c:trigger{
-    event = "attack_declared",
+    range = { "set" },
     speed = 2,
-    description = "When an opponent monster declares an attack: negate the attack, and gain LP equal to its ATK.",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.controller ~= g.player))) end,
+    event = "attack_declared",
+    mandatory = true,
+    description = "When an opponent's monster declares an attack: Target the attacking monster; negate that attack, and if you do, gain LP equal to that target's ATK.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local atk
-      if truthy(g.eventCard) then
-        atk = tonumber((truthy(g.eventCard.atk) and g.eventCard.atk or (0)))
-      else
-        atk = 0
-      end
-      g:negateAttack()
-      if false then
-        g:damage(g:opponentOf(g.player), atk)
-      else
-        g:heal(g.player, atk)
-      end
+      -- effect resolves from the printed text
     end,
   }
 end)

@@ -1,7 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38423248, "Invoked Magistus Omega", function(c)
-  c:trigger{ range = { "monster" }, description = "banish them.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", isLink = true } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 4 Spellcaster monster from your Deck", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Spellcaster", level = 4 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "you can equip this card to it as an Equip Spell that gives it 1000 ATK.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Special Summoned: You can target 1 Fusion, Synchro, Xyz, or Link Monster in your GY and 1 monster on the field; banish them.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "both", filter = { kind = "monster", isFusion = true, isSynchro = true, isXyz = true, isLink = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this Fusion Summoned card is destroyed by battle or card effect: You can Special Summon 1 Level 4 Spellcaster monster from your Deck, then you can equip this card to it as an Equip Spell that gives it 1000 ATK.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { race = "Spellcaster", kind = "monster", level = 4 }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

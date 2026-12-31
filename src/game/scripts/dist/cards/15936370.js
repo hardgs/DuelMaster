@@ -1,26 +1,11 @@
 // GENERATED from 15936370.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(15936370, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy it",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "extra",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    range: ["spell", "field"],
+    description: "While you have no cards in your Extra Deck: You can target 1 card in your opponent's Pendulum Zone; destroy it, and if you do, place this card in your opponent's Pendulum Zone.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,11 +15,7 @@ export default defineCard(15936370, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -42,28 +23,18 @@ export default defineCard(15936370, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "draw 2 cards instead of 1 for your normal draw during your Draw Phase.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "extra",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "While you have no cards in your Extra Deck, draw 2 cards instead of 1 for your normal draw during your Draw Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

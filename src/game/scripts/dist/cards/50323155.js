@@ -1,38 +1,24 @@
 // GENERATED from 50323155.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(50323155, (c) => {
   c.activate({
-    speed: 2,
-    description: "Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
-    },
+    range: ["set"],
+    speed: 3,
+    description: "When your opponent would Special Summon exactly 1 monster: Negate the Special Summon, and if you do, destroy it.",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          return h.isMonster();
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
     },
   });
 }, { name: "Black Horn of Heaven" });

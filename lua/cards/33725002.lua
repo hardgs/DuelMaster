@@ -1,7 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(33725002, "V Salamander", function(c)
-  c:trigger{ range = { "monster" }, description = "Special Summon that target.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "utopia" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "equip this monster you control to that target.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", names = { "number c39: utopia ray v" } } }) end, operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can detach 1 Xyz Material from the equipped monster;", cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "me", kind = "monster" }, n = { min = 1, max = 99, all = true } } }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    description = "When this card is Normal Summoned: You can target 1 \"Utopia\" monster in your Graveyard; Special Summon that target.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "utopia" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn, while this card is equipped to a monster: You can detach 1 Xyz Material from the equipped monster; negate the equipped monster's effects (even after this card leaves the field or the monster becomes unaffected by card effects), and if you do, destroy all monsters your opponent control",
+    condition = function(g) return g:flag(g.card, "equip") ~= nil end,
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "event", n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "damage", n = 1000, who = "opponent" })
+    end,
+  }
 end)

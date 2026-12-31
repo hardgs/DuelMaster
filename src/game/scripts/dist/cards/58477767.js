@@ -6,7 +6,7 @@ export default defineCard(58477767, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 Level 4 or lower \"Amazoness\" monster from your Deck.",
+    description: "Activate only when an \"Amazoness\" monster you control destroys an opponent's monster by battle and sends it to the Graveyard. Special Summon 1 Level 4 or lower \"Amazoness\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(58477767, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["amazoness"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

@@ -5,7 +5,7 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(72429240, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card",
+    description: "You can Tribute this card, then target 1 face-up monster your opponent controls; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -21,11 +21,9 @@ export default defineCard(72429240, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -36,6 +34,11 @@ export default defineCard(72429240, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

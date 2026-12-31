@@ -1,11 +1,16 @@
 // GENERATED from 30998403.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(30998403, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy it, also during your Main Phase this turn",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"D/D\" or \"Dark Contract\" card you control; destroy it, also during your Main Phase this turn, you can conduct 1 Pendulum Summon of a \"D/D\" monster(s) in addition to your Pendulum Summon (you can only gain this effect once per turn).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +21,7 @@ export default defineCard(30998403, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          attribute: "DARK",
-          names: ["d/d"],
+          names: ["d/d", "dark contract"],
         },
       });
     },
@@ -29,30 +30,50 @@ export default defineCard(30998403, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "pendulumSummon",
+      });
+      await kit_op(g, {
+        op: "pendulumSummon",
       });
     },
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "negate the activation.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect in the hand (Quick Effect): You can banish 1 \"D/D\" monster and 1 \"Dark Contract\" card from your GY; negate the activation.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["d/d", "dark contract"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
     },
   });

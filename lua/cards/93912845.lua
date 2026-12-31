@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(93912845, "Revival Gift", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Its effects are negated.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "permanent" }) kit.op(g, { op = "summon", sel = { t = "search", who = "opponent", where = "deck", filter = { where = "field", who = "opponent", kind = "monster", race = "Fiend", attribute = "DARK", names = { "gift fiend tokens" }, level = 3, atk = 1500, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Select 1 Tuner monster from your Graveyard and Special Summon it. Its effects are negated. Special Summon 2 \"Gift Fiend Tokens\" (Fiend-Type/DARK/Level 3/ATK 1500/DEF 1500) to your opponent's side of the field.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+      kit.op(g, { op = "token", count = 2, name = "Gift Fiend Tokens", atk = 0, def = 0, level = 3, attribute = "DARK" })
+    end,
+  }
 end)

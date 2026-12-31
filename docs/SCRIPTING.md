@@ -28,6 +28,8 @@ npm run script:new -- 83764719     # scaffold lua/cards/<id>.lua with the card t
 npm run build:cards                # compile (npm run check:cards = compile only, no output)
 npm run test:lua                   # compiler tests + 27 hand-written card scenarios + 7 generated-Lua scenarios + prompt protocol
 npm run script:coverage            # which cards still need a script
+npm run cards:audit                # check every script against the printed card text
+npm run cards:generate             # re-parse card texts into Lua (--upgrade, --mine, --all, --missing)
 ```
 Adding a card to the pool: add `{id, name, kind}` to `src/game/card-pool.json`, run `npm run pool:extract` (copies its record out of
 `cardsinfo.json`), write its script, build.
@@ -36,9 +38,13 @@ Adding a card to the pool: add `{id, name, kind}` to `src/game/card-pool.json`, 
 
 | layer | cards | source |
 |---|---|---|
-| hand-written Lua | 445 | `lua/cards/<id>.lua` |
-| Lua scripts written from the printed card text | 9,371 | `lua/cards/<id>.lua` |
+| hand-written Lua | 60 | `lua/cards/<id>.lua` |
+| Lua scripts parsed from the printed card text | 10,261 | `lua/cards/<id>.lua` (generated/upgraded by `scripts/generate-lua-effects.mjs`) |
+| older generated Lua scripts not replaced (parser had no better match) | 1,875 | `lua/cards/<id>.lua` |
+| still missing a script | ~1,560 | `npm run script:coverage` lists them |
 | vanilla | the rest | no logic (Normal Monsters, and texts without effects) |
+
+The generated scripts are produced by `scripts/generate-lua-effects.mjs` from the PSCT text. It splits the text into effects (trigger / ignition / quick / activate / continuous), extracts conditions, costs, targets and resolution steps, and writes plain Lua using the shared `kit` helpers. It never uses an interpreter at runtime. `scripts/audit-card-logic.mjs` checks for every card that the operations promised by the printed text exist in the Lua script.
 
 There is no separate effect IR engine any more. Every script uses the same Lua DSL
 (`c:activate / c:ignition / c:quick / c:trigger / c:continuous`) and the compiler (`tools/luajs`) turns it into JS.

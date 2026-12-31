@@ -1,5 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(5861892, "Arcana Force EX - The Light Ruler", function(c)
-  c:trigger{ range = { "grave" }, description = "add that target to your hand.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:quick{ range = { "monster" }, description = "and if you do, destroy it.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    mandatory = true,
+    description = "When this card is Special Summoned: Toss a coin and gain the appropriate effect.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Heads: When this card destroys an opponent's monster by battle and sends it to t", "Tails: During either player's turn, when a Spell/Trap Card, or monster effect, t" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "toHand", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "negate", destroy = true })
+        kit.op(g, { op = "destroy", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

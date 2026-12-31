@@ -6,19 +6,22 @@ export default defineCard(9362643, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Raise Moon\" Xyz Monster from your Extra Deck, and if you do, attach this card to it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Special Summon 1 \"Raise Moon\" Xyz Monster from your Extra Deck, and if you do, attach this card to it, then you can shuffle all \"Raise Moon\" cards from your GY into the Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["raise moon"],
+            kind: "monster",
             isXyz: true,
           },
           n: {
@@ -28,19 +31,37 @@ export default defineCard(9362643, (c) => {
         },
         pos: "attack",
       });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            names: ["raise moon"],
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
+      });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; draw 1 card. You cannot add cards from the Main Deck to your hand during the Duel you activate either of this card's effects, except by drawing them.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }

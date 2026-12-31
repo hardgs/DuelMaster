@@ -1,11 +1,16 @@
 // GENERATED from 71880877.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(71880877, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Super Defense Robot\" monster or \"Orbital 7\" from your hand.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 \"Super Defense Robot\" monster or \"Orbital 7\" from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(71880877, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["super defense robot", "orbital 7"],
             kind: "monster",
-            names: ["super defense robot"],
           },
           n: {
             min: 1,
@@ -29,12 +32,26 @@ export default defineCard(71880877, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "add that target to your hand.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Once per turn: You can banish 1 Machine-Type monster from your Graveyard, then target 1 \"Super Defense Robot\" monster or \"Orbital 7\" in your Graveyard; add that target to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Machine",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -46,10 +63,8 @@ export default defineCard(71880877, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["super defense robot", "orbital 7"],
           kind: "monster",
-          names: ["super defense robot"],
         },
       });
     },
@@ -58,6 +73,11 @@ export default defineCard(71880877, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

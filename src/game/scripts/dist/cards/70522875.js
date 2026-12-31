@@ -1,16 +1,15 @@
 // GENERATED from 70522875.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(70522875, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 5 or higher \"Dragunity\" monster from your Extra Deck or GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    speed: 1,
+    event: "link_summoned",
+    description: "If this card is Link Summoned, or your opponent Special Summons a monster(s): You can Special Summon 1 Level 5 or higher \"Dragunity\" monster from your Extra Deck or GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -18,12 +17,10 @@ export default defineCard(70522875, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "grave"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["dragunity"],
+            kind: "monster",
             levelMin: 5,
           },
           n: {
@@ -37,23 +34,35 @@ export default defineCard(70522875, (c) => {
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "negate that effect.",
+    speed: 3,
+    description: "When your opponent activates a Spell/Trap Card or effect (Quick Effect): You can send 1 Equip Card you control to the GY; negate that effect.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isSpell());
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
       });
     },
   });

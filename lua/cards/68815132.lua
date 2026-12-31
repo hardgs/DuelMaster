@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(68815132, "Harpie Dancer", function(c)
-  c:ignition{ range = { "monster" }, description = "return it to the hand", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", attribute = "WIND" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can target 1 WIND monster you control; return it to the hand, then you can Normal Summon 1 WIND monster.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { attribute = "WIND", kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

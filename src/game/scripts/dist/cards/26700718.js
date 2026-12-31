@@ -1,33 +1,20 @@
 // GENERATED from 26700718.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(26700718, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+  c.activate({
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the End Phase: You can banish this card from your GY, then target 1 Monster Card treated as a Continuous Spell you control; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -43,9 +30,8 @@ export default defineCard(26700718, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spell",
+          isContinuous: true,
         },
       });
     },
@@ -54,6 +40,11 @@ export default defineCard(26700718, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

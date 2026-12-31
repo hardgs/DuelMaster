@@ -1,23 +1,19 @@
 // GENERATED from 79859067.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(79859067, (c) => {
   c.activate({
     range: ["set"],
     speed: 3,
-    description: "Destroy 1 monster you control",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect, while you control an \"R.B.\" monster: Destroy 1 monster you control, and if you do, negate the activation, and if you do that, destroy that card, then gain 2000 LP. Next Phase\" per turn.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -27,8 +23,6 @@ export default defineCard(79859067, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -39,7 +33,18 @@ export default defineCard(79859067, (c) => {
       });
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

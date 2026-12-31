@@ -5,12 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(38973775, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card; add 1 Level 4 or lower \"Photon\" monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -27,12 +27,9 @@ export default defineCard(38973775, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["photon"],
+            kind: "monster",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

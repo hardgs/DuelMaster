@@ -1,42 +1,52 @@
 // GENERATED from 86346363.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(86346363, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon it in Defense Position",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the Main Phase, if a monster on the field is flipped face-up: You can Special Summon this card from your hand, then change 1 face-up monster on the field to face-down Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+      await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "facedown",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the Main Phase, if this card is flipped face-up: You can target 1 monster in your GY; Special Summon it in Defense Position, then change 1 face-up monster on the field to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,8 +57,6 @@ export default defineCard(86346363, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -58,8 +66,30 @@ export default defineCard(86346363, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "facedown",
       });
     },
   });

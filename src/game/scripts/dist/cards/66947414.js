@@ -4,8 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(66947414, (c) => {
   c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 \"B.E.S.\" monster or 1 \"Big Core\" from your Deck.",
+    range: ["hand", "set"],
+    speed: 1,
+    description: "During the End Phase of the turn that a \"B.E.S.\" monster or a \"Big Core\" is destroyed and sent to the Graveyard, you can Special Summon 1 \"B.E.S.\" monster or 1 \"Big Core\" from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +15,7 @@ export default defineCard(66947414, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            names: ["b.e.s."],
           },
           n: {
             min: 1,

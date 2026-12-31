@@ -1,31 +1,26 @@
 // GENERATED from 74388798.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(74388798, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can send this face-up card to the Graveyard;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Unaffected by your opponent's Spell effects.",
+    props: ["indestructible_effect"],
+  });
+  c.ignition({
+    range: ["hand"],
+    description: "During your next Standby Phase after this card inflicts battle damage to your opponent by a direct attack: You can send this face-up card to the Graveyard; Special Summon 1 \"Silent Swordsman LV7\" from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["silent swordsman lv7"],
+            kind: "monster",
           },
           n: {
             min: 1,

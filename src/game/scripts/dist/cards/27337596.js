@@ -5,12 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(27337596, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card; Special Summon 1 Dragon monster from your Deck, but make its ATK/DEF 0.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,10 +28,8 @@ export default defineCard(27337596, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -39,14 +37,6 @@ export default defineCard(27337596, (c) => {
           },
         },
         pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });

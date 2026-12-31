@@ -1,11 +1,21 @@
 // GENERATED from 51420096.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(51420096, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Adamancipator\" card from your Deck to your hand, except \"Adamancipator Crystal - Tiamite\"",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned by the effect of an \"Adamancipator\" card: You can add 1 \"Adamancipator\" card from your Deck to your hand, except \"Adamancipator Crystal - Tiamite\", then you can Special Summon 1 Rock monster from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,7 @@ export default defineCard(51420096, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["adamancipator"],
-            exclude: "adamancipator crystal - tiamite",
           },
           n: {
             min: 1,
@@ -27,12 +33,6 @@ export default defineCard(51420096, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Rock monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -40,10 +40,8 @@ export default defineCard(51420096, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Rock",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -56,18 +54,12 @@ export default defineCard(51420096, (c) => {
   });
   c.ignition({
     range: ["grave"],
-    description: "return it to the Extra Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
-    },
+    description: "If this card is in your GY: You can target 1 Rock Synchro Monster in your field or GY; return it to the Extra Deck, and if you do, place this card on top of the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -78,20 +70,36 @@ export default defineCard(51420096, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Rock",
+          kind: "monster",
           isSynchro: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "top",
       });
     },
   });

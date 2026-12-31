@@ -1,38 +1,23 @@
 // GENERATED from 73915051.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(73915051, (c) => {
   c.activate({
-    speed: 1,
-    description: "Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
-    },
+    range: ["hand", "set"],
+    speed: 2,
+    description: "Special Summon 4 \"Sheep Tokens\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position. They cannot be Tributed for a Tribute Summon. You cannot Summon other monsters the turn you activate this card (but you can Normal Set).",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          return h.isMonster();
-        },
+      await kit_op(g, {
+        op: "token",
+        count: 4,
+        name: "Sheep Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
+        pos: "defense",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
     },
   });
 }, { name: "Scapegoat" });

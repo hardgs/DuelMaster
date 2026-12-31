@@ -1,28 +1,24 @@
 // GENERATED from 33574806.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates } from '../kit.js';
 
 export default defineCard(33574806, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 100 ATK for each \"Elemental HERO\" monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (100 * kit_count_per(g, {
-          text: "\"elemental hero\" monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"elemental hero\" monster in your graveyard",
-        }));
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["elemental hero"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 100 ATK for each \"Elemental HERO\" monster in your Graveyard.",
   });
 }, { name: "Elemental HERO Escuridao" });

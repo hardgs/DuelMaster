@@ -6,7 +6,7 @@ export default defineCard(60018643, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 Cyberse monster with the same Attribute from your Deck to your hand, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Cyberse monsters (even if this card leaves the field).",
+    description: "If a \"Code Talker\" monster(s) is Special Summoned from the Extra Deck to your field (except during the Damage Step): You can target 1 of those monsters; add 1 Cyberse monster with the same Attribute from your Deck to your hand, also you cannot Special Summon monsters from the Extra Deck for the rest",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(60018643, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -29,13 +27,10 @@ export default defineCard(60018643, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

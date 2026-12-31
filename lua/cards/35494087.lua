@@ -1,5 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35494087, "Speedroid Skull Marbles", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "destroy this card.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", faceUp = true, names = { "speedroid" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during the Standby Phase, if your opponent controls a face-up monster that was Special Summoned from the Extra Deck: You can Special Summon this card from your hand.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle with a Normal Summoned/Set monster.",
+    props = { "indestructible_battle" },
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control a face-up monster that is not a \"Speedroid\" monster, destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

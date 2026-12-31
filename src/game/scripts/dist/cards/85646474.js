@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(85646474, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Gravekeeper's\" monster from your Deck in face-down Defense Position, except \"Gravekeeper's Nobleman\".",
+    description: "When this card you control is destroyed by battle with an opponent's attacking monster and sent to your Graveyard: You can Special Summon 1 \"Gravekeeper's\" monster from your Deck in face-down Defense Position, except \"Gravekeeper's Nobleman\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,13 +14,9 @@ export default defineCard(85646474, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["gravekeeper's", "gravekeeper's nobleman"],
             kind: "monster",
             faceUp: false,
-            pos: "defense",
-            names: ["gravekeeper's"],
-            exclude: "gravekeeper's nobleman",
           },
           n: {
             min: 1,

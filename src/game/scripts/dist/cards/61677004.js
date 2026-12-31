@@ -1,15 +1,20 @@
 // GENERATED from 61677004.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(61677004, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Polymerization\" Spell Card or \"Fusion\" Spell Card from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned by the effect of a \"Predaplant\" monster: You can add 1 \"Polymerization\" Spell Card or \"Fusion\" Spell Card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,11 +24,9 @@ export default defineCard(61677004, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["polymerization"],
-            exclude: "deck",
+            names: ["polymerization", "fusion"],
+            kind: "spell",
+            isFusion: true,
           },
           n: {
             min: 1,

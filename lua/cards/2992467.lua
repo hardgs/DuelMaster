@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(2992467, "Click & Echo", function(c)
-  c:trigger{ range = { "grave" }, description = "Special Summon this card in Defense Position, to the opponent's field of the player that Link Summoned.", limit = { count = 2, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } }) end, mandatory = true, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "defense" }) end }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is sent to the GY as material for a Link Summon: Special Summon this card in Defense Position, to the opponent's field of the player that Link Summoned.",
+    condition = function(g) return kit.self_ok(g, "card") and g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "defense" }) end
+    end,
+  }
 end)

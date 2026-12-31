@@ -1,31 +1,36 @@
 // GENERATED from 90810762.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(90810762, (c) => {
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack your opponent directly.",
+    props: ["direct_attack"],
   });
-  c.continuous({
-    stat: {
-      atk: 1000,
-      def: 0,
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_end",
+    mandatory: true,
+    description: "If this card inflicts battle damage to your opponent by a direct attack: This card gains 1000 ATK.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
-    description: "This card gains 1000 ATK.",
   });
 }, { name: "Raging Flame Sprite" });

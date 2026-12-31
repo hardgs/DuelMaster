@@ -1,13 +1,19 @@
 // GENERATED from 9175957.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(9175957, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "add 1 \"Springans\" monster from your Deck to your hand, then, if you detached any material at activation",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "When you activate this card, you can also detach up to 3 materials from monsters you control; add 1 \"Springans\" monster from your Deck to your hand, then, if you detached any material at activation, you can Special Summon that many \"Springans\" monsters from your hand or GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -16,10 +22,8 @@ export default defineCard(9175957, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["springans"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -28,27 +32,38 @@ export default defineCard(9175957, (c) => {
         },
         reveal: true,
       });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["grave", "hand"],
+          filter: {
+            names: ["springans"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "and if you do, add this card to your hand.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "During your Main Phase, if this card is in your GY: You can target 1 Xyz Monster on the field; detach 1 material from it, and if you do, add this card to your hand. Springans\" effect per turn, and only once that turn.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -57,11 +72,9 @@ export default defineCard(9175957, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           isXyz: true,
         },
@@ -72,6 +85,11 @@ export default defineCard(9175957, (c) => {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

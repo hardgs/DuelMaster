@@ -1,6 +1,30 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(41181774, "Earthbound Immortal Wiraqocha Rasca", function(c)
-  c:ignition{ range = { "monster" }, description = "destroy this card.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "spelltrap", who = "both", kind = "spell", faceUp = true }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) kit.op(g, { op = "addProp", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, prop = "cannot_attack", dur = "end_turn" }) end }
-  c:continuous{ props = { "direct_attack" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card can attack directly." }
-  c:trigger{ range = { "monster" }, description = "shuffle them into the Deck", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "If there is no face-up Field Spell on the field, destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card can attack directly.",
+    props = { "direct_attack" },
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    mandatory = true,
+    description = "If this card is Normal Summoned: Target 1 to 3 cards you control, but not more than your opponent has in their hand; shuffle them into the Deck, then discard the same number of random cards from your opponent's hand (or as many as possible), and if you do, this card gains 1000 ATK for each card disc",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "hand", who = "opponent", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 1000, dur = "end_turn" })
+    end,
+  }
 end)

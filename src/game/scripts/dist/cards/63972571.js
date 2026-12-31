@@ -1,56 +1,59 @@
 // GENERATED from 63972571.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(63972571, (c) => {
-  c.continuous({
-    props: ["attack_all"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card can attack all monsters your opponent controls once each.",
-  });
   c.ignition({
     range: ["monster"],
-    description: "Special Summon this card from your hand.",
+    speed: 1,
+    description: "This card can attack all monsters your opponent controls once each. You can only use each of the following effects of \"King Beast Barbaros\" once per turn.\n● You can Tribute monsters whose total Levels equal 8 or more; Special Summon this card from your hand.\n● You can banish 1 \"Barbaros\" monster fro",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "tribute",
         sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy them.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 2,
-          max: 2,
-        },
-        where: "field",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["barbaros"],
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

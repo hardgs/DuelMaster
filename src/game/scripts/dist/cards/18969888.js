@@ -1,16 +1,21 @@
 // GENERATED from 18969888.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(18969888, (c) => {
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "Your opponent cannot activate cards or effects during the Battle Phase.",
-  });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can change all monsters on the field to Attack Position.",
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Synchro Summoned: You can change all monsters on the field to Attack Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
@@ -19,10 +24,7 @@ export default defineCard(18969888, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            pos: "attack",
           },
           n: {
             min: 1,
@@ -34,21 +36,36 @@ export default defineCard(18969888, (c) => {
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["grave"],
-    description: "You can Special Summon this card from your GY",
+    speed: 2,
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
     },
+    description: "If 3 or more attacks have been declared this turn (Quick Effect): You can Special Summon this card from your GY, then you can destroy 1 card on the field.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
     },
   });

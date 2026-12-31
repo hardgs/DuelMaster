@@ -6,41 +6,12 @@ export default defineCard(92650018, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          names: ["amazement"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    description: "negate its effects until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Amazement\" monster you control or 1 face-up monster your opponent controls; equip this card to it. You can activate the following effect, based on which player controls the equipped monster; ● You: Target 1 Effect Monster your opponent controls; negate its effects until the end of this tur",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,38 +19,31 @@ export default defineCard(92650018, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
+          names: ["amazement"],
           kind: "monster",
-          isEffect: true,
+          faceUp: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      let opt = await g.selectOption(g.player, ["Your opponent: Change the equipped monster to face-down Defense Position."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "changePos",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "facedown",
+        });
+      }
     },
   });
 }, { name: "Amaze Attraction Horror House" });

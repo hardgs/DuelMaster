@@ -1,5 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(2759860, "Graydle Impact", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "destroy them.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", names = { "graydle" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:activate{ range = { "hand" }, description = "You can add 1 \"Graydle\" card from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "graydle" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can target 1 other \"Graydle\" card you control and 1 card your opponent controls; destroy them.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { names = { "graydle" }, excludeSelf = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "During your End Phase: You can add 1 \"Graydle\" card from your Deck to your hand.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "graydle" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

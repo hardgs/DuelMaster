@@ -6,7 +6,7 @@ export default defineCard(98931003, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "it gains 700 ATK/DEF until the end of this turn.",
+    description: "Target 1 Level 7 or Rank 7 monster you control; it gains 700 ATK/DEF until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(98931003, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           level: 7,
         },
@@ -29,9 +27,13 @@ export default defineCard(98931003, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 700,
-        def: 700,
         dur: "end_turn",
       });
     },

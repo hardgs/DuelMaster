@@ -6,7 +6,7 @@ export default defineCard(74100225, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Evolzar\" Xyz Monster from your Extra Deck, and if you do, attach those monsters to it as Xyz Materials.",
+    description: "Target 1 \"Evoltile\" monster and 1 \"Evolsaur\" monster in your Graveyard; Special Summon 1 \"Evolzar\" Xyz Monster from your Extra Deck, and if you do, attach those monsters to it as Xyz Materials.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(74100225, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["evoltile", "evolsaur"],
           kind: "monster",
-          names: ["evoltile"],
         },
       });
     },
@@ -30,12 +28,10 @@ export default defineCard(74100225, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["evolzar"],
+            kind: "monster",
             isXyz: true,
           },
           n: {

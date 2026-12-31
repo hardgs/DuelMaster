@@ -1,14 +1,14 @@
--- GENERATED from src/game/scripts/gen/12538374.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12538374, "Treeborn Frog", function(c)
   c:trigger{
+    range = { "monster" },
+    speed = 1,
     event = "phase_start",
-    range = { "grave" },
-    description = "Once per turn, during your Standby Phase (if you control no monsters): Special Summon this card from your GY.",
-    condition = function(g) return (((((g.event.phase == "standby") and (g.event.player == g.player)) and (g.card.location == "grave")) and (#g:monsters(g.player) == 0)) and (g:freeMonsterZones(g.player) > 0)) end,
-    limit = { count = 1 },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Standby Phase, if this card is in your Graveyard and you do not control \"Treeborn Frog\": You can Special Summon this card.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn and g:freeMonsterZones(g.player) > 0 end,
     operation = function(g)
-      g:specialSummon(g.card, { position = "attack" })
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
 end)

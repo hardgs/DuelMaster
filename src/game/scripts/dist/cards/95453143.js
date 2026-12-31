@@ -1,21 +1,44 @@
 // GENERATED from 95453143.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(95453143, (c) => {
+  c.ignition({
+    range: ["grave", "banished"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can banish 1 Level 6 or lower DARK Effect Monster from your Graveyard; until the End Phase, this card's name becomes that banished monster's, and replace this effect with that banished monster's original effects.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          attribute: "DARK",
+          kind: "monster",
+          levelMax: 6,
+          isEffect: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+    },
+  });
   c.trigger({
     range: ["grave"],
-    description: "Add 1 \"Earthbound Immortal\" monster from your Deck to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "destroyed",
     mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card is destroyed and sent to the Graveyard: Add 1 \"Earthbound Immortal\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -24,10 +47,8 @@ export default defineCard(95453143, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["earthbound immortal"],
+            kind: "monster",
           },
           n: {
             min: 1,

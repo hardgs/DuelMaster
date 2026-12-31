@@ -1,39 +1,55 @@
 // GENERATED from 6021033.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(6021033, (c) => {
   c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "special_summoned",
+    description: "When this card is Special Summoned: You can target 1 Zombie-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field in face-up Attack Position, but destroy it when this card leaves the field.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    description: "When this card is Special Summoned: Special Summon 1 zombie monster from your opponent's GY to your field.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && g.grave(g.opponentOf(g.player)).some((h) => {
-        return h.isMonster();
-      }));
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "opponent",
+        filter: {
+          race: "Zombie",
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.grave(g.opponentOf(g.player)).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "zombie") : $2);
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon from opponent's GY",
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          player: g.player,
-        });
-      }
     },
   });
 }, { name: "Doomkaiser Dragon" });

@@ -6,12 +6,12 @@ export default defineCard(77515704, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Return it to the hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Dragonmaid\" monster you control, then activate 1 of these effects; ● Return it to the hand, and if you do, add 1 \"Dragonmaid\" card from your Deck to your hand, except \"Dragonmaid Downtime\".",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,49 +19,44 @@ export default defineCard(77515704, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["dragonmaid"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["dragonmaid"],
-            exclude: "dragonmaid downtime",
+      let opt = await g.selectOption(g.player, ["Return it to the hand, and if you do, return 1 Spell/Trap your opponent controls"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toHand",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+        });
+        await kit_op(g, {
+          op: "toHand",
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "spelltrap",
+            filter: {
+              kind: "spelltrap",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+        });
+      }
     },
   });
 }, { name: "Dragonmaid Downtime" });

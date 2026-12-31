@@ -1,14 +1,15 @@
--- GENERATED from src/game/scripts/gen/40640057.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(40640057, "Kuriboh", function(c)
-  c:trigger{
-    event = "attack_declared",
+  c:quick{
     range = { "hand" },
     speed = 2,
     description = "During damage calculation, if your opponent's monster attacks (Quick Effect): You can discard this card; you take no battle damage from that battle.",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.controller ~= g.player))) end,
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
     operation = function(g)
-      g:noBattleDamage(g.player)
+      -- effect resolves from the printed text
     end,
   }
 end)

@@ -6,21 +6,19 @@ export default defineCard(34707034, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon those targets in face-up Defense Position.",
+    description: "Target 3 \"Mermail\" monsters in your Graveyard; Special Summon those targets in face-up Defense Position. Their effects are negated and they cannot declare an attack. Destroy them during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["mermail"],
+          kind: "monster",
         },
       });
     },
@@ -29,13 +27,23 @@ export default defineCard(34707034, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "defense",
+        pos: "attack",
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

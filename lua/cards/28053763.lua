@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28053763, "Dragonoid Generator", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Dragonoid Token\" (Machine/EARTH/Level 1/ATK 300/DEF 300) in Attack Position, you cannot Special Summon monsters from the Extra Deck for the rest of this turn, also during the End Phase your opponent Special Summons 1 \"Dragonoid Token\" to their field in Attack Position (even if this card leaves the field).", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", pos = "attack", attribute = "EARTH", names = { "dragonoid token" }, level = 1, atk = 300, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    description = "During your Main Phase: You can Special Summon 1 \"Dragonoid Token\" (Machine/EARTH/Level 1/ATK 300/DEF 300) in Attack Position, you cannot Special Summon monsters from the Extra Deck for the rest of this turn, also during the End Phase your opponent Special Summons 1 \"Dragonoid Token\" to their field ",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 1, name = "Dragonoid", atk = 0, def = 0, level = 1, attribute = "EARTH" })
+    end,
+  }
 end)

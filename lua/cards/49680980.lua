@@ -1,5 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(49680980, "Koa'ki Meiru Sandman", function(c)
-  c:trigger{ range = { "monster" }, description = "destroy this card unless you send 1 \"Iron Core of Koa'ki Meiru\" from your hand to the GY or reveal 1 Rock monster in your hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "both" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "both" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:quick{ range = { "monster" }, speed = 2, description = "You can Tribute this card;", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "trap" }) end, cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    description = "During each of your End Phases, destroy this card unless you send 1 \"Iron Core of Koa'ki Meiru\" from your hand to the GY or reveal 1 Rock monster in your hand.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 3,
+    description = "When your opponent activates a Trap Card (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy that card.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) and g.chainLink.card ~= nil and g.chainLink.card:isTrap() end,
+    cost = function(g)
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

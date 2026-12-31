@@ -5,53 +5,34 @@ import { kit_op } from '../kit.js';
 export default defineCard(31562086, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Add 1 \"Runick\" card from your Deck to your hand, except \"Runick Tip\"",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 of these effects, but skip your next Battle Phase after activation; ● Add 1 \"Runick\" card from your Deck to your hand, except \"Runick Tip\", then banish the top card of your opponent's Deck.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Special Summon 1 \"Runick\" monster from your Extra Deck to the Extra Monster Zone"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["runick"],
-            exclude: "runick tip",
+            where: ["extra", "deck"],
+            filter: {
+              names: ["runick"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            names: ["runick"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Runick Tip" });

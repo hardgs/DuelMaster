@@ -1,21 +1,37 @@
 // GENERATED from 61344030.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(61344030, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "Once per turn: You can detach 2 Xyz Materials from this card, then target 1 face-up monster your opponent controls; change its ATK to 0, and if you do, it has its effects negated.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card you control is destroyed by an opponent's card (by battle or card effect) and sent to your Graveyard: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

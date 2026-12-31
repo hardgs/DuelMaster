@@ -1,6 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(21686473, "D/D/D Destiny King Zero Laplace", function(c)
-  c:ignition{ range = { "spell" }, description = "You can add 1 face-up \"D/D/D\" Pendulum Monster from your Extra Deck to your hand, except \"D/D/D Destiny King Zero Laplace\".", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", faceUp = true, names = { "d/d/d" }, exclude = "extra deck", typeInc = "Pendulum" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card (from your hand) by Tributing 1 \"D/D/D\" monster.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:trigger{ range = { "monster" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your Main Phase: You can add 1 face-up \"D/D/D\" Pendulum Monster from your Extra Deck to your hand, except \"D/D/D Destiny King Zero Laplace\".",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { names = { "d/d/d" }, kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can Special Summon this card (from your hand) by Tributing 1 \"D/D/D\" monster.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
+  }
 end)

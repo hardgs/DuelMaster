@@ -1,6 +1,22 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(97434754, "Artmage Litera", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "any", names = { "artmage" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "you can add 1 \"Artmage\" card from your GY to your hand.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "artmage" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:quick{ range = { "monster" }, description = "You can Special Summon 1 \"Artmage\" monster from your hand or GY, except \"Artmage Litera\"", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "artmage" }, exclude = "artmage litera" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "hand", "grave" },
+    description = "If you control an \"Artmage\" card: You can Special Summon this card from your hand, then you can add 1 \"Artmage\" card from your GY to your hand.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { names = { "artmage" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    description = "During your opponent's Main Phase (Quick Effect): You can Special Summon 1 \"Artmage\" monster from your hand or GY, except \"Artmage Litera\", then return this card from the field to the hand.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "grave", "hand" }, filter = { names = { "artmage" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "toHand", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -6,33 +6,30 @@ export default defineCard(41406613, (c) => {
   c.ignition({
     range: ["grave"],
     description: "You can Special Summon this card (from your GY) by returning 1 Level 7 or lower \"Dark World\" monster you control to the hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can add 1 Level 5 or higher \"Dark World\" monster from your Deck to your hand, except \"Reign-Beaux, Overking of Dark World\", then, if this card was discarded from your hand to your GY by an opponent's card effect",
+    range: ["hand"],
+    description: "If this card is discarded to the GY by card effect: You can add 1 Level 5 or higher \"Dark World\" monster from your Deck to your hand, except \"Reign-Beaux, Overking of Dark World\", then, if this card was discarded from your hand to your GY by an opponent's card effect, you can Special Summon 1 Level ",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark world"],
-            exclude: "deck",
+            kind: "monster",
             levelMin: 5,
           },
           n: {
@@ -42,24 +39,15 @@ export default defineCard(41406613, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Level 4 or lower \"Dark World\" monster from your Deck or GY to either field.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
-          who: "both",
-          where: "deck",
+          who: "me",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark world"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

@@ -1,22 +1,19 @@
 // GENERATED from 70636044.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(70636044, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can detach 1 material from this card;",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a card or effect (Quick Effect): You can detach 1 material from this card; negate the activation, then you can detach 1 material from this card, then destroy 1 card on the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -30,7 +27,67 @@ export default defineCard(70636044, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "At the start of the Damage Step, if this card attacks while it has material: You can destroy 1 card on the field.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Xyz Summoned card is destroyed: You can destroy 1 card on the field.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

@@ -1,21 +1,18 @@
--- GENERATED from src/game/scripts/gen/72006609.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(72006609, "Mekk-Knight of the Morning Star", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: add 1 world legacy card from your Deck to your hand.",
-    condition = function(g) return g:deck(g.player).some(function(h) return ({ { "world legacy" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end) end,
+    range = { "monster" },
+    speed = 1,
+    event = "link_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Link Summoned: You can discard 1 \"Mekk-Knight\" monster or 1 \"World Legacy\" card; add 1 \"World Legacy\" card from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    cost = function(g)
+      if kit.pay(g, { op = "discard", n = 1, filter = { names = { "mekk-knight", "world legacy" }, kind = "monster" } }) == false then return false end
+      return true
+    end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return ({ { "world legacy" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 world legacy card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "world legacy" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
 end)

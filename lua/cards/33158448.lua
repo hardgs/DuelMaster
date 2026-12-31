@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(33158448, "F.A. Dawn Dragster", function(c)
-  c:trigger{ range = { "monster" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
-  c:quick{ range = { "monster" }, speed = 2, description = "and if you do, negate the activation, and if you do that, destroy that card.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when your opponent activates a Spell/Trap Card or effect (Quick Effect): You can reduce this card's Level by 2, and if you do, negate the activation, and if you do that, destroy that card.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) and g.chainLink.card ~= nil and g.chainLink.card:isSpell() end,
+    operation = function(g)
+      kit.op(g, { op = "level", sel = { t = "self", n = { min = 1, max = 99, all = true } }, delta = -2, dur = "end_turn" })
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

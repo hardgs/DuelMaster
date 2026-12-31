@@ -1,5 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(5361647, "Battlin' Boxer Glassjaw", function(c)
-  c:quick{ range = { "monster" }, speed = 2, description = "Destroy this card.", condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:trigger{ range = { "grave" }, description = "add that target to your hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" }, reason = "effect" }) end, event = "sent_to_grave", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "battlin' boxer" }, exclude = "battlin' boxer glassjaw" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "When this card is targeted for an attack: Destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    description = "When this card is sent to the Graveyard by a card effect: You can target 1 \"Battlin' Boxer\" monster in your Graveyard, except \"Battlin' Boxer Glassjaw\"; add that target to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "battlin' boxer", "battlin' boxer glassjaw" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

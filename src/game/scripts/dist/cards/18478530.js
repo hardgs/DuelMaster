@@ -1,47 +1,22 @@
 // GENERATED from 18478530.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(18478530, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "You can Special Summon 1 Level 5 or higher \"Valkyrie\" monster from your hand or Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
-          who: "opponent",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            names: ["valkyrie"],
-            atkMax: 2000,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }, {
-          t: "event",
-          event: ["destroyed"],
-        }],
-      });
-    },
+    description: "If this card in your possession is destroyed by an opponent's card effect: You can Special Summon 1 Level 5 or higher \"Valkyrie\" monster from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["valkyrie"],
+            kind: "monster",
             levelMin: 5,
           },
           n: {

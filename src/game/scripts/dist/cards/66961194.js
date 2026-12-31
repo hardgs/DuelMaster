@@ -1,40 +1,25 @@
 // GENERATED from 66961194.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(66961194, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
+    range: ["hand"],
+    description: "You can send 1 \"Blue-Eyes White Dragon\" from your hand or Deck to the GY; Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          names: ["blue-eyes"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+    range: ["grave"],
+    description: "You can discard 1 \"Blue-Eyes White Dragon\", or 1 card that mentions it, then target 1 \"Blue-Eyes\" monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -45,10 +30,8 @@ export default defineCard(66961194, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["blue-eyes"],
+          kind: "monster",
         },
       });
     },
@@ -57,6 +40,11 @@ export default defineCard(66961194, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

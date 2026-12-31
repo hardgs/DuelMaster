@@ -1,8 +1,7 @@
--- GENERATED from src/game/scripts/gen/5600127.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(5600127, "Humanoid Worm Drake", function(c)
   c:continuous{
-    props = {  },
+    range = { "monster" },
     description = "\"Worm Drake\" + \"Humanoid Slime\"",
   }
 end)

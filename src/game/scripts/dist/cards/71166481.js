@@ -1,24 +1,17 @@
 // GENERATED from 71166481.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(71166481, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can detach 2 materials from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
-    },
+    description: "when an opponent's monster activates its effect (Quick Effect): You can detach 2 materials from this card; the activated effect becomes \"both players draw 1 card\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,6 +21,22 @@ export default defineCard(71166481, (c) => {
       }
       return true;
     },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "both",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 other \"Number\" Xyz Monster you control; attach this card to it as material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -35,24 +44,17 @@ export default defineCard(71166481, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["number"],
+          kind: "monster",
           isXyz: true,
+          excludeSelf: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Number 75: Bamboozling Gossip Shadow" });

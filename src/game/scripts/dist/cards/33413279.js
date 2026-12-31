@@ -5,7 +5,7 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(33413279, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
+    description: "You can remove 2 Spell Counters from your field, then target 1 Spell/Trap your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,8 +16,6 @@ export default defineCard(33413279, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -27,6 +25,11 @@ export default defineCard(33413279, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

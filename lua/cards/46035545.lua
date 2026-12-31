@@ -1,5 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(46035545, "D/D Savant Nikola", function(c)
-  c:ignition{ range = { "spell" }, description = "it gains 2000 ATK and DEF until the end of this turn (even if this card leaves the field).", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "d/d" }, levelMax = 6 } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 2000, def = 0, dur = "permanent" }) end }
-  c:trigger{ range = { "grave" }, description = "return it to the hand", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" } }) end, event = { "destroyed", "battle_destroyed" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "d/d/d" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can discard 1 \"D/D/D\" monster, then target 1 Level 6 or lower \"D/D\" monster you control; it gains 2000 ATK and DEF until the end of this turn (even if this card leaves the field).",
+    cost = function(g)
+      if kit.pay(g, { op = "discard", n = 1, filter = { names = { "d/d/d" }, kind = "monster" } }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "d/d" }, kind = "monster", levelMax = 6 } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 2000, dur = "end_turn" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card in the Pendulum Zone is destroyed: You can target 1 \"D/D/D\" monster you control; return it to the hand, and if you do, place up to 2 face-up \"D/D\" Pendulum Monsters from your Extra Deck in your Pendulum Zones, but they cannot activate their Pendulum Effects this turn.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "d/d/d" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

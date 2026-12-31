@@ -1,21 +1,48 @@
 // GENERATED from 71625222.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(71625222, (c) => {
   c.ignition({
-    description: "Once per turn: toss a coin and call it. Right: destroy all opponent monsters. Wrong: this card is destroyed and you take 5000 damage (approximation).",
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      if ((g.random(2) === 0)) {
-        g.log("Coin call is right!");
-        g.destroy(g.monsters(g.opponentOf(g.player)));
-      } else {
-        g.log("Coin call is wrong!");
-        g.destroy(g.card);
-        g.damage(g.player, 5000);
-      }
+    description: "Once per turn: You can toss a coin and call it. If you call it right, destroy all monsters your opponent controls. If you call it wrong, destroy as many monsters you control as possible, and if you do, take damage equal to half the total ATK those destroyed monsters had while face-up on the field.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
   });
 }, { name: "Time Wizard" });

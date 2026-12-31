@@ -1,13 +1,12 @@
 // GENERATED from 77778835.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(77778835, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon as many copies of \"Harpie Lady\" as possible from your Graveyard.",
+    description: "Activate this card by discarding 1 card; Special Summon as many copies of \"Harpie Lady\" as possible from your Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -16,37 +15,32 @@ export default defineCard(77778835, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["harpie lady"],
+            kind: "monster",
           },
           n: {
             min: 1,
-            max: 99,
+            max: 1,
           },
         },
         pos: "attack",
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "destroy those monsters.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "left_field",
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "When this face-up card leaves the field, destroy those monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

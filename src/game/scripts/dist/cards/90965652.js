@@ -6,52 +6,44 @@ export default defineCard(90965652, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Catalyst Field\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 of these effects; ● Add 1 \"Catalyst Field\" from your Deck to your hand.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Add 1 \"Burnout\", and 1 \"Chemicritter\" monster, from your Deck to your hand. You "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["catalyst field"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
             where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["burnout"],
-            exclude: "deck",
+            filter: {
+              names: ["burnout", "chemicritter"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+          reveal: true,
+        });
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-        },
-        reveal: true,
-      });
+        });
+      }
     },
   });
 }, { name: "Dimer Synthesis" });

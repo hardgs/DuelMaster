@@ -4,13 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(41639001, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "Special Summon 1 Dragon-Type Normal Monster from your hand, Deck, or Graveyard, and make its ATK and DEF 0.",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when this face-up card on the field is targeted by a Spell Card, Trap Card, or card effect: Special Summon 1 Dragon-Type Normal Monster from your hand, Deck, or Graveyard, and make its ATK and DEF 0.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,10 +20,8 @@ export default defineCard(41639001, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             isNormal: true,
           },
           n: {

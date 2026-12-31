@@ -6,7 +6,7 @@ export default defineCard(41475424, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy them.",
+    description: "Target 1 \"Meklord\" monster you control and 1 card your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(41475424, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["meklord"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(41475424, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

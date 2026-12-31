@@ -6,12 +6,12 @@ export default defineCard(67647362, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "Special Summon 1 \"Plunder Patroll\" monster from your Extra Deck with the same Attribute as a monster your opponent controls or is in their GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 Effect Monster you control; Special Summon 1 \"Plunder Patroll\" monster from your Extra Deck with the same Attribute as a monster your opponent controls or is in their GY, and if you do, equip that target to it, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(67647362, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isEffect: true,
         },
@@ -35,12 +33,10 @@ export default defineCard(67647362, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "grave"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["plunder patroll"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -48,6 +44,11 @@ export default defineCard(67647362, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
     },
   });

@@ -4,12 +4,14 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(38406364, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
+    speed: 2,
+    description: "Once per opponent's turn (Quick Effect): You can discard 1 card, then target 1 Thunder monster in your GY, except a Link Monster; Special Summon it to your zone this card points to.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -25,11 +27,8 @@ export default defineCard(38406364, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Thunder",
-          exclude: "a link monster",
+          kind: "monster",
           isLink: true,
         },
       });
@@ -39,6 +38,11 @@ export default defineCard(38406364, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

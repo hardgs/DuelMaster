@@ -6,7 +6,7 @@ export default defineCard(85352446, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy all face-up monsters on the field with a different Level than it.",
+    description: "Target 1 face-up Level 5 or lower monster your opponent controls; destroy all face-up monsters on the field with a different Level than it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(85352446, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
-          faceUp: true,
           levelMax: 5,
+          faceUp: true,
         },
       });
     },
@@ -33,8 +31,6 @@ export default defineCard(85352446, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
             faceUp: true,
           },

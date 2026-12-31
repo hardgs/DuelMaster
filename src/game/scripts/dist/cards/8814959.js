@@ -1,30 +1,20 @@
 // GENERATED from 8814959.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
 
 export default defineCard(8814959, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If your opponent controls more monsters than you do, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "controlCompare",
-        who: "opponent",
-        filter: {
-          kind: "monster",
-          where: "monster",
-        },
-        op: ">",
-      });
+      return ((len(g.monsters(g.opponent)) > len(g.monsters(g.player))) && (g.freeMonsterZones(g.player) > 0));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Evilswarm Mandragora" });

@@ -1,31 +1,20 @@
 // GENERATED from 10612222.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(10612222, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control no monsters: Reveal up to 2 \"Yosenju\" monsters with different names in your hand, then target the same number of face-up cards your opponent controls; return them to the hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return (len(g.monsters(g.player)) === 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -37,9 +26,6 @@ export default defineCard(10612222, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -49,6 +35,11 @@ export default defineCard(10612222, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

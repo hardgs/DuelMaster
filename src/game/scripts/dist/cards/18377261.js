@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(18377261, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Mikanko\" Equip Spell from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If an Equip Card becomes equipped to this card: You can add 1 \"Mikanko\" Equip Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,11 +19,8 @@ export default defineCard(18377261, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mikanko"],
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

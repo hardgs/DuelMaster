@@ -1,31 +1,20 @@
 // GENERATED from 44256816.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(44256816, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 Level 4 or lower \"Melodious\" monster from your hand or Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control no monsters: Special Summon 1 Level 4 or lower \"Melodious\" monster from your hand or Deck. You cannot Special Summon monsters during the turn you activate this card, except \"Melodious\" monsters.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return (len(g.monsters(g.player)) === 0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -33,12 +22,10 @@ export default defineCard(44256816, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["melodious"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

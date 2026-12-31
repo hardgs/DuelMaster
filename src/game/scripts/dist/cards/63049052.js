@@ -6,7 +6,7 @@ export default defineCard(63049052, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    description: "Target 1 Rank 4 Xyz Monster you control; equip this card to that target. It gains 300 ATK for each Xyz Material attached to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,46 +14,43 @@ export default defineCard(63049052, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          level: 4,
           isXyz: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 300,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn, while this card is equipped to a monster by this effect: You can attach 1 \"Bujin\" monster from your hand to the equipped monster as an Xyz Material.",
     condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+      return (g.flag(g.card, "equip") != null);
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Bujin Regalia - The Jewel" });

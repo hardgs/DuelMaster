@@ -1,16 +1,18 @@
 // GENERATED from 49181828.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(49181828, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "destroy it, and if you do, Special Summon this card.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can target 1 Dragon monster you control; destroy it, and if you do, Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -19,13 +21,11 @@ export default defineCard(49181828, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       });
     },
@@ -34,17 +34,33 @@ export default defineCard(49181828, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 card, then target 1 monster on the field with 2400 or less ATK; destroy it, then if you destroyed a monster you control, you can Special Summon 1 Dragon monster from your hand or Deck, whose original Level is 2 higher than that monster's.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -57,11 +73,9 @@ export default defineCard(49181828, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           atkMax: 2400,
         },
@@ -72,30 +86,22 @@ export default defineCard(49181828, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Dragon monster from your hand or Deck, whose original Level is 2 higher than that monster's.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,38 +1,53 @@
 // GENERATED from 68756810.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(68756810, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "add 1 WATER monster from your GY to your hand during the End Phase of this turn, except \"Cutter Shark\".",
+  c.quick({
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When 1 monster you control (and no other cards) is targeted for an attack or with a card effect, and this card is in your hand or GY (Quick Effect): You can Tribute that monster; Special Summon this card.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can activate this effect; add 1 WATER monster from your GY to your hand during the End Phase of this turn, except \"Cutter Shark\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -41,12 +56,8 @@ export default defineCard(68756810, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
-            names: ["cutter shark"],
-            exclude: "gy",
+            kind: "monster",
           },
           n: {
             min: 1,

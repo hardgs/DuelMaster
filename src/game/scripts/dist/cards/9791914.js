@@ -1,26 +1,33 @@
 // GENERATED from 9791914.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(9791914, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "Special Summon this card from the Graveyard",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      }) : $1);
+  c.ignition({
+    range: ["hand"],
+    description: "You can Set this card from your hand to your Spell & Trap Card Zone as a Spell Card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
-    mandatory: true,
-    event: "phase_start",
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "During the End Phase of the turn this Set card in your Spell & Trap Card Zone was destroyed by an opponent's card effect and sent to the Graveyard: Target 1 card your opponent controls (if possible); Special Summon this card from the Graveyard, and if you do, destroy that target (if any).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,25 +37,24 @@ export default defineCard(9791914, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

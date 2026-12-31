@@ -1,11 +1,16 @@
 // GENERATED from 89091772.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(89091772, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower \"Superheavy Samurai\" monster from your hand",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower \"Superheavy Samurai\" monster from your hand, then change this card to Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(89091772, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["superheavy samurai"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -31,27 +34,22 @@ export default defineCard(89091772, (c) => {
         op: "changePos",
         sel: {
           t: "self",
-        },
-        pos: "defense",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
           n: {
             min: 1,
             max: 99,
             all: true,
           },
         },
-        prop: "cannot_attack",
-        dur: "end_turn",
+        pos: "defense",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Monsters your opponent controls cannot attack any monsters, except this one.",
+    props: ["cannot_attack"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.opponent) && t.isMonster());
     },
   });
 }, { name: "Superheavy Samurai Magnet" });

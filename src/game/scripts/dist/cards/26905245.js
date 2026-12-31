@@ -1,38 +1,17 @@
 // GENERATED from 26905245.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
 
 export default defineCard(26905245, (c) => {
   c.activate({
+    range: ["set"],
     speed: 2,
-    description: "Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
+    description: "Metal Reflect Slime",
+    operation: (g) => {
     },
-    operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          return h.isMonster();
-        },
-      });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
-    },
+  });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Special Summon this card in Defense Position as an Effect Monster (Aqua/WATER/Level 10/ATK 0/DEF 3000). (This card is also still a Trap.) This card cannot attack.",
+    props: ["cannot_attack"],
   });
 }, { name: "Metal Reflect Slime" });

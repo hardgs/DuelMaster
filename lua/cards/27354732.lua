@@ -1,25 +1,30 @@
--- GENERATED from src/game/scripts/gen/27354732.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(27354732, "Mythical Beast Jackal King", function(c)
   c:ignition{
-    description = "Destroy this card: take 1 mythical beast card (Pendulum approximation).",
-    condition = function(g) return (g:deck(g.player).some(function(h) return h.name.toLowerCase().includes("mythical beast") end) or g:extraDeck(g.player).some(function(h) return h.name.toLowerCase().includes("mythical beast") end)) end,
-    limit = { count = 1 },
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you have no card in your other Pendulum Zone: You can destroy this card, and if you do, Special Summon 1 face-up \"Mythical Beast\" Pendulum Monster from your Extra Deck, except \"Mythical Beast Jackal King\".",
     operation = function(g)
-      local pool = aconcat(g:deck(g.player), g:extraDeck(g.player)).filter(function(h) return h.name.toLowerCase().includes("mythical beast") end)
-      if not truthy(#pool) then
-        return
-      end
-      g:destroy(g.card)
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Take 1 card" })
-      if truthy(#ts) then
-        if (ts[1].isMonster() and (g:freeMonsterZones(g.player) > 0)) then
-          g:specialSummon(ts[1])
-        else
-          g:toHand(ts[1])
-          g:shuffle(g.player)
-        end
-      end
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "mythical beast" }, race = "Beast", kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Each time a Spell Card is activated, place 2 Spell Counters on this card when that Spell resolves.",
+    operation = function(g)
+      kit.op(g, { op = "counter", mode = "add", kind = "Spell", n = 2, sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when an opponent activates a monster effect (Quick Effect): You can remove 2 Spell Counters from your field; negate the activation, and if you do, destroy that card.",
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

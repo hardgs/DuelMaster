@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(29071332, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it in Attack Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 monster on the field; equip this card to that target, OR: Unequip this card and Special Summon it in Attack Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(29071332, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -31,10 +29,33 @@ export default defineCard(29071332, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-        unequip: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    description: "While equipped by this effect, that target gains 1000 ATK.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
   });

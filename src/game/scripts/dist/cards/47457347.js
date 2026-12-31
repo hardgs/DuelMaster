@@ -6,21 +6,20 @@ export default defineCard(47457347, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them in Defense Position.",
+    description: "Target any number of your banished \"Invoked\" monsters with different names; Special Summon them in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["invoked"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +28,11 @@ export default defineCard(47457347, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

@@ -4,17 +4,18 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(3837261, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; Special Summon 1 Level 4 or lower Dragon monster from your hand or Deck, except \"Dragonic Warrior\", but negate its effects.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -26,14 +27,10 @@ export default defineCard(3837261, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
-            names: ["dragonic warrior"],
-            exclude: "dragonic warrior",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

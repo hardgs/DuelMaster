@@ -1,24 +1,26 @@
--- GENERATED from src/game/scripts/gen/56832966.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56832966, "Number S39: Utopia the Lightning", function(c)
-  c:ignition{
-    description = "Detach 2 materials: this card's ATK becomes 5000 until the end of this turn.",
-    condition = function(g) return (#(truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })) >= 2) end,
-    limit = { count = 1 },
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "battle_started",
+    mandatory = true,
+    description = "If this card battles, your opponent cannot activate cards or effects until the end of the Damage Step.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
     operation = function(g)
-      local mats = (truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })).map(function(id) return g:find(id) end).filter(function(el_1) return truthy(el_1) end)
-      if (#mats < 2) then
-        return
-      end
-      for i = 1, 2 do
-        local mat = mats[i]
-        if not truthy(mat) then
-          break
-        end
-        g.card.raw.materials = (truthy(g.card.raw.materials) and g.card.raw.materials or ({  })).filter(function(id) return (id ~= mat.raw.instanceId) end)
-        g:sendToGrave(mat)
-      end
-      g:modifyStat(g.card, { setAtk = 5000 }, { duration = "end_turn" })
+      kit.op(g, { op = "lock", who = "opponent", dur = "end_turn" })
+    end,
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    description = "Once per Chain, during damage calculation, if this card battles an opponent's monster while this card has a \"Utopia\" Xyz Monster as material (Quick Effect): You can detach 2 materials from this card; this card's ATK becomes 5000 during that damage calculation only.",
+    cost = function(g)
+      if kit.pay(g, { op = "detach", n = 2 }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "setStat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, key = "atk", value = 5000 })
     end,
   }
 end)

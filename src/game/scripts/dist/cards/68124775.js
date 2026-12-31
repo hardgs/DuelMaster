@@ -1,20 +1,17 @@
 // GENERATED from 68124775.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(68124775, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish that target.",
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
+    description: "If this card is Synchro Summoned: Target 1 Synchro Monster your opponent controls; banish that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +19,9 @@ export default defineCard(68124775, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isSynchro: true,
         },
@@ -37,8 +32,12 @@ export default defineCard(68124775, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

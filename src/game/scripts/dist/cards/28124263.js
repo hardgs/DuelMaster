@@ -5,20 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(28124263, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can Special Summon 1 Level 4 or lower \"Morphtronic\" monster from your hand or Graveyard, except \"Morphtronic Cameran\".",
+    speed: 1,
+    description: "● While in Attack Position: When this card is destroyed by battle, you can Special Summon 1 Level 4 or lower \"Morphtronic\" monster from your hand or Graveyard, except \"Morphtronic Cameran\". ● While in Defense Position: \"Morphtronic\" monsters on the field cannot be targeted by effects.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["morphtronic"],
-            exclude: "morphtronic cameran",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

@@ -1,38 +1,25 @@
 // GENERATED from 81210420.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(81210420, (c) => {
   c.activate({
+    range: ["set"],
     speed: 2,
-    description: "Special Summon 1 matching monster from your deck.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.deck(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
-    },
+    description: "During your opponent's Battle Phase: Choose 2 Spell/Trap Cards from your Deck and 1 monster in your Main Monster Zone. Special Summon them as Normal Monsters (ATK 0/DEF 0) in face-down Defense Position, Set the chosen monster if it is face-up, and shuffle them on the field. The 2 cards chosen from y",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "deck",
-        filter: (h) => {
-          return h.isMonster();
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
     },
   });
 }, { name: "Magical Hats" });

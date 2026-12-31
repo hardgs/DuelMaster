@@ -4,12 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(99753860, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your hand;",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your hand; Special Summon 1 non-Spellcaster \"Ars Magna\" monster from your GY or banishment, also your \"Power Patron\" Link Monsters can make up to 3 attacks on monsters during each Battle Phase this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "hand",
       }) === false)) {
         return false;
       }
@@ -21,17 +25,15 @@ export default defineCard(99753860, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "grave",
+          where: ["grave", "banished"],
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["ars magna"],
-            isLink: true,
+            race: "Spellcaster",
+            kind: "monster",
           },
           n: {
-            min: 0,
-            max: 3,
+            min: 1,
+            max: 1,
           },
         },
         pos: "attack",
@@ -39,21 +41,46 @@ export default defineCard(99753860, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    description: "If a Synchro or Link Monster(s) is Special Summoned, while this card is banished (except during the Damage Step): You can Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish 1 \"Ars Magna\" card from your GY; draw 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["ars magna"],
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

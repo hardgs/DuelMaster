@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(85808813, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon it.",
+    description: "Target 1 \"Fossil\" Fusion Monster you control; Tribute it, and if you do, Special Summon 1 \"Fossil\" Fusion Monster from your Extra Deck, whose original Level is 2 higher than that monster's. (This is treated as a Fusion Summon with \"Fossil Fusion\".) During your Main Phase, except the turn this card w",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(85808813, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: "monster",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["fossil"],
+          kind: "monster",
           isFusion: true,
         },
       });
@@ -29,7 +27,41 @@ export default defineCard(85808813, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            names: ["fossil"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,25 +1,12 @@
 // GENERATED from 91677585.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(91677585, (c) => {
-  c.trigger({
-    description: "it can make a second attack during this Battle Phase.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "During your Battle Phase: Target 1 face-up Xyz Monster that attacked this turn; it can make a second attack during this Battle Phase. If it does so using this effect, your opponent cannot activate cards or effects until the end of the Damage Step.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,14 +14,12 @@ export default defineCard(91677585, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          faceUp: true,
           isXyz: true,
+          faceUp: true,
         },
       });
     },
@@ -43,8 +28,18 @@ export default defineCard(91677585, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "lock",
+        who: "opponent",
         dur: "end_turn",
       });
     },

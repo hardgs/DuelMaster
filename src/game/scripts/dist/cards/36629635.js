@@ -5,36 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(36629635, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 3 \"White Fluff Tokens\" (Plant/WIND/Level 1/ATK 0/DEF 0) in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent from the hand or field to the GY: You can Special Summon 3 \"White Fluff Tokens\" (Plant/WIND/Level 1/ATK 0/DEF 0) in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            pos: "defense",
-            attribute: "WIND",
-            names: ["white fluff tokens"],
-            level: 1,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 3,
-            max: 3,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 3,
+        name: "White Fluff Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "WIND",
+        pos: "defense",
       });
     },
   });

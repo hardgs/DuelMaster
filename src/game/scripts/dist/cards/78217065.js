@@ -6,12 +6,12 @@ export default defineCard(78217065, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Overload Fusion\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Overload Fusion\" from your Deck to your hand. If you Fusion Summon a monster this turn with \"Overload Fusion\", using 6 or more monsters as material, that monster can attack a number of times each Battle Phase this turn, up to the number of monsters used as its Fusion Materials. For the rest o",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,8 @@ export default defineCard(78217065, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["overload fusion"],
+            isFusion: true,
           },
           n: {
             min: 1,

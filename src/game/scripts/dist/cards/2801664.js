@@ -1,36 +1,31 @@
 // GENERATED from 2801664.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(2801664, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["ancient warriors"],
-        },
-        n: {
-          min: 2,
-          max: 99,
-          minOnly: true,
-        },
-      });
-    },
+    range: ["monster"],
+    speed: 1,
+    description: "Gains 300 ATK for each monster your opponent controls, during your turn only. You can only use each of the following effects of \"Ancient Warriors - Valiant Zhang De\" once per turn.\n● If you control 2 or more \"Ancient Warriors\" monsters: You can Special Summon this card from your hand.\n● If your oppo",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        atk: 300,
+        dur: "end_turn",
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Ancient Warriors - Valiant Zhang De" });

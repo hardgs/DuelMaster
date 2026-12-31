@@ -1,13 +1,17 @@
 // GENERATED from 26116996.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(26116996, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "and if you do, negate the effects of that opponent's card until the end of this turn.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 monster you control and 1 face-up card your opponent controls; destroy your monster, and if you do, negate the effects of that opponent's card until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,11 +19,9 @@ export default defineCard(26116996, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -27,27 +29,46 @@ export default defineCard(26116996, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "negate its effects.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+    description: "If this Set card is sent to the GY: You can target 1 face-up card your opponent controls; negate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -58,9 +79,6 @@ export default defineCard(26116996, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -70,9 +88,14 @@ export default defineCard(26116996, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
       });
     },
   });

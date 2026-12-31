@@ -1,55 +1,56 @@
 // GENERATED from 8505920.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(8505920, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can negate that effect",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a card or effect that targets a card(s) you control (Quick Effect): You can negate that effect, and if you do, destroy that card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
+        op: "negate",
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 11 or lower \"Gate Guardian\" monster from your Deck or Extra Deck, ignoring its Summoning conditions.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this face-up Special Summoned card in its owner's control leaves the field because of an opponent's card: You can Special Summon 1 Level 11 or lower \"Gate Guardian\" monster from your Deck or Extra Deck, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["gate guardian"],
+            kind: "monster",
             levelMax: 11,
           },
           n: {

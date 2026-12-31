@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(89055154, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Add 1 LIGHT Fairy monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you negate the activation of a Spell/Trap Card, or monster effect: Add 1 LIGHT Fairy monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,12 +19,9 @@ export default defineCard(89055154, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fairy",
             attribute: "LIGHT",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

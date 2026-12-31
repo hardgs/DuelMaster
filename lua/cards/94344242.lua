@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(94344242, "Digital Bug Websolder", function(c)
-  c:ignition{ range = { "monster" }, description = "change it to Defense Position, and if you do, Special Summon 1 Level 3 Insect-Type monster from your hand in Defense Position.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", faceUp = true, pos = "attack" } }) end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "defense" }) end }
-  c:trigger{ range = { "monster" }, description = "also change them to Defense Position.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "defense" }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can target 1 face-up Attack Position monster you control; change it to Defense Position, and if you do, Special Summon 1 Level 3 Insect-Type monster from your hand in Defense Position.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { kind = "monster", faceUp = true } })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "If it is Xyz Summoned: The DEF of all face-up monsters your opponent controls be" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "changePos", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "defense" })
+      end
+    end,
+  }
 end)

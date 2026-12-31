@@ -1,39 +1,42 @@
 // GENERATED from 78077209.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(78077209, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your GY (if it was there when the monster was sent) or hand (even if not), but banish it when it leaves the field.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
     range: ["grave"],
-    description: "add it to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If a Fiend monster(s), except \"Diabolica the Draconique General\", is sent to your GY by card effect (except during the Damage Step): You can Special Summon this card from your GY (if it was there when the monster was sent) or hand (even if not), but banish it when it leaves the field.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "effect",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY by card effect: You can target 1 Fiend monster in your GY, except \"Diabolica the Draconique General\"; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -44,12 +47,9 @@ export default defineCard(78077209, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Fiend",
           names: ["diabolica the draconique general"],
-          exclude: "diabolica the draconique general",
+          race: "Fiend",
+          kind: "monster",
         },
       });
     },
@@ -58,6 +58,11 @@ export default defineCard(78077209, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

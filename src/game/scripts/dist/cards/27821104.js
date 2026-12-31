@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(27821104, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Six Samurai\" monster from your Deck with the same ATK but a different name",
+    speed: 2,
+    description: "Target 1 \"Six Samurai\" monster you control; Special Summon 1 \"Six Samurai\" monster from your Deck with the same ATK but a different name, and if you do, destroy it during the End Phase of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(27821104, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["six samurai"],
+          kind: "monster",
         },
       });
     },
@@ -32,10 +30,8 @@ export default defineCard(27821104, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["six samurai"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -48,6 +44,11 @@ export default defineCard(27821104, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

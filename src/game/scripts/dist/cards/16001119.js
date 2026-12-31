@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(16001119, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Potan\" monster from your hand or Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Potan\" monster you control; treat it as a Tuner until the end of the next turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,28 +18,35 @@ export default defineCard(16001119, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["potan"],
+          kind: "monster",
         },
       });
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster is Synchro Summoned while you control this monster: You can Special Summon 1 \"Potan\" monster from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["potan"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(18954366, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster from your hand with an equal or lower Level than that target",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Level 4 or lower monster in your GY; Special Summon 1 monster from your hand with an equal or lower Level than that target, then equip that target to it, but for the rest of this turn, you cannot activate cards, or the effects of cards, with the same name as that equip card. While a monster",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(18954366, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           levelMax: 4,
         },
@@ -37,8 +35,6 @@ export default defineCard(18954366, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {

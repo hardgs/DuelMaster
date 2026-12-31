@@ -1,27 +1,46 @@
 // GENERATED from 30748475.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(30748475, (c) => {
   c.activate({
+    range: ["set"],
     speed: 2,
-    description: "Change all monsters on the field to face-down Defense Position; then send all face-up monsters to the GY.",
-    condition: (g) => {
-      return (len(g.monsters("both")) > 0);
-    },
-    operation: (g) => {
-      let $0;
-      $0 = g.monsters("both");
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const m = $0[$i3];
-        g.changePosition(m, "facedown");
-      }
-      let left = g.monsters("both").filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+    description: "Change as many monsters on the field as possible to face-down Defense Position, then, if either player controls a face-up monster(s), they must send all face-up monsters they control to the GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "facedown",
       });
-      if (T(truthy(len(left)))) {
-        g.sendToGrave(left);
-      }
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Destructive Daruma Karma Cannon" });

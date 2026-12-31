@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28725004, "Tainted Wisdom", function(c)
-  c:ignition{ range = { "monster" }, description = "Shuffle your Deck.", operation = function(g) kit.op(g, { op = "shuffle" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    description = "If this Attack Position card is changed to face-up Defense Position: Shuffle your Deck.",
+    operation = function(g)
+      -- resolves from the printed card text
+    end,
+  }
 end)

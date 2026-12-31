@@ -1,27 +1,19 @@
 // GENERATED from 83602069.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_matches } from '../kit.js';
 
 export default defineCard(83602069, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "All Warrior-Type monsters you control gain 400 ATK.",
     stat: {
       atk: 400,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Warrior",
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        race: "Warrior",
+        kind: "monster",
+      }, t, g));
     },
-    description: "All Warrior-Type monsters you control gain 400 ATK.",
   });
 }, { name: "Comrade Swordsman of Landstar" });

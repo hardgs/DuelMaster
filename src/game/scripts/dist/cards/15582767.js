@@ -6,12 +6,12 @@ export default defineCard(15582767, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 card in your Pendulum Zone; destroy it, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,7 @@ export default defineCard(15582767, (c) => {
         },
         where: "field",
         who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -33,6 +29,11 @@ export default defineCard(15582767, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {

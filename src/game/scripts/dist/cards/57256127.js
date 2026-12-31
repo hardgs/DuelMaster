@@ -1,38 +1,61 @@
 // GENERATED from 57256127.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(57256127, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
+    description: "You can target any number of face-up monsters on the field, and declare 1 Type or Attribute; they become that Type or Attribute.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
-          max: 1,
+          max: 99,
+          all: true,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          faceUp: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster(s) is Special Summoned to your opponent's field, while this card is in your Monster Zone (except during the Damage Step): You can target 1 monster on each field with the same Type and Attribute from each other; return them to the hand.",
+    condition: (g) => {
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 99,
+          all: true,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -41,6 +64,11 @@ export default defineCard(57256127, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

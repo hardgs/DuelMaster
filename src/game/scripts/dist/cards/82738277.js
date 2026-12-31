@@ -1,11 +1,16 @@
 // GENERATED from 82738277.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(82738277, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Traptrix\" monster from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can add 1 \"Traptrix\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +19,8 @@ export default defineCard(82738277, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["traptrix"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -28,14 +31,20 @@ export default defineCard(82738277, (c) => {
       });
     },
   });
-  c.quick({
+  c.continuous({
     range: ["monster"],
-    description: "return that target to the hand",
+    description: "Unaffected by the effects of \"Hole\" Normal Traps.",
+    props: ["indestructible_effect"],
+  });
+  c.quick({
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can target 1 Set Spell/Trap you control; return that target to the hand, then you can Set 1 Spell/Trap from your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -46,9 +55,8 @@ export default defineCard(82738277, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
+          faceUp: false,
         },
       });
     },
@@ -57,6 +65,26 @@ export default defineCard(82738277, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

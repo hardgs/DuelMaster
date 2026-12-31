@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(45659520, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Evil HERO\" monster from your hand or Deck, except \"Evil HERO Sinister Necrom\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -26,13 +25,10 @@ export default defineCard(45659520, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["evil hero"],
-            exclude: "evil hero sinister necrom",
+            kind: "monster",
           },
           n: {
             min: 1,

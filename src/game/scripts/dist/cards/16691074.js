@@ -4,8 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(16691074, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When any player's monster declares an attack: You can detach 1 material from this card; negate the attack, then you can Special Summon 1 \"Odd-Eyes\" monster from your hand or GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -19,23 +24,15 @@ export default defineCard(16691074, (c) => {
       await kit_op(g, {
         op: "negateAttack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Odd-Eyes\" monster from your hand or GY.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["odd-eyes"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -48,25 +45,22 @@ export default defineCard(16691074, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Odd-Eyes\" monster from your Extra Deck, except \"Odd-Eyes Absolute Dragon\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Xyz Summoned card is sent to the GY: You can Special Summon 1 \"Odd-Eyes\" monster from your Extra Deck, except \"Odd-Eyes Absolute Dragon\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["odd-eyes"],
-            exclude: "odd-eyes absolute dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

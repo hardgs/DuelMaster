@@ -1,38 +1,31 @@
 // GENERATED from 67723438.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67723438, (c) => {
   c.activate({
-    speed: 1,
-    description: "Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
-    },
+    range: ["hand", "set"],
+    speed: 2,
+    description: "Special Summon 1 Level 3 or lower Psychic-Type monster from your hand or Deck, but banish it during the End Phase of this turn.",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          return h.isMonster();
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            race: "Psychic",
+            kind: "monster",
+            levelMax: 3,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
     },
   });
 }, { name: "Emergency Teleport" });

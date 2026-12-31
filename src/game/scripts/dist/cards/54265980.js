@@ -1,29 +1,60 @@
 // GENERATED from 54265980.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(54265980, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 WIND Machine Xyz Monster from your Extra Deck with the same Rank as this card's Level, and if you do, attach this card and its Equip Cards to that monster as material (this is treated as an Xyz Summon).",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned, or destroyed by card effect: You can Set 1 \"DoomZ\" Spell/Trap from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["doomz"],
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.quick({
+    range: ["spell", "field"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "While this card is equipped with an Equip Card (Quick Effect): You can Special Summon 1 WIND Machine Xyz Monster from your Extra Deck with the same Rank as this card's Level, and if you do, attach this card and its Equip Cards to that monster as material (this is treated as an Xyz Summon).",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             race: "Machine",
             attribute: "WIND",
+            kind: "monster",
             isXyz: true,
           },
           n: {

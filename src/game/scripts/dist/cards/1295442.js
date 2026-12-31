@@ -1,19 +1,42 @@
 // GENERATED from 1295442.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(1295442, (c) => {
-  c.ignition({
+  c.quick({
     range: ["hand"],
-    description: "You can Special Summon this card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    speed: 2,
+    description: "If this card is in your hand or GY (except during the Damage Step) (Quick Effect): You can target 1 \"Icejade\" monster you control; equip this card to that monster you control.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        pos: "attack",
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["icejade"],
+          kind: "monster",
+        },
       });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    description: "While this card is equipped to a monster: You can Special Summon this card.",
+    condition: (g) => {
+      return ((g.flag(g.card, "equip") != null) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Icejade Creation Aegirocassis" });

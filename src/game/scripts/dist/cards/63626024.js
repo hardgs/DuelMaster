@@ -1,17 +1,29 @@
 // GENERATED from 63626024.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(63626024, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it to your field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Tribute 1 \"Ninja\" monster, then target 1 monster in your opponent's GY; Special Summon it to your field. It is also treated as a \"Ninja\" monster while this card is face-up on the field.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          names: ["ninja"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -23,8 +35,6 @@ export default defineCard(63626024, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -34,28 +44,40 @@ export default defineCard(63626024, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
   c.trigger({
-    range: ["spell"],
-    description: "send that monster to the GY.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
-    },
-    mandatory: true,
+    range: ["grave", "banished", "hand", "deck", "extra"],
+    speed: 2,
     event: "left_field",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card leaves the field, send that monster to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

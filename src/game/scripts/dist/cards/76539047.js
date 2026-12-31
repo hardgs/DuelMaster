@@ -6,7 +6,7 @@ export default defineCard(76539047, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "inflict 500 damage to your opponent.",
+    description: "Each time a Beast-Type monster inflicts Battle Damage to your opponent, inflict 500 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

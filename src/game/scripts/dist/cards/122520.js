@@ -4,31 +4,64 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(122520, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "You can return 1 Level 5 or higher \"Performapal\" monster you control to the hand; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card battles an opponent's monster, that monster has its effects negated until the end of the Damage Step.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can destroy that opponent's monster.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Before damage calculation, if this card attacked an opponent's monster while you control another \"Performapal\" monster: You can destroy that opponent's monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

@@ -1,24 +1,28 @@
 // GENERATED from 37104630.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(37104630, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "destroy that target.",
+    speed: 1,
+    description: "During your Main Phase, you can Normal Summon 1 Level 4 or lower Sea Serpent-Type monster in addition to your Normal Summon/Set.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "(You can only gain this effect once per turn.) When this card is sent to the Graveyard to activate a WATER monster's effect: Target 1 face-up card your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -29,9 +33,6 @@ export default defineCard(37104630, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -41,6 +42,11 @@ export default defineCard(37104630, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

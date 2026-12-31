@@ -4,12 +4,12 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(56532353, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["grave"],
+    speed: 2,
+    description: "when a card or effect is activated that targets a \"Blue-Eyes\" monster(s) you control: You can banish this card from your Graveyard; negate the activation, and if you do, destroy that card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -18,12 +18,17 @@ export default defineCard(56532353, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

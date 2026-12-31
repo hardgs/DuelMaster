@@ -1,33 +1,35 @@
 // GENERATED from 67225377.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(67225377, (c) => {
   c.trigger({
     range: ["hand"],
-    description: "You can reveal this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["added_to_hand", "returned_to_hand"],
-      }) : $0);
+    speed: 1,
+    event: "added_to_hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["added_to_hand", "returned_to_hand"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "If this card is added to your hand, except by drawing it for your normal draw: You can reveal this card; Special Summon it from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -35,26 +37,33 @@ export default defineCard(67225377, (c) => {
   });
   c.ignition({
     range: ["hand"],
-    description: "Special Summon this card from your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your hand: You can discard 1 other \"Salamangreat\" card; Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["salamangreat"],
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Salamangreat Meer" });

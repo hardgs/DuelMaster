@@ -3,9 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(7894706, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "negate its effects (until the end of this turn)",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per Chain, up to thrice per turn (Quick Effect): You can target 1 face-up monster your opponent controls; negate its effects (until the end of this turn), then you can gain LP equal to half that monster's ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,11 +19,9 @@ export default defineCard(7894706, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -28,6 +32,11 @@ export default defineCard(7894706, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

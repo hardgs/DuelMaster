@@ -4,21 +4,46 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(22106558, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
+    range: ["monster"],
+    description: "When an attack is declared involving your other Machine monster: You can increase or decrease the Level of that other monster you control by 1.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "level",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });
   c.ignition({
+    range: ["hand"],
+    description: "If a card is in the Field Zone: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
     range: ["monster"],
-    description: "destroy it",
+    description: "You can target 1 face-up Spell/Trap you control; destroy it, and if you do, add 1 WIND Machine monster with 0 ATK from your Deck to your hand, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Machine monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -29,8 +54,6 @@ export default defineCard(22106558, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
           faceUp: true,
         },
@@ -41,6 +64,11 @@ export default defineCard(22106558, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -48,14 +76,11 @@ export default defineCard(22106558, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             race: "Machine",
             attribute: "WIND",
-            exclude: "deck",
+            kind: "monster",
             atk: 0,
           },
           n: {

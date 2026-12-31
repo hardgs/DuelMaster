@@ -1,30 +1,27 @@
 // GENERATED from 4215636.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(4215636, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 Level 3 or lower WIND monster from your hand or Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "when a WIND monster(s) is destroyed by a card effect and sent to your Graveyard (except during the Damage Step): You can Special Summon 1 Level 3 or lower WIND monster from your hand or Deck. Its effects are negated.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             attribute: "WIND",
+            kind: "monster",
             levelMax: 3,
           },
           n: {
@@ -33,14 +30,6 @@ export default defineCard(4215636, (c) => {
           },
         },
         pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "permanent",
       });
     },
   });

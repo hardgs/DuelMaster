@@ -1,6 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(55742055, "Noble Knights of the Round Table", function(c)
-  c:trigger{ description = "Special Summon 1 \"Noble Knight\" monster from your hand", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, event = "phase_start", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "noble knight" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:activate{ range = { "hand" }, description = "add that target to your hand.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "noble knight" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "Draw 1 card.", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your End Phase: You can activate each of these effects up to once per turn, depending on the total number of \"Noble Knight\" cards with different names in your Graveyard and/or you control; \u{25cf} 3 or more: Send 1 \"Noble Knight\" card from your Deck to the Graveyard.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "6 or more: Special Summon 1 \"Noble Knight\" monster from your hand, then you can ", "9 or more: Target 1 \"Noble Knight\" monster in your Graveyard; add that target to", "12: Draw 1 card." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "noble knight" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "toHand", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      end
+      if opt == 3 then
+        kit.op(g, { op = "draw", n = 1, who = "me" })
+      end
+    end,
+  }
 end)

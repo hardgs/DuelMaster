@@ -6,12 +6,12 @@ export default defineCard(19544412, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Battlin' Boxer\" monster from your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is always treated as a \"Battlin' Boxing\" card.)\nSpecial Summon 1 \"Battlin' Boxer\" monster from your hand, then you can destroy Spells/Traps on the field, up to the number of Xyz Monsters you control.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(19544412, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["battlin' boxer"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,6 +29,21 @@ export default defineCard(19544412, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

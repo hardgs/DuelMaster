@@ -1,4 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(92487128, "Sosei Ryu-Ge Mistva", function(c)
-  c:ignition{ range = { "spell" }, description = "You can add 1 non-Pendulum \"Ryu-Ge\" card from your Deck to your hand", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "ryu-ge" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your Main Phase: You can add 1 non-Pendulum \"Ryu-Ge\" card from your Deck to your hand, then destroy this card.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ryu-ge" }, isPendulum = true }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a monster(s) on the field is destroyed by battle or card effect, while this card is in your Extra Deck: You can Tribute 1 Level 10 \"Ryu-Ge\" monster, and if you do, Special Summon this card (this is treated as a Ritual Summon), then you can apply this effect.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Destroy up to 2 cards you control, and if you do, place up to that many \"Ryu-Ge\"" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = {}, n = { min = 1, max = 2 } } })
+      end
+    end,
+  }
 end)

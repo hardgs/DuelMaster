@@ -6,7 +6,13 @@ export default defineCard(57605303, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "it gains 1000 ATK for each \"Armed Dragon\" monster in your GY with an equal or lower Level than it and with different names from each other, also for the rest of this turn",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 \"Armed Dragon\" monster you control; it gains 1000 ATK for each \"Armed Dragon\" monster in your GY with an equal or lower Level than it and with different names from each other, also for the rest of this turn, your opponent takes no battle damage from its attacks.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +20,12 @@ export default defineCard(57605303, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["armed dragon"],
+          race: "Dragon",
+          kind: "monster",
         },
       });
     },
@@ -29,28 +34,30 @@ export default defineCard(57605303, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "noBattleDamage",
-        who: "opponent",
+        dur: "end_turn",
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY, then target 1 \"Armed Dragon\" Spell in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -66,10 +73,9 @@ export default defineCard(57605303, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["armed dragon"],
+          race: "Dragon",
+          kind: "spell",
         },
       });
     },
@@ -78,6 +84,11 @@ export default defineCard(57605303, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

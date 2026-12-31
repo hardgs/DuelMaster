@@ -6,12 +6,12 @@ export default defineCard(25908748, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 \"Tri-Brigade\" monster from your Deck to your hand with a different original Type than that monster sent to the GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You cannot Special Summon monsters from the Extra Deck, except Beast, Beast-Warrior, or Winged Beast monsters. You can send 1 monster from your hand or field to the GY; add 1 \"Tri-Brigade\" monster from your Deck to your hand with a different original Type than that monster sent to the GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,8 @@ export default defineCard(25908748, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["tri-brigade"],
+            kind: "monster",
           },
           n: {
             min: 1,

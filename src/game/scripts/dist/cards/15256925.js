@@ -1,29 +1,12 @@
 // GENERATED from 15256925.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15256925, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Banish 1 card on the field face-down.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Spellcaster",
-          levelMin: 8,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    speed: 2,
+    description: "If you control a Level 8 or higher Spellcaster-Type monster: Banish 1 card on the field face-down.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -32,9 +15,6 @@ export default defineCard(15256925, (c) => {
           who: "both",
           where: "field",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
             faceUp: false,
           },
           n: {
@@ -42,12 +22,14 @@ export default defineCard(15256925, (c) => {
             max: 1,
           },
         },
+        faceDown: true,
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Magician of Black Chaos\" or \"Dark Magician of Chaos\" from your Deck, ignoring its Summoning conditions.",
+    range: ["hand", "set"],
+    speed: 2,
+    description: "If this card in its owner's Spell & Trap Zone is destroyed by an opponent's card effect: You can Special Summon 1 \"Magician of Black Chaos\" or \"Dark Magician of Chaos\" from your Deck, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -56,11 +38,8 @@ export default defineCard(15256925, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["magician of black chaos", "dark magician of chaos"],
             kind: "monster",
-            attribute: "DARK",
-            names: ["magician of black chaos"],
           },
           n: {
             min: 1,

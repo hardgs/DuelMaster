@@ -1,6 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86321248, "Ancient Gear Gadjiltron Chimera", function(c)
-  c:continuous{ stat = { atk = 300, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 300 ATK." }
-  c:trigger{ range = { "monster" }, description = "Inflict 500 damage to your opponent.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "damage_dealt", reason = "battle", who = "opponent" }) end, mandatory = true, event = "damage_dealt", operation = function(g) kit.op(g, { op = "damage", n = 500, who = "opponent" }) end }
-  c:trigger{ range = { "grave" }, description = "Inflict 700 damage to your opponent.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, mandatory = true, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "damage", n = 700, who = "opponent" }) end }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "This card gains the appropriate effects if you Normal Summon it by Tributing these monsters.\n\u{25cf} Green Gadget: This card gains 300 ATK.\n\u{25cf} Red Gadget: If this card inflicts battle damage to your opponent by a direct attack: Inflict 500 damage to your opponent.\n\u{25cf} Yellow Gadget: If this card destroys an ",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = 300, dur = "end_turn" })
+      kit.op(g, { op = "damage", n = 500, who = "opponent" })
+      kit.op(g, { op = "damage", n = 700, who = "opponent" })
+    end,
+  }
 end)

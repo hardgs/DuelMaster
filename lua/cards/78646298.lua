@@ -1,5 +1,24 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(78646298, "Rikka Black Princess", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your hand or GY, but banish it when it leaves the field, also you cannot Special Summon for the rest of this turn, except Plant monsters.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "me", kind = "monster", race = "Plant" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "You can Tribute 1 Plant monster from your hand or field;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", race = "Plant" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "rikka" }, exclude = "rikka black princess" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control no monsters, or all monsters you control are Plant monsters: You can Special Summon this card from your hand or GY, but banish it when it leaves the field, also you cannot Special Summon for the rest of this turn, except Plant monsters.",
+    condition = function(g) return #g:monsters(g.player) == 0 and g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can Tribute 1 Plant monster from your hand or field; Special Summon 1 \"Rikka\" monster from your Deck, except \"Rikka Black Princess\".",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { race = "Plant", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "rikka" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

@@ -1,33 +1,47 @@
 // GENERATED from 8662794.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(8662794, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Destroy this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
+  c.continuous({
+    range: ["monster"],
+    description: "All Link Monsters pointing to this card lose 1000 ATK, except \"Codebreaker\" Link Monsters.",
+    stat: {
+      atk: -1000,
     },
-    mandatory: true,
-    event: "battle_destroyed",
+    appliesTo: (g, t) => {
+      return kit_matches({
+        names: ["codebreaker"],
+        kind: "monster",
+        isLink: true,
+      }, t, g);
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If a \"Codebreaker\" Link Monster(s) on the field is destroyed by battle or card effect, while this card is on the field: Destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Codebreaker Zero Day\" from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "If this card is destroyed by battle or card effect: You can add 1 \"Codebreaker Zero Day\" from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -36,9 +50,6 @@ export default defineCard(8662794, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["codebreaker zero day"],
           },
           n: {

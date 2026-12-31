@@ -1,5 +1,30 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(42081767, "Sloppy Stasher Squirrel", function(c)
-  c:quick{ range = { "monster" }, description = "banish them", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 3 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
-  c:ignition{ range = { "monster" }, description = "Set it.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "facedown" }) end }
+  c:quick{
+    range = { "grave" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During the Main Phase (Quick Effect): You can target up to 3 Spells/Traps in your GY; banish them, and if you do, shuffle them into the Deck during the End Phase of the next turn.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 3 }, where = "grave", who = "me", filter = { kind = "spelltrap" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your Standby Phase: You can target 1 of your banished Spells/Traps; Set it.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { kind = "spelltrap" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "setCard", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

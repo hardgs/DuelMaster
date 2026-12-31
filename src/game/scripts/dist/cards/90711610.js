@@ -1,71 +1,67 @@
 // GENERATED from 90711610.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(90711610, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Goblin\" monster from your Deck to your hand",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["goblin"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Add 1 \"Goblin\" monster from your Deck to your hand, then you can apply the following effect.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+      let opt = await g.selectOption(g.player, ["Detach 1 Xyz Material from a monster on either field, and if you do, Special Sum"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["goblin"],
+            where: "hand",
+            filter: {
+              names: ["goblin"],
+              kind: "monster",
+              levelMax: 4,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+          pos: "attack",
+        });
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-        },
-        reveal: true,
-      });
+        });
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "grave",
+            filter: {
+              names: ["goblin"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Goblin Biker Grand Entrance" });

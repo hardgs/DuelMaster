@@ -5,13 +5,8 @@ import { kit_op } from '../kit.js';
 export default defineCard(55557574, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Add 1 Level 10 non-DARK monster with ? ATK from your Deck to your hand, then, immediately after this effect resolves",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    speed: 2,
+    description: "During the Main or Battle Phase: Immediately after this effect resolves, Normal Summon 1 Level 10 monster, or, if you control \"Queen's Knight\", \"King's Knight\", and \"Jack's Knight\", you can apply this effect instead.\n● Add 1 Level 10 non-DARK monster with ? ATK from your Deck to your hand, then, imm",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,12 +15,9 @@ export default defineCard(55557574, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "DARK",
+            kind: "monster",
             level: 10,
-            exclude: "deck",
           },
           n: {
             min: 1,

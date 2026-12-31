@@ -6,19 +6,17 @@ export default defineCard(84482694, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 monster; Special Summon 2 \"Heraldic Beast\" monsters from your Deck in Defense Position, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn after this card resolves, except Psychic or Machine monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -32,15 +30,11 @@ export default defineCard(84482694, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
-            race: "Psychic",
             names: ["heraldic beast"],
-            exclude: "psychic or machine monsters",
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 2,

@@ -1,4 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22404570, "Power Patron Shade of the Final Hour", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 1 \"Power Patron\" monster from your hand, face-up Extra Deck, or GY", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", faceUp = true, names = { "power patron" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Special Summon 1 \"Power Patron\" monster from your hand, face-up Extra Deck, or GY, then you can apply these effects in sequence, based on the number of different card types (Fusion, Synchro, or Xyz) you control.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "1+: Banish (face-down) 3 cards from the top of your opponent's Deck.", "2+: Banish (face-down) 1 card your opponent controls.", "3: Banish (face-down) 1 random card from your opponent's hand." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "deck", filter = { faceUp = false }, n = { min = 1, max = 1 } }, faceDown = true })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "field", filter = { faceUp = false }, n = { min = 1, max = 1 } }, faceDown = true })
+      end
+      if opt == 3 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "hand", filter = { faceUp = false }, n = { min = 1, max = 1 } }, faceDown = true })
+      end
+    end,
+  }
 end)

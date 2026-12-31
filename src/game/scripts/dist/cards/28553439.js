@@ -1,40 +1,59 @@
 // GENERATED from 28553439.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(28553439, (c) => {
   c.activate({
-    speed: 1,
-    description: "Special Summon 1 spellcaster monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        let $0, $1;
-        return ((tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "spellcaster") && h.isMonster());
-      })[0])))));
-    },
-    operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          let $0, $1;
-          return ((tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "spellcaster") && h.isMonster());
+    range: ["hand", "set"],
+    speed: 2,
+    description: "If you control a Spellcaster monster: Target 1 monster you control; Tribute that target, then Special Summon 1 Spellcaster monster from your hand, then you can destroy 1 monster on the field.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          kind: "monster",
         },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            race: "Spellcaster",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
   });
 }, { name: "Magical Dimension" });

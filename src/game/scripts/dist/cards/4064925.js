@@ -1,22 +1,17 @@
 // GENERATED from 4064925.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(4064925, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Ancient Gear\" Spell/Trap from your Deck to your hand, except \"Ancient Gear Advance\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: Add 1 \"Ancient Gear\" Spell/Trap from your Deck to your hand, except \"Ancient Gear Advance\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,11 +20,8 @@ export default defineCard(4064925, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ancient gear"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -40,21 +32,20 @@ export default defineCard(4064925, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster;",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 monster; draw 1 card and apply this effect for the rest of this turn (even if this card leaves the field).",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {

@@ -3,14 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(69964858, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "Add 1 \"Witchcrafter\" Spell from your Deck to your hand.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the Main or Battle Phase (Quick Effect): You can activate 1 of these effects; ● Add 1 \"Witchcrafter\" Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,10 +20,8 @@ export default defineCard(69964858, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["witchcrafter"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -31,6 +30,22 @@ export default defineCard(69964858, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your End Phase: You can return 1 of your banished \"Witchcrafter\" cards to the GY.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Witchcrafter Pupils" });

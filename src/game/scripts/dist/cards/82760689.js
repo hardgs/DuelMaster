@@ -1,25 +1,12 @@
 // GENERATED from 82760689.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(82760689, (c) => {
-  c.trigger({
-    description: "draw 2 cards.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "During the End Phase, if you Summoned 2 or more \"Cloudian\" monsters with the same name this turn, draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

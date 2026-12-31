@@ -1,12 +1,16 @@
 // GENERATED from 706925.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(706925, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower \"Atlantean\" Sea Serpent-Type monster from your Deck, except \"Atlantean Marksman\".",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts battle damage to your opponent: You can Special Summon 1 Level 4 or lower \"Atlantean\" Sea Serpent-Type monster from your Deck, except \"Atlantean Marksman\".",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,12 +19,9 @@ export default defineCard(706925, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Sea Serpent",
             names: ["atlantean"],
-            exclude: "atlantean marksman",
+            race: "Sea Serpent",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -34,15 +35,13 @@ export default defineCard(706925, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "destroy that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
+    speed: 1,
     event: "sent_to_grave",
+    mandatory: true,
+    description: "When this card is sent to the Graveyard to activate a WATER monster's effect: Target 1 Set card your opponent controls; destroy that target.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -53,9 +52,7 @@ export default defineCard(706925, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
+          faceUp: false,
         },
       });
     },
@@ -64,6 +61,11 @@ export default defineCard(706925, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

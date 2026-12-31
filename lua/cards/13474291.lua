@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(13474291, "Cloudian - Storm Dragon", function(c)
-  c:continuous{ props = { "indestructible_battle" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card cannot be destroyed by battle." }
+  c:continuous{
+    range = { "monster" },
+    description = "This card cannot be destroyed by battle.",
+    props = { "indestructible_battle" },
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "If this card is in face-up Defense Position, destroy it.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

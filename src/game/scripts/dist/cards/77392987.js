@@ -1,26 +1,16 @@
 // GENERATED from 77392987.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(77392987, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"T.G.\" monster;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "tribute",
-        n: 1,
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["t.g."],
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "You can Tribute 1 \"T.G.\" monster; Special Summon 1 \"T.G.\" monster from your Deck with a different original name than that Tributed monster's.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -29,10 +19,7 @@ export default defineCard(77392987, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            names: ["t.g."],
           },
           n: {
             min: 1,
@@ -44,30 +31,13 @@ export default defineCard(77392987, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it in Defense Position, but negate its effects.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Machine",
-          names: ["t.g."],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control a Machine \"T.G.\" monster: You can target 1 Level 4 or lower \"T.G.\" monster in your GY; Special Summon it in Defense Position, but negate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -78,10 +48,8 @@ export default defineCard(77392987, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["t.g."],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -91,8 +59,26 @@ export default defineCard(77392987, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

@@ -6,12 +6,12 @@ export default defineCard(76209339, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it in Defense Position, but place it on the bottom of the Deck when it leaves the field (even if this card leaves the field).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Megalith\" monster in your GY; Special Summon it in Defense Position, but place it on the bottom of the Deck when it leaves the field (even if this card leaves the field).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(76209339, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["megalith"],
+          kind: "monster",
         },
       });
     },
@@ -34,8 +32,25 @@ export default defineCard(76209339, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "bottom",
       });
     },
   });

@@ -1,21 +1,41 @@
 // GENERATED from 4026187.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(4026187, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "\"Fairy Tail\" monsters you control cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        race: "Fairy",
+        kind: "monster",
+      }, t, g));
+    },
+  });
   c.trigger({
     range: ["monster"],
-    description: "and if you do, inflict 500 damage to your opponent for each card destroyed.",
+    speed: 1,
+    event: "fusion_summoned",
+    description: "If this card is Fusion Summoned using \"Prince of Fairies\" as material: You can destroy as many cards your opponent controls as possible, and if you do, inflict 500 damage to your opponent for each card destroyed.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 500,
@@ -24,24 +44,26 @@ export default defineCard(4026187, (c) => {
     },
   });
   c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "negate the activation",
+    range: ["monster", "hand"],
+    speed: 3,
+    description: "When your opponent activates a card or effect (Quick Effect): You can banish 1 \"Fairy Tail\" card from your hand or GY; negate the activation, and if you do, destroy that card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

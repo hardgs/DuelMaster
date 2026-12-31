@@ -1,28 +1,23 @@
--- GENERATED from src/game/scripts/gen/65170459.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65170459, "Mistar Boy", function(c)
-  local function isFaceUpMonster(g, t) return g:monsters("both").some(function(h) return (h.uid == t.uid) end) end
-  local delta = function(g, t) return ((tostring((truthy(t.attribute) and t.attribute or (""))).toLowerCase() == "water") and 500 or (-400)) end
   c:continuous{
-    stat = { atk = delta, def = delta },
-    appliesTo = function(g, t) return (truthy(isFaceUpMonster(g, t)) and (({ "water", "fire" }).includes(tostring((truthy(t.attribute) and t.attribute or (""))).toLowerCase()))) end,
+    range = { "monster" },
     description = "All WATER monsters on the field gain 500 ATK and DEF, also all FIRE monsters on the field lose 400 ATK and DEF.",
+    stat = { atk = 500, def = 500 },
+    appliesTo = function(g, t) return kit.matches({ attribute = "WATER", kind = "monster" }, t, g) end,
   }
   c:trigger{
-    event = "destroyed",
     range = { "grave" },
-    description = "If this card is destroyed by battle or card effect: add 1 WATER monster from your GY to your hand.",
-    condition = function(g) return (truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and (g:grave(g.player).some(function(h) return (h.isMonster() and (tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "water")) end))) end,
-    limit = { count = 1 },
+    speed = 1,
+    event = "battle_destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed by battle or card effect: You can target 1 WATER monster in your GY; add it to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { attribute = "WATER", kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return (h.isMonster() and (tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "water")) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 WATER monster to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-      end
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

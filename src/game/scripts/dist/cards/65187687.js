@@ -1,20 +1,21 @@
 // GENERATED from 65187687.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(65187687, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target 1 monster your opponent controls or in their GY; banish it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,8 +26,6 @@ export default defineCard(65187687, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -36,18 +35,27 @@ export default defineCard(65187687, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "negate its effects until the end of this turn.",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If a monster(s) is Special Summoned from either GY, while this monster is on the field (except during the Damage Step): You can target 1 other face-up monster on the field; negate its effects until the end of this turn.",
+    condition: (g) => {
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -56,13 +64,12 @@ export default defineCard(65187687, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
+          excludeSelf: true,
         },
       });
     },
@@ -71,6 +78,11 @@ export default defineCard(65187687, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

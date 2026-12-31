@@ -1,32 +1,12 @@
 // GENERATED from 71817640.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71817640, (c) => {
-  c.continuous({
-    stat: {
-      atk: 300,
-      def: 300,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-            names: ["dracoslayer"],
-          },
-        },
-      });
-    },
-    description: "All \"Dracoslayer\" monsters on the field gain 300 ATK/DEF.",
-  });
   c.activate({
-    range: ["hand"],
-    description: "destroy it.",
+    range: ["hand", "set"],
+    speed: 1,
+    description: "All \"Dracoslayer\" monsters on the field gain 300 ATK/DEF. If a Dragon \"Dracoslayer\" monster you control activates its effect (except during the Damage Step): You can target 1 card on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -36,11 +16,7 @@ export default defineCard(71817640, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -48,7 +24,36 @@ export default defineCard(71817640, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "If this card on the field is destroyed: You can either add to your hand or Special Summon 1 \"Dracoslayer\" or \"Dracoverlord\" monster from your Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["dracoslayer", "dracoverlord"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

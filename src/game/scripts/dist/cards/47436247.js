@@ -1,38 +1,60 @@
 // GENERATED from 47436247.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(47436247, (c) => {
   c.activate({
+    range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.grave(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
-    },
+    description: "Each time a \"Six Samurai\" monster(s) is Normal or Special Summoned, place 1 Bushido Counter on this card.",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "grave",
-        filter: (h) => {
-          return h.isMonster();
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Bushido",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "You can send this card to the GY; Special Summon 1 \"Six Samurai\" or \"Shien\" Effect Monster from your Main Deck, whose Level is less than or equal to the number of Bushido Counters on this card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendSelfGrave",
+      }) === false)) {
+        return false;
       }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["six samurai", "shien"],
+            kind: "monster",
+            isEffect: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
     },
   });
 }, { name: "Shien's Dojo" });

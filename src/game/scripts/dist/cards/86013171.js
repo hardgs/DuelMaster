@@ -4,17 +4,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(86013171, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card; Special Summon 1 Level 3 or higher \"Kozmo\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -28,10 +28,8 @@ export default defineCard(86013171, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMin: 3,
           },
           n: {
@@ -44,36 +42,25 @@ export default defineCard(86013171, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can pay 500 LP",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 500 LP, then target 3 of your banished \"Kozmo\" monsters; return them to the Graveyard, and if you do, inflict 500 damage to your opponent.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["kozmo"],
+          kind: "monster",
         },
       });
     },

@@ -1,29 +1,53 @@
 // GENERATED from 67768675.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(67768675, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned: You can show 3 \"Blue-Eyes White Dragon\" in your hand, Deck, face-up field, and/or GY, then Special Summon 1 \"Blue-Eyes White Dragon\" from your hand, Deck, or GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            names: ["blue-eyes white dragon"],
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you Special Summon \"Blue-Eyes White Dragon\" while this card is in your GY (except during the Damage Step): You can banish this card; add 1 \"Blue-Eyes\" monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -37,10 +61,8 @@ export default defineCard(67768675, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["blue-eyes"],
+            kind: "monster",
           },
           n: {
             min: 1,

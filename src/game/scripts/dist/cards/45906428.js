@@ -1,0 +1,45 @@
+// GENERATED from 45906428.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+import { kit_op } from '../kit.js';
+
+export default defineCard(45906428, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Fusion Summon 1 \"Elemental HERO\" Fusion Monster from your Extra Deck, by banishing Fusion Materials listed on it from your field or your GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            names: ["elemental hero"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["grave", "monster"],
+          filter: {
+            isFusion: true,
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+}, { name: "Miracle Fusion" });

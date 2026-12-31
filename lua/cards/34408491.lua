@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34408491, "Beelze of the Diabolic Dragons", function(c)
-  c:continuous{ props = { "indestructible_battle", "indestructible_effect" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by battle or card effects." }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle or card effects.",
+    props = { "indestructible_battle" },
+  }
 end)

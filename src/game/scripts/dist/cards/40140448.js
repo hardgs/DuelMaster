@@ -1,28 +1,26 @@
 // GENERATED from 40140448.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(40140448, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "add 1 \"Ancient Warriors\" monster from your Deck to your hand, except \"Ancient Warriors - Masterful Sun Mou\".",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-          names: ["ancient warriors"],
-        },
-        n: {
-          min: 1,
-          max: 1,
+    speed: 1,
+    description: "While you control another \"Ancient Warriors\" monster, your opponent's monsters cannot target this card for attacks. You can only use each of the following effects of \"Ancient Warriors - Masterful Sun Mou\" once per turn.\n● You can send 1 card from your hand or field to the GY; add 1 \"Ancient Warriors",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -30,11 +28,8 @@ export default defineCard(40140448, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ancient warriors"],
-            exclude: "ancient warriors - masterful sun mou",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -43,32 +38,15 @@ export default defineCard(40140448, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "return it to the hand.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-        },
-      });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

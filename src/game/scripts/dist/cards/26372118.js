@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(26372118, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "Add 1 \"Rescue-ACE\" monster from your GY to your hand, or if you control \"Rescue-ACE Hydrant\"",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is always treated as a \"Rescue-ACE\" card.)\nAdd 1 \"Rescue-ACE\" monster from your GY to your hand, or if you control \"Rescue-ACE Hydrant\", you can add 1 \"Rescue-ACE\" monster from your Deck to your hand instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,8 @@ export default defineCard(26372118, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["rescue-ace"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,12 +30,6 @@ export default defineCard(26372118, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can add 1 \"Rescue-ACE\" monster from your Deck to your hand instead.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -45,10 +37,8 @@ export default defineCard(26372118, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["rescue-ace"],
+            kind: "monster",
           },
           n: {
             min: 1,

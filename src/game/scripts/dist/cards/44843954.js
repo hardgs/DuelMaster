@@ -1,44 +1,32 @@
 // GENERATED from 44843954.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(44843954, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Nemleria\" monster from your Deck to your hand, then, if you have a face-up \"Dreaming Nemleria\" in your Extra Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            names: ["nemleria"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
+    description: "Add 1 \"Nemleria\" monster from your Deck to your hand, then, if you have a face-up \"Dreaming Nemleria\" in your Extra Deck, your opponent cannot activate cards or effects when a \"Nemleria\" monster(s) is Normal or Special Summoned this turn. You can place this card from your GY on the bottom of the Dec",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        reveal: true,
+        where: "field",
+        who: "me",
+        filter: {
+          names: ["dreaming nemleria"],
+        },
       });
-      await kit_op(g, {
-        op: "lock",
-        who: "opponent",
-        kind: "all",
-        dur: "end_turn",
-      });
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Sweet Dreams, Nemleria" });

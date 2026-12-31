@@ -1,20 +1,17 @@
 // GENERATED from 98558751.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(98558751, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy that target.",
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
+    description: "If this card is Synchro Summoned: Target 1 Spell/Trap on the field; destroy that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,8 +22,6 @@ export default defineCard(98558751, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
@@ -36,28 +31,34 @@ export default defineCard(98558751, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+  c.ignition({
+    range: ["monster"],
+    description: "If this card on the field is destroyed: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
       });
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    description: "Once per Chain, during your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Synchro Summon using this card you control.",
+    condition: (g) => {
+      return (!((g.isMyTurn != null && g.isMyTurn !== false)) && g.isMainPhase);
+    },
+    operation: (g) => {
     },
   });
 }, { name: "T.G. Wonder Magician" });

@@ -4,30 +4,26 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(42232157, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon up to 5 Normal Monsters from your hand and/or GY in Attack Position, also you cannot Special Summon from the Extra Deck for the rest of this turn after this card resolves.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can activate this card the turn it was Set, by revealing 1 Normal Monster in your hand. Special Summon up to 5 Normal Monsters from your hand and/or GY in Attack Position, also you cannot Special Summon from the Extra Deck for the rest of this turn after this card resolves.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "attack",
-            isNormal: true,
           },
           n: {
-            min: 0,
+            min: 5,
             max: 5,
           },
         },

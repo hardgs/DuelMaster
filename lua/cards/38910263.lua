@@ -1,5 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38910263, "Fire King Avatar Rangbali", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:quick{ range = { "monster" }, speed = 2, description = "You can negate the activation", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a face-up \"Fire King\" monster(s) you control is destroyed by card effect (except during the Damage Step): You can Special Summon this card from your hand.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:quick{
+    range = { "hand" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When a Spell/Trap Card or effect is activated, while this card is on the field (Quick Effect): You can negate the activation, and if you do, destroy 1 other FIRE monster in your hand or face-up field.",
+    condition = function(g) return (g.chainLink ~= nil) end,
+    operation = function(g)
+      kit.op(g, { op = "negate" })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { attribute = "FIRE", kind = "monster", faceUp = true, excludeSelf = true }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

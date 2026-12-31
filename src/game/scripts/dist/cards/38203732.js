@@ -6,12 +6,12 @@ export default defineCard(38203732, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 2 face-up Pendulum Monsters with the same Pendulum Scale, but different names, from your Extra Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 2 face-up Pendulum Monsters with the same Pendulum Scale, but different names, from your Extra Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,12 +20,8 @@ export default defineCard(38203732, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             faceUp: true,
-            typeInc: "Pendulum",
-            exclude: "extra deck",
           },
           n: {
             min: 2,

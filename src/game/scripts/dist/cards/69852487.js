@@ -5,20 +5,32 @@ import { kit_op } from '../kit.js';
 export default defineCard(69852487, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If an Xyz Monster(s) is on the field: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send 1 other card from your hand or field to the GY; add 1 \"Xyz\", \"Onomat\", \"Zexal\", or \"Number\" Spell/Trap, from your Deck to your hand.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -26,11 +38,9 @@ export default defineCard(69852487, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["xyz"],
-            exclude: "deck",
+            names: ["xyz", "onomat", "zexal", "number"],
+            kind: "spelltrap",
+            isXyz: true,
           },
           n: {
             min: 1,

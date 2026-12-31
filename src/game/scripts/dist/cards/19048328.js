@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(19048328, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Tuner monster from your Deck to your hand.",
+    description: "When this Synchro Summoned card is destroyed by battle or card effect and sent to the Graveyard: You can add 1 Tuner monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +14,8 @@ export default defineCard(19048328, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            typeInc: "Tuner",
-            exclude: "deck",
+            isTuner: true,
           },
           n: {
             min: 1,
@@ -31,7 +28,12 @@ export default defineCard(19048328, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 Wyrm-Type monster from your Deck, in Defense Position, whose original Attribute matches the original Attribute that 1 of those destroyed monsters had on the field.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when a monster(s) your opponent controls is destroyed by battle or card effect: You can Special Summon 1 Wyrm-Type monster from your Deck, in Defense Position, whose original Attribute matches the original Attribute that 1 of those destroyed monsters had on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -40,18 +42,15 @@ export default defineCard(19048328, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             race: "Wyrm",
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

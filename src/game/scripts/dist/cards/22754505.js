@@ -1,11 +1,16 @@
 // GENERATED from 22754505.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(22754505, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "you can Special Summon 1 \"Medium Piece Golem\" from your Deck.",
+    speed: 1,
+    event: "summoned",
+    description: "When this card is Summoned, if you control a \"Big Piece Golem\", you can Special Summon 1 \"Medium Piece Golem\" from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(22754505, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["medium piece golem"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(57835716, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Orcust\" monster from your Deck, except \"Orcust Harp Horror\", also you cannot Special Summon monsters for the rest of this turn, except DARK monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -28,12 +27,8 @@ export default defineCard(57835716, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["orcust"],
-            exclude: "orcust harp horror",
+            kind: "monster",
           },
           n: {
             min: 1,

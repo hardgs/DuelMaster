@@ -6,39 +6,28 @@ export default defineCard(93912845, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Its effects are negated.",
+    description: "Select 1 Tuner monster from your Graveyard and Special Summon it. Its effects are negated. Special Summon 2 \"Gift Fiend Tokens\" (Fiend-Type/DARK/Level 3/ATK 1500/DEF 1500) to your opponent's side of the field.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "permanent",
-      });
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "search",
-          who: "opponent",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            race: "Fiend",
-            attribute: "DARK",
-            names: ["gift fiend tokens"],
-            level: 3,
-            atk: 1500,
-            isToken: true,
-          },
+          t: "target",
           n: {
-            min: 2,
-            max: 2,
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "token",
+        count: 2,
+        name: "Gift Fiend Tokens",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "DARK",
       });
     },
   });

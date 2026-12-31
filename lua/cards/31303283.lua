@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(31303283, "Hazy Flame Hyppogrif", function(c)
-  c:continuous{ props = { "cannot_be_targeted" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Your opponent cannot target this card with card effects." }
-  c:continuous{ stat = { atk = 300, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "this card gains 300 ATK." }
+  c:continuous{
+    range = { "monster" },
+    description = "Your opponent cannot target this card with card effects.",
+    props = { "cannot_be_targeted" },
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can Tribute 1 other FIRE monster; this card gains 300 ATK.",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { attribute = "FIRE", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, atk = 300, dur = "end_turn" })
+    end,
+  }
 end)

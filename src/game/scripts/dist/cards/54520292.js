@@ -1,43 +1,62 @@
 // GENERATED from 54520292.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(54520292, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "destroy this card unless you send 1 \"Iron Core of Koa'ki Meiru\" from your hand to the Graveyard or reveal 1 Continuous Spell Card in your hand.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "both",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "both",
-      }) : $1);
-    },
-    mandatory: true,
+    range: ["monster", "hand"],
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    description: "During each of your End Phases, destroy this card unless you send 1 \"Iron Core of Koa'ki Meiru\" from your hand to the Graveyard or reveal 1 Continuous Spell Card in your hand.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
+    range: ["hand"],
     description: "You can send 1 card from your hand to the Graveyard to destroy 1 Special Summoned monster on the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

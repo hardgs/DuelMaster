@@ -1,6 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(93683815, "Vulmina, Statue of the Sacred Dragon", function(c)
-  c:ignition{ range = { "spell" }, description = "return it to the hand", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:ignition{ range = { "hand" }, description = "you can Special Summon this card.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "You can place this card in your Pendulum Zone.", operation = function(g) kit.op(g, { op = "pendulumSet", sel = { t = "self" } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a monster(s) is Special Summoned by your Trap effect (except during the Damage Step): You can target 1 card on the field; return it to the hand, then you can Special Summon this card.",
+    condition = function(g) return true and g:freeMonsterZones(g.player) > 0 end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "attack_declared",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When an opponent's monster declares an attack: You can place this monster in your Pendulum Zone, and if you do, return the opponent's monster to the hand.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

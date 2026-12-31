@@ -1,59 +1,48 @@
 // GENERATED from 35263180.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(35263180, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 \"Snack Token\" (Plant/LIGHT/Level 1/ATK 800/DEF 800).",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when a card or effect is activated that targets this card on the field, or when this card is targeted for an attack (Quick Effect): You can Special Summon 1 \"Snack Token\" (Plant/LIGHT/Level 1/ATK 800/DEF 800).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+      return (g.chainLink != null);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "LIGHT",
-            names: ["snack token"],
-            level: 1,
-            atk: 800,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Snack",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "LIGHT",
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 Normal Monster;",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when your opponent would Special Summon a monster(s) (Quick Effect): You can Tribute 1 Normal Monster; negate the Special Summon, and if you do, destroy that monster(s).",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          isNormal: true,
         },
       }) === false)) {
         return false;
@@ -65,6 +54,11 @@ export default defineCard(35263180, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

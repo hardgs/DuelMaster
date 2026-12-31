@@ -1,4 +1,32 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(41999284, "Linkuriboh", function(c)
-  c:trigger{ range = { "monster" }, description = "You can Tribute this card;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared", who = "opponent" }) and kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, event = "attack_declared", cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", level = 1 } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "attack_declared",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When an opponent's monster declares an attack: You can Tribute this card; change that opponent's monster's ATK to 0, until the end of this turn.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    cost = function(g)
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:quick{
+    range = { "grave" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your GY (Quick Effect): You can Tribute 1 Level 1 monster; Special Summon this card.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster", level = 1 } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
 end)

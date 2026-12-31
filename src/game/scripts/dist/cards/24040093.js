@@ -1,27 +1,11 @@
 // GENERATED from 24040093.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(24040093, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the GY;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["fabled"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    range: ["hand"],
+    description: "If you control a \"Fabled\" monster: You can send this card from your hand to the GY; add 1 \"Fabled\" monster from your Deck to your hand, except \"Fabled Grimro\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -38,11 +22,8 @@ export default defineCard(24040093, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["fabled"],
-            exclude: "fabled grimro",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,7 +6,7 @@ export default defineCard(55008284, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon as many cards as possible from your Deck with the same name as the selected monster.",
+    description: "Select 1 face-up Level 2 or lower Normal Monster you control to activate this card. Special Summon as many cards as possible from your Deck with the same name as the selected monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,13 +15,11 @@ export default defineCard(55008284, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
           },
           n: {
             min: 1,
-            max: 99,
+            max: 1,
           },
         },
         pos: "attack",

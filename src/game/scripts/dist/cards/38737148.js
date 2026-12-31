@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(38737148, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Field Spell Card and 2 other cards on the field; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +21,9 @@ export default defineCard(38737148, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spell",
+          isFieldSpell: true,
+          excludeSelf: true,
         },
       });
     },
@@ -32,6 +32,11 @@ export default defineCard(38737148, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -6,12 +6,12 @@ export default defineCard(41790641, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Watt\" monster with a different name from your Deck, then you lose LP equal to the Special Summoned monster's ATK, also you cannot Special Summon for the rest of this turn, except Thunder monsters.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Your opponent cannot activate the effects of a monster that activate when it is Normal or Special Summoned, while in the same column as this card or a \"Watt\" monster you control. You can target 1 \"Watt\" monster you control; Special Summon 1 \"Watt\" monster with a different name from your Deck, then y",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(41790641, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["watt"],
+          kind: "monster",
         },
       });
     },
@@ -37,12 +35,8 @@ export default defineCard(41790641, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Thunder",
             names: ["watt"],
-            exclude: "thunder monsters",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,4 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(11516241, "Gouki The Powerload Ogre", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Tribute 1 \"Gouki\" Link Monster", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", names = { "gouki" } } }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "This Link Summoned card is unaffected by other cards' effects.",
+    props = { "indestructible_effect" },
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can Tribute 1 \"Gouki\" Link Monster, then target cards on the field, up to its Link Rating; destroy them.",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { names = { "gouki" }, kind = "monster", isLink = true } }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { isLink = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

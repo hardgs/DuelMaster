@@ -4,17 +4,30 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(22970795, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand or field to the GY;",
+    range: ["hand", "grave"],
+    description: "If you have \"Skull Servant\" or \"King of the Skull Servants\" in your GY: You can send this card from your hand or field to the GY; send cards from the top of your Deck to the GY, up to the number of \"Skull Servant\" and \"King of the Skull Servants\" in your GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "You can banish this card from your GY, then target 1 \"Skull Servant\" or \"King of the Skull Servants\" in your GY; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -30,10 +43,7 @@ export default defineCard(22970795, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["skull servant"],
+          names: ["skull servant", "king of the skull servants"],
         },
       });
     },
@@ -42,6 +52,11 @@ export default defineCard(22970795, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

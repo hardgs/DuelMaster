@@ -3,13 +3,28 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(5284653, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Negate the effects of that monster (including in the Graveyard).",
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles a monster, after damage calculation: Negate the effects of that monster (including in the Graveyard).",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

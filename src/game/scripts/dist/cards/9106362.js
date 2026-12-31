@@ -1,28 +1,21 @@
 // GENERATED from 9106362.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(9106362, (c) => {
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    description: "you take no battle damage from that battle (even if this card leaves the field).",
-  });
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
+    description: "when an opponent's monster declares a direct attack: You can activate this effect; you take no battle damage from that battle (even if this card leaves the field).",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    description: "you take no battle damage from that battle.",
+    operation: (g) => {
+    },
   });
 }, { name: "Performapal Gongato" });

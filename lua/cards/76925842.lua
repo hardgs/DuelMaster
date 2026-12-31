@@ -1,5 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(76925842, "Darknight Parshath", function(c)
-  c:trigger{ range = { "grave" }, description = "draw 1 card.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
-  c:continuous{ stat = { atk = function(g, t) return 100 * kit.count_per(g, { text = "dark monster in your graveyard" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "dark monster in your graveyard" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 100 ATK for each DARK monster in your Graveyard." }
+  c:ignition{
+    range = { "grave" },
+    description = "If this card destroys an opponent's monster by battle: You can banish 1 DARK monster from your Graveyard; draw 1 card.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { attribute = "DARK", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains 100 ATK for each DARK monster in your Graveyard.",
+    stat = { atk = function(g, t) return 100 * #kit.candidates({ t = "cards", who = "me", where = "grave", filter = { attribute = "DARK", kind = "monster" } }, g) end },
+  }
 end)

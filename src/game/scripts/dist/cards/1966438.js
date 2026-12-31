@@ -1,37 +1,35 @@
 // GENERATED from 1966438.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(1966438, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If a card(s) you control is destroyed by battle or card effect: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "You can discard 1 card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned: You can discard 1 card; destroy 1 card on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -43,12 +41,8 @@ export default defineCard(1966438, (c) => {
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -58,16 +52,22 @@ export default defineCard(1966438, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card, but place it on the bottom of the Deck when it leaves the field.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this card is in the GY because it was destroyed on the field and sent there this turn: You can Special Summon this card, but place it on the bottom of the Deck when it leaves the field.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Abominable Unchained Soul" });

@@ -5,19 +5,33 @@ import { kit_op } from '../kit.js';
 export default defineCard(35311929, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon this card, then, if you control another Plant monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent from the Deck to your GY by a monster effect: You can Special Summon this card, then, if you control another Plant monster, you can halve the ATK/DEF of 1 monster on the field.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "scaleStat",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        factor: 0.5,
+        dur: "permanent",
       });
     },
   });

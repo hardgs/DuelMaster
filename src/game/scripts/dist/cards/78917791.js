@@ -4,12 +4,18 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(78917791, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 card, then target 1 Wyrm monster in your GY; Special Summon it, also, for the rest of this turn, you cannot activate the effects of monsters Special Summoned from the Extra Deck, except \"Tenyi\" monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -25,10 +31,8 @@ export default defineCard(78917791, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Wyrm",
+          kind: "monster",
         },
       });
     },
@@ -37,6 +41,11 @@ export default defineCard(78917791, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -44,12 +53,12 @@ export default defineCard(78917791, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When an attack is declared involving your face-up non-Effect Monster: You can target 1 card your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,11 +68,7 @@ export default defineCard(78917791, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -71,6 +76,11 @@ export default defineCard(78917791, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

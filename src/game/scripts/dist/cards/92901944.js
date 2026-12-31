@@ -1,34 +1,31 @@
 // GENERATED from 92901944.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(92901944, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "you can Special Summon this card from your Graveyard.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "When a \"Scrap\" monster you control, except \"Scrap Searcher\", is destroyed and sent to the Graveyard while this card is in the Graveyard, you can Special Summon this card from your Graveyard.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "destroy all face-up monsters you control, except \"Scrap\" monsters.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "When this card is Special Summoned, destroy all face-up monsters you control, except \"Scrap\" monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -37,12 +34,8 @@ export default defineCard(92901944, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
             faceUp: true,
-            names: ["scrap"],
-            exclude: "scrap",
           },
           n: {
             min: 1,

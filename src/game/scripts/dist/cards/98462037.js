@@ -1,20 +1,16 @@
 // GENERATED from 98462037.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(98462037, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy it, then, if you have 3 or less Spells in your GY",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned: You can target 1 card on the field; destroy it, then, if you have 3 or less Spells in your GY, send this card to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +20,7 @@ export default defineCard(98462037, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,18 +28,61 @@ export default defineCard(98462037, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "at the start of the Damage Step, if this card battles an opponent's monster: You can banish 1 Spell from your GY; destroy that opponent's monster.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          kind: "spell",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

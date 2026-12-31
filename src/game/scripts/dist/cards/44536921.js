@@ -1,47 +1,72 @@
 // GENERATED from 44536921.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(44536921, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Predaplant\" monster from your Deck to the GY; place 1 Predator Counter on each face-up monster on the field, and if you do, any of those monsters that are Level 2 or higher become Level 1 as long as they have a Predator Counter. If you Fusion Summon a DARK monster while this card is in your ",
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["predaplant"],
+          kind: "monster",
+        },
       }) === false)) {
         return false;
       }
       return true;
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "both",
-        filter: {
-          where: "field",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Predator",
+        n: 1,
+        sel: {
+          t: "cards",
           who: "both",
-          kind: "any",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,73 +1,64 @@
 // GENERATED from 87468732.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(87468732, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    description: "During your opponent's Standby Phase: You can Special Summon this card.",
+    condition: (g) => {
+      return (((g.phase === "standby") && !((g.isMyTurn != null && g.isMyTurn !== false))) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "destroy it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "If this card is Special Summoned to a zone that is not the center Main Monster Zone, destroy it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Cannot be destroyed by battle.",
-  });
-  c.ignition({
     range: ["monster"],
-    description: "destroy it",
+    description: "Cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your opponent's End Phase: You can target 1 card in your Pendulum Zone; destroy it, and if you do, place this card in your Pendulum Zone.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      }) : $0);
+      return ((g.phase === "end") && !((g.isMyTurn != null && g.isMyTurn !== false)));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -78,11 +69,7 @@ export default defineCard(87468732, (c) => {
         },
         where: "field",
         who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -90,12 +77,11 @@ export default defineCard(87468732, (c) => {
         op: "destroy",
         sel: {
           t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

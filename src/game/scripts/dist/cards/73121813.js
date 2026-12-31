@@ -1,15 +1,20 @@
 // GENERATED from 73121813.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(73121813, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Field Spell from your Deck to your hand.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Synchro Summoned and 2 or more Wyrm monsters are in your GY and/or banishment: You can add 1 Field Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,10 +24,8 @@ export default defineCard(73121813, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,
@@ -33,15 +36,15 @@ export default defineCard(73121813, (c) => {
       });
     },
   });
-  c.continuous({
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    description: "Your opponent cannot target this card with card effects.",
+    description: "While a non-Effect Monster is face-up on the field, this card gains these effects.",
+    operation: (g) => {
+    },
   });
 }, { name: "Tenyi Spirit - Mula Adhara" });

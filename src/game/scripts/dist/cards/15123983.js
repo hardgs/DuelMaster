@@ -1,24 +1,26 @@
 // GENERATED from 15123983.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(15123983, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can discard 1 card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Synchro Summoned: You can discard 1 card; Special Summon 1 monster from your GY that was used as material for this card's Synchro Summon, and if you do, it is treated as a Tuner.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -32,10 +34,7 @@ export default defineCard(15123983, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
-            typeInc: "Tuner",
           },
           n: {
             min: 1,
@@ -48,35 +47,31 @@ export default defineCard(15123983, (c) => {
   });
   c.ignition({
     range: ["grave"],
-    description: "You can discard 2 cards;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY: You can discard 2 cards; Special Summon this card, but banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 2,
+        filter: [],
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "THE Star Ham" });

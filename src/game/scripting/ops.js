@@ -138,7 +138,7 @@ export const ops = {
     return applied;
   },
 
-  specialSummonCard(card, player, { position = 'attack', faceUp = true, by } = {}) {
+  specialSummonCard(card, player, { position = 'attack', faceUp = true, by, summonType = 'special' } = {}) {
     const st = this.getPlayerState(player);
     if (!st) return false;
     const idx = st.field.monsterZones.findIndex((z) => z === null);
@@ -148,13 +148,255 @@ export const ops = {
     card.location = CardLocation.MONSTER_ZONE;
     card.locationIndex = idx;
     card.faceUp = faceUp;
-    card.inDefense = position === 'defense';
+    card.inDefense = faceUp ? position === 'defense' : true;
     card.summonedTurn = this.turnNumber;
     card.controller = player;
     st.field.monsterZones[idx] = card;
-    this.script.emit('special_summoned', { cards: [card], card, from, player, by });
-    this.fx('summon', { instanceId: card.instanceId, cardId: card.cardId, name: card.name, playerId: typeof player === 'number' ? player : 0, text: 'special' });
+    this.emitSummonEvent(card, player, summonType, from, by);
     return true;
+  },
+
+  emitSummonEvent(card, player, summonType, from, by) {
+    const data = { cards: [card], card, from, player, by, summonType: summonType || 'special' };
+    const specific = { fusion: 'fusion_summoned', synchro: 'synchro_summoned', xyz: 'xyz_summoned', link: 'link_summoned', ritual: 'ritual_summoned', pendulum: 'pendulum_summoned', tribute: 'tribute_summoned', normal: 'normal_summoned', flip: 'flip_summoned' };
+    if (summonType === 'normal') this.script.emit('normal_summoned', data);
+    else if (summonType === 'flip') this.script.emit('flip_summoned', data);
+    else this.script.emit('special_summoned', data);
+    if (specific[summonType] && summonType !== 'normal') this.script.emit(specific[summonType], data);
+    if (summonType === 'tribute') this.script.emit('normal_summoned', data);
+    this.fx('summon', { instanceId: card.instanceId, cardId: card.cardId, name: card.name, playerId: typeof player === 'number' ? player : 0, text: summonType || 'special' });
+  },
+
+  findMaterialRaw(id) {
+    this.materialRefs = this.materialRefs || {};
+    return this.materialRefs[id] || null;
+  },
+
+  /** Script: Tribute Summon a monster from the hand. */
+  scriptTributeSummon(player, card, tributes = []) {
+    const st = this.getPlayerState(player);
+    if (!st || !card || !card.isMonster) return false;
+    const mats = [...new Set(tributes)].filter((m) => m && m.isMonster && m !== card);
+    const zones = st.field.monsterZones;
+    const freeAfter = (i) => zones[i] === null || mats.includes(zones[i]);
+    let idx = zones.findIndex((_, i) => freeAfter(i));
+    if (idx === -1) return false;
+    for (const m of mats) this.moveCard(m, 'grave', { reason: 'tribute', by: player });
+    this.moveCard(card, 'hand', { silent: true });
+    this.detach(card);
+    card.location = CardLocation.MONSTER_ZONE;
+    card.locationIndex = idx;
+    card.faceUp = true;
+    card.inDefense = false;
+    card.controller = player;
+    card.summonedTurn = this.turnNumber;
+    zones[idx] = card;
+    st.hasNormalSummoned = true;
+    this.emitSummonEvent(card, player, mats.length ? 'tribute' : 'normal', 'hand', player);
+    return true;
+  },
+
+  scriptNormalSummon(player, card) {
+    return this.scriptTributeSummon(player, card, []);
+  },
+
+  /** Script: Special Summon a Token. */
+  scriptToken(player, spec = {}) {
+    const st = this.getPlayerState(player);
+    if (!st) return null;
+    let idx = st.field.monsterZones.findIndex((z) => z === null);
+    let extra = false;
+    if (idx === -1) { idx = st.field.extraMonsterZones.findIndex((z) => z === null); extra = true; }
+    if (idx === -1) return null;
+    const raw = {
+      instanceId: this.nextInstanceId++, cardId: 0, owner: player, name: spec.name || 'Token',
+      type: spec.type || 'Token', frameType: 'token', desc: '', race: spec.race || 'Warrior',
+      attribute: spec.attribute || 'EARTH', level: spec.level || 1, atk: spec.atk || 0, def: spec.def || 0,
+      isMonster: true, isSpell: false, isTrap: false, isNormal: !spec.effect, isEffect: !!spec.effect,
+      isRitual: false, isFusion: false, isSynchro: false, isXyz: false, isLink: false, isPendulum: false,
+      isTuner: !!spec.tuner, isToken: true, isContinuous: false, isField: false, isQuickPlay: false,
+      faceUp: true, inDefense: spec.position === 'defense', location: extra ? CardLocation.EXTRA_MONSTER_ZONE : CardLocation.MONSTER_ZONE,
+      locationIndex: idx, controller: player, summonedTurn: this.turnNumber, materials: [], overlayCount: 0, counters: [],
+    };
+    if (extra) st.field.extraMonsterZones[idx] = raw; else st.field.monsterZones[idx] = raw;
+    this.emitSummonEvent(raw, player, 'token', 'token', player);
+    return raw;
+  },
+
+  /** Script: Fusion / Synchro / Xyz / Link / Ritual Summon using given materials. */
+  scriptExtraSummon(player, target, materials = [], kind = 'fusion', opts = {}) {
+    const st = this.getPlayerState(player);
+    if (!st || !target || !target.isMonster) return false;
+    let idx = -1, extraZone = false;
+    if (kind === 'link') {
+      idx = st.field.extraMonsterZones.findIndex((z) => z === null);
+      if (idx !== -1) extraZone = true;
+      else idx = st.field.monsterZones.findIndex((z) => z === null);
+    } else {
+      idx = st.field.monsterZones.findIndex((z) => z === null);
+    }
+    if (idx === -1) return false;
+    const mats = [...new Set(materials)].filter((m) => m && m !== target);
+    for (const m of mats) {
+      if (kind === 'xyz') {
+        this.materialRefs = this.materialRefs || {};
+        this.materialRefs[m.instanceId] = m;
+        this.detach(m);
+        target.materials = target.materials || [];
+        target.materials.push(m.instanceId);
+        target.overlayCount = (target.overlayCount || 0) + 1;
+      } else {
+        this.moveCard(m, 'grave', { reason: kind === 'ritual' ? 'tribute' : 'material', by: player });
+      }
+    }
+    const from = LOC[target.location] || 'extra';
+    this.detach(target);
+    target.location = extraZone ? CardLocation.EXTRA_MONSTER_ZONE : CardLocation.MONSTER_ZONE;
+    target.locationIndex = idx;
+    target.faceUp = true;
+    target.inDefense = opts.position === 'defense';
+    target.controller = player;
+    target.summonedTurn = this.turnNumber;
+    if (extraZone) st.field.extraMonsterZones[idx] = target; else st.field.monsterZones[idx] = target;
+    this.emitSummonEvent(target, player, kind, from, player);
+    return true;
+  },
+
+  scriptPendulumSummon(player, cards = [], opts = {}) {
+    const st = this.getPlayerState(player);
+    if (!st) return 0;
+    const left = st.field.spellTrapZones[0];
+    const right = st.field.spellTrapZones[4];
+    if (!left || !right || !left.isPendulum || !right.isPendulum) return 0;
+    const low = Math.min(left.pendulumScale || 0, right.pendulumScale || 0);
+    const high = Math.max(left.pendulumScale || 0, right.pendulumScale || 0);
+    let pool = [...new Set(cards)].filter((c) => c && c.isPendulum && c.isMonster && (c.location === CardLocation.HAND || c.location === CardLocation.EXTRA_DECK));
+    if (!pool.length) pool = [...st.hand, ...st.extraDeck].filter((c) => c.isPendulum && c.isMonster);
+    let n = 0;
+    for (const c of pool) {
+      if (c.level <= low || c.level >= high) continue;
+      const idx = st.field.monsterZones.findIndex((z) => z === null);
+      if (idx === -1) break;
+      const from = LOC[c.location] || 'hand';
+      this.detach(c);
+      c.location = CardLocation.MONSTER_ZONE;
+      c.locationIndex = idx;
+      c.faceUp = true;
+      c.inDefense = false;
+      c.controller = player;
+      c.summonedTurn = this.turnNumber;
+      st.field.monsterZones[idx] = c;
+      this.emitSummonEvent(c, player, 'pendulum', from, player);
+      n++;
+    }
+    return n;
+  },
+
+  scriptSetCard(player, card, opts = {}) {
+    const st = this.getPlayerState(player);
+    if (!st || !card) return false;
+    const from = LOC[card.location] || 'hand';
+    const faceUp = opts.faceUp === true;
+    if (card.isMonster && opts.zone === 'spell') {
+      const spIdx = st.field.spellTrapZones.findIndex((z) => z === null);
+      if (spIdx === -1) return false;
+      this.detach(card);
+      card.location = CardLocation.SPELL_TRAP_ZONE;
+      card.locationIndex = spIdx;
+      card.faceUp = faceUp;
+      card.controller = player;
+      card.setTurn = this.turnNumber;
+      st.field.spellTrapZones[spIdx] = card;
+      this.script.emit('set', { cards: [card], card, player, from });
+      return true;
+    }
+    if (card.isMonster) {
+      if (opts.zone === 'pendulum' && card.isPendulum) return this.placeInPendulumZone(card, player);
+      const idx = st.field.monsterZones.findIndex((z) => z === null);
+      if (idx === -1) return false;
+      this.detach(card);
+      card.location = CardLocation.MONSTER_ZONE;
+      card.locationIndex = idx;
+      card.faceUp = faceUp;
+      card.inDefense = true;
+      card.controller = player;
+      card.setTurn = this.turnNumber;
+      card.summonedTurn = this.turnNumber;
+      st.field.monsterZones[idx] = card;
+      this.script.emit('set', { cards: [card], card, player, from });
+      return true;
+    }
+    if (card.isField) {
+      if (st.field.fieldZone) this.moveCard(st.field.fieldZone, 'grave', { reason: 'rule' });
+      this.detach(card);
+      card.location = CardLocation.FIELD_ZONE;
+      card.locationIndex = 0;
+      card.faceUp = faceUp;
+      card.controller = player;
+      card.setTurn = this.turnNumber;
+      st.field.fieldZone = card;
+      st.hasSetThisTurn = true;
+      this.script.emit('set', { cards: [card], card, player, from });
+      return true;
+    }
+    if (!card.isSpell && !card.isTrap) return false;
+    const idx = st.field.spellTrapZones.findIndex((z) => z === null);
+    if (idx === -1) return false;
+    this.detach(card);
+    card.location = CardLocation.SPELL_TRAP_ZONE;
+    card.locationIndex = idx;
+    card.faceUp = faceUp;
+    card.controller = player;
+    card.setTurn = this.turnNumber;
+    st.field.spellTrapZones[idx] = card;
+    st.hasSetThisTurn = true;
+    this.script.emit('set', { cards: [card], card, player, from });
+    return true;
+  },
+
+  scriptChangeControl(card, toPlayer) {
+    if (!card || card.location !== CardLocation.MONSTER_ZONE) return false;
+    const fromP = this.stateOf(card);
+    const fromState = this.getPlayerState(card.controller ?? card.owner);
+    const toState = this.getPlayerState(toPlayer);
+    if (!fromState || !toState) return false;
+    const oldIdx = fromState.field.monsterZones.indexOf(card);
+    if (oldIdx !== -1) fromState.field.monsterZones[oldIdx] = null;
+    const idx = toState.field.monsterZones.findIndex((z) => z === null);
+    if (idx === -1) { if (oldIdx !== -1) fromState.field.monsterZones[oldIdx] = card; return false; }
+    toState.field.monsterZones[idx] = card;
+    card.controller = toPlayer;
+    card.locationIndex = idx;
+    this.script.emit('control_changed', { cards: [card], card, player: toPlayer, from: card.controller });
+    return true;
+  },
+
+  scriptAttachMaterial(target, cards = []) {
+    if (!target) return 0;
+    this.materialRefs = this.materialRefs || {};
+    let n = 0;
+    for (const m of [...new Set(cards)]) {
+      if (!m || m === target) continue;
+      this.materialRefs[m.instanceId] = m;
+      this.detach(m);
+      target.materials = target.materials || [];
+      target.materials.push(m.instanceId);
+      target.overlayCount = (target.overlayCount || 0) + 1;
+      n++;
+    }
+    return n;
+  },
+
+  scriptDetachMaterial(card, n = 1) {
+    if (!card || !Array.isArray(card.materials)) return 0;
+    let moved = 0;
+    for (let i = 0; i < n && card.materials.length; i++) {
+      const id = card.materials.shift();
+      card.overlayCount = Math.max(0, (card.overlayCount || 0) - 1);
+      const raw = this.findMaterialRaw(id);
+      if (raw) { this.moveCard(raw, 'grave', { reason: 'detach', by: this.currentTurn }); moved++; }
+    }
+    return moved;
   },
 
   setCardPosition(card, position) {

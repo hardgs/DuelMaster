@@ -1,75 +1,66 @@
 // GENERATED from 82556058.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(82556058, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon 1 \"Engine Token\" (Machine-Type/EARTH/Level 1/ATK 200/DEF 200) in Attack Position.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    description: "During your End Phase: Special Summon 1 \"Engine Token\" (Machine-Type/EARTH/Level 1/ATK 200/DEF 200) in Attack Position.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            pos: "attack",
-            attribute: "EARTH",
-            names: ["engine token"],
-            level: 1,
-            atk: 200,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Engine",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Destroy this card.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "phase_start",
+    description: "Once per turn: You can have this card gain 1000 ATK until the End Phase.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "During the End Phase, if this effect of this card was used: Destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(168917, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon that target in face-up Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 \"Vylon\" Monster Card you control that is an Equip Card; Special Summon that target in face-up Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +18,11 @@ export default defineCard(168917, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["vylon"],
+          kind: "monster",
         },
       });
     },
@@ -33,15 +31,30 @@ export default defineCard(168917, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "defense",
+        pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Banish it when it leaves the field.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

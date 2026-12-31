@@ -1,4 +1,7 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(31632536, "Laval Dual Slasher", function(c)
-  c:trigger{ range = { "monster" }, description = "inflict piercing Battle Damage to your opponent.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains effects based on the number of \"Laval\" monsters in your Graveyard:\n\u{25cf} 2+: Once per turn, if this card attacks a Defense Position monster, it can attack once again in a row.\n\u{25cf} 3+: If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+  }
 end)

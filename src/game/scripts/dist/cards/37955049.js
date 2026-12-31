@@ -5,16 +5,21 @@ import { kit_op } from '../kit.js';
 export default defineCard(37955049, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "this card gains 300 ATK for each, until the end of this turn.",
+    speed: 1,
+    description: "All monsters are changed to Attack Position, also their battle positions cannot be changed. (Flip Effects are not activated.) Once per turn: You can reveal any number of Fiend monsters in your hand; this card gains 300 ATK for each, until the end of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 300,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

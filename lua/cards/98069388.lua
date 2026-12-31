@@ -1,15 +1,15 @@
--- GENERATED from src/game/scripts/gen/98069388.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(98069388, "Horn of Heaven", function(c)
-  c:trigger{
-    event = "summoned",
+  c:activate{
+    range = { "set" },
     speed = 3,
     description = "When a monster(s) would be Summoned: Tribute 1 monster; negate the Summon, and if you do, destroy that monster(s).",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.controller ~= g.player))) end,
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      return true
+    end,
     operation = function(g)
-      if truthy(g.eventCard) then
-        g:destroy(g.eventCard)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

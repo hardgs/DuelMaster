@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(30945251, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "destroy it, also for the rest of this turn, you cannot Special Summon Effect Monsters, except from the hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 face-up card on the field; destroy it, also for the rest of this turn, you cannot Special Summon Effect Monsters, except from the hand. If a card(s) is destroyed by your \"Blitzclique\" card's effect, while this card is in your GY (except during the Damage Step): You can add this card to your",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +22,6 @@ export default defineCard(30945251, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -29,23 +31,22 @@ export default defineCard(30945251, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can add this card to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

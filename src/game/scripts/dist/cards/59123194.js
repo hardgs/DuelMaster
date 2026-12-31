@@ -1,25 +1,21 @@
 // GENERATED from 59123194.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(59123194, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Synchro Summoned using a \"Magician\" Pendulum Monster as Material: You can target 1 Spell Card in your Graveyard; add it to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,9 +26,7 @@ export default defineCard(59123194, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          kind: "spell",
         },
       });
     },
@@ -41,7 +35,37 @@ export default defineCard(59123194, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card destroys an opponent's monster by battle: You can inflict damage to your opponent equal to that monster's original ATK.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

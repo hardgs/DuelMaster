@@ -1,35 +1,36 @@
 // GENERATED from 8763963.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(8763963, (c) => {
   c.continuous({
-    props: ["indestructible_battle", "indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle"],
   });
-  c.continuous({
-    props: ["cannot_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-          },
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can target 1 monster your opponent controls; any battle damage your opponent takes from attacks involving this card this turn is halved, also, change that monster's ATK to 0, and if you do, gain LP equal to its original ATK.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
         },
       });
     },
-    description: "Other monsters you control cannot attack.",
+    operation: (g) => {
+    },
   });
 }, { name: "Beelzeus of the Diabolic Dragons" });

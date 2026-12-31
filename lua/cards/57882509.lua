@@ -1,15 +1,14 @@
--- GENERATED from src/game/scripts/gen/57882509.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(57882509, "Mask of Weakness", function(c)
-  c:trigger{
-    event = "attack_declared",
+  c:activate{
+    range = { "set" },
     speed = 2,
-    description = "When an opponent monster declares an attack: target it; it loses 700 ATK until the end of this turn.",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.controller ~= g.player))) end,
+    description = "Target 1 attacking monster; that target loses 700 ATK until the end of this turn.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      if truthy(g.eventCard) then
-        g:modifyStat(g.eventCard, { atk = (-700) }, { duration = "end_turn" })
-      end
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = -700, dur = "end_turn" })
     end,
   }
 end)

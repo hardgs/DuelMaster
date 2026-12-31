@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(6284176, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) is Tributed (except during the Damage Step): You can detach 1 material from this card, then target 1 monster in either GY; Special Summon it, but negate its effects, also it becomes a Plant monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -30,8 +30,6 @@ export default defineCard(6284176, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
           kind: "monster",
         },
       });
@@ -41,6 +39,11 @@ export default defineCard(6284176, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

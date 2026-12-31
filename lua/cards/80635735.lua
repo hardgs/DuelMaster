@@ -1,5 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(80635735, "Invoked De Anima", function(c)
-  c:trigger{ range = { "monster" }, description = "Destroy all monsters your opponent controls that were Special Summoned from the Extra Deck.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "extra", filter = { where = "extra", who = "opponent", kind = "monster" }, n = { min = 1, max = 99, all = true } } }) end }
-  c:ignition{ range = { "monster" }, description = "You can banish this card you control;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "field" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "aleister" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Special Summoned: You can activate 1 of these effects; \u{25cf} Destroy all monsters your opponent controls that were Special Summoned from the Extra Deck.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Destroy all Spells/Traps your opponent controls. When your opponent activates a " }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "spelltrap" }, n = { min = 1, max = 99, all = true } } })
+        kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+        kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "aleister" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      end
+    end,
+  }
 end)

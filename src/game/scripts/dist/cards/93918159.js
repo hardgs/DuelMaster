@@ -6,12 +6,12 @@ export default defineCard(93918159, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it to your field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Dinosaur monster that is banished or in either GY; Special Summon it to your field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(93918159, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           race: "Dinosaur",
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(93918159, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

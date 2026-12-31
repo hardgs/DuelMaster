@@ -1,20 +1,17 @@
--- GENERATED from src/game/scripts/gen/6021033.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(6021033, "Doomkaiser Dragon", function(c)
   c:trigger{
+    range = { "monster" },
+    speed = 1,
     event = "special_summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Special Summoned: Special Summon 1 zombie monster from your opponent's GY to your field.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and g:grave(g:opponentOf(g.player)).some(function(h) return h.isMonster() end)) end,
+    description = "When this card is Special Summoned: You can target 1 Zombie-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field in face-up Attack Position, but destroy it when this card leaves the field.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "opponent", filter = { race = "Zombie", kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:grave(g:opponentOf(g.player)).filter(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "zombie")) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon from opponent's GY" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { player = g.player })
-      end
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

@@ -1,17 +1,16 @@
 // GENERATED from 56518311.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(56518311, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can add 1 \"Metalfoes\" card from your GY to your hand, except \"Metalfoes Vanisher\".",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) you control is destroyed by card effect (except during the Damage Step): You can add 1 \"Metalfoes\" card from your GY to your hand, except \"Metalfoes Vanisher\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +19,7 @@ export default defineCard(56518311, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["metalfoes"],
-            exclude: "metalfoes vanisher",
           },
           n: {
             min: 1,
@@ -37,28 +32,27 @@ export default defineCard(56518311, (c) => {
   });
   c.ignition({
     range: ["hand"],
-    description: "destroy them, and if you do, Special Summon this card from your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "While this card is in your hand: You can target 2 face-up cards you control, including a \"Metalfoes\" card; destroy them, and if you do, Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          faceUp: true,
           names: ["metalfoes"],
+          faceUp: true,
         },
       });
     },
@@ -67,26 +61,33 @@ export default defineCard(56518311, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "banish it.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Special Summoned by the effect of a \"Metalfoes\" card: You can target 1 monster your opponent controls or in their GY; banish it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -97,8 +98,6 @@ export default defineCard(56518311, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -108,8 +107,12 @@ export default defineCard(56518311, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

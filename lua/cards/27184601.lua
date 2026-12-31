@@ -1,6 +1,33 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(27184601, "Artmage Diactorus", function(c)
-  c:ignition{ range = { "monster" }, description = "change its battle position.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
-  c:quick{ range = { "monster" }, speed = 2, description = "You can negate the activation", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "monster" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Medius the Pure\" from your hand, Deck, or banishment.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "medius the pure" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can target 1 monster on the field; change its battle position.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When your opponent activates a card or effect on the field, if you have 3 or more different Monster Types on your field (Quick Effect): You can negate the activation, and if you do, destroy that card.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this Fusion Summoned card is destroyed: You can Special Summon 1 \"Medius the Pure\" from your hand, Deck, or banishment.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "medius the pure" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

@@ -1,20 +1,22 @@
 // GENERATED from 46815301.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(46815301, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish them.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Synchro Summoned: You can target 1 Fish monster you control and 1 card your opponent controls; banish them.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,13 +24,11 @@ export default defineCard(46815301, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Fish",
+          kind: "monster",
         },
       });
     },
@@ -37,35 +37,49 @@ export default defineCard(46815301, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.trigger({
     range: ["banished"],
-    description: "Special Summon this card.",
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is banished: You can banish 1 Fish monster from your GY; Special Summon this card.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (g.freeMonsterZones(g.player) > 0) : $0);
     },
-    event: "banished",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Fish",
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Askaan, the Bicorned Ghoti" });

@@ -1,27 +1,28 @@
 // GENERATED from 43892408.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(43892408, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can send 1 card from your hand to the GY",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
+    description: "Once per turn (Quick Effect): You can send 1 card from your hand to the GY, then target 1 face-up card on the field; destroy that target.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
         n: 1,
-        who: "me",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -32,9 +33,6 @@ export default defineCard(43892408, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -44,6 +42,11 @@ export default defineCard(43892408, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

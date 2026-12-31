@@ -1,38 +1,40 @@
 // GENERATED from 60948488.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(60948488, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand in Defense Position.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "it gains 2500 ATK/DEF until the end of this turn.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) with 2500 original ATK or DEF is Normal or Special Summoned to your field (except during the Damage Step): You can Special Summon this card from your hand in Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target 1 \"Dark Magician\" or \"Blue-Eyes White Dragon\" in your Monster Zone; it gains 2500 ATK/DEF until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -40,14 +42,12 @@ export default defineCard(60948488, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["dark magician", "blue-eyes white dragon"],
+          race: "Dragon",
           kind: "monster",
-          attribute: "DARK",
-          names: ["dark magician"],
         },
       });
     },
@@ -56,9 +56,13 @@ export default defineCard(60948488, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 2500,
-        def: 2500,
         dur: "end_turn",
       });
     },

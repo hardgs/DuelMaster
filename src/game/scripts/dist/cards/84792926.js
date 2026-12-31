@@ -1,23 +1,17 @@
 // GENERATED from 84792926.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(84792926, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Therion\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Therion\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -26,10 +20,8 @@ export default defineCard(84792926, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["therion"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,17 +32,42 @@ export default defineCard(84792926, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "add it to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "sent_to_grave",
+    description: "if your monster would be destroyed by battle, you can send 1 \"Therion\" card or 1 \"Endless Engine Argyro System\" from your Deck to the GY instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["therion", "endless engine argyro system"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when a monster is destroyed by battle and sent to the GY: You can target 1 \"Therion\" monster in your GY; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -61,10 +78,8 @@ export default defineCard(84792926, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["therion"],
+          kind: "monster",
         },
       });
     },
@@ -73,6 +88,11 @@ export default defineCard(84792926, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

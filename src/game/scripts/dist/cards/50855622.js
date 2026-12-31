@@ -1,34 +1,23 @@
 // GENERATED from 50855622.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(50855622, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "Special Summon it.",
+    description: "After this card is Fusion Summoned, it is unaffected by other cards' effects until the end of your next turn.",
+    props: ["indestructible_effect"],
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "phase",
-          phase: "battle",
-          who: "me",
-        }, {
-          t: "phaseEnd",
-        }],
-      }) : $0);
-    },
+    description: "At the end of the Battle Phase: You can target 1 Insect monster with 3000 or less ATK in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -39,10 +28,8 @@ export default defineCard(50855622, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
           atkMax: 3000,
         },
       });
@@ -52,6 +39,11 @@ export default defineCard(50855622, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,5 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9061682, "Fabled Andwraith", function(c)
-  c:trigger{ range = { "monster" }, description = "discard 1 card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "discard", n = 1, who = "me" }) end }
-  c:ignition{ range = { "monster" }, description = "Special Summon it to your field, but negate its effects.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Special Summoned: Your opponent can discard 1 card to negate this effect, otherwise you can draw 2 cards, then discard 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+      kit.op(g, { op = "draw", n = 2, who = "me" })
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a monster(s) is sent from your opponent's hand to the GY (except during the Damage Step): You can target 1 of those monsters; Special Summon it to your field, but negate its effects.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

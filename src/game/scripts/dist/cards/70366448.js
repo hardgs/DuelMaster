@@ -6,35 +6,34 @@ export default defineCard(70366448, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Banish all monsters you control (min. 2);",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Banish all monsters you control (min. 2); draw 3 cards. You cannot Normal or Special Summon the turn you activate this card, except Cyberse monsters.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-      });
       await kit_op(g, {
         op: "draw",
         n: 3,
         who: "me",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            race: "Cyberse",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

@@ -1,6 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34496660, "Superheavy Samurai Wagon", function(c)
-  c:ignition{ range = { "monster" }, description = "You can change its battle position.", operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
-  c:continuous{ props = { "attack_in_defense" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card can attack while in face-up Defense Position." }
-  c:ignition{ range = { "monster" }, description = "and if you do, add 1 \"Superheavy Samurai Soul\" monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "grave", who = "me", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "superheavy samurai soul" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is Normal or Special Summoned: You can change its battle position.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you have no Spells/Traps in your GY: You can change this face-up Defense Position card you control to Attack Position, and if you do, add 1 \"Superheavy Samurai Soul\" monster from your Deck to your hand.",
+    operation = function(g)
+      kit.op(g, { op = "changePos", sel = { t = "cards", who = "me", where = "field", filter = { faceUp = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "superheavy samurai soul" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

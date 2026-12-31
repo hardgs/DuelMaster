@@ -1,6 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35252119, "Virtual World Beast - Jiujiu", function(c)
-  c:continuous{ props = { "indestructible_battle", "indestructible_effect" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by battle or card effects while you have 2 or more monsters in your GY with the same original Type and Attribute, but different names." }
-  c:ignition{ range = { "monster" }, description = "You can banish 2 monsters from your GY with the same original Type and Attribute, but different names", operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster" }, n = { min = 2, max = 2 } } }) end }
-  c:ignition{ range = { "monster" }, description = "send it to the GY.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle or card effects while you have 2 or more monsters in your GY with the same original Type and Attribute, but different names.",
+    props = { "indestructible_battle" },
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can banish 2 monsters from your GY with the same original Type and Attribute, but different names, then target 1 card on the field; send it to the GY.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 2, filter = { kind = "monster" } }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -1,20 +1,36 @@
 // GENERATED from 54250060.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(54250060, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+  c.continuous({
+    range: ["spell", "field"],
+    description: "All Dragon, Warrior, and Spellcaster-Type monsters you control gain 300 ATK and DEF.",
+    stat: {
+      atk: 300,
+      def: 300,
+    },
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        race: "Spellcaster",
+        kind: "monster",
+      }, t, g));
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card; Special Summon 1 \"Empowered Warrior\" monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -28,10 +44,9 @@ export default defineCard(54250060, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["empowered warrior"],
+            race: "Warrior",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -42,13 +57,28 @@ export default defineCard(54250060, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Aether\" monster from your Deck to your hand.",
+  c.activate({
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Once per turn: You can banish a total of 4 Warrior and/or Spellcaster-Type monsters from your Graveyard; add 1 \"Aether\" monster from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Spellcaster",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -58,10 +88,8 @@ export default defineCard(54250060, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["aether"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,42 +1,25 @@
 // GENERATED from 81306586.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(81306586, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "All face-up WATER monsters you control gain 200 ATK.",
     stat: {
       atk: 200,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-            faceUp: true,
-            attribute: "WATER",
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        attribute: "WATER",
+        kind: "monster",
+        faceUp: true,
+      }, t, g));
     },
-    description: "All face-up WATER monsters you control gain 200 ATK.",
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "return that target to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
-    },
-    event: ["flipped", "flip_summoned"],
+    description: "When this card is flipped face-up: Target 1 card your opponent controls; return that target to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -46,11 +29,7 @@ export default defineCard(81306586, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -58,6 +37,11 @@ export default defineCard(81306586, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

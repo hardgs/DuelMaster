@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(2619149, "Gladiator Beast Samnite", function(c)
-  c:ignition{ range = { "monster" }, description = "you can add 1 \"Gladiator Beast\" card from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "gladiator beast" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:ignition{ range = { "monster" }, description = "you can return it to the Deck to Special Summon 1 \"Gladiator Beast\" monster from your Deck, except \"Gladiator Beast Samnite\".", operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "If this card was Special Summoned by the effect of a \"Gladiator Beast\" monster, when this card destroys an opponent's monster by battle and sends it to the Graveyard, you can add 1 \"Gladiator Beast\" card from your Deck to your hand.",
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "gladiator beast" }, race = "Beast" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    description = "At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 \"Gladiator Beast\" monster from your Deck, except \"Gladiator Beast Samnite\".",
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "gladiator beast" }, race = "Beast", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

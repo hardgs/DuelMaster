@@ -1,32 +1,12 @@
--- GENERATED from src/game/scripts/gen/18807109.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(18807109, "Spellbinding Circle", function(c)
   c:activate{
-    stays = true,
-    description = "Target 1 opponent monster: it loses 0 ATK and cannot attack or change its battle position while this card remains on the field.",
-    condition = function(g) return (#g:monsters(g:opponentOf(g.player)) > 0) end,
+    range = { "set" },
+    speed = 2,
+    description = "Activate this card by targeting 1 monster your opponent controls; it cannot attack or change its battle position. When that monster is destroyed, destroy this card.",
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player))
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Target 1 opponent monster" })
-      if not truthy(#ts) then
-        return
-      end
-      g:setFlag(g.card, "lockUid", ts[1].raw.instanceId)
-      g:addProp(ts[1], "cannot_attack", { duration = "permanent" })
-      g:addProp(ts[1], "cannot_change_position", { duration = "permanent" })
-    end,
-  }
-  c:trigger{
-    event = "destroyed",
-    range = { "spell" },
-    mandatory = true,
-    description = "When the locked monster is destroyed: destroy this card.",
-    condition = function(g) return (truthy((truthy(g.eventCard) and (g.eventCard.raw))) and ((g.eventCard.raw.instanceId == g:flag(g.card, "lockUid")))) end,
-    operation = function(g)
-      g:destroy(g.card)
+      kit.op(g, { op = "addProp", sel = { t = "self", n = { min = 1, max = 99, all = true } }, prop = "cannot_attack", dur = "end_turn" })
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

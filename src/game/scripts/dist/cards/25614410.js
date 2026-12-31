@@ -6,12 +6,12 @@ export default defineCard(25614410, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 3 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Return 2 Fusion Monsters from your Graveyard to the Extra Deck that list a \"HERO\" monster as Material; draw 3 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

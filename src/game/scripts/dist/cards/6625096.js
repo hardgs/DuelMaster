@@ -1,29 +1,24 @@
 // GENERATED from 6625096.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(6625096, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can banish this card;",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is Normal or Special Summoned: You can banish this card; Special Summon 1 Level 4 or lower Fish-Type monster from your Deck, except \"Beautunaful Princess\".",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -37,12 +32,8 @@ export default defineCard(6625096, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fish",
-            names: ["beautunaful princess"],
-            exclude: "beautunaful princess",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

@@ -1,47 +1,58 @@
 // GENERATED from 75290703.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(75290703, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target up to 3 \"Therion\" monsters in your GY; Special Summon this card from your hand, and if you do, equip them to this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["therion"],
+          kind: "monster",
         },
       });
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 \"Endless Engine Argyro System\"; destroy all cards your opponent controls.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,
@@ -52,26 +63,22 @@ export default defineCard(75290703, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "While this card is equipped to a monster: You can Special Summon this card, then equip the monster this card was equipped to, to this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+      return ((g.flag(g.card, "equip") != null) && (g.freeMonsterZones(g.player) > 0));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Therion Irregular" });

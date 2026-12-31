@@ -4,73 +4,66 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(48654267, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can Tribute 1 \"Supreme King Dragon\" or \"Supreme King Gate\" Pendulum Monster;",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can Tribute 1 \"Supreme King Dragon\" or \"Supreme King Gate\" Pendulum Monster; Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
+          names: ["supreme king dragon", "supreme king gate"],
+          race: "Dragon",
           kind: "monster",
-          names: ["supreme king dragon"],
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 2 \"Supreme King Dragon\" monsters from your Deck, Extra Deck, and/or GY in Defense Position.",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "After damage calculation, if this card destroyed an opponent's monster by battle, OR when this card inflicts battle damage to your opponent: You can Special Summon up to 2 \"Supreme King Dragon\" monsters from your Deck, Extra Deck, and/or GY in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["supreme king dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
+        pos: "defense",
       });
     },
   });

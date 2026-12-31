@@ -1,38 +1,28 @@
 // GENERATED from 16178681.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(16178681, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    description: "During your End Phase: You can destroy this card, and if you do, add 1 Pendulum Monster with 1500 or less ATK from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroySelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+      return ((g.phase === "end") && g.isMyTurn);
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -40,12 +30,8 @@ export default defineCard(16178681, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atkMax: 1500,
-            typeInc: "Pendulum",
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -54,6 +40,18 @@ export default defineCard(16178681, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles an opponent's monster, any battle damage this card inflicts to your opponent is doubled.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Odd-Eyes Pendulum Dragon" });

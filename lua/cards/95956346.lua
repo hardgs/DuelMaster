@@ -1,19 +1,13 @@
--- GENERATED from src/game/scripts/gen/95956346.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(95956346, "Shining Angel", function(c)
   c:trigger{
+    range = { "grave" },
+    speed = 1,
     event = "battle_destroyed",
-    description = "When this card is destroyed by battle: Special Summon 1 matching monster from your Deck.",
-    condition = function(g) return (truthy((truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g:freeMonsterZones(g.player) > 0)))) and (not (not truthy(g:deck(g.player, function(h) return (((tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "light") and h.isMonster()) and (tonumber(((h.baseAtk ~= nil and h.baseAtk or h.atk) ~= nil and (h.baseAtk ~= nil and h.baseAtk or h.atk) or 0)) <= 1500)) end)[1])))) end,
+    description = "When this card is destroyed by battle and sent to the Graveyard: You can Special Summon 1 LIGHT monster with 1500 or less ATK from your Deck, in face-up Attack Position.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return (((tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "light") and h.isMonster()) and (tonumber(((h.baseAtk ~= nil and h.baseAtk or h.atk) ~= nil and (h.baseAtk ~= nil and h.baseAtk or h.atk) or 0)) <= 1500)) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your Deck" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { attribute = "LIGHT", kind = "monster", atkMax = 1500 }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

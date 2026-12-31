@@ -1,34 +1,44 @@
 // GENERATED from 71071546.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(71071546, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "its ATK becomes 2000.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+  c.ignition({
+    range: ["grave"],
+    description: "You can Tribute this card to target 1 \"Photon\" or \"Galaxy\" monster in your Graveyard; add that target to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
-    event: ["flipped", "flip_summoned"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "setStat",
-        sel: {
-          t: "target",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        key: "atk",
-        value: 2000,
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["photon", "galaxy"],
+          kind: "monster",
+        },
       });
+    },
+    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

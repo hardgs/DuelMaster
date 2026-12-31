@@ -1,20 +1,11 @@
 // GENERATED from 3606728.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(3606728, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "its ATK becomes 0.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
+    description: "You can target 1 \"Gagaga Magician\" you control; this card's Level becomes the Level of that monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -23,23 +14,29 @@ export default defineCard(3606728, (c) => {
           max: 1,
         },
         where: "field",
-        who: "opponent",
+        who: "me",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
+          names: ["gagaga magician"],
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "setStat",
-        sel: {
-          t: "target",
-        },
-        key: "atk",
-        value: 0,
-      });
+      let opt = await g.selectOption(g.player, ["When it is Xyz Summoned: You can target 1 Special Summoned monster your opponent"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "setStat",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          key: "atk",
+          value: 0,
+        });
+      }
     },
   });
 }, { name: "Gagaga Girl" });

@@ -1,23 +1,18 @@
 // GENERATED from 35815783.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(35815783, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Magikey\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Magikey\" monster from your Deck to your hand. The first time each non-Token Normal Monster you control would be destroyed by battle or card effect each turn, it is not destroyed.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -26,10 +21,8 @@ export default defineCard(35815783, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["magikey"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,25 +33,18 @@ export default defineCard(35815783, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Magikey Maftea\" from your Deck to your hand",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase: You can add 1 \"Magikey Maftea\" from your Deck to your hand, then place 1 card from your hand on the bottom of the Deck.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -68,9 +54,6 @@ export default defineCard(35815783, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["magikey maftea"],
           },
           n: {
@@ -84,11 +67,9 @@ export default defineCard(35815783, (c) => {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 1,
             max: 1,

@@ -3,32 +3,46 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(45016904, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 3 or higher Illusion monster from your hand or GY, or if you took 2000 or more damage",
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card battles a monster, neither can be destroyed by that battle.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you take battle or effect damage: You can Special Summon 1 Level 3 or higher Illusion monster from your hand or GY, or if you took 2000 or more damage, you can Special Summon from your Deck or Extra Deck instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Illusion",
+            kind: "monster",
             levelMin: 3,
           },
           n: {
-            min: 2000,
-            max: 99,
-            minOnly: true,
+            min: 1,
+            max: 1,
           },
         },
         pos: "attack",

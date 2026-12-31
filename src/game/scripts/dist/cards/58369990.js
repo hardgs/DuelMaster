@@ -5,16 +5,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(58369990, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 card in either player's Pendulum Zone; destroy that card, and if you do, draw 1 card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -29,11 +30,7 @@ export default defineCard(58369990, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -41,6 +38,11 @@ export default defineCard(58369990, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {

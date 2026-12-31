@@ -6,7 +6,7 @@ export default defineCard(86541496, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 Spell from your Deck to your hand.",
+    description: "If you have 2 or more other cards in your hand: Banish your entire hand; add 1 Spell from your Deck to your hand. You cannot Set Spells/Traps during the turn you activate this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,10 +15,7 @@ export default defineCard(86541496, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

@@ -1,40 +1,26 @@
 // GENERATED from 43722862.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(43722862, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you control no monsters: You can Special Summon this card from your hand, then you can Special Summon 1 \"Windwitch\" monster from your Deck, but it cannot be Tributed.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Windwitch\" monster from your Deck, but it cannot be Tributed.",
-    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -42,10 +28,8 @@ export default defineCard(43722862, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["windwitch"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -56,13 +40,18 @@ export default defineCard(43722862, (c) => {
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can inflict 500 damage to your opponent.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can inflict 500 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {

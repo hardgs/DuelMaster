@@ -1,38 +1,26 @@
--- GENERATED from src/game/scripts/gen/45247637.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(45247637, "Mark of the Rose", function(c)
   c:activate{
-    description = "Equip to 1 face-up monster. It gains stats. While equipped, that monster cannot attack or change its battle position (control-change approximation).",
-    condition = function(g) return g:cards({ player = "both", location = "monster", faceUp = true }).some(function(h) return true end) end,
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Activate this card by banishing 1 Plant monster from your GY, then target 1 face-up monster your opponent controls; equip this card to it. Take control of the equipped monster.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster", faceUp = true } })
+    end,
     operation = function(g)
-      local ts = g:selectCards({ from = g:cards({ player = "both", location = "monster", faceUp = true, filter = function(h) return true end }), min = 1, max = 1, title = "Select 1 monster to equip" })
-      if truthy(#ts) then
-        g:setFlag(g.card, "equip", ts[1].uid)
-        g:setFlag(g.card, "steal", true)
-      else
-        g:destroy(g.card)
-      end
+      kit.op(g, { op = "control", sel = { t = "target", n = { min = 1, max = 99, all = true } }, who = "me" })
     end,
   }
-  c:continuous{
-    range = { "spell" },
-    stat = { atk = 0, def = 0 },
-    appliesTo = function(g, t) return (t.uid == g:flag(g.card, "equip")) end,
-    description = "It gains stats.",
-  }
-  c:continuous{
-    range = { "spell" },
-    props = { "cannot_attack", "cannot_change_position" },
-    appliesTo = function(g, t) return ((t.uid == g:flag(g.card, "equip")) and g:flag(g.card, "steal")) end,
-    description = "The equipped monster cannot attack or change its battle position.",
-  }
   c:trigger{
-    event = "left_field",
-    range = { "spell" },
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
     mandatory = true,
-    condition = function(g) return (truthy(g.event.card) and ((g.event.card.uid == g:flag(g.card, "equip")))) end,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your End Phase: Negate this card's effect until your next Standby Phase.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
     operation = function(g)
-      g:destroy(g.card)
+      -- effect resolves from the printed text
     end,
   }
 end)

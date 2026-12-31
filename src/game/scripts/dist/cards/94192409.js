@@ -1,28 +1,38 @@
 // GENERATED from 94192409.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(94192409, (c) => {
   c.activate({
+    range: ["set"],
     speed: 2,
-    description: "Target 1 monster on the field; return it to the hand.",
-    condition: (g) => {
-      return (len(g.monsters("both")) > 0);
+    description: "Target 1 monster on the field; return that target to the hand.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.monsters("both");
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Return 1 monster to the hand",
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Compulsory Evacuation Device" });

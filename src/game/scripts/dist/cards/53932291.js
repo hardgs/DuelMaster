@@ -1,40 +1,25 @@
 // GENERATED from 53932291.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(53932291, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If you control a WIND monster, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          attribute: "WIND",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; Special Summon 1 \"Speedroid\" Tuner monster from your Deck, also you cannot Special Summon monsters for the rest of this turn, except WIND monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -51,13 +36,9 @@ export default defineCard(53932291, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "WIND",
             names: ["speedroid"],
-            exclude: "wind monsters",
-            typeInc: "Tuner",
+            kind: "monster",
+            isTuner: true,
           },
           n: {
             min: 1,

@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(37957847, "Insect Princess", function(c)
-  c:continuous{ stat = { atk = 500, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 500 ATK." }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card destroys an Insect monster by battle: This card gains 500 ATK.",
+    stat = { atk = 500 },
+  }
 end)

@@ -5,32 +5,21 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(26268488, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can negate that effect",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when your opponent activates a monster effect: You can negate that effect, and if you do, destroy 1 card on the field.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -40,12 +29,11 @@ export default defineCard(26268488, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard",
+    range: ["grave"],
+    description: "You can banish this card from your Graveyard, then target 1 Level 8 or lower \"Stardust\" monster in your Graveyard; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -61,10 +49,8 @@ export default defineCard(26268488, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["stardust"],
+          kind: "monster",
           levelMax: 8,
         },
       });
@@ -74,6 +60,11 @@ export default defineCard(26268488, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

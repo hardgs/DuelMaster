@@ -10,8 +10,8 @@ export default defineCard(84968490, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "mill",
-        n: 5,
         who: "me",
+        n: 5,
       });
     },
   });

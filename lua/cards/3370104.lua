@@ -1,15 +1,13 @@
--- GENERATED from src/game/scripts/gen/3370104.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3370104, "Cyber Phoenix", function(c)
   c:trigger{
-    event = "battle_destroyed",
     range = { "grave" },
-    description = "When destroyed by battle and sent to the GY: draw 1 card.",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
+    speed = 1,
+    event = "battle_destroyed",
+    description = "When this card is destroyed by battle and sent to the GY: You can draw 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      if g:canDraw(g.player, 1) then
-        g:draw(g.player, 1)
-      end
+      kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
 end)

@@ -1,76 +1,43 @@
 // GENERATED from 16734927.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(16734927, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 Level 6 Zombie monster or 1 \"Call of the Forgotten\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 of these effects; ● If you control no monsters: Add 1 Level 6 Zombie monster or 1 \"Call of the Forgotten\" from your Deck to your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return (len(g.monsters(g.player)) === 0);
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Zombie monsters you control gain 400 ATK, then you can draw cards equal to the n"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "cards",
             who: "me",
-            kind: "monster",
-            race: "Zombie",
-            names: ["call of the forgotten"],
-            level: 6,
-            exclude: "deck",
+            where: "monster",
+            filter: {
+              race: "Zombie",
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          atk: 400,
+          dur: "end_turn",
+        });
+      }
     },
-  });
-  c.continuous({
-    stat: {
-      atk: 400,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Zombie",
-          },
-        },
-      });
-    },
-    description: "Zombie monsters you control gain 400 ATK",
   });
 }, { name: "Ectoplasmic Fortification" });

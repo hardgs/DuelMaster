@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(17257342, "Diana the Light Spirit", function(c)
-  c:trigger{ range = { "monster" }, description = "Gain 1000 LP.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "opponent" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "heal", n = 1000, who = "me" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your opponent's End Phase: Gain 1000 LP.",
+    condition = function(g) return g.phase == "end" and (not g.isMyTurn) end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

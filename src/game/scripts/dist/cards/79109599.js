@@ -1,11 +1,19 @@
 // GENERATED from 79109599.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(79109599, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Polymerization\" from your Deck to your hand.",
+    range: ["hand"],
+    description: "You can discard this card to the Graveyard; add 1 \"Polymerization\" from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +22,6 @@ export default defineCard(79109599, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["polymerization"],
           },
           n: {

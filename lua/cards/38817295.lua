@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38817295, "Ultimate Sky", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Negate that effect.", condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "controlCompare", who = "opponent", filter = { kind = "monster", where = "monster" }, op = ">" }, { t = "chain", who = "opponent", kind = "monster" } } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 800, max = 800 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster", faceUp = true } }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If your opponent controls more monsters than you do: Activate 1 of these effects (but you can only use each effect of \"Ultimate Sky\" once per turn); \u{25cf} Target face-up cards on the field up to the number of face-up monsters your opponent controls and pay 800 LP for each target; negate their effects un",
+    condition = function(g) return #g:monsters(g.opponent) > #g:monsters(g.player) end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(42956963, "Nightmare Archfiends", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Tribute 1 monster;", cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "opponent", where = "deck", filter = { where = "field", who = "opponent", kind = "monster", pos = "attack", attribute = "DARK", names = { "nightmare archfiend tokens" }, level = 6, atk = 2000, isToken = true }, n = { min = 3, max = 3 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Tribute 1 monster; Special Summon 3 \"Nightmare Archfiend Tokens\" (Fiend-Type/DARK/Level 6/ATK 2000/DEF 2000) to your opponent's field in Attack Position. Each time 1 is destroyed, its controller takes 800 damage.",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 3, name = "Nightmare Archfiend Tokens", atk = 0, def = 0, level = 6, attribute = "DARK" })
+    end,
+  }
 end)

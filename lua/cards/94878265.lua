@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(94878265, "Moja", function(c)
-  c:ignition{ range = { "monster" }, description = "you can add 1 Level 4 Beast-Type monster from your Graveyard to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", race = "Beast", level = 4, exclude = "graveyard" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    description = "When this card is destroyed by battle and sent to the Graveyard, you can add 1 Level 4 Beast-Type monster from your Graveyard to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { race = "Beast", kind = "monster", level = 4 }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

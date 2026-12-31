@@ -1,4 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(58363151, "S-Force Pla-Tina", function(c)
-  c:trigger{ range = { "monster" }, description = "Special Summon it.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster", names = { "s-force" }, exclude = "s-force pla-tina" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Each of your opponent's monsters in the same column as one of your \"S-Force\" monsters loses 600 ATK.",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, atk = -600, dur = "end_turn" })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can target 1 of your banished \"S-Force\" monsters, except \"S-Force Pla-Tina\"; Special Summon it.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { names = { "s-force", "s-force pla-tina" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

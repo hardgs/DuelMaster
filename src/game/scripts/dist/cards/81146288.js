@@ -5,16 +5,31 @@ import { kit_op } from '../kit.js';
 export default defineCard(81146288, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can negate the effects of all other face-up cards currently on the field, until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can negate the effects of all other face-up cards currently on the field, until the end of this turn.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });

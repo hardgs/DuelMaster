@@ -1,18 +1,12 @@
 // GENERATED from 46253216.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(46253216, (c) => {
   c.activate({
     range: ["set"],
-    speed: 3,
-    description: "destroy it.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
-    },
+    speed: 2,
+    description: "When your opponent's card or effect is activated: Target 1 card on the field (other than that card); destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -23,9 +17,7 @@ export default defineCard(46253216, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
+          excludeSelf: true,
         },
       });
     },
@@ -34,6 +26,11 @@ export default defineCard(46253216, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

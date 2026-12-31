@@ -1,12 +1,21 @@
 // GENERATED from 69453825.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(69453825, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Gouki\" Spell from your Deck to your hand.",
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Synchro Summoned: You can add 1 \"Gouki\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,10 +24,8 @@ export default defineCard(69453825, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gouki"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -31,33 +38,17 @@ export default defineCard(69453825, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "also add 1 \"Gouki\" monster with less ATK than that monster from your GY to your hand.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY: You can target 1 EARTH monster you control; while you control that face-up monster, your opponent's monsters can only target it for attacks, also add 1 \"Gouki\" monster with less ATK than that monster from your GY to your hand.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0)) ? kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-          faceUp: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      }) : $1);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -65,13 +56,11 @@ export default defineCard(69453825, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           attribute: "EARTH",
+          kind: "monster",
         },
       });
     },
@@ -83,11 +72,8 @@ export default defineCard(69453825, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["gouki"],
-            exclude: "gy",
+            kind: "monster",
           },
           n: {
             min: 1,

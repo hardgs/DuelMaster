@@ -5,19 +5,17 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(19307353, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster; add 1 monster from your Deck to your hand, whose combined original ATK/DEF equals the combined original ATK/DEF of the Tributed monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -33,10 +31,7 @@ export default defineCard(19307353, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            exclude: "deck",
           },
           n: {
             min: 1,

@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(39972129, "Number 64: Ronin Raccoon Sandayu", function(c)
-  c:ignition{ range = { "monster" }, description = "You can detach 1 Xyz Material from this card;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "EARTH", names = { "kagemusha raccoon token" }, level = 1, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can detach 1 Xyz Material from this card; Special Summon 1 \"Kagemusha Raccoon Token\" (Beast-Type/EARTH/Level 1/ATK ?/DEF 0).",
+    operation = function(g)
+      kit.op(g, { op = "token", count = 1, name = "Kagemusha Raccoon", atk = 0, def = 0, level = 1, attribute = "EARTH" })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "Your choice, if tied.) While you control another Beast-Type monster, this card cannot be destroyed by battle or card effects.",
+    props = { "indestructible_battle", "indestructible_effect" },
+  }
 end)

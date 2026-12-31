@@ -1,5 +1,36 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(78355370, "Kuribohrn", function(c)
-  c:ignition{ range = { "monster" }, description = "You can discard this card", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "battle", who = "me" }) and kit.check_cond(g, { t = "and", c = { { t = "phase", phase = "battle", who = "me" }, { t = "phaseEnd" } } }) end, cost = function(g) if kit.pay(g, { op = "discardSelf" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
-  c:trigger{ range = { "monster" }, description = "You can banish this card from your GY", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared", who = "opponent" }) end, event = "attack_declared", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 99 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "kuriboh" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    description = "At the end of the Battle Phase: You can discard this card, then target 1 monster in your GY that was destroyed by battle and sent there this turn; Special Summon it.",
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "attack_declared",
+    description = "When an opponent's monster declares an attack: You can banish this card from your GY, then target any number of \"Kuriboh\" monsters in your GY; Special Summon them.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 99, all = true }, where = "grave", who = "me", filter = { names = { "kuriboh" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

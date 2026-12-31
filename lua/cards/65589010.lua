@@ -1,10 +1,12 @@
--- GENERATED from src/game/scripts/gen/65589010.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65589010, "Dogmatika Nation", function(c)
-  c:continuous{
-    range = { "field" },
-    props = { "cannot_be_targeted" },
-    appliesTo = function(g, t) return (g:monsters("both").some(function(h) return (h.uid == t.uid) end) and (tostring((truthy(t.name) and t.name or (""))).toLowerCase().includes("dogmatika") or (tostring((truthy(t.race) and t.race or (""))).toLowerCase() == "dogmatika"))) end,
-    description = "dogmatika monsters cannot be targeted with card effects.",
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Neither player can target \"Dogmatika\" monsters you control with effects of monsters that were Special Summoned from the Extra Deck. You can only use each of the following effects of \"Dogmatika Nation\" once per turn.\n\u{25cf} After damage calculation, if your \"Dogmatika\" monster battled an opponent's monste",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "both", where = { "extra", "deck" }, filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
   }
 end)

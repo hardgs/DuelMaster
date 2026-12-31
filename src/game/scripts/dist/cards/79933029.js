@@ -1,11 +1,21 @@
 // GENERATED from 79933029.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(79933029, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Purrely\" card from your Deck to your hand, except a Quick-Play Spell.",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Purrely\" card from your Deck to your hand, except a Quick-Play Spell.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,7 @@ export default defineCard(79933029, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["purrely"],
-            exclude: "a quick-play spell",
           },
           n: {
             min: 1,
@@ -30,8 +36,13 @@ export default defineCard(79933029, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 Xyz Monster from your Extra Deck that mentions that card, by using this card you control as material, and if you do, attach that Spell to the Summoned monster.",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Purrely\" Quick-Play Spell in your GY; Special Summon 1 Xyz Monster from your Extra Deck that mentions that card, by using this card you control as material, and if you do, attach that Spell to the Summoned monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,10 +53,9 @@ export default defineCard(79933029, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["purrely"],
+          kind: "spell",
+          isQuickPlay: true,
         },
       });
     },
@@ -55,10 +65,8 @@ export default defineCard(79933029, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             isXyz: true,
           },

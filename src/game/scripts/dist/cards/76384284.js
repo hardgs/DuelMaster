@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(76384284, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"Gladiator Beast\" monster from your hand to your opponent's side of the field.",
+    description: "Special Summon 1 \"Gladiator Beast\" monster from your hand to your opponent's side of the field. Then, draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,9 @@ export default defineCard(76384284, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["gladiator beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

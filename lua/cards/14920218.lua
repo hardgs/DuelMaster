@@ -1,5 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(14920218, "Oafdragon Magician", function(c)
-  c:ignition{ range = { "spell" }, description = "You can add 1 face-up \"Magician\" or \"Odd-Eyes\" Pendulum Monster from your Extra Deck to your hand, except \"Oafdragon Magician\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", faceUp = true, names = { "magician" }, exclude = "extra deck", typeInc = "Pendulum" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:trigger{ range = { "monster" }, description = "add it to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "magician" }, exclude = "oafdragon magician", typeInc = "Pendulum" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you have a \"Magician\" card in your other Pendulum Zone: You can add 1 face-up \"Magician\" or \"Odd-Eyes\" Pendulum Monster from your Extra Deck to your hand, except \"Oafdragon Magician\".",
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { names = { "magician", "odd-eyes" }, kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can target 1 \"Magician\" Pendulum Monster or \"Odd-Eyes\" monster in your Graveyard, except \"Oafdragon Magician\"; add it to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "magician", "odd-eyes", "oafdragon magician" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

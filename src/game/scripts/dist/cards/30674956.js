@@ -1,69 +1,73 @@
 // GENERATED from 30674956.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(30674956, (c) => {
   c.ignition({
-    description: "Target 1 WIND monster in your opponent's GY: Special Summon it to your field.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && g.grave(g.opponentOf(g.player)).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "wind") : $2);
-      }));
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "(This card is always treated as a \"Familiar-Possessed\" card.)\nYou can target 1 WIND monster in your opponent's GY; Special Summon it to your zone this card points to.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "opponent",
+        filter: {
+          attribute: "WIND",
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.grave(g.opponentOf(g.player)).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "wind") : $2);
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 WIND monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          player: g.player,
-        });
-      }
     },
   });
-  c.trigger({
-    event: "destroyed",
-    range: ["grave"],
-    description: "If this Link Summoned card is destroyed by battle or by an opponent card effect: add 1 WIND monster from your Deck to your hand.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = truthy((T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0))) ? g.deck(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "wind") : $2);
-      }) : $1);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "If this Link Summoned card is destroyed by battle, or is destroyed by an opponent's card effect while in its owner's Monster Zone: You can add 1 WIND monster with 1500 or less DEF from your Deck to your hand.",
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "wind") : $2);
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            attribute: "WIND",
+            kind: "monster",
+            defMax: 1500,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 WIND monster to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        g.shuffle(g.player);
-      }
     },
   });
 }, { name: "Wynn the Wind Charmer, Verdant" });

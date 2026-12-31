@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54340229, "Sunavalon Bloom", function(c)
-  c:activate{ range = { "set" }, speed = 3, description = "negate the effects of all face-up monsters your opponent currently controls.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "chain" }, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", race = "Plant" }, n = { min = 4, max = 4 } } } }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: If you control a Link-4 or higher Plant monster when this effect resolves, negate the effects of all face-up monsters your opponent currently controls. During damage calculation, if your Plant Link Monster battles: You can activate this effect; it gains ATK equal to the ",
+    condition = function(g) return #kit.candidates({ t = "cards", who = "me", where = "field", filter = { race = "Plant", kind = "monster", isLink = true } }, g) > 0 end,
+    operation = function(g)
+      kit.op(g, { op = "statPer", sel = { t = "self", n = { min = 1, max = 99, all = true } }, source = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" } }, key = "atk", dur = "permanent" })
+    end,
+  }
 end)

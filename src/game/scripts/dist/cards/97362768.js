@@ -1,24 +1,13 @@
 // GENERATED from 97362768.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(97362768, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "destroy this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Equip only to \"Elemental HERO Sparkman\".",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -29,8 +18,31 @@ export default defineCard(97362768, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
+          names: ["elemental hero sparkman"],
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    description: "During your Main Phase: You can target 1 face-up monster; change the battle position of that target. After you use this effect 3 times, destroy this card.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
           kind: "monster",
           faceUp: true,
         },
@@ -41,6 +53,11 @@ export default defineCard(97362768, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

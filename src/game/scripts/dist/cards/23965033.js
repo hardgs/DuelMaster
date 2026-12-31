@@ -1,15 +1,20 @@
 // GENERATED from 23965033.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(23965033, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Amazoness\" monster from your Deck.",
+    speed: 1,
+    event: "fusion_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Fusion Summoned: You can Special Summon 1 \"Amazoness\" monster from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,10 +24,8 @@ export default defineCard(23965033, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["amazoness"],
+            kind: "monster",
           },
           n: {
             min: 1,

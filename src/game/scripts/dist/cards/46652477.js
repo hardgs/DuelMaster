@@ -6,21 +6,17 @@ export default defineCard(46652477, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "shuffle those targets into the Deck(s).",
+    description: "Target 2 cards in the GY(s); shuffle those targets into the Deck(s).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +24,11 @@ export default defineCard(46652477, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

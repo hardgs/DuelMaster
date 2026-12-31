@@ -1,5 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(20424878, "Springans Rockey", function(c)
-  c:trigger{ range = { "monster" }, description = "add it to your hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "great sand sea - gold golgonda" }, exclude = "springans rockey" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:ignition{ range = { "hand" }, description = "attach this card to it as material.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "springans" }, isXyz = true } }) end, operation = function(g) kit.op(g, { op = "attach", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can target 1 \"Great Sand Sea - Gold Golgonda\" or 1 \"Springans\" monster in your GY, except \"Springans Rockey\"; add it to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "great sand sea - gold golgonda", "springans", "springans rockey" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your hand, field, or GY: You can target 1 \"Springans\" Xyz Monster you control; attach this card to it as material.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "springans" }, kind = "monster", isXyz = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

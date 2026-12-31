@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(90664857, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card, then target 1 face-up monster you control; it cannot be destroyed by battle until the end of your opponent's turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -27,11 +27,9 @@ export default defineCard(90664857, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -42,21 +40,41 @@ export default defineCard(90664857, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_battle",
         dur: "end_turn",
-        both: false,
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish that opponent's monster.",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "after damage calculation, if this card battled an opponent's monster, while you have 2 or more monsters in your GY with the same original Type and Attribute as each other: You can banish that opponent's monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

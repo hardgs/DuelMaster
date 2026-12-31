@@ -1,35 +1,32 @@
 // GENERATED from 31834488.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(31834488, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Discard 1 card",
-    operation: async (g) => {
-      await kit_op(g, {
+    speed: 2,
+    description: "Discard 1 card, then target 2 face-up monsters on the field; change them to face-down Defense Position.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
         op: "discard",
         n: 1,
-        who: "me",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "change them to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -40,6 +37,11 @@ export default defineCard(31834488, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

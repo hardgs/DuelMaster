@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(22110647, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card; Special Summon 2 \"Mecha Phantom Beast Tokens\" (Machine/WIND/Level 3/ATK 0/DEF 0).",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -22,48 +22,37 @@ export default defineCard(22110647, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            race: "Beast",
-            attribute: "WIND",
-            names: ["mecha phantom beast tokens"],
-            level: 3,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 2,
+        name: "Mecha Phantom Beast Tokens",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "WIND",
       });
     },
   });
+  c.continuous({
+    range: ["monster"],
+    description: "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
+  });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"Mecha Phantom Beast\" monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 \"Mecha Phantom Beast\" monster, then target 1 card on the field; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["mecha phantom beast"],
+          race: "Beast",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -79,11 +68,7 @@ export default defineCard(22110647, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -91,15 +76,12 @@ export default defineCard(22110647, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });

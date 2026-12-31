@@ -6,7 +6,12 @@ export default defineCard(53624265, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "destroy it, also you cannot Special Summon monsters for the rest of this turn, except Fiend monsters.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 card you control; destroy it, also you cannot Special Summon monsters for the rest of this turn, except Fiend monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +21,7 @@ export default defineCard(53624265, (c) => {
         },
         where: "field",
         who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,31 +29,33 @@ export default defineCard(53624265, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Unchained\" monster from your hand or Deck, except \"Unchained Twins - Rakea\".",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card on the field is destroyed by card effect, except \"Unchained Twins - Rakea\", or by battle: You can Special Summon 1 \"Unchained\" monster from your hand or Deck, except \"Unchained Twins - Rakea\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["unchained"],
-            exclude: "unchained twins - rakea",
+            kind: "monster",
           },
           n: {
             min: 1,

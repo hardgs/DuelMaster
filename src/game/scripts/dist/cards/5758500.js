@@ -6,21 +6,17 @@ export default defineCard(5758500, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "banish them.",
+    description: "Target up to 5 cards in any GY(s); banish them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 5,
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,8 +24,12 @@ export default defineCard(5758500, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

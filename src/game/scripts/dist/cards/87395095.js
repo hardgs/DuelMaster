@@ -1,15 +1,20 @@
 // GENERATED from 87395095.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(87395095, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Level 4 or lower Rock monster from your Deck to your hand, except \"Half Slice of Nickeline\".",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned from the Deck: You can add 1 Level 4 or lower Rock monster from your Deck to your hand, except \"Half Slice of Nickeline\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,12 +24,8 @@ export default defineCard(87395095, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Rock",
-            names: ["half slice of nickeline"],
-            exclude: "deck",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -34,6 +35,22 @@ export default defineCard(87395095, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY as Synchro Material, you can (except during the Damage Step): Immediately after this effect resolves, Normal Summon 1 Rock monster.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Half Slice of Nickeline" });

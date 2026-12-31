@@ -1,37 +1,64 @@
 // GENERATED from 13927359.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(13927359, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["raidraptor"],
-        },
+    description: "If you control a \"Raidraptor\" monster: Target 1 face-up monster your opponent controls, or if you control a \"Raidraptor\" Xyz Monster, you can target 1 face-up card your opponent controls; negate that card's effects until the end of this turn.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
         n: {
           min: 1,
           max: 1,
         },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          names: ["raidraptor"],
+          kind: "monster",
+          isXyz: true,
+          faceUp: true,
+        },
       });
     },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your GY, then target 1 of your \"Raidraptor\" monsters that is banished or in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -44,13 +71,11 @@ export default defineCard(13927359, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["raidraptor"],
+          kind: "monster",
         },
       });
     },
@@ -59,6 +84,11 @@ export default defineCard(13927359, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

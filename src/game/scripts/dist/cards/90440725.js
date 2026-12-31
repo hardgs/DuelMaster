@@ -1,58 +1,50 @@
 // GENERATED from 90440725.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(90440725, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card as an Effect Monster (Machine/EARTH/Level 4/ATK ?/DEF ?).",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    description: "During your opponent's Main Phase: Special Summon this card as an Effect Monster (Machine/EARTH/Level 4/ATK ?/DEF ?). (This card is also still a Trap.) When an opponent's monster declares an attack that targets this card: The ATK/DEF of this card become the ATK/DEF of the attacking monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      }) : $0);
+      let $0, $1;
+      return (T($1 = (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? !((g.isMyTurn != null && g.isMyTurn !== false)) : $0)) ? (g.freeMonsterZones(g.player) > 0) : $1);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
-    description: "Set this card in its Spell & Trap Zone.",
+    range: ["spell", "field"],
+    speed: 2,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your opponent's End Phase: Set this card in its Spell & Trap Zone.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      }) : $1);
+      return ((g.phase === "end") && !((g.isMyTurn != null && g.isMyTurn !== false)));
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
-        op: "noop",
+        op: "setCard",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

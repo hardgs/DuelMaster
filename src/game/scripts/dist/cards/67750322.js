@@ -1,11 +1,12 @@
 // GENERATED from 67750322.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_pay } from '../kit.js';
 
 export default defineCard(67750322, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the GY;",
+  c.quick({
+    range: ["hand"],
+    speed: 2,
+    description: "When a card effect is activated in your opponent's GY (Quick Effect): You can send this card from your hand to the GY; negate that effect.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -14,15 +15,7 @@ export default defineCard(67750322, (c) => {
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Skull Meister" });

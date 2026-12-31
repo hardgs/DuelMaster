@@ -4,44 +4,55 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(51650038, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "you can Special Summon 1 \"Madolche\" monster from your hand or Extra Deck with ATK less than or equal to the total original ATK of those returned monsters.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "Target 2 Effect Monsters on the field, including a \"Madolche\" monster; return those Effect Monsters to the hand/Extra Deck, then you can Special Summon 1 \"Madolche\" monster from your hand or Extra Deck with ATK less than or equal to the total original ATK of those returned monsters. If a \"Madolche\" ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["madolche"],
-          isEffect: true,
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["extra", "deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["madolche"],
+            kind: "monster",
           },
           n: {
             min: 1,

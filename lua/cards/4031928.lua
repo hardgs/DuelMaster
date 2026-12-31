@@ -1,21 +1,14 @@
--- GENERATED from src/game/scripts/gen/4031928.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4031928, "Change of Heart", function(c)
   c:activate{
+    range = { "hand", "set" },
     speed = 1,
-    description = "Target 1 monster your opponent controls; take control until the End Phase (approximated: cannot attack or change position).",
-    condition = function(g) return (#g:monsters(g:opponentOf(g.player)) > 0) end,
+    description = "Target 1 monster your opponent controls; take control of it until the End Phase.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player))
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Take control of 1 monster" })
-      if truthy(#ts) then
-        g:addProp(ts[1], "cannot_attack", { duration = "end_turn" })
-        g:addProp(ts[1], "cannot_change_position", { duration = "end_turn" })
-        g:log("Control change approximated.")
-      end
+      kit.op(g, { op = "control", sel = { t = "target", n = { min = 1, max = 99, all = true } }, who = "me" })
     end,
   }
 end)

@@ -6,12 +6,12 @@ export default defineCard(62104532, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it, but negate its effects, then apply the following effect.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"The Phantom Knights\" or \"Xyz Dragon\" monster in your GY or banishment; Special Summon it, but negate its effects, then apply the following effect.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,24 +19,36 @@ export default defineCard(62104532, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["the phantom knights", "xyz dragon"],
+          race: "Dragon",
           kind: "monster",
-          names: ["the phantom knights"],
+          isXyz: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["Choose 1 DARK Xyz Monster you control, and Special Summon from your Extra Deck, "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: ["extra", "deck"],
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "The Phantom Knights' Rank-Up-Magic Requiem" });

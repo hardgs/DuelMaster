@@ -4,35 +4,55 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(95772051, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand or Graveyard.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 \"Noble Knight\" monster;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can send 1 face-up LIGHT Normal Monster you control to the Graveyard; Special Summon this card from your hand or Graveyard.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          attribute: "LIGHT",
+          kind: "monster",
+          isNormal: true,
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 \"Noble Knight\" monster; add 1 \"Noble Arms\" card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["noble knight"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -47,9 +67,6 @@ export default defineCard(95772051, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["noble arms"],
           },
           n: {

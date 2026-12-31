@@ -1,20 +1,16 @@
 // GENERATED from 54578613.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(54578613, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "equip that target to this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 Level 3 or lower Dragon \"Dragunity\" monster in your GY; equip that target to this card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,27 +21,19 @@ export default defineCard(54578613, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Dragon",
           names: ["dragunity"],
+          race: "Dragon",
+          kind: "monster",
           levelMax: 3,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
+    description: "You can send 1 \"Dragunity\" card from your Spell & Trap Zone to the GY, then target 1 face-up monster your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -53,11 +41,9 @@ export default defineCard(54578613, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -68,21 +54,13 @@ export default defineCard(54578613, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Dragunity Legionnaire" });

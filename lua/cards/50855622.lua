@@ -1,4 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(50855622, "Ultra Beetrooper Absolute Hercules", function(c)
-  c:ignition{ range = { "monster" }, description = "Special Summon it.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "battle", who = "me" }) and kit.check_cond(g, { t = "and", c = { { t = "phase", phase = "battle", who = "me" }, { t = "phaseEnd" } } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", race = "Insect", atkMax = 3000 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "After this card is Fusion Summoned, it is unaffected by other cards' effects until the end of your next turn.",
+    props = { "indestructible_effect" },
+  }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "At the end of the Battle Phase: You can target 1 Insect monster with 3000 or less ATK in your GY; Special Summon it.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { race = "Insect", kind = "monster", atkMax = 3000 } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

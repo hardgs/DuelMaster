@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(1224927, "Malevolent Catastrophe", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Destroy all Spell and Trap Cards on the field.", condition = function(g) return kit.check_cond(g, { t = "attack", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "spelltrap", filter = { where = "spelltrap", who = "both", kind = "spelltrap" }, n = { min = 1, max = 99, all = true } } }) end }
+  c:trigger{
+    range = { "set" },
+    speed = 2,
+    event = "attack_declared",
+    mandatory = true,
+    description = "When an opponent's monster declares an attack: Destroy all Spell and Trap Cards on the field.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "spelltrap" }, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

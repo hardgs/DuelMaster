@@ -3,20 +3,16 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(60883493, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Inflict 400 damage to your opponent",
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "Reveal up to 1 each of DARK, EARTH, and FIRE monsters in your hand; apply the following effect(s) in sequence, based on the number revealed.\n● 1+: Inflict 400 damage to your opponent, then you can Special Summon 1 \"Vanquish Soul\" monster from your hand.\n● 2+: Inflict 600 damage to your opponent, als",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 400,
         who: "opponent",
       });
-    },
-  });
-  c.activate({
-    description: "you can Special Summon 1 \"Vanquish Soul\" monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -24,10 +20,8 @@ export default defineCard(60883493, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["vanquish soul"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -36,33 +30,30 @@ export default defineCard(60883493, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Inflict 600 damage to your opponent, also this turn, \"Vanquish Soul\" monsters you control cannot be destroyed by card effects.",
-    operation: async (g) => {
       await kit_op(g, {
-        op: "damage",
-        n: 600,
-        who: "opponent",
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            names: ["vanquish soul"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_effect",
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Inflict 800 damage to your opponent",
-    operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 800,
         who: "opponent",
       });
-    },
-  });
-  c.activate({
-    description: "you can destroy all monsters on the field.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
@@ -70,8 +61,6 @@ export default defineCard(60883493, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

@@ -6,12 +6,12 @@ export default defineCard(73244186, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Banish 1 face-up Fish, Sea Serpent, or Aqua monster you control; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

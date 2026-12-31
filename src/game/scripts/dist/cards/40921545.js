@@ -5,7 +5,7 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(40921545, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card",
+    description: "You can Tribute this card, then target 1 Spell/Trap Card your opponent controls; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -24,8 +24,6 @@ export default defineCard(40921545, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(40921545, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

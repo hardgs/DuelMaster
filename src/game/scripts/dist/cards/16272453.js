@@ -1,29 +1,29 @@
 // GENERATED from 16272453.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(16272453, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["ninjitsu art"],
-        },
-        n: {
-          min: 1,
-          max: 1,
+    description: "If you control a \"Ninjitsu Art\" card: Destroy as many other \"Ninjitsu Art\" cards you control as possible, then draw 2 cards.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["ninjitsu art"],
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 2,

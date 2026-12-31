@@ -1,18 +1,14 @@
 // GENERATED from 60406591.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(60406591, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["monster", "spell", "field"],
     speed: 2,
-    description: "Special Summon 1 \"Sinister Seed Token\" (Plant-Type/DARK/Level 1/ATK 100/DEF 100) for every 500 points of battle damage you took from that battle.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      });
-    },
+    event: "destroyed",
+    mandatory: true,
+    description: "When a monster you control is destroyed by a battle in which you took damage, and it was in face-up Attack Position at the start of the Damage Step and when it was destroyed: Special Summon 1 \"Sinister Seed Token\" (Plant-Type/DARK/Level 1/ATK 100/DEF 100) for every 500 points of battle damage you to",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -21,13 +17,11 @@ export default defineCard(60406591, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["sinister seed token"],
+            race: "Plant",
+            attribute: "DARK",
+            kind: "monster",
             level: 1,
-            atk: 100,
             isToken: true,
           },
           n: {

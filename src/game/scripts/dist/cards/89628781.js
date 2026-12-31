@@ -6,7 +6,7 @@ export default defineCard(89628781, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "it cannot be destroyed by battle.",
+    description: "Target 1 face-up \"Ninja\" monster you control; it cannot be destroyed by battle.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(89628781, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["ninja"],
           kind: "monster",
           faceUp: true,
-          names: ["ninja"],
         },
       });
     },
@@ -30,10 +28,14 @@ export default defineCard(89628781, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_battle",
         dur: "end_turn",
-        both: false,
       });
     },
   });

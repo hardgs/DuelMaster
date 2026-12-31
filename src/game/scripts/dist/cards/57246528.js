@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(57246528, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 Synchro Monster that is 1 Level higher than it from your Extra Deck, but it cannot activate its effects this turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Synchro Monster your opponent controls; Special Summon 1 Synchro Monster that is 1 Level higher than it from your Extra Deck, but it cannot activate its effects this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(57246528, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isSynchro: true,
         },
@@ -35,10 +33,8 @@ export default defineCard(57246528, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             isSynchro: true,
           },

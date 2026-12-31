@@ -1,5 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(8034697, "Magical Marionette", function(c)
-  c:continuous{ stat = { atk = function(g, t) return 200 * kit.count_per(g, { text = "spell counter on it" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "spell counter on it" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 200 ATK for each Spell Counter on it." }
-  c:ignition{ range = { "monster" }, description = "destroy that target.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "Each time a Spell Card is activated, place 1 Spell Counter on this card when that Spell Card resolves.",
+    operation = function(g)
+      kit.op(g, { op = "counter", mode = "add", kind = "Spell", n = 1, sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains 200 ATK for each Spell Counter on it.",
+    stat = { atk = function(g, t) return 200 * #kit.candidates({ t = "cards", who = "both", where = "spelltrap", filter = { kind = "spell" } }, g) end },
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -1,4 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34923554, "Infinitrack Drag Shovel", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Tribute 1 EARTH Machine monster;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", race = "Machine", attribute = "EARTH" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "defense" }) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "spin turn" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can Tribute 1 EARTH Machine monster; Special Summon this card from your hand in Defense Position.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { race = "Machine", attribute = "EARTH", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "defense" }) end
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can banish 1 Machine monster from your GY; add 1 \"Spin Turn\" from your Deck to your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { race = "Machine", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "spin turn" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

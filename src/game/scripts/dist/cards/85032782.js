@@ -1,12 +1,19 @@
 // GENERATED from 85032782.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(85032782, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 monster you control and 1 card on the field; Special Summon this card from your hand, and if you do, destroy them.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,47 +21,40 @@ export default defineCard(85032782, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "shuffle it into the Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+    description: "If this card is sent from the field to your GY: You can target 1 other monster in your GY; shuffle it into the Deck, then add 1 Level 1 Plant monster from your Deck or GY to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -65,9 +65,8 @@ export default defineCard(85032782, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -76,8 +75,31 @@ export default defineCard(85032782, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            race: "Plant",
+            kind: "monster",
+            level: 1,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
     },
   });

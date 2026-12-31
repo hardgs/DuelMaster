@@ -1,17 +1,16 @@
 // GENERATED from 94344242.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(94344242, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "change it to Defense Position, and if you do, Special Summon 1 Level 3 Insect-Type monster from your hand in Defense Position.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up Attack Position monster you control; change it to Defense Position, and if you do, Special Summon 1 Level 3 Insect-Type monster from your hand in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,47 +18,30 @@ export default defineCard(94344242, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
-          pos: "attack",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "also change them to Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
-      });
+      let opt = await g.selectOption(g.player, ["If it is Xyz Summoned: The DEF of all face-up monsters your opponent controls be"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "changePos",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "defense",
+        });
+      }
     },
   });
 }, { name: "Digital Bug Websolder" });

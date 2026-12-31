@@ -26,7 +26,12 @@ export class CardHandle {
   get code() { return this.raw.cardId; }
   get name() { return this.raw.name; }
   get desc() { return this.raw.desc; }
-  get level() { return this.raw.level || 0; }
+  get level() { return this.host.level(this.raw); }
+  get baseLevel() { return this.raw.level || 0; }
+  get rank() { return this.host.level(this.raw); }
+  get counters() { return this.raw.counterMap || {}; }
+  get isToken() { return !!this.raw.isToken || this.typeIncludes('Token'); }
+  counter(kind) { return (this.raw.counterMap || {})[kind] || 0; }
   get race() { return this.raw.race; }
   get attribute() { return this.raw.attribute; }
   get atk() { return this.host.stat(this.raw, 'atk'); }
@@ -136,7 +141,10 @@ export class GameApi {
   fieldSpell(p = this._player) { return this.cards({ player: p, location: 'field' })[0] || null; }
   lp(p = this._player) { return this._state(p).lp; }
   deckCount(p = this._player) { return this._state(p).deck.length; }
-  freeMonsterZones(p = this._player) { return this._state(p).field.monsterZones.filter((z) => !z).length; }
+  freeMonsterZones(p = this._player) {
+    const st = this._state(p);
+    return st.field.monsterZones.filter((z) => !z).length + st.field.extraMonsterZones.filter((z) => !z).length;
+  }
   freeSpellZones(p = this._player) { return this._state(p).field.spellTrapZones.filter((z) => !z).length; }
   canDraw(p = this._player, n = 1) { return this._state(p).deck.length >= n; }
   /** Top n cards of a player's deck (top first). Does not move them. */
@@ -147,7 +155,8 @@ export class GameApi {
   /** Find a card anywhere by its uid (stored in flags / events). */
   find(uid) {
     for (const raw of this.host.allCards()) if (raw.instanceId === uid) return this.host.handle(raw);
-    return null;
+    const mat = this.duel.findMaterialRaw ? this.duel.findMaterialRaw(uid) : null;
+    return mat ? this.host.handle(mat) : null;
   }
   /** The attack currently being declared: { attacker, target (or null for direct), player } */
   get attack() {
@@ -196,10 +205,85 @@ export class GameApi {
   toExtraDeck(cards) {
     return [].concat(cards).filter(Boolean).filter((h) => h.isExtraDeckMonster() && this.duel.moveCard(h.raw, 'extra', { reason: 'effect', by: this._player })).map((h) => h);
   }
-  /** Special Summon from anywhere. opts: { player, position: 'attack'|'defense', faceUp } . Returns handle or null. */
-  specialSummon(card, { player = this._player, position = 'attack', faceUp = true } = {}) {
+  /** Special Summon from anywhere. opts: { player, position: 'attack'|'defense', faceUp, summonType } . Returns handle or null. */
+  specialSummon(card, { player = this._player, position = 'attack', faceUp = true, summonType = 'special' } = {}) {
     const h = card.raw ? card : this.host.handle(card);
-    return this.duel.specialSummonCard(h.raw, player, { position, faceUp, by: this._player }) ? h : null;
+    return this.duel.specialSummonCard(h.raw, player, { position, faceUp, by: this._player, summonType }) ? h : null;
+  }
+  /** Tribute Summon a monster from the hand (script effect; e.g. "Tribute Summon this card"). */
+  tributeSummon(card, tributes = []) {
+    const h = card.raw ? card : this.host.handle(card);
+    return this.duel.scriptTributeSummon(this._player, h.raw, [].concat(tributes).filter(Boolean).map((t) => (t.raw ? t.raw : t)));
+  }
+  /** Normal Summon a monster from the hand without tributes (script effect). */
+  normalSummon(card) {
+    const h = card.raw ? card : this.host.handle(card);
+    return this.duel.scriptNormalSummon(this._player, h.raw, []);
+  }
+  /** Special Summon a Token to the field. spec: { name, atk, def, level, attribute, race, position, type } */
+  createToken(spec = {}, player = this._player) {
+    const raw = this.duel.scriptToken(player, spec);
+    return raw ? this.host.handle(raw) : null;
+  }
+  /** Fusion/Synchro/Xyz/Link/Ritual Summon a monster using the given materials. */
+  extraSummon(kind, target, materials = [], opts = {}) {
+    const h = target.raw ? target : this.host.handle(target);
+    return this.duel.scriptExtraSummon(this._player, h.raw, [].concat(materials).filter(Boolean).map((m) => (m.raw ? m.raw : m)), kind, opts);
+  }
+  /** Pendulum Summon monsters from the hand (and face-up Extra Deck) whose Levels are between the scales. */
+  pendulumSummon(cards = [], opts = {}) {
+    return this.duel.scriptPendulumSummon(this._player, [].concat(cards).filter(Boolean).map((c) => (c.raw ? c.raw : c)), opts);
+  }
+  /** Set a Spell/Trap or monster from hand/deck/GY face-down on the field. */
+  setCard(card, opts = {}) {
+    const h = card.raw ? card : this.host.handle(card);
+    return this.duel.scriptSetCard(this._player, h.raw, opts);
+  }
+  /** Place a card on the top or bottom of its owner's Deck (no shuffle). */
+  placeOnDeck(card, position = 'top') { return this.toDeck(card, { position }); }
+  /** Move a monster to the other player's field. */
+  changeControl(card, toPlayer = this.opponent) {
+    const h = card.raw ? card : this.host.handle(card);
+    return this.duel.scriptChangeControl(h.raw, toPlayer);
+  }
+  /** Counters (A-Counter, Spell Counter, ...) */
+  addCounter(card, kind = 'counter', n = 1) {
+    const h = card.raw ? card : this.host.handle(card);
+    h.raw.counterMap = h.raw.counterMap || {};
+    h.raw.counterMap[kind] = (h.raw.counterMap[kind] || 0) + n;
+    this.duel.script.emit('counter_added', { cards: [h.raw], card: h.raw, counter: kind, amount: n, player: this._player });
+    return h.raw.counterMap[kind];
+  }
+  removeCounter(card, kind = 'counter', n = 1) {
+    const h = card.raw ? card : this.host.handle(card);
+    h.raw.counterMap = h.raw.counterMap || {};
+    const had = h.raw.counterMap[kind] || 0;
+    h.raw.counterMap[kind] = Math.max(0, had - n);
+    this.duel.script.emit('counter_removed', { cards: [h.raw], card: h.raw, counter: kind, amount: Math.min(had, n), player: this._player });
+    return h.raw.counterMap[kind];
+  }
+  counterCount(card, kind) {
+    const h = card.raw ? card : this.host.handle(card);
+    const map = h.raw.counterMap || {};
+    if (kind) return map[kind] || 0;
+    return Object.values(map).reduce((a, b) => a + b, 0);
+  }
+  /** Change a monster's Level (permanent or until end of turn). */
+  setLevel(card, level, { duration = 'permanent' } = {}) {
+    const h = card.raw ? card : this.host.handle(card);
+    this.host.addMod(h.raw, { setLevel: Math.max(0, level), until: duration, source: this._card?.instanceId });
+  }
+  modifyLevel(card, delta, { duration = 'end_turn' } = {}) {
+    const h = card.raw ? card : this.host.handle(card);
+    this.host.addMod(h.raw, { level: delta, until: duration, source: this._card?.instanceId });
+  }
+  /** Attach cards to an Xyz Monster as material. */
+  attachMaterial(target, cards) {
+    return this.duel.scriptAttachMaterial(target.raw ? target.raw : target, [].concat(cards).filter(Boolean).map((c) => (c.raw ? c.raw : c)));
+  }
+  /** Detach N Xyz materials from a monster (send to GY). */
+  detachMaterial(card, n = 1) {
+    return this.duel.scriptDetachMaterial(card.raw ? card.raw : card, n);
   }
   changePosition(card, position) { return this.duel.setCardPosition(card.raw, position); }
   flipFaceUp(card) { return this.duel.flipCard(card.raw, { by: this._player }); }

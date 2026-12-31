@@ -1,4 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(62125438, "Synchron Carrier", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Synchron Token\" (Machine-Type/EARTH/Level 2/ATK 1000/DEF 0).", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "EARTH", names = { "synchron token" }, level = 2, atk = 1000, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your Main Phase, you can Normal Summon 1 \"Synchron\" monster in addition to your Normal Summon/Set.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "(You can only gain this effect once per turn.) If another \"Synchron\" monster is sent to your Graveyard as a Synchro Material for the Synchro Summon of a Warrior or Machine-Type Synchro Monster, while you control this card: You can Special Summon 1 \"Synchron Token\" (Machine-Type/EARTH/Level 2/ATK 100",
+    operation = function(g)
+      kit.op(g, { op = "token", count = 1, name = "Synchron", atk = 0, def = 0, level = 2, attribute = "EARTH" })
+    end,
+  }
 end)

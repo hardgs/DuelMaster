@@ -1,40 +1,35 @@
 // GENERATED from 32965616.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(32965616, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish 3 monsters from your GY;",
+  c.quick({
+    range: ["grave"],
+    speed: 2,
+    description: "When your opponent would Special Summon a monster(s) (Quick Effect): You can banish 3 monsters from your GY; negate the Summon, and if you do, destroy that monster(s).",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 3,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-          },
-          n: {
-            min: 3,
-            max: 3,
-          },
-        },
-      });
-      await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "event",
-        },
-        approx: true,
-      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

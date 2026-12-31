@@ -6,7 +6,7 @@ export default defineCard(16964437, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 DARK Spellcaster-Type monster from your Deck with ATK less than or equal to the damage you took.",
+    description: "When you take battle or effect damage: Special Summon 1 DARK Spellcaster-Type monster from your Deck with ATK less than or equal to the damage you took.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +15,9 @@ export default defineCard(16964437, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "DARK",
+            kind: "monster",
           },
           n: {
             min: 1,

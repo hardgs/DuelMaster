@@ -1,31 +1,33 @@
 // GENERATED from 50866755.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(50866755, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Return it to the hand.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
+    speed: 1,
+    event: "normal_summoned",
     mandatory: true,
-    event: "phase_start",
+    description: "When this card is Normal Summoned or flipped face-up: Destroy all Set Spell/Trap Cards your opponent controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toHand",
+        op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "spelltrap",
+            faceUp: false,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,48 +1,63 @@
 // GENERATED from 66011101.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(66011101, (c) => {
   c.ignition({
-    description: "Detach 2 materials: draw 2 cards, then discard 1 card.",
-    condition: (g) => {
-      let $0, $1, $2, $3, $4, $5;
-      return ((len((T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : [])) >= 2) && g.canDraw(g.player, 2));
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 2 materials from this card, then activate 1 of the following effects; ● Skip your next Draw Phase, also draw 2 cards, then discard 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 2,
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let $0, $1, $2, $3, $4, $5, $6, $7, $8;
-      let mats = (T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : []).map((id) => {
-        return g.find(id);
-      }).filter((el_1) => {
-        return truthy(el_1);
-      });
-      if ((len(mats) < 2)) {
-        return;
-      }
-      $6 = 2;
-      for (let i = 1; i <= $6; i += 1) {
-        let mat = idx(mats, i);
-        if (!(T(truthy(mat)))) {
-          break;
-        }
-        g.card.raw.materials = (T($8 = (T($7 = truthy(g.card.raw.materials)) ? g.card.raw.materials : $7)) ? $8 : []).filter((id) => {
-          return (id !== mat.raw.instanceId);
+      let opt = await g.selectOption(g.player, ["Skip your next Main Phase 1, also Special Summon 1 monster from your GY in Defen", "Skip the Battle Phase of your next turn, also double the ATK of 1 monster you co"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "grave",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          pos: "defense",
         });
-        g.sendToGrave(mat);
       }
-      g.draw(g.player, 2);
-      let hs = await g.selectCards({
-        from: g.hand(g.player),
-        min: 1,
-        max: 1,
-        title: "Discard 1 card",
-      });
-      if (T(truthy(len(hs)))) {
-        g.discard(hs[0], {
-          reason: "effect",
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "scaleStat",
+          sel: {
+            t: "cards",
+            who: "me",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          key: "atk",
+          factor: 2,
+          dur: "end_turn",
         });
       }
     },

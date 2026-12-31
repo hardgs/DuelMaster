@@ -6,12 +6,12 @@ export default defineCard(46066477, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target cards your opponent controls, up to the number of \"Performapal\" monsters you control; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(46066477, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["performapal"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(46066477, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

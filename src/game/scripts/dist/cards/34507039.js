@@ -1,23 +1,31 @@
 // GENERATED from 34507039.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(34507039, (c) => {
   c.activate({
+    range: ["set"],
     speed: 3,
     description: "When a Trap Card is activated: Negate the activation, and if you do, shuffle that card into the Deck.",
     condition: (g) => {
-      return ((!(!(T(truthy(g.chainLink)))) && (g.chainLink.player !== g.player)) && g.chainLink.card.isTrap());
+      return (g.chainLink != null);
     },
-    operation: (g) => {
-      g.negate(g.chainLink, {
-        destroy: false,
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
       });
-      if (T(truthy(g.chainLink.card))) {
-        g.toDeck(g.chainLink.card, {
-          position: "shuffle",
-        });
-      }
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
+      });
     },
   });
 }, { name: "Wiretap" });

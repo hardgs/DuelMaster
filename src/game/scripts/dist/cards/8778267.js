@@ -1,47 +1,34 @@
 // GENERATED from 8778267.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(8778267, (c) => {
-  c.quick({
-    range: ["monster"],
+  c.activate({
+    range: ["hand", "set"],
     speed: 2,
-    description: "You can Tribute this card",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "tributeSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-        },
-      });
-    },
+    description: "If a monster(s) was destroyed by battle this turn: Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field, and if you do, it gains this effect.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 500,
-        def: 0,
-        dur: "permanent",
-      });
+      let opt = await g.selectOption(g.player, ["(Quick Effect): You can Tribute this card, then target 1 face-up monster you con"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          atk: 500,
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Penetration Fusion" });

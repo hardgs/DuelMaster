@@ -1,22 +1,17 @@
 // GENERATED from 31552317.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(31552317, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Crystron\" card from your Deck to your hand, except \"Crystron Inclusion\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Crystron\" card from your Deck to your hand, except \"Crystron Inclusion\". The first time each \"Crystron\" monster you control would be destroyed by battle each turn, it is not destroyed.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,11 +20,7 @@ export default defineCard(31552317, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["crystron"],
-            exclude: "crystron inclusion",
           },
           n: {
             min: 1,
@@ -41,17 +32,17 @@ export default defineCard(31552317, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 \"Crystron\" monster in your GY; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -67,10 +58,8 @@ export default defineCard(31552317, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["crystron"],
+          kind: "monster",
         },
       });
     },
@@ -79,6 +68,11 @@ export default defineCard(31552317, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

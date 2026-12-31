@@ -4,8 +4,8 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(75347539, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["grave"],
+    description: "You can Tribute this card, then target 1 \"Alpha The Magnet Warrior\", \"Beta The Magnet Warrior\", and \"Gamma The Magnet Warrior\" in your Graveyard; Special Summon them.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -24,10 +24,8 @@ export default defineCard(75347539, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["alpha the magnet warrior"],
+          names: ["alpha the magnet warrior", "beta the magnet warrior", "gamma the magnet warrior"],
+          race: "Warrior",
         },
       });
     },
@@ -36,6 +34,11 @@ export default defineCard(75347539, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

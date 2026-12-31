@@ -6,16 +6,53 @@ export default defineCard(58019984, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Spell/Trap in your GY that mentions \"Visas Starfrost\"; Set it, and if you Set a Trap or Quick-Play Spell, it can be activated this turn.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["visas starfrost"],
+          kind: "spelltrap",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY, then target 3 Spells/Traps in your GY that mention \"Visas Starfrost\", except \"New World Formation\"; shuffle them into the Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -25,17 +62,14 @@ export default defineCard(58019984, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["visas starfrost"],
-          exclude: "new world formation",
+          names: ["visas starfrost", "new world formation"],
+          kind: "spelltrap",
         },
       });
     },
@@ -44,6 +78,11 @@ export default defineCard(58019984, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

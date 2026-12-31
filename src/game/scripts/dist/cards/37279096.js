@@ -1,34 +1,17 @@
 // GENERATED from 37279096.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(37279096, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Medius\" or \"Ars Magna\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["power patron"],
-          isLink: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "(This card is always treated as an \"Artmage\", \"DoomZ\", and \"Elfnote\" card.)\nWhile you control a \"Power Patron\" Link Monster, you can activate the effects of monsters you control with \"Ars Magna\" in their original names, as Quick Effects. Once, while this card is face-up on the field, during your Mai",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -37,11 +20,8 @@ export default defineCard(37279096, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["medius", "ars magna"],
             kind: "monster",
-            names: ["medius"],
-            exclude: "deck",
           },
           n: {
             min: 1,

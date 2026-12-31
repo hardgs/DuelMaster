@@ -5,7 +5,7 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(55393975, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "banish it.",
+    description: "You can target 1 monster in another column; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,12 +13,11 @@ export default defineCard(55393975, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -27,19 +26,18 @@ export default defineCard(55393975, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Angelechy\" Spell from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    description: "If this card is placed in the Spell & Trap Zone as a Continuous Spell: You can add 1 \"Angelechy\" Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -48,10 +46,8 @@ export default defineCard(55393975, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["angelechy"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -59,6 +55,17 @@ export default defineCard(55393975, (c) => {
           },
         },
         reveal: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "While this card is treated as a Continuous Spell, each time your opponent activates a card or effect, inflict 500 damage to your opponent when it resolves.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "damage",
+        n: 500,
+        who: "opponent",
       });
     },
   });

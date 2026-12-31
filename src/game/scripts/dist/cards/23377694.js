@@ -1,25 +1,24 @@
 // GENERATED from 23377694.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(23377694, (c) => {
   c.trigger({
-    range: ["spell"],
-    description: "Special Summon it.",
+    range: ["spell", "field"],
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when a \"Performapal\" monster you control is destroyed by battle: You can target 1 \"Performapal\" or \"Odd-Eyes\" card in your Pendulum Zone; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
+      return (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        names: ["performapal"],
+        kind: "monster",
+      }, g.event.card, g));
     },
-    event: "destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,10 +29,7 @@ export default defineCard(23377694, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          names: ["performapal"],
+          names: ["performapal", "odd-eyes"],
         },
       });
     },
@@ -42,6 +38,11 @@ export default defineCard(23377694, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -49,12 +50,12 @@ export default defineCard(23377694, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "it gains 300 ATK for each \"Performapal\" monster you currently control, until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Pendulum Monster you control; it gains 300 ATK for each \"Performapal\" monster you currently control, until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -62,13 +63,10 @@ export default defineCard(23377694, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          typeInc: "Pendulum",
         },
       });
     },
@@ -77,10 +75,14 @@ export default defineCard(23377694, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 300,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

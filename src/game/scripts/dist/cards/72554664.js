@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(72554664, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "return it to the Extra Deck",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Fusion Monster on the field or in either GY; return it to the Extra Deck, then you can Special Summon 1 \"Fallen of Albaz\" from your GY to your field and 1 monster from your opponent's GY to their field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(72554664, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
           kind: "monster",
           isFusion: true,
         },
@@ -31,28 +29,26 @@ export default defineCard(72554664, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 \"Fallen of Albaz\" from your GY to your field and 1 monster from your opponent's GY to their field.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
-          who: "me",
+          who: "opponent",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["fallen of albaz"],
+            kind: "monster",
           },
           n: {
             min: 1,

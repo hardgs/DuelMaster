@@ -1,59 +1,31 @@
 // GENERATED from 2830693.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(2830693, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "It cannot attack.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-        who: "opponent",
-      }) : $0);
-    },
-    event: "attack_declared",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-      });
-    },
+    speed: 1,
+    description: "You can only use each effect of \"Rainbow Kuriboh\" once per turn.\n● When an opponent's monster declares an attack: You can target that attacking monster; equip this card from your hand to that monster. It cannot attack.\n● When an opponent's monster declares a direct attack while this card is in your ",
     operation: async (g) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "cannot_attack",
         dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card, but banish it when it leaves the field.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Rainbow Kuriboh" });

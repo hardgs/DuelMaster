@@ -1,11 +1,17 @@
 // GENERATED from 27189308.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(27189308, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 5 or higher Tuner monster from your Deck.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: You can Special Summon 1 Level 5 or higher Tuner monster from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +20,9 @@ export default defineCard(27189308, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             levelMin: 5,
-            typeInc: "Tuner",
+            isTuner: true,
           },
           n: {
             min: 1,

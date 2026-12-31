@@ -1,5 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3693034, "Karakuri Cash Inn", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "and if you do, negate the effects of that opponent's monster until the end of this turn.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "karakuri" }, isEffect = true } }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
-  c:activate{ description = "You can banish this card from your GY", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "karakuri" } }, n = { min = 1, max = 1 } }) end, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster", faceUp = true } }) end, operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 \"Karakuri\" monster you control and 1 Effect Monster your opponent controls; change the battle position of your monster, and if you do, negate the effects of that opponent's monster until the end of this turn. If you control a \"Karakuri\" monster(s): You can banish this card from your GY, the",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { names = { "karakuri" }, kind = "monster", isEffect = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, prop = "negated_effects", dur = "end_turn" })
+      kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

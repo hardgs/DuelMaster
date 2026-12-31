@@ -1,15 +1,20 @@
 // GENERATED from 45462149.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(45462149, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Cyberse monster from your hand to your zone this card points to.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "link_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Link Summoned: You can Special Summon 1 Cyberse monster from your hand to your zone this card points to.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,10 +24,8 @@ export default defineCard(45462149, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
+            kind: "monster",
           },
           n: {
             min: 1,

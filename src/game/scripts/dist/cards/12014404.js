@@ -1,22 +1,39 @@
 // GENERATED from 12014404.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(12014404, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Inflict 800 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
+    speed: 1,
+    description: "Once per turn: You can detach 1 Xyz Material from this card; apply this effect, depending on this card's current battle position.\n● Attack Position: If this card attacks an opponent's monster this turn, it gains 1000 ATK, also the opponent's monster loses 500 ATK, during the Damage Step only.\n● Defe",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -500,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "damage",
         n: 800,

@@ -1,24 +1,40 @@
 // GENERATED from 57882509.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(57882509, (c) => {
-  c.trigger({
-    event: "attack_declared",
+  c.activate({
+    range: ["set"],
     speed: 2,
-    description: "When an opponent monster declares an attack: target it; it loses 700 ATK until the end of this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.controller !== g.player) : $0);
+    description: "Target 1 attacking monster; that target loses 700 ATK until the end of this turn.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
-    operation: (g) => {
-      if (T(truthy(g.eventCard))) {
-        g.modifyStat(g.eventCard, {
-          atk: -700,
-        }, {
-          duration: "end_turn",
-        });
-      }
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -700,
+        dur: "end_turn",
+      });
     },
   });
 }, { name: "Mask of Weakness" });

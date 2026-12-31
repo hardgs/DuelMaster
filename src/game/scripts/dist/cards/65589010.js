@@ -1,17 +1,43 @@
 // GENERATED from 65589010.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(65589010, (c) => {
-  c.continuous({
-    range: ["field"],
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      let $0, $1, $2, $3, $4, $5;
-      return (T($5 = g.monsters("both").some((h) => {
-        return (h.uid === t.uid);
-      })) ? (T($4 = tostr((T($1 = (T($0 = truthy(t.name)) ? t.name : $0)) ? $1 : "")).toLowerCase().includes("dogmatika")) ? $4 : (tostr((T($3 = (T($2 = truthy(t.race)) ? t.race : $2)) ? $3 : "")).toLowerCase() === "dogmatika")) : $5);
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Neither player can target \"Dogmatika\" monsters you control with effects of monsters that were Special Summoned from the Extra Deck. You can only use each of the following effects of \"Dogmatika Nation\" once per turn.\n● After damage calculation, if your \"Dogmatika\" monster battled an opponent's monste",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: ["extra", "deck"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
-    description: "dogmatika monsters cannot be targeted with card effects.",
   });
 }, { name: "Dogmatika Nation" });

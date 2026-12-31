@@ -6,7 +6,7 @@ export default defineCard(60398723, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "change that target to face-down Defense Position",
+    description: "Target 1 face-up monster your opponent controls; change that target to face-down Defense Position, then you can return all Field Spell Cards on the field to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(60398723, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -29,8 +27,30 @@ export default defineCard(60398723, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
+      });
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "spelltrap",
+          filter: {
+            kind: "spell",
+            isFieldSpell: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

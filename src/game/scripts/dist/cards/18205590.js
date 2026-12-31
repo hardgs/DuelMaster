@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(18205590, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"tellarknight\" monster with a different name from your Deck",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"tellarknight\" monster you control; Special Summon 1 \"tellarknight\" monster with a different name from your Deck, and if you do, shuffle the targeted monster into the Deck. While the monster Special Summoned by this effect is face-up on the field, you cannot Special Summon monsters, except ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(18205590, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["tellarknight"],
+          kind: "monster",
         },
       });
     },
@@ -37,10 +35,8 @@ export default defineCard(18205590, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["tellarknight"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -48,6 +44,18 @@ export default defineCard(18205590, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34225426, "Tearlaments Perlegia", function(c)
-  c:continuous{ stat = { atk = 500, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "monster", names = { "tearlaments" }, isFusion = true } } }) end, description = "Fusion Monsters and \"Tearlaments\" monsters you control gain 500 ATK." }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Fusion Monsters and \"Tearlaments\" monsters you control gain 500 ATK. If an Aqua \"Tearlaments\" monster is sent to your GY by card effect (except during the Damage Step): You can send 1 Level 4 or lower Aqua monster from your Deck to the GY, but if you sent a non-\"Tearlaments\" monster to the GY, for t",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { race = "Aqua", kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

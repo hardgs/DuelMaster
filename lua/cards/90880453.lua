@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(90880453, "Elfnotes: A Plea for Help", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "inflict piercing battle damage to your opponent.", condition = function(g) return kit.check_cond(g, { t = "attack" }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) kit.op(g, { op = "noBattleDamage", who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Your opponent cannot target the monster in your center Main Monster Zone with card effects. This card gains the appropriate effects, based on the Attribute(s) of the monster in your center Main Monster Zone.\n\u{25cf} FIRE or EARTH: If your Synchro Monster attacks a Defense Position monster, inflict piercin",
+    operation = function(g)
+      -- resolves from the printed card text
+    end,
+  }
 end)

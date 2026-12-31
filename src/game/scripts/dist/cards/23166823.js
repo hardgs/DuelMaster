@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(23166823, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 face-up \"Zefra\" monster from your Extra Deck to your hand, except \"Ritual Beast Tamer Zefrawendi\".",
+    description: "When this card is Normal or Pendulum Summoned: You can add 1 face-up \"Zefra\" monster from your Extra Deck to your hand, except \"Ritual Beast Tamer Zefrawendi\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,13 +14,9 @@ export default defineCard(23166823, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
+            names: ["zefra"],
             kind: "monster",
             faceUp: true,
-            race: "Beast",
-            names: ["zefra"],
-            exclude: "extra deck",
           },
           n: {
             min: 1,

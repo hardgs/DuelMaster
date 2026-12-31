@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(67441435, "Glow-Up Bulb", function(c)
-  c:ignition{ range = { "grave" }, description = "You can send the top card of your Deck to the GY, and if you do, Special Summon this card.", limit = { count = 1, per = "duel", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "grave" }) end, operation = function(g) kit.op(g, { op = "mill", n = 1, who = "me" }) end }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your GY: You can send the top card of your Deck to the GY, and if you do, Special Summon this card.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = {}, n = { min = 1, max = 1 } } })
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
 end)

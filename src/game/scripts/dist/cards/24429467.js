@@ -6,12 +6,38 @@ export default defineCard(24429467, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "add 1 Spell from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Each time an opponent's monster effect is activated, place 1 Spell Counter on this card when that effect resolves.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send this card with 6 or more Spell Counters to the GY; add 1 Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +46,7 @@ export default defineCard(24429467, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

@@ -1,28 +1,53 @@
 // GENERATED from 46659709.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(46659709, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand in Defense Position.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Galaxy\" monster from your Deck to your hand.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can send 1 other LIGHT monster from your hand to the GY; Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          attribute: "LIGHT",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Special Summoned: You can add 1 \"Galaxy\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -32,10 +57,8 @@ export default defineCard(46659709, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["galaxy"],
+            kind: "monster",
           },
           n: {
             min: 1,

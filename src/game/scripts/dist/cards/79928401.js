@@ -1,12 +1,21 @@
 // GENERATED from 79928401.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(79928401, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 5 or higher LIGHT monster from your hand, but you lose LP equal to its original ATK, also its ATK becomes doubled until the end of this turn.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can Special Summon 1 Level 5 or higher LIGHT monster from your hand, but you lose LP equal to its original ATK, also its ATK becomes doubled until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +24,8 @@ export default defineCard(79928401, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             attribute: "LIGHT",
+            kind: "monster",
             levelMin: 5,
           },
           n: {
@@ -28,24 +35,44 @@ export default defineCard(79928401, (c) => {
         },
         pos: "attack",
       });
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        factor: 2,
+        dur: "end_turn",
+      });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "add 1 Fairy monster with the same Level as that monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+    description: "If this card in the Monster Zone is destroyed: You can banish 1 other Fairy monster from your GY; add 1 Fairy monster with the same Level as that monster from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Fairy",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    event: ["destroyed", "battle_destroyed"],
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -54,11 +81,8 @@ export default defineCard(79928401, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fairy",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

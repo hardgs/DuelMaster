@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(847915, "Number Wall", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "destroy this card.", condition = function(g) return kit.check_cond(g, { t = "event", event = "destroyed" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Number Wall",
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "Activate only if you control a \"Number\" monster. \"Number\" monsters on the field cannot be destroyed by card effects, and cannot be destroyed by battle except with another \"Number\" monster. When a \"Number\" monster you control is destroyed, destroy this card.",
+    props = { "indestructible_effect" },
+    appliesTo = function(g, t) return kit.matches({ kind = "monster" }, t, g) end,
+  }
 end)

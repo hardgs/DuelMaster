@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(54191698, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card, then target 1 monster in your opponent's GY; Special Summon it to your opponent's field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -30,8 +30,6 @@ export default defineCard(54191698, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -41,18 +39,28 @@ export default defineCard(54191698, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 monster with the same Type or Attribute from your hand, Deck, or GY.",
+  c.trigger({
+    range: ["monster", "spell", "field", "hand"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If a monster(s) is Special Summoned to your opponent's field, while you control this monster (except during the Damage Step): You can target 1 face-up monster your opponent controls; Special Summon 1 monster with the same Type or Attribute from your hand, Deck, or GY.",
+    condition: (g) => {
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -61,11 +69,9 @@ export default defineCard(54191698, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -79,8 +85,6 @@ export default defineCard(54191698, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {

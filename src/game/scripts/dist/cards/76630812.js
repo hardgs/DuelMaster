@@ -1,44 +1,38 @@
 // GENERATED from 76630812.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(76630812, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "You can banish this card",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "any",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-      });
-    },
+    speed: 2,
+    description: "Roll a six-sided die twice, and apply these effects for the rest of this turn.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["All monsters you control that mention \"Dark Time Wizard\" gain ATK/DEF equal to t", "All monsters your opponent controls lose ATK/DEF equal to the total x 200. If yo"], "Choose an effect");
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Graceful & Skull Dice" });

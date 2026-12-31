@@ -1,12 +1,16 @@
 // GENERATED from 899287.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(899287, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card; add 1 \"Golden Castle of Stromberg\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -23,9 +27,6 @@ export default defineCard(899287, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["golden castle of stromberg"],
           },
           n: {
@@ -39,20 +40,17 @@ export default defineCard(899287, (c) => {
   });
   c.trigger({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned: You can target 1 card in your opponent's Spell & Trap Zone; destroy it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -63,8 +61,6 @@ export default defineCard(899287, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -74,6 +70,11 @@ export default defineCard(899287, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

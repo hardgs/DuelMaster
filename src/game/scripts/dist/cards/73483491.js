@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(73483491, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can add 1 \"Genex\" monster from your Deck to your hand.",
+    description: "If this card destroys an opponent's monster by battle, you can add 1 \"Genex\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +14,8 @@ export default defineCard(73483491, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["genex"],
+            kind: "monster",
           },
           n: {
             min: 1,

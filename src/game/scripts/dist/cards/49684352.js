@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(49684352, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy this card.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 DARK Spellcaster-Type monster you control; apply this effect to it, then destroy this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,14 +18,12 @@ export default defineCard(49684352, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
           attribute: "DARK",
+          kind: "monster",
         },
       });
     },
@@ -34,13 +32,18 @@ export default defineCard(49684352, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Pendulumgraph\" card from your Deck to your hand.",
+    description: "(This card is always treated as a \"Pendulum Dragon\" card.)\nIf this card is destroyed by battle or card effect: You can add 1 \"Pendulumgraph\" card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -49,9 +52,6 @@ export default defineCard(49684352, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["pendulumgraph"],
           },
           n: {

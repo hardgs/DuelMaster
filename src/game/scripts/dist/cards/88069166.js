@@ -6,7 +6,12 @@ export default defineCard(88069166, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "negate its effects until the end of this turn",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during each player's Standby Phase: You can target 1 \"Aesir\" monster you control; negate its effects until the end of this turn, and if you do, look at all cards in your opponent's hand and all Set cards they control. Your opponent cannot activate cards or effects in response to this effect's activa",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +19,11 @@ export default defineCard(88069166, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["aesir"],
+          kind: "monster",
         },
       });
     },
@@ -29,18 +32,18 @@ export default defineCard(88069166, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",
       });
       await kit_op(g, {
-        op: "revealHand",
-        who: "opponent",
-      });
-      await kit_op(g, {
         op: "lock",
         who: "opponent",
-        kind: "all",
         dur: "end_turn",
       });
     },

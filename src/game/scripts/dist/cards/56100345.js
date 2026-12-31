@@ -1,36 +1,25 @@
 // GENERATED from 56100345.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(56100345, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "Special Summon this card",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 \"Cyber\" Spell/Trap from your GY to your hand.",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
     },
+    description: "If this card is in your hand or GY, and you have another Machine \"Cyber\" monster in your field or GY: You can send 1 \"Cyber Dragon\" monster from your hand or Deck to the GY; Special Summon this card, then you can add 1 \"Cyber\" Spell/Trap from your GY to your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "add",
         sel: {
@@ -38,11 +27,8 @@ export default defineCard(56100345, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["cyber"],
-            exclude: "gy",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

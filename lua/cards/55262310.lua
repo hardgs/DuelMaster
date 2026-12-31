@@ -1,6 +1,18 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(55262310, "Amaze Attraction Rapid Racing", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "equip this card to it.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", faceUp = true, names = { "amazement" } } }) end, operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:activate{ description = "and if you do, shuffle that target into the Deck.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "opponent", filter = { where = "grave", who = "opponent", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 \"Amazement\" monster you control or 1 face-up monster your opponent controls; equip this card to it. You can activate the following effect, based on which player controls the equipped monster; \u{25cf} You: Target 1 card in your opponent's GY; change the equipped monster's battle position, and if y",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { names = { "amazement" }, kind = "monster", faceUp = true } })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Your opponent: Increase the equipped monster's Level by 1 (until the end of this" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "level", sel = { t = "target", n = { min = 1, max = 99, all = true } }, delta = 1, dur = "end_turn" })
+      end
+    end,
+  }
 end)

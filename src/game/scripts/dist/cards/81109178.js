@@ -1,18 +1,17 @@
 // GENERATED from 81109178.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(81109178, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["hand"],
     speed: 2,
-    description: "You can discard this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard this card; inflict 1000 damage to your opponent, and if you do, skip your next Draw Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -29,29 +28,29 @@ export default defineCard(81109178, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "and if you do, inflict 300 damage to your opponent for each.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+    description: "during the End Phase: Remove all counters from this card that were placed by its effect, and if you do, inflict 300 damage to your opponent for each.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "removeAll",
+        kind: "all",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 300,

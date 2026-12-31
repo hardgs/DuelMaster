@@ -1,12 +1,23 @@
 // GENERATED from 6022371.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(6022371, (c) => {
-  c.quick({
+  c.trigger({
     range: ["monster"],
+    speed: 1,
+    event: "special_summoned",
+    description: "If this card is Special Summoned: You can activate this effect; Effect Monsters your opponent currently controls cannot activate their effects for the rest of this turn, also change their ATK to 0 until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
+  });
+  c.quick({
+    range: ["hand"],
     speed: 2,
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; Special Summon 2 \"Water Dragon\" from your hand and/or Deck in Defense Position, ignoring their Summoning conditions.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -21,21 +32,18 @@ export default defineCard(6022371, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
-            attribute: "WATER",
             names: ["water dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 2,
             max: 2,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

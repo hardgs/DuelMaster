@@ -1,12 +1,23 @@
 // GENERATED from 62962630.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(62962630, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Branded\" Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Branded\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +26,8 @@ export default defineCard(62962630, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["branded"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -32,21 +40,23 @@ export default defineCard(62962630, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon this card",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If a face-up Fusion Monster you control is destroyed by battle, or leaves the field because of an opponent's card effect, while this card is in your GY: You can target 1 Effect Monster your opponent controls; Special Summon this card, and if you do, negate the targeted monster's effects until the en",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
+      return (T($0 = (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        kind: "monster",
+        isFusion: true,
+        faceUp: true,
+      }, g.event.card, g))) ? (g.freeMonsterZones(g.player) > 0) : $0);
     },
-    event: "battle_destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -54,23 +64,32 @@ export default defineCard(62962630, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
       });
     },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "addProp",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });

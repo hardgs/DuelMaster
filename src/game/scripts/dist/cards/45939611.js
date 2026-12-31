@@ -5,12 +5,34 @@ import { kit_op } from '../kit.js';
 export default defineCard(45939611, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can send 1 card from your hand to the Graveyard;",
+    speed: 1,
+    description: "Up to twice per turn: You can send 1 card from your hand to the Graveyard; increase this card's Level by 1.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });

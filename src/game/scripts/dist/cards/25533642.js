@@ -1,33 +1,27 @@
 // GENERATED from 25533642.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(25533642, (c) => {
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack directly.",
+    props: ["direct_attack"],
   });
   c.trigger({
     range: ["monster"],
-    description: "send it to the GY.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+    speed: 1,
+    event: "battle_end",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "damage_dealt",
+    description: "When this card inflicts battle damage to your opponent: You can target 1 card your opponent controls; send it to the GY.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,11 +31,7 @@ export default defineCard(25533642, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -49,17 +39,28 @@ export default defineCard(25533642, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Altergeist\" monster from your Deck to your hand, except \"Altergeist Meluseek\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent from the field to the GY: You can add 1 \"Altergeist\" monster from your Deck to your hand, except \"Altergeist Meluseek\".",
+    condition: (g) => {
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -69,11 +70,8 @@ export default defineCard(25533642, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["altergeist"],
-            exclude: "altergeist meluseek",
+            kind: "monster",
           },
           n: {
             min: 1,

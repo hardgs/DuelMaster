@@ -1,19 +1,48 @@
 // GENERATED from 59016454.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(59016454, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "inflict 500 damage to your opponent for each monster destroyed, also for the rest of this turn after this card resolves, the first time each monster you control that mentions \"Shining Sarcophagus\" would be destroyed by battle or card effect, it is not destroyed.",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack, or an opponent's monster effect is activated that would destroy a monster(s) on the field, while a monster that mentions \"Shining Sarcophagus\" is on the field: Destroy as many Attack Position monsters your opponent controls as possible, then if you cont",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 500,

@@ -6,31 +6,33 @@ export default defineCard(28062325, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 2 \"Plant Tokens\" (Plant-Type/EARTH/Level 1/ATK 800/DEF 500) to your opponent's side of the field in Defense Position.",
+    description: "Tribute 1 Plant-Type monster. Special Summon 2 \"Plant Tokens\" (Plant-Type/EARTH/Level 1/ATK 800/DEF 500) to your opponent's side of the field in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "tribute",
         sel: {
-          t: "search",
-          who: "opponent",
-          where: "deck",
+          t: "cards",
+          who: "both",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
+            race: "Plant",
             kind: "monster",
-            pos: "defense",
-            attribute: "EARTH",
-            names: ["plant tokens"],
-            level: 1,
-            atk: 800,
-            isToken: true,
           },
           n: {
-            min: 2,
-            max: 2,
+            min: 1,
+            max: 1,
           },
         },
-        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "token",
+        count: 2,
+        name: "Plant Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
+        pos: "defense",
       });
     },
   });

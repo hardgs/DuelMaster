@@ -1,37 +1,35 @@
 // GENERATED from 84988419.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(84988419, (c) => {
   c.continuous({
-    props: ["indestructible_battle", "indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle or card effects, also you take no battle damage from attacks involving this card.",
+    props: ["indestructible_battle"],
   });
   c.trigger({
     range: ["monster"],
-    description: "and if you do, destroy that opponent's monster.",
+    speed: 1,
+    event: "battle_started",
+    description: "If this card battles a Special Summoned monster, after damage calculation: You can inflict damage to your opponent equal to the difference between the original ATK of that opponent's monster and this card, and if you do, destroy that opponent's monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "special_summoned",
     operation: async (g) => {
       await kit_op(g, {
-        op: "destroy",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

@@ -4,16 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(48427163, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand or field to the Graveyard",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "You can send this card from your hand or field to the Graveyard, then target 1 \"Lunalight\" monster you control; it gains 1000 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,13 +18,11 @@ export default defineCard(48427163, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["lunalight"],
+          kind: "monster",
         },
       });
     },
@@ -36,25 +31,28 @@ export default defineCard(48427163, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
         dur: "end_turn",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your Graveyard; Special Summon 1 \"Lunalight\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -68,10 +66,8 @@ export default defineCard(48427163, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["lunalight"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,58 +1,38 @@
 // GENERATED from 73665146.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(73665146, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 500 ATK for each Spell Counter on it.",
     stat: {
       atk: (g, t) => {
-        return (500 * kit_count_per(g, {
-          text: "spell counter on it",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "spell counter on it",
-        }));
+        return (500 * len(kit_candidates({
+          t: "cards",
+          who: "both",
+          where: "spelltrap",
+          filter: {
+            kind: "spell",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 500 ATK for each Spell Counter on it.",
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Silent Magician LV8\" from your hand or Deck.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $0);
-    },
+    range: ["hand"],
+    description: "During the Standby Phase of your next turn after the 5th Spell Counter is placed on this card: You can send this face-up card with 5 Spell Counters on it to the Graveyard; Special Summon 1 \"Silent Magician LV8\" from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["silent magician lv8"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,7 +6,7 @@ export default defineCard(35686188, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all Defense Position monsters your opponent controls.",
+    description: "When a face-up Attack Position monster(s) your opponent controls is changed to face-up Defense Position: Destroy all Defense Position monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,10 +15,7 @@ export default defineCard(35686188, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,

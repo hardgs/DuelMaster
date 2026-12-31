@@ -5,20 +5,21 @@ import { kit_op } from '../kit.js';
 export default defineCard(61496006, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If all monsters you control are WATER (min. 1): You can Special Summon this card from your hand, and if you do, add 1 Level 3, 4, or 5 Fish monster from your Deck to your hand, except \"Abyss Shark\".",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "add",
         sel: {
@@ -26,12 +27,8 @@ export default defineCard(61496006, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fish",
-            names: ["abyss shark"],
-            exclude: "deck",
+            kind: "monster",
             level: 3,
           },
           n: {

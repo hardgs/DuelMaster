@@ -1,12 +1,21 @@
 // GENERATED from 19050066.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(19050066, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can add 1 monster with 300 ATK/200 DEF from your Deck to your hand",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "at the start of the Battle Phase: You can add 1 monster with 300 ATK/200 DEF from your Deck to your hand, then destroy this card.",
+    condition: (g) => {
+      return (((g.phase === "battle") || (("battle" === "main1") && (g.phase === "main2"))) && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +24,8 @@ export default defineCard(19050066, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atk: 300,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -32,61 +38,27 @@ export default defineCard(19050066, (c) => {
         op: "destroy",
         sel: {
           t: "self",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
           n: {
             min: 1,
             max: 99,
             all: true,
           },
         },
-        prop: "cannot_attack",
-        dur: "end_turn",
       });
     },
   });
-  c.trigger({
-    range: ["monster"],
-    description: "change it to Attack Position at the end of the Damage Step.",
+  c.ignition({
+    range: ["hand"],
+    description: "When your monster is destroyed by battle: You can Special Summon this card from your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Performapal Barokuriboh" });

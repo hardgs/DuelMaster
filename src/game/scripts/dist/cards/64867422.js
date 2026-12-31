@@ -1,17 +1,20 @@
 // GENERATED from 64867422.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(64867422, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy this card.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "While this card is equipped to a monster: You can target 1 face-up monster you control; this turn, you cannot declare attacks, except with that monster, also it gains the ability this turn to make a second attack during each Battle Phase, then destroy this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+      return (g.flag(g.card, "equip") != null);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -20,11 +23,9 @@ export default defineCard(64867422, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -35,21 +36,29 @@ export default defineCard(64867422, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
-    range: ["spell"],
-    description: "destroy it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
+    range: ["grave"],
+    speed: 1,
     event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY because the equipped monster is sent to the GY: You can target 1 face-up monster on the field; destroy it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -57,11 +66,9 @@ export default defineCard(64867422, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -72,6 +79,11 @@ export default defineCard(64867422, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

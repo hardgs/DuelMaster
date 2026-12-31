@@ -1,87 +1,54 @@
 // GENERATED from 28653611.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(28653611, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 WATER Dinosaur monster from your Deck to your hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Activate 1 of these effects (but you can only use each effect of \"Infernal Punisher\" once per turn); ● Add 1 WATER Dinosaur monster from your Deck to your hand, then you can Special Summon it if your opponent controls a monster.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Tribute 1 monster; Special Summon 1 Level 6 or higher FIRE monster from your han"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "tribute",
+          sel: {
+            t: "cards",
+            who: "both",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            race: "Dinosaur",
-            attribute: "WATER",
-            exclude: "deck",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon it if your opponent controls a monster.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "Tribute 1 monster;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "tribute",
-        n: 1,
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
             where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "FIRE",
-            levelMin: 6,
+            filter: {
+              attribute: "FIRE",
+              kind: "monster",
+              levelMin: 6,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Infernal Punisher" });

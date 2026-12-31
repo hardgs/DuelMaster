@@ -1,38 +1,46 @@
 // GENERATED from 84013237.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(84013237, (c) => {
   c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "attack_declared",
-    speed: 2,
-    description: "When a monster declares an attack: detach 1 material; negate the attack.",
+    description: "When a monster declares an attack: You can detach 1 material from this card; negate the attack.",
     condition: (g) => {
-      let $0, $1, $2, $3, $4, $5, $6;
-      return (T($6 = truthy(((len((T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : [])) >= 1) && g.eventCard))) ? (g.eventCard.controller !== g.player) : $6);
+      return (g.attack != null);
     },
-    operation: (g) => {
-      let $0, $1, $2, $3, $4, $5, $6, $7, $8;
-      let mats = (T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : []).map((id) => {
-        return g.find(id);
-      }).filter((el_1) => {
-        return truthy(el_1);
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 1,
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negateAttack",
       });
-      if ((len(mats) < 1)) {
-        return;
-      }
-      $6 = 1;
-      for (let i = 1; i <= $6; i += 1) {
-        let mat = idx(mats, i);
-        if (!(T(truthy(mat)))) {
-          break;
-        }
-        g.card.raw.materials = (T($8 = (T($7 = truthy(g.card.raw.materials)) ? g.card.raw.materials : $7)) ? $8 : []).filter((id) => {
-          return (id !== mat.raw.instanceId);
-        });
-        g.sendToGrave(mat);
-      }
-      g.negateAttack();
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card is targeted for an attack, while it has no material: Destroy this card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Number 39: Utopia" });

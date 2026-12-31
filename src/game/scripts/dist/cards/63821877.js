@@ -1,35 +1,51 @@
 // GENERATED from 63821877.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(63821877, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "It gains 1000 ATK.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
+    speed: 1,
+    description: "A DARK Xyz Monster that was Summoned using this card on the field as Xyz Material gains this effect.\n● If it is Xyz Summoned: It gains 1000 ATK.\nYou can banish this card from your GY; send 1 \"Phantom Knights\" card from your Deck to the GY. You can only use each effect of \"The Phantom Knights of Ragg",
     operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["phantom knights"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

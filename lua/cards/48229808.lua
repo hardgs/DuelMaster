@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(48229808, "Horus the Black Flame Dragon LV8", function(c)
-  c:quick{ range = { "monster" }, description = "You can negate the activation", operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    description = "when a Spell Card is activated: You can negate the activation, and if you do, destroy it.",
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

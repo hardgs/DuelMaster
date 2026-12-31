@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(70744296, "Ipiria", function(c)
-  c:trigger{ range = { "monster" }, description = "Draw 1 card.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "summoned" } }) end, mandatory = true, event = "summoned", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Summoned: Draw 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
 end)

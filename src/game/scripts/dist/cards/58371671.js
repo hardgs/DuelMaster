@@ -1,12 +1,17 @@
 // GENERATED from 58371671.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(58371671, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "destroy it, then Special Summon 1 \"Crystal Beast Token\" with the destroyed monster's original Type, Attribute, Level, and ATK/DEF.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 \"Crystal Beast\" Monster Card you control; destroy it, then Special Summon 1 \"Crystal Beast Token\" with the destroyed monster's original Type, Attribute, Level, and ATK/DEF. If a \"Crystal Beast\" card(s) is placed in your Spell & Trap Zone while this card is in your GY, even during the Damage",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +19,12 @@ export default defineCard(58371671, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["crystal beast"],
+          race: "Beast",
+          kind: "monster",
         },
       });
     },
@@ -29,28 +33,32 @@ export default defineCard(58371671, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can banish this card;",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "any",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Crystal Beast",
+        atk: 0,
+        def: 0,
+        level: 1,
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -58,10 +66,9 @@ export default defineCard(58371671, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "spelltrap",
-            who: "me",
-            kind: "spelltrap",
             names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

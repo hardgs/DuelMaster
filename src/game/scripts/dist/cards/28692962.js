@@ -3,15 +3,34 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(28692962, (c) => {
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "banish it (until the Standby Phase of your next turn)",
+  c.ignition({
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If 2 or more cards are in the same column, you can Special Summon this card (from your hand) in that column.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Mekk-Knight\" monster you control; banish it (until the Standby Phase of your next turn), and if you do, add 1 \"Mekk-Knight\" monster from your Deck to your hand, except \"Mekk-Knight Purple Nightfall\".",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +38,11 @@ export default defineCard(28692962, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["mekk-knight"],
+          kind: "monster",
         },
       });
     },
@@ -34,8 +51,12 @@ export default defineCard(28692962, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
       await kit_op(g, {
         op: "add",
@@ -44,11 +65,8 @@ export default defineCard(28692962, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mekk-knight"],
-            exclude: "mekk-knight purple nightfall",
+            kind: "monster",
           },
           n: {
             min: 1,

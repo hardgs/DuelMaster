@@ -1,31 +1,39 @@
 // GENERATED from 32484853.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(32484853, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "destroy that monster(s).",
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent Special Summons a monster(s) (except during the Damage Step): You can discard this card and 1 Spell; destroy that monster(s).",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-        who: "opponent",
-      }) : $0);
+      return (g.event.player !== g.player);
     },
-    event: "special_summoned",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

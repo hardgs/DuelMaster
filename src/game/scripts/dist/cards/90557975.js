@@ -6,7 +6,7 @@ export default defineCard(90557975, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Inflict 300 damage to your opponent for each Fog Counter you removed.",
+    description: "Remove all Fog Counters from the field. Inflict 300 damage to your opponent for each Fog Counter you removed.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

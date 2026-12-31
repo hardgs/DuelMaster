@@ -1,34 +1,35 @@
 // GENERATED from 9484285.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(9484285, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Your opponent's monsters cannot target monsters for attacks, except this one.",
+    speed: 1,
+    event: "xyz_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Xyz Summoned, or a monster(s) is Special Summoned from the hand (except during the Damage Step): You can detach any number of materials from this card; place that many cards your opponent controls on the bottom of the Deck in any order.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "toDeck",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
+          where: "field",
+          filter: [],
           n: {
             min: 1,
-            max: 99,
-            all: true,
+            max: 1,
           },
         },
-        prop: "cannot_attack",
-        dur: "end_turn",
+        pos: "bottom",
       });
     },
   });

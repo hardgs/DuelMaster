@@ -1,17 +1,17 @@
 // GENERATED from 7610394.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(7610394, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Familiar of the Evil Eye Token\" (Fiend/DARK/Level 1/ATK 400/DEF 400), or, if \"Evil Eye of Selene\" is in your Spell & Trap Zone",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Familiar of the Evil Eye Token\" (Fiend/DARK/Level 1/ATK 400/DEF 400), or, if \"Evil Eye of Selene\" is in your Spell & Trap Zone, you can Special Summon 2 instead, also for the rest of this turn after this card resolves, you cannot Special Summon monsters, except Fiend monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,13 +20,11 @@ export default defineCard(7610394, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "spelltrap",
-            who: "me",
-            kind: "spelltrap",
+            names: ["familiar of the evil eye token", "evil eye of selene"],
+            race: "Fiend",
             attribute: "DARK",
-            names: ["familiar of the evil eye token"],
+            kind: "spelltrap",
             level: 1,
-            atk: 400,
             isToken: true,
           },
           n: {
@@ -36,6 +34,26 @@ export default defineCard(7610394, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY; your opponent cannot target \"Evil Eye\" Spells/Traps you control with card effects this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Evil Eye Reemergence" });

@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34047456, "Gigantic Thundercross", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "banish them", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target a number of monsters on the field and/or in the GYs, equal to the difference between your banished cards and your opponent's; banish them, then your opponent can Special Summon 1 monster from their Deck.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

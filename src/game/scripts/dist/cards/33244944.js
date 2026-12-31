@@ -6,7 +6,7 @@ export default defineCard(33244944, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Exodia Necross\" from your hand.",
+    description: "If you have all 5 of \"Exodia the Forbidden One\", \"Right Arm of the Forbidden One\", \"Left Arm of the Forbidden One\", \"Right Leg of the Forbidden One\", and \"Left Leg of the Forbidden One\" in your Graveyard: Special Summon 1 \"Exodia Necross\" from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(33244944, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["exodia necross"],
+            kind: "monster",
           },
           n: {
             min: 1,

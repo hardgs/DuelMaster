@@ -1,77 +1,46 @@
 // GENERATED from 93481594.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(93481594, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Discard 1 card",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            names: ["solfachord"],
-            typeInc: "Pendulum",
-            exclude: "deck",
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        reveal: true,
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 2 \"Solfachord\" cards from your Pendulum Zones.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "Activate 1 of these effects (but you can only use each effect of \"Solfachord Happiness\" once per turn); ● Discard 1 card, and if you do, add 2 \"Solfachord\" Pendulum Monsters with different Scales from your Deck to your hand, then you can Special Summon \"Solfachord\" Pendulum Monsters from your hand, ",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "field",
+      let opt = await g.selectOption(g.player, ["During your Main Phase this turn, you can conduct 1 Pendulum Summon of a \"Solfac", "Special Summon 2 \"Solfachord\" cards from your Pendulum Zones."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "pendulumSummon",
+        });
+        await kit_op(g, {
+          op: "pendulumSummon",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "any",
-            names: ["solfachord"],
+            where: "deck",
+            filter: {
+              names: ["solfachord"],
+              kind: "monster",
+            },
+            n: {
+              min: 2,
+              max: 2,
+            },
           },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Solfachord Happiness" });

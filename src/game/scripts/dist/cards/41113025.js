@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(41113025, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "banish that target, and if you do, this card gains 500 ATK until the end of your opponent's turn.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Normal Trap Card in your Graveyard; banish that target, and if you do, this card gains 500 ATK until the end of your opponent's turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +21,7 @@ export default defineCard(41113025, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          kind: "trap",
         },
       });
     },
@@ -32,8 +30,25 @@ export default defineCard(41113025, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
       });
     },
   });

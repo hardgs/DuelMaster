@@ -6,12 +6,12 @@ export default defineCard(38960450, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Add 1 Equip Spell from your Deck to your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 Equip Spell from your Deck to your hand, then you can equip it to 1 appropriate monster you control.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,7 @@ export default defineCard(38960450, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

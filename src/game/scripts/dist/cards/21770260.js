@@ -1,49 +1,25 @@
 // GENERATED from 21770260.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(21770260, (c) => {
   c.trigger({
-    description: "Special Summon 1 \"Slime Token\" (Aqua-Type/WATER/LEVEL 1/ATK 500/DEF 500) in Attack Position.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "both",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      }) : $1);
-    },
-    mandatory: true,
+    range: ["spell", "field"],
+    speed: 1,
     event: "phase_start",
+    description: "During each of your Standby Phases: Special Summon 1 \"Slime Token\" (Aqua-Type/WATER/LEVEL 1/ATK 500/DEF 500) in Attack Position. You cannot Summon any monsters, except \"Slime Tokens\" (but you can Set).",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            pos: "attack",
-            attribute: "WATER",
-            names: ["slime token"],
-            level: 1,
-            atk: 500,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Slime",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "WATER",
       });
     },
   });

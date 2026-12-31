@@ -5,7 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(59057152, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Noble Knight\" monster from your Deck in Defense Position, except \"Noble Knight Medraut\"",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you control no other monsters: You can Special Summon 1 \"Noble Knight\" monster from your Deck in Defense Position, except \"Noble Knight Medraut\", and if you do, destroy 1 Equip Spell you control.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +19,8 @@ export default defineCard(59057152, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["noble knight"],
-            exclude: "noble knight medraut",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -27,6 +28,21 @@ export default defineCard(59057152, (c) => {
           },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "spell",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

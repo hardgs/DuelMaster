@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(96287685, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "draw 1 card.",
+    description: "Each time \"Jar of Greed\" is activated, draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

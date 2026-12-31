@@ -6,7 +6,7 @@ export default defineCard(21636650, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it.",
+    description: "Target 1 monster that was destroyed by battle and sent to your GY this turn; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,8 +17,6 @@ export default defineCard(21636650, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(21636650, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

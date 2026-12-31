@@ -1,30 +1,12 @@
 // GENERATED from 90812044.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(90812044, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 Xyz Monster from your Extra Deck, whose Rank is lower than that Xyz Monster, but the Special Summoned monster cannot attack directly",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          faceUp: true,
-          isXyz: true,
-        },
-        n: {
-          min: 2,
-          max: 99,
-          minOnly: true,
-        },
-      });
-    },
+    description: "If you control 2 or more face-up Xyz Monsters: Target the one with the lowest Rank (your choice, if tied); Special Summon 1 Xyz Monster from your Extra Deck, whose Rank is lower than that Xyz Monster, but the Special Summoned monster cannot attack directly, also return it to the Extra Deck during th",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,11 +16,7 @@ export default defineCard(90812044, (c) => {
         },
         where: "field",
         who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -47,10 +25,8 @@ export default defineCard(90812044, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             isXyz: true,
           },
@@ -62,10 +38,16 @@ export default defineCard(90812044, (c) => {
         pos: "attack",
       });
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
     },
   });

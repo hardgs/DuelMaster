@@ -1,34 +1,17 @@
 // GENERATED from 22900598.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(22900598, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "you can Special Summon 1 DARK \"Vampire\" monster from your Graveyard in face-up Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          race: "Zombie",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If you have no card in your Field Zone and all face-up monsters you control (min. 1) are Zombie-Type: Activate 1 \"Vampire Kingdom\" directly from your Deck, then, you can Special Summon 1 DARK \"Vampire\" monster from your Graveyard in face-up Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -37,13 +20,9 @@ export default defineCard(22900598, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "defense",
-            attribute: "DARK",
             names: ["vampire"],
+            attribute: "DARK",
+            kind: "monster",
           },
           n: {
             min: 1,

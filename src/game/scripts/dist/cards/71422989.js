@@ -6,32 +6,48 @@ export default defineCard(71422989, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Gem-Knight\" card from your Deck to your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Gem-Knight\" card from your Deck to your hand, then you can apply this effect.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Fusion Summon 1 \"Gem-Knight\" Fusion Monster from your Extra Deck, by banishing F"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "extraSummon",
+          kind: "fusion",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["gem-knight"],
+            where: "extra",
+            filter: {
+              names: ["gem-knight"],
+              kind: "monster",
+              isFusion: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+          mats: {
+            t: "cards",
+            who: "me",
+            where: ["hand", "monster"],
+            filter: {
+              isFusion: true,
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-        },
-        reveal: true,
-      });
+        });
+      }
     },
   });
 }, { name: "Absorb Fusion" });

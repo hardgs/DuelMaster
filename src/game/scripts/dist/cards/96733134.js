@@ -1,21 +1,19 @@
 // GENERATED from 96733134.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(96733134, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can Tribute 1 \"Supreme King Dragon\" monster;",
+    range: ["spell", "field"],
+    description: "You can Tribute 1 \"Supreme King Dragon\" monster; destroy this card, and if you do, add 1 Pendulum Monster with 1500 or less ATK from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["supreme king dragon"],
+          race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -27,6 +25,11 @@ export default defineCard(96733134, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -36,12 +39,8 @@ export default defineCard(96733134, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atkMax: 1500,
-            typeInc: "Pendulum",
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -53,48 +52,37 @@ export default defineCard(96733134, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 2 \"Supreme King Dragon\" monsters;",
+    range: ["hand"],
+    description: "You can Tribute 2 \"Supreme King Dragon\" monsters; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["supreme king dragon"],
+          race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.quick({
     range: ["monster"],
-    description: "You can Tribute this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
-    },
+    speed: 2,
+    description: "During the Battle Phase (Quick Effect): You can Tribute this card; Special Summon up to 2 face-up \"Supreme King Dragon\" and/or \"Supreme King Gate\" Pendulum Monsters from your Extra Deck in Defense Position, except \"Supreme King Dragon Odd-Eyes\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -109,24 +97,19 @@ export default defineCard(96733134, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
+            names: ["supreme king dragon", "supreme king gate"],
+            race: "Dragon",
             kind: "monster",
             faceUp: true,
-            pos: "defense",
-            race: "Dragon",
-            names: ["supreme king dragon"],
-            exclude: "supreme king dragon odd-eyes",
-            typeInc: "Pendulum",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

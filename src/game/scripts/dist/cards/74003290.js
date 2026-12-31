@@ -6,7 +6,7 @@ export default defineCard(74003290, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "negate its effects, also its original ATK is halved.",
+    description: "Target 1 face-up Special Summoned monster on the field; negate its effects, also its original ATK is halved. If a monster is Special Summoned from your opponent's Extra Deck, while this card is in your GY (except during the Damage Step): You can Set this card, but banish it when it leaves the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(74003290, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -29,9 +27,36 @@ export default defineCard(74003290, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

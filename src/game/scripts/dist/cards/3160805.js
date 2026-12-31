@@ -4,52 +4,54 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(3160805, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "add 1 DARK Warrior-Type monster from your Deck to your hand, with the same Level the sent monster had in your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can activate 1 of these effects; ● Send 1 LIGHT Warrior-Type monster from your hand to the Graveyard, then add 1 DARK Warrior-Type monster from your Deck to your hand, with the same Level the sent monster had in your hand.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
+      let opt = await g.selectOption(g.player, ["Send 1 DARK Warrior-Type monster from your hand to the Graveyard, then add 1 LIG"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "cards",
             who: "me",
-            kind: "monster",
-            race: "Warrior",
-            attribute: "DARK",
-            exclude: "deck",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
             where: "hand",
+            filter: {
+              race: "Warrior",
+              attribute: "DARK",
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            race: "Warrior",
-            attribute: "LIGHT",
-            exclude: "deck",
+            where: "deck",
+            filter: {
+              race: "Warrior",
+              attribute: "LIGHT",
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Exchange of Night and Day" });

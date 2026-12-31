@@ -6,7 +6,7 @@ export default defineCard(84220251, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it.",
+    description: "Target 1 \"Heraldic Beast\" monster in your Graveyard; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,9 @@ export default defineCard(84220251, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["heraldic beast"],
+          race: "Beast",
+          kind: "monster",
         },
       });
     },
@@ -29,6 +28,11 @@ export default defineCard(84220251, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

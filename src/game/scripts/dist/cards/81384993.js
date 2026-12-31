@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(81384993, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon it, ignoring its Summoning conditions, but its effects are negated",
+    speed: 2,
+    description: "Target 1 \"Malefic\" monster in your GY; Special Summon it, ignoring its Summoning conditions, but its effects are negated, also banish it during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(81384993, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["malefic"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(81384993, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -36,8 +39,12 @@ export default defineCard(81384993, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

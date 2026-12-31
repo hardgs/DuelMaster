@@ -6,25 +6,18 @@ export default defineCard(18973184, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "also your opponent cannot activate cards or effects when a monster is Fusion Summoned this way.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "lock",
-        who: "opponent",
-        kind: "all",
-        dur: "end_turn",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Fallen of Albaz\", or 1 monster that mentions it, from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "The activation of your cards and effects that include an effect that Fusion Summons a Fusion Monster cannot be negated, also your opponent cannot activate cards or effects when a monster is Fusion Summoned this way. If you Fusion Summon a Fusion Monster: You can add 1 \"Fallen of Albaz\", or 1 monster",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "lock",
+        who: "opponent",
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -32,11 +25,8 @@ export default defineCard(18973184, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["fallen of albaz"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,38 +1,19 @@
 // GENERATED from 66378485.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
 
 export default defineCard(66378485, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card from your hand.",
+    description: "If you control a face-up \"Flamvell\" monster, except \"Neo Flamvell Origin\", and your opponent has 3 or less cards in their Graveyard, you can Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-          faceUp: true,
-          names: ["flamvell"],
-          exclude: "neo flamvell origin",
-        },
-        n: {
-          min: 3,
-          max: 99,
-          minOnly: true,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Neo Flamvell Origin" });

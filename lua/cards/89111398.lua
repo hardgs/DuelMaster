@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89111398, "Dark Dust Spirit", function(c)
-  c:trigger{ range = { "monster" }, description = "Return it to the hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    mandatory = true,
+    description = "When this card is Normal Summoned or flipped face-up: Destroy all other face-up monsters on the field.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", faceUp = true, excludeSelf = true }, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

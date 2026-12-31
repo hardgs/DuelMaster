@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(95992081, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card, then target 1 banished Level 4 or lower monster; Special Summon that target to your field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -30,8 +30,6 @@ export default defineCard(95992081, (c) => {
         where: "banished",
         who: "both",
         filter: {
-          where: "banished",
-          who: "both",
           kind: "monster",
           levelMax: 4,
         },
@@ -42,6 +40,11 @@ export default defineCard(95992081, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

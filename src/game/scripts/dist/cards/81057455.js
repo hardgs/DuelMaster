@@ -6,7 +6,12 @@ export default defineCard(81057455, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "change it to face-down Defense Position",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if there are less than 3 Kaiju Counters on this card: You can target 1 \"Kaiju\" monster on the field; change it to face-down Defense Position, then place 1 Kaiju Counter on this card (max. 3).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +19,11 @@ export default defineCard(81057455, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["kaiju"],
+          kind: "monster",
         },
       });
     },
@@ -29,18 +32,39 @@ export default defineCard(81057455, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
+      });
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Kaiju",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
   c.activate({
-    description: "You can draw 2 cards.",
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card in your possession is destroyed by an opponent's card and sent to your Graveyard: You can draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

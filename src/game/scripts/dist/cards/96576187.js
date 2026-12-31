@@ -1,43 +1,40 @@
 // GENERATED from 96576187.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(96576187, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "mill",
-        n: 2,
-        who: "me",
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can place 1 other \"Lightsworn\" card from your hand on top of the Deck; Special Summon this card from your hand, then send the top 2 cards of your Deck to the GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    event: "sent_to_grave",
+    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+      await kit_op(g, {
+        op: "mill",
+        who: "me",
+        n: 2,
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent from the Deck to the GY: You can target 1 \"Lightsworn\" monster in your GY, except \"Weiss, Lightsworn Archfiend\"; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,11 +45,8 @@ export default defineCard(96576187, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["lightsworn", "weiss, lightsworn archfiend"],
           kind: "monster",
-          names: ["lightsworn"],
-          exclude: "weiss, lightsworn archfiend",
         },
       });
     },
@@ -61,6 +55,11 @@ export default defineCard(96576187, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

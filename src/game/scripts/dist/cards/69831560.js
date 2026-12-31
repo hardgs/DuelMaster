@@ -1,70 +1,62 @@
 // GENERATED from 69831560.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(69831560, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "This card can make a second attack during each Battle Phase, but if it does so using this effect",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "attack_twice",
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy all cards on the field.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
     mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "When this card is Special Summoned: Toss a coin and gain the appropriate effect.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "cards",
-          who: "both",
-          where: "field",
-          filter: {
-            where: "field",
+      let opt = await g.selectOption(g.player, ["Heads: This card can make a second attack during each Battle Phase, but if it do", "Tails: If this card is destroyed, destroy all cards on the field."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "attack_twice",
+          dur: "end_turn",
+        });
+        await kit_op(g, {
+          op: "changePos",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "defense",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "cards",
             who: "both",
-            kind: "any",
+            where: "monster",
+            filter: [],
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-      });
+        });
+      }
     },
   });
 }, { name: "Arcana Force EX - The Dark Ruler" });

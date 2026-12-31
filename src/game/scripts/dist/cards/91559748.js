@@ -5,12 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(91559748, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Change that monster to Defense Position.",
+    speed: 1,
+    description: "Your opponent cannot attack Insect monsters. If this card battled a monster, at the end of the Damage Step: Change that monster to Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

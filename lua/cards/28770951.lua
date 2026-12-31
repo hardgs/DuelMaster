@@ -1,5 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28770951, "Galaxy Cleric", function(c)
-  c:ignition{ range = { "hand" }, description = "attach this card to it as material.", condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "photon" }, isXyz = true } }) end, operation = function(g) kit.op(g, { op = "attach", sel = { t = "target" } }) end }
-  c:trigger{ range = { "monster" }, description = "shuffle them into the Deck", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 5, max = 5 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "photon" } } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) kit.op(g, { op = "draw", n = 2, who = "me" }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is in your hand: You can target 1 \"Photon\" or \"Galaxy\" Xyz Monster you control; attach this card to it as material.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "photon", "galaxy" }, kind = "monster", isXyz = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is Normal or Special Summoned: You can target 5 \"Photon\" and/or \"Galaxy\" cards with different names in your GY; shuffle them into the Deck, then draw 2 cards.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "photon", "galaxy" } } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+      kit.op(g, { op = "draw", n = 2, who = "me" })
+    end,
+  }
 end)

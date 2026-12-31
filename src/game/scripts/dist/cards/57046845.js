@@ -5,7 +5,7 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(57046845, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
+    description: "Each time an Equip Card(s) is equipped to this card: Target 1 monster your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,11 +13,9 @@ export default defineCard(57046845, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -27,6 +25,11 @@ export default defineCard(57046845, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,4 +1,33 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(58811192, "Ritual Beast Ulti-Kimunfalcos", function(c)
-  c:quick{ range = { "monster" }, speed = 2, description = "Special Summon them in Defense Position.", target = function(g) return kit.target(g, { t = "target", n = { min = 2, max = 2 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster", race = "Beast", names = { "ritual beast tamer" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "defense" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "\"Ritual Beast\" monsters this card points to gain 600 ATK/DEF.",
+    stat = { atk = 600, def = 600 },
+    appliesTo = function(g, t) return kit.matches({ names = { "ritual beast" }, race = "Beast", kind = "monster", isRitual = true }, t, g) end,
+  }
+  c:ignition{
+    range = { "hand", "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can banish 1 \"Ritual Beast\" card from your GY; immediately after this effect resolves, Normal Summon 1 \"Ritual Beast\" monster from your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { names = { "ritual beast" }, race = "Beast", isRitual = true } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:quick{
+    range = { "banished" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can return this card you control to the Extra Deck, then target 2 of your banished monsters (1 \"Ritual Beast Tamer\" monster and 1 \"Spiritual Beast\" monster); Special Summon them in Defense Position.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { names = { "ritual beast tamer", "spiritual beast" }, race = "Beast", kind = "monster", isRitual = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "defense" })
+    end,
+  }
 end)

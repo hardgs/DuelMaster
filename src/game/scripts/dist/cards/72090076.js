@@ -4,8 +4,16 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(72090076, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand",
+    range: ["hand", "banished"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 of your banished monsters, except \"Nemeses Corridor\"; Special Summon this card from your hand, and if you do, shuffle that target into the Deck.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,39 +24,39 @@ export default defineCard(72090076, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["nemeses corridor"],
-          exclude: "nemeses corridor",
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 of your banished \"Nemeses\" monsters, except \"Nemeses Corridor\"; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,11 +67,8 @@ export default defineCard(72090076, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
+          names: ["nemeses", "nemeses corridor"],
           kind: "monster",
-          names: ["nemeses"],
-          exclude: "nemeses corridor",
         },
       });
     },
@@ -72,6 +77,11 @@ export default defineCard(72090076, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

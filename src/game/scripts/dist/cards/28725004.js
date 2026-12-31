@@ -1,15 +1,13 @@
 // GENERATED from 28725004.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(28725004, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Shuffle your Deck.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "shuffle",
-      });
+    speed: 1,
+    event: "summoned",
+    description: "If this Attack Position card is changed to face-up Defense Position: Shuffle your Deck.",
+    operation: (g) => {
     },
   });
 }, { name: "Tainted Wisdom" });

@@ -1,53 +1,40 @@
 // GENERATED from 84631951.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(84631951, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Dinosaur",
-        },
-        n: {
-          min: 2,
-          max: 99,
-          minOnly: true,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 Level 4 or lower monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control 2 or more Dinosaur monsters: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 Level 4 or lower monster; Special Summon 1 Dinosaur monster from your Deck that is 2 Levels higher or lower than the Tributed monster had on the field, but destroy it during the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           levelMax: 4,
         },
@@ -64,10 +51,8 @@ export default defineCard(84631951, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dinosaur",
+            kind: "monster",
           },
           n: {
             min: 1,

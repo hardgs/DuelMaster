@@ -1,4 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(2254222, "Speedroid Wing Synchron", function(c)
-  c:ignition{ range = { "spell" }, description = "You can destroy this card and 1 Level 2 WIND Pendulum Monster Card in your Pendulum Zone, and if you do, Special Summon 1 \"Clear Wing Synchro Dragon\" from your Extra Deck (this is treated as a Synchro Summon), also for the rest of this turn, cards in your Pendulum Zones cannot be destroyed by card effects, and you cannot Special Summon, except WIND monsters.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can destroy this card and 1 Level 2 WIND Pendulum Monster Card in your Pendulum Zone, and if you do, Special Summon 1 \"Clear Wing Synchro Dragon\" from your Extra Deck (this is treated as a Synchro Summon), also for the rest of this turn, cards in your Pendulum Zones cannot be dest",
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "me", where = { "extra", "deck" }, filter = { names = { "clear wing synchro dragon" }, race = "Dragon", attribute = "WIND", kind = "monster", level = 2 }, n = { min = 1, max = 99, all = true } }, prop = "indestructible_effect", dur = "end_turn" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is added to your Extra Deck face-up, and you control 2 or more different Types of WIND Synchro Monsters: You can send 1 \"Speedroid\" Spell/Trap from your Deck to the GY.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "speedroid" }, kind = "spelltrap" }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

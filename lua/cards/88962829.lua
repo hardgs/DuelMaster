@@ -1,5 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(88962829, "Beetrooper Light Flapper", function(c)
-  c:trigger{ range = { "monster" }, description = "add them to your hand, but for the rest of this turn you cannot activate their effects, or the effects of cards with their names.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, target = function(g) return kit.target(g, { t = "target", n = { min = 2, max = 2 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "beetrooper" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can return this card to the hand", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) kit.op(g, { op = "negateAttack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can target 2 of your \"Beetrooper\" monsters with different names, that are banished and/or in your GY; add them to your hand, but for the rest of this turn you cannot activate their effects, or the effects of cards with their names.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = { "grave", "banished" }, who = "me", filter = { names = { "beetrooper" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "attack_declared",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When an opponent's monster declares an attack: You can return this card to the hand, and if you do, negate that attack.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

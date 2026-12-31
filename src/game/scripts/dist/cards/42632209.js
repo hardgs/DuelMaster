@@ -1,15 +1,25 @@
 // GENERATED from 42632209.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(42632209, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can add 1 \"Mathmech\" card from your Deck to your hand.",
+    description: "Unaffected by card effects, except \"Mathmech\" cards, while in the Extra Monster Zone.",
+    props: ["indestructible_effect"],
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is destroyed by battle, or if this card in its owner's possession is destroyed by an opponent's card effect: You can add 1 \"Mathmech\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,9 +29,6 @@ export default defineCard(42632209, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mathmech"],
           },
           n: {

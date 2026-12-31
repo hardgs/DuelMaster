@@ -1,15 +1,20 @@
 // GENERATED from 94784213.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(94784213, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Majespecter\" Trap Card from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When this card is Normal or Special Summoned: You can add 1 \"Majespecter\" Trap Card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,11 +24,8 @@ export default defineCard(94784213, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["majespecter"],
-            exclude: "deck",
+            kind: "trap",
           },
           n: {
             min: 1,
@@ -33,5 +35,10 @@ export default defineCard(94784213, (c) => {
         reveal: true,
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be targeted or destroyed by your opponent's card effects.",
+    props: ["cannot_be_targeted"],
   });
 }, { name: "Majespecter Fox - Kyubi" });

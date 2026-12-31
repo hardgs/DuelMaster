@@ -6,12 +6,12 @@ export default defineCard(50847759, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 other \"Nephthys\" card you control and 1 card your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,12 +20,10 @@ export default defineCard(50847759, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["nephthys"],
+          excludeSelf: true,
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(50847759, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

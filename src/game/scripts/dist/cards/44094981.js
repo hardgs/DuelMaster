@@ -1,12 +1,16 @@
 // GENERATED from 44094981.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(44094981, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["grave"],
     speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
     description: "You can Special Summon 1 \"Earthbound\" monster from your GY in Defense Position, except \"Earthbound Servant Geo Gryphon\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except Fusion or Synchro Monsters.",
     operation: async (g) => {
       await kit_op(g, {
@@ -14,15 +18,10 @@ export default defineCard(44094981, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "grave",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["earthbound"],
-            exclude: "earthbound servant geo gryphon",
-            isSynchro: true,
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -33,38 +32,28 @@ export default defineCard(44094981, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "You can destroy 1 card on the field",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroyFrom",
-        n: 1,
-        from: "field",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "If this card in its owner's possession is destroyed by an opponent's card: You can destroy 1 card on the field, then inflict 300 damage to your opponent for each \"Earthbound\" monster with a different name in your field and GY.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 300,

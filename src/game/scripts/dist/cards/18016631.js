@@ -6,16 +6,61 @@ export default defineCard(18016631, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "Target 1 \"Masquerade\" Xyz Monster you control; Special Summon from your Extra Deck, 1 \"Number\" monster that is 1 Rank higher or 2 Ranks lower than that monster you control, by using it as material (this is treated as an Xyz Summon, transfer its materials).",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["masquerade"],
+          kind: "monster",
+          isXyz: true,
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your GY, then target 3 \"Umbral Horror\" monsters and/or \"Masquerade\" Xyz Monsters in your GY; place them on the bottom of the Deck in any order, then draw 1 card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -25,21 +70,31 @@ export default defineCard(18016631, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["umbral horror", "masquerade"],
           kind: "monster",
-          names: ["umbral horror"],
           isXyz: true,
         },
       });
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "bottom",
+      });
       await kit_op(g, {
         op: "draw",
         n: 1,

@@ -1,59 +1,43 @@
 // GENERATED from 11426487.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(11426487, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon this card (from your hand) in Defense Position.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          levelMax: 2,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control a Level 2 or lower monster, you can Special Summon this card (from your hand) in Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-        who: "opponent",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When an opponent's monster declares an attack: You can banish this card from your GY, then target 1 card you control; negate the attack, and if you do, destroy that targeted card.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -68,11 +52,7 @@ export default defineCard(11426487, (c) => {
         },
         where: "field",
         who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -83,6 +63,11 @@ export default defineCard(11426487, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

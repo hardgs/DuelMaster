@@ -1,28 +1,24 @@
 // GENERATED from 64756282.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(64756282, (c) => {
   c.quick({
     range: ["monster"],
-    description: "Special Summon 1 \"Witchcrafter\" monster from your Deck, except \"Witchcrafter Genni\".",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+    description: "During the Main Phase (Quick Effect): You can Tribute this card and discard 1 Spell; Special Summon 1 \"Witchcrafter\" monster from your Deck, except \"Witchcrafter Genni\".",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -32,11 +28,8 @@ export default defineCard(64756282, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["witchcrafter"],
-            exclude: "witchcrafter genni",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -45,6 +38,25 @@ export default defineCard(64756282, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card and 1 \"Witchcrafter\" Spell from your GY; this effect becomes that Spell's effect when that card is activated.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Witchcrafter Genni" });

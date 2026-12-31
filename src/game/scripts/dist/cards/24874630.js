@@ -6,23 +6,41 @@ export default defineCard(24874630, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Metal Fiend Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0).",
+    description: "Special Summon 1 \"Metal Fiend Token\" (Fiend/DARK/Level 1/ATK 0/DEF 0). It cannot attack. Your opponent takes any battle damage you would have taken from battles involving it.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Metal Fiend",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "DARK",
+      });
+    },
+  });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your Standby Phase, pay 1000 LP or destroy this Token.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
         sel: {
-          t: "search",
+          t: "cards",
           who: "both",
-          where: "deck",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            race: "Fiend",
-            attribute: "DARK",
-            names: ["metal fiend token"],
-            level: 1,
-            atk: 0,
             isToken: true,
           },
           n: {
@@ -30,15 +48,6 @@ export default defineCard(24874630, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "cannot_attack",
-        dur: "end_turn",
       });
     },
   });

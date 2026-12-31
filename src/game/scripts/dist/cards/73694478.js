@@ -1,18 +1,18 @@
 // GENERATED from 73694478.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(73694478, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "send it to the Graveyard, and if you do, Special Summon 1 \"Black Luster Soldier\" monster from your hand with a different name from that monster, ignoring its Summoning conditions.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Black Luster Soldier\" monster you control; send it to the Graveyard, and if you do, Special Summon 1 \"Black Luster Soldier\" monster from your hand with a different name from that monster, ignoring its Summoning conditions.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,13 +20,11 @@ export default defineCard(73694478, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["black luster soldier"],
+          kind: "monster",
         },
       });
     },
@@ -35,29 +33,48 @@ export default defineCard(73694478, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            names: ["black luster soldier"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard, then target 1 \"Black Luster Soldier\" monster in your Graveyard; add it to your hand.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -73,10 +90,8 @@ export default defineCard(73694478, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["black luster soldier"],
+          kind: "monster",
         },
       });
     },
@@ -85,6 +100,11 @@ export default defineCard(73694478, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

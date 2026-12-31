@@ -1,0 +1,14 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(14166715, "Recette de Viande (Meat Recipe)", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "This card can be used to Ritual Summon any \"Nouvelles\" Ritual Monster. You must also Tribute monsters from your hand or field whose total Levels equal or exceed the Level of the Ritual Monster you Ritual Summon. Then, if you Ritual Summoned \"Confiras de Nouvelles\", you can apply the following effect",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Change all Defense Position monsters your opponent currently controls to Attack " }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "changePos", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
+      end
+    end,
+  }
+end)

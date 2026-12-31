@@ -1,11 +1,21 @@
 // GENERATED from 81196066.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(81196066, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Luna Light Perfume\" from your Deck to your hand.",
+    speed: 1,
+    event: "fusion_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Fusion Summoned: You can add 1 \"Luna Light Perfume\" from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +24,6 @@ export default defineCard(81196066, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "LIGHT",
             names: ["luna light perfume"],
           },
           n: {
@@ -30,8 +36,13 @@ export default defineCard(81196066, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "return it to the hand/Extra Deck",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 other \"Lunalight\" card you control; return it to the hand/Extra Deck, then you can Special Summon 1 \"Lunalight\" monster from your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,10 +53,8 @@ export default defineCard(81196066, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["lunalight"],
+          excludeSelf: true,
         },
       });
     },
@@ -54,19 +63,13 @@ export default defineCard(81196066, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Lunalight\" monster from your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -74,10 +77,8 @@ export default defineCard(81196066, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["lunalight"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -86,6 +87,25 @@ export default defineCard(81196066, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY; this turn, all monsters your opponent controls lose ATK equal to their original DEF.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Lunalight Perfume Dancer" });

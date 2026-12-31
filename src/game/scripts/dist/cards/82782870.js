@@ -1,26 +1,21 @@
 // GENERATED from 82782870.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(82782870, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned, or if this card is Tributed: You can target 1 \"Mitsurugi\" card in your GY or banishment, except \"Mitsurugi no Mikoto, Kusanagi\"; add it to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-        reason: "tribute",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -28,14 +23,10 @@ export default defineCard(82782870, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["mitsurugi"],
-          exclude: "mitsurugi no mikoto, kusanagi",
+          names: ["mitsurugi", "mitsurugi no mikoto, kusanagi"],
         },
       });
     },
@@ -44,6 +35,11 @@ export default defineCard(82782870, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

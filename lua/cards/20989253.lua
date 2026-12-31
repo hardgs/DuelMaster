@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(20989253, "Amazement Family Faces", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "equip this card to it.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "spelltrap", who = "me", filter = { where = "spelltrap", who = "me", kind = "trap", names = { "attraction" } } }) end, operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 monster your opponent controls equipped with your \"Attraction\" Trap(s); equip this card to it.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "spelltrap", who = "opponent", filter = { names = { "attraction" }, kind = "trap" } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "While this card is equipped to a monster, take control of the equipped monster. While you control the equipped monster, it gains 500 ATK, you cannot activate its effects, also it is treated as an \"Amazement\" monster.",
+    stat = { atk = 500 },
+  }
 end)

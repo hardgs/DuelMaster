@@ -5,13 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(69087397, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "add 1 \"Floowandereeze\" monster or \"Floowandereeze\" Field Spell from your Deck to your hand",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Banish 1 Winged Beast monster from your hand or face-up field; add 1 \"Floowandereeze\" monster or \"Floowandereeze\" Field Spell from your Deck to your hand, then gain 500 LP.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,9 @@ export default defineCard(69087397, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["floowandereeze"],
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,
@@ -32,11 +30,6 @@ export default defineCard(69087397, (c) => {
           },
         },
         reveal: true,
-      });
-      await kit_op(g, {
-        op: "heal",
-        n: 500,
-        who: "me",
       });
     },
   });

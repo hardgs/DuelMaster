@@ -6,7 +6,7 @@ export default defineCard(15629801, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Waltz Token\" with the current Type, Attribute, Level, ATK and DEF of that monster.",
+    description: "Target 1 Synchro Monster you control; Special Summon 1 \"Waltz Token\" with the current Type, Attribute, Level, ATK and DEF of that monster. Neither player takes any battle damage from attacks involving this Token.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(15629801, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isSynchro: true,
         },
@@ -26,24 +24,12 @@ export default defineCard(15629801, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            names: ["waltz token"],
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Waltz",
+        atk: 0,
+        def: 0,
+        level: 1,
       });
     },
   });

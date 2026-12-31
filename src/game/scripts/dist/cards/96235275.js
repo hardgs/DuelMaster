@@ -1,36 +1,34 @@
 // GENERATED from 96235275.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(96235275, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks an opponent's monster, it gains 300 ATK during the Damage Step only.",
+    stat: {
+      atk: 300,
+    },
+  });
   c.trigger({
     range: ["monster"],
-    description: "Send the top 2 cards of your Deck to the Graveyard.",
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your End Phase: Send the top 2 cards of your Deck to the Graveyard.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "end") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "mill",
-        n: 2,
         who: "me",
+        n: 2,
       });
     },
   });

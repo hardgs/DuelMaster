@@ -1,20 +1,16 @@
 // GENERATED from 7459919.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(7459919, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "return it to the hand.",
+    speed: 1,
+    event: "summoned",
+    description: "If this card is Normal or Special Summoned: You can target 1 monster on the field; return it to the hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +18,9 @@ export default defineCard(7459919, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -36,17 +30,21 @@ export default defineCard(7459919, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["hand", "grave"],
+    description: "You can banish this card from your GY; Special Summon 1 Level 5 or higher \"Blackwing\" monster from your hand or Deck, then take damage equal to its ATK.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -58,12 +56,10 @@ export default defineCard(7459919, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["blackwing"],
+            kind: "monster",
             levelMin: 5,
           },
           n: {

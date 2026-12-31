@@ -1,37 +1,50 @@
 // GENERATED from 97940434.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(97940434, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "You can discard 1 card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-        who: "opponent",
-      }) : $0);
-    },
+    range: ["monster", "spell", "field", "hand"],
+    speed: 1,
     event: "special_summoned",
+    description: "When your opponent Special Summons a monster (except during the Damage Step): You can discard 1 card; Special Summon this card from your hand.",
+    condition: (g) => {
+      return ((g.event.player !== g.player) && (g.freeMonsterZones(g.player) > 0));
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
       return true;
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Your opponent cannot banish cards.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "banish",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
     },
   });

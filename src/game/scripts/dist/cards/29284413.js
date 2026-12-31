@@ -1,42 +1,35 @@
 // GENERATED from 29284413.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(29284413, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand, and if you do, this card's name becomes the sent monster's name until the End Phase.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "shuffle it into the Deck",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can send 1 \"Queen's Knight\", \"King's Knight\", or \"Jack's Knight\" from your Deck to the GY; Special Summon this card from your hand, and if you do, this card's name becomes the sent monster's name until the End Phase.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the End Phase, if this card is in your GY: You can target 1 other LIGHT Warrior monster in your GY; shuffle it into the Deck, and if you do, add this card to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,11 +40,10 @@ export default defineCard(29284413, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
           attribute: "LIGHT",
+          kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -60,6 +52,11 @@ export default defineCard(29284413, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
@@ -67,6 +64,11 @@ export default defineCard(29284413, (c) => {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

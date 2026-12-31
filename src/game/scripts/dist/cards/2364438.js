@@ -6,32 +6,34 @@ export default defineCard(2364438, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Take 1 \"Mayakashi\" card from your Deck, except \"Mayakashi Return\", and either add it to your hand or send it to the GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Take 1 \"Mayakashi\" card from your Deck, except \"Mayakashi Return\", and either add it to your hand or send it to the GY.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["mayakashi"],
-            exclude: "mayakashi return",
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

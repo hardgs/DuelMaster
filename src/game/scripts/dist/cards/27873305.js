@@ -5,7 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(27873305, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "return it to the hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when an attack is declared involving this card: You can target 1 other \"D/D\" or \"Dark Contract\" card you control; return it to the hand, and if you do, equip 1 face-up monster your opponent controls to this card, except the battling monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +21,8 @@ export default defineCard(27873305, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          attribute: "DARK",
-          names: ["d/d"],
+          names: ["d/d", "dark contract"],
+          excludeSelf: true,
         },
       });
     },
@@ -29,6 +31,11 @@ export default defineCard(27873305, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

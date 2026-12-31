@@ -1,11 +1,16 @@
 // GENERATED from 73702909.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(73702909, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 2 or lower Warrior-Type monster from your Deck in face-down Defense Position.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "If this card is destroyed by battle: You can Special Summon 1 Level 2 or lower Warrior-Type monster from your Deck in face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +19,8 @@ export default defineCard(73702909, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             race: "Warrior",
+            kind: "monster",
             levelMax: 2,
           },
           n: {

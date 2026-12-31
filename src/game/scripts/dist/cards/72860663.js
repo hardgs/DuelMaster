@@ -1,25 +1,21 @@
 // GENERATED from 72860663.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(72860663, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it to your field in Defense Position, also you cannot Special Summon monsters for the rest of this turn, except Zombie monsters.",
+    speed: 1,
+    event: "link_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Link Summoned: You can target 1 monster in your opponent's GY; Special Summon it to your field in Defense Position, also you cannot Special Summon monsters for the rest of this turn, except Zombie monsters.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,8 +26,6 @@ export default defineCard(72860663, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -41,8 +35,63 @@ export default defineCard(72860663, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        pos: "defense",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 \"Vampire\" monster, then target 1 monster your opponent controls; take control of it until the End Phase.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          names: ["vampire"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "me",
       });
     },
   });

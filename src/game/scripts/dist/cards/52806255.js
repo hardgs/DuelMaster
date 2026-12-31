@@ -1,33 +1,32 @@
 // GENERATED from 52806255.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(52806255, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "return them to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target up to 2 Spells/Traps on the field; return them to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
+          kind: "spelltrap",
         },
       });
     },
@@ -36,46 +35,48 @@ export default defineCard(52806255, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "Add 1 \"Winter Raven\" card from your GY to your hand.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY: You can activate this effect based on where it was sent from; ● Field: Set 1 \"Winter Raven\" Trap from your Deck.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+      let opt = await g.selectOption(g.player, ["Extra Deck: Add 1 \"Winter Raven\" card from your GY to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["winter raven"],
+            where: "grave",
+            filter: {
+              names: ["winter raven"],
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Zaltys, Knight of the Winter Raven" });

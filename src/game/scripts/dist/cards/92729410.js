@@ -1,11 +1,16 @@
 // GENERATED from 92729410.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(92729410, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 2 Beast-Type monster from your Deck in face-down Defense Position, except \"Baby Raccoon Ponpoko\".",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 Level 2 Beast-Type monster from your Deck in face-down Defense Position, except \"Baby Raccoon Ponpoko\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,15 +19,11 @@ export default defineCard(92729410, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
-            race: "Beast",
             names: ["baby raccoon ponpoko"],
-            exclude: "baby raccoon ponpoko",
+            race: "Beast",
+            kind: "monster",
             level: 2,
+            faceUp: false,
           },
           n: {
             min: 1,

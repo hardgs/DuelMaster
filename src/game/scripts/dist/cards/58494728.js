@@ -1,20 +1,39 @@
 // GENERATED from 58494728.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(58494728, (c) => {
+  c.ignition({
+    range: ["monster"],
+    description: "You can Tribute Summon this card in face-up Attack Position by Tributing 1 \"Steelswarm\" monster.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["steelswarm"],
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
   c.trigger({
     range: ["monster"],
-    description: "send that target to the Graveyard and gain 1000 Life Points.",
+    speed: 1,
+    event: "tribute_summoned",
+    description: "When this card is Tribute Summoned by Tributing a \"Steelswarm\" monster(s): You can target 1 card your opponent controls; send that target to the Graveyard and gain 1000 Life Points.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "normal_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +43,7 @@ export default defineCard(58494728, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,7 +51,17 @@ export default defineCard(58494728, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "heal",
+        n: 1000,
+        who: "me",
       });
     },
   });

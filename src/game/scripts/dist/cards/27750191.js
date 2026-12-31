@@ -1,23 +1,26 @@
 // GENERATED from 27750191.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(27750191, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Tuner from your hand or Graveyard, but it has its effects negated.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 Tuner from your hand or Graveyard, but it has its effects negated.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            typeInc: "Tuner",
+            isTuner: true,
           },
           n: {
             min: 1,

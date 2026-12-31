@@ -1,11 +1,23 @@
 // GENERATED from 51023024.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(51023024, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Shaddoll\" monster from your Deck in face-up or face-down Defense Position, except \"Reeshaddoll Wendi\".",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "FLIP: You can Special Summon 1 \"Shaddoll\" monster from your Deck in face-up or face-down Defense Position, except \"Reeshaddoll Wendi\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,13 +26,9 @@ export default defineCard(51023024, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["shaddoll", "reeshaddoll wendi"],
             kind: "monster",
             faceUp: false,
-            pos: "defense",
-            names: ["shaddoll"],
-            exclude: "reeshaddoll wendi",
           },
           n: {
             min: 1,
@@ -31,13 +39,19 @@ export default defineCard(51023024, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Shaddoll\" monster from your Deck in face-down Defense Position, except \"Reeshaddoll Wendi\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY by a card effect: You can Special Summon 1 \"Shaddoll\" monster from your Deck in face-down Defense Position, except \"Reeshaddoll Wendi\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -47,13 +61,9 @@ export default defineCard(51023024, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["shaddoll", "reeshaddoll wendi"],
             kind: "monster",
             faceUp: false,
-            pos: "defense",
-            names: ["shaddoll"],
-            exclude: "reeshaddoll wendi",
           },
           n: {
             min: 1,

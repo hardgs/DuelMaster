@@ -1,45 +1,48 @@
 // GENERATED from 74848038.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(74848038, (c) => {
   c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     description: "Discard 1 card, then target 1 monster in your GY; add it to your hand.",
-    condition: (g) => {
-      return ((len(g.hand(g.player)) > 0) && g.grave(g.player).some((h) => {
-        return h.isMonster();
-      }));
-    },
     cost: async (g) => {
-      let ts = await g.selectCards({
-        from: g.hand(g.player),
-        min: 1,
-        max: 1,
-        title: "Discard 1 card",
-      });
-      if (!(T(truthy(len(ts))))) {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      }) === false)) {
         return false;
       }
-      g.discard(ts[0], {
-        reason: "cost",
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          kind: "monster",
+        },
       });
     },
     operation: async (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        return h.isMonster();
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 monster from your GY to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Monster Reincarnation" });

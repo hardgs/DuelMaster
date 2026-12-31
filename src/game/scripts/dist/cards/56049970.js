@@ -5,7 +5,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(56049970, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that card, and if you do, Special Summon 1 \"Crystron\" Tuner from your Deck.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can target 1 face-up card you control; you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Machine-Type Synchro Monsters, also, destroy that card, and if you do, Special Summon 1 \"Crystron\" Tuner from your Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,9 +22,6 @@ export default defineCard(56049970, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -28,22 +31,45 @@ export default defineCard(56049970, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["crystron"],
+            kind: "monster",
+            isTuner: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your Graveyard; Special Summon 1 \"Crystron\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -57,10 +83,8 @@ export default defineCard(56049970, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["crystron"],
+            kind: "monster",
           },
           n: {
             min: 1,

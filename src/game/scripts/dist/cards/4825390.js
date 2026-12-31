@@ -6,19 +6,17 @@ export default defineCard(4825390, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them until the End Phase",
+    description: "Target up to 2 monsters your opponent controls; banish them until the End Phase, then your opponent gains 1000 LP for each monster that left the field by this effect.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -28,8 +26,12 @@ export default defineCard(4825390, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

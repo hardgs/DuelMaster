@@ -1,24 +1,26 @@
 // GENERATED from 97662494.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(97662494, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can discard 1 card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned: You can discard 1 card; add 2 \"Heraldry\" Spells/Traps from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -32,11 +34,8 @@ export default defineCard(97662494, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["heraldry"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 2,
@@ -48,17 +47,16 @@ export default defineCard(97662494, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 2 \"Heraldic Beast\" monsters in your GY with the same name; Special Summon them in Defense Position, also you cannot Special Summon from the Extra Deck for the rest of this turn, except by Xyz Summon that uses only monsters with \"Heraldic Beast\" or \"",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -68,16 +66,15 @@ export default defineCard(97662494, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["heraldic beast"],
+          race: "Beast",
+          kind: "monster",
         },
       });
     },
@@ -86,6 +83,11 @@ export default defineCard(97662494, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

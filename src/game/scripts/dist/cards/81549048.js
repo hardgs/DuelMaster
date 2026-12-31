@@ -4,8 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(81549048, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
     description: "Special Summon 1 \"Ryu-Ge\" monster from your hand, Deck, or GY, but return it to the hand during the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
@@ -15,10 +20,8 @@ export default defineCard(81549048, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["ryu-ge"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,16 +33,17 @@ export default defineCard(81549048, (c) => {
     },
   });
   c.activate({
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 \"Ryu-Ge\" Continuous Spell in your banishment, GY, or field; place it on the bottom of the Deck, then draw 1 card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -52,17 +56,28 @@ export default defineCard(81549048, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ryu-ge"],
+          kind: "spell",
+          isContinuous: true,
         },
       });
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "bottom",
+      });
       await kit_op(g, {
         op: "draw",
         n: 1,

@@ -1,28 +1,26 @@
 // GENERATED from 52615248.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(52615248, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, but banish it when it leaves the field.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "2 monsters, except Tokens\nDuring your Main Phase, if you control this Link Summoned card: You can banish this card and 1 of your monsters this card points to, then target 1 Link Monster in either GY; Special Summon it, but banish it when it leaves the field.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -34,8 +32,6 @@ export default defineCard(52615248, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
           kind: "monster",
           isLink: true,
         },
@@ -46,6 +42,11 @@ export default defineCard(52615248, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

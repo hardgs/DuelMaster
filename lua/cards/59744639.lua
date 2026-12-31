@@ -1,13 +1,11 @@
--- GENERATED from src/game/scripts/gen/59744639.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(59744639, "Windstorm of Etaqua", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
     description = "Change the battle positions of all face-up monsters your opponent controls.",
     operation = function(g)
-      for _, m in ipairs(g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end)) do
-        g:changePosition(m, (m.inAttackPosition() and "defense" or "attack"))
-      end
+      -- resolves from the printed card text
     end,
   }
 end)

@@ -4,21 +4,18 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(5109321, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon 1 \"R.B.\" monster from your Deck/Extra Deck with a different name than the cards you control.",
+    description: "Special Summon 1 \"R.B.\" monster from your Deck/Extra Deck with a different name than the cards you control. If an \"R.B.\" monster(s) you control would be destroyed by battle or card effect, you can banish this card from your GY instead. You cannot Special Summon from the Extra Deck the turn you activ",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
-            names: ["r.b."],
           },
           n: {
             min: 1,
@@ -26,6 +23,17 @@ export default defineCard(5109321, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

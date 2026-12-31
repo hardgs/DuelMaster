@@ -3,18 +3,17 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(67957315, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can discard 1 Dragon monster to the GY;",
+    speed: 2,
+    description: "During your Battle Step, if this card battles (Quick Effect): You can discard 1 Dragon monster to the GY; this card gains 1000 ATK/DEF until the end of the Battle Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -26,10 +25,14 @@ export default defineCard(67957315, (c) => {
         op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 1000,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

@@ -1,27 +1,26 @@
 // GENERATED from 26345570.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_matches } from '../kit.js';
 
 export default defineCard(26345570, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Chronomaly Pyramid Eye Tablet",
+    operation: (g) => {
+    },
+  });
   c.continuous({
+    range: ["spell", "field"],
+    description: "All \"Chronomaly\" monsters you control gain 800 ATK.",
     stat: {
       atk: 800,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-            names: ["chronomaly"],
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        names: ["chronomaly"],
+        kind: "monster",
+      }, t, g));
     },
-    description: "All \"Chronomaly\" monsters you control gain 800 ATK.",
   });
 }, { name: "Chronomaly Pyramid Eye Tablet" });

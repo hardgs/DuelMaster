@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(22933016, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon it, also you cannot Special Summon monsters for the rest of this turn after this card resolves, except Cyberse monsters.",
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 \"@Ignister\" monster in your GY; Special Summon it, also you cannot Special Summon monsters for the rest of this turn after this card resolves, except Cyberse monsters. When an attack is declared involving 2 monsters: You can banish this card from your GY and 1 card from your hand, then targ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +22,8 @@ export default defineCard(22933016, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["@ignister"],
+          kind: "monster",
         },
       });
     },
@@ -29,42 +32,34 @@ export default defineCard(22933016, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "add that card to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["a.i."],
-          exclude: "a.i.dle reborn",
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

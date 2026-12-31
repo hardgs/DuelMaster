@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(91337277, "Big Inflate Dragon", function(c)
-  c:trigger{ range = { "monster" }, description = "this card's ATK becomes 10,000 until the end of this turn.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", operation = function(g) kit.op(g, { op = "setStat", sel = { t = "self" }, key = "atk", value = 10000 }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    description = "If this card is Normal Summoned: You can banish the top 50 cards of your Deck, face-down; this card's ATK becomes 10,000 until the end of this turn.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "setStat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, key = "atk", value = 10 })
+    end,
+  }
 end)

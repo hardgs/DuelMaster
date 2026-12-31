@@ -1,17 +1,17 @@
 // GENERATED from 3693034.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(3693034, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "and if you do, negate the effects of that opponent's monster until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Karakuri\" monster you control and 1 Effect Monster your opponent controls; change the battle position of your monster, and if you do, negate the effects of that opponent's monster until the end of this turn. If you control a \"Karakuri\" monster(s): You can banish this card from your GY, the",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,75 +19,43 @@ export default defineCard(3693034, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["karakuri"],
+          kind: "monster",
           isEffect: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-    },
-  });
-  c.activate({
-    description: "You can banish this card from your GY",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["karakuri"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          faceUp: true,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
+        op: "addProp",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "toggle",
+        prop: "negated_effects",
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

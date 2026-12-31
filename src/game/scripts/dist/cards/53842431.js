@@ -1,40 +1,28 @@
 // GENERATED from 53842431.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(53842431, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
-        n: {
-          min: 0,
-          max: 0,
+    description: "If you have no card in your other Pendulum Zone: You can destroy this card, and if you do, add 1 Level 7 or lower \"Mythical Beast\" Effect Monster from your Deck to your hand.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroySelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -42,13 +30,11 @@ export default defineCard(53842431, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mythical beast"],
+            race: "Beast",
+            kind: "monster",
             levelMax: 7,
             isEffect: true,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -59,25 +45,44 @@ export default defineCard(53842431, (c) => {
       });
     },
   });
-  c.continuous({
-    props: ["indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Cannot be destroyed by card effects while 4 or more Spell Counters are on your field.",
-  });
   c.ignition({
     range: ["monster"],
-    description: "banish it face-up, and if you do, this card gains ATK equal to the banished monster's original ATK until the end of the opponent's turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Each time a Spell Card is activated, place 2 Spell Counters on this card when that Spell resolves.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 2,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be destroyed by card effects while 4 or more Spell Counters are on your field.",
+    props: ["indestructible_effect"],
+  });
+  c.ignition({
+    range: ["banished"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can remove 4 Spell Counters from your field, then target 1 monster your opponent controls; banish it face-up, and if you do, this card gains ATK equal to the banished monster's original ATK until the end of the opponent's turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -85,11 +90,9 @@ export default defineCard(53842431, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -99,8 +102,12 @@ export default defineCard(53842431, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

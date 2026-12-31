@@ -12,18 +12,24 @@ export default defineCard(9212051, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 \"SPYRAL\" monster in your GY; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,10 +40,8 @@ export default defineCard(9212051, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["spyral"],
+          kind: "monster",
         },
       });
     },
@@ -46,16 +50,22 @@ export default defineCard(9212051, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 2,
+    description: "You can banish this card from your GY, then target 1 \"SPYRAL\" monster in your GY; Special Summon it. You can only control 1 \"SPYRAL MISSION - Rescue\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -71,10 +81,8 @@ export default defineCard(9212051, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["spyral"],
+          kind: "monster",
         },
       });
     },
@@ -83,6 +91,11 @@ export default defineCard(9212051, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

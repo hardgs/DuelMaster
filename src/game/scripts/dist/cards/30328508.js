@@ -1,25 +1,23 @@
 // GENERATED from 30328508.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(30328508, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "FLIP: You can target 1 monster on the field; destroy it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,11 +25,9 @@ export default defineCard(30328508, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -41,6 +37,43 @@ export default defineCard(30328508, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY by a card effect: You can send 1 \"Shaddoll\" card from your Deck to the GY, except \"Shaddoll Squamata\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["shaddoll"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

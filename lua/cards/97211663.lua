@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(97211663, "Nekroz Cycle", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "add 1 \"Nekroz\" Spell from your Deck to your hand.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "nekroz" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "This card can be used to Ritual Summon any \"Nekroz\" Ritual Monster. Tribute monsters from your hand or field, then Ritual Summon 1 \"Nekroz\" Ritual Monster from your hand or GY whose Level exactly equals the total Levels of those monsters. If you control no monsters: You can banish this card and 1 \"N",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "nekroz" }, kind = "spell" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

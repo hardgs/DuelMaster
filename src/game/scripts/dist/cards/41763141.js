@@ -1,15 +1,20 @@
 // GENERATED from 41763141.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(41763141, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Fusion Monster from your Extra Deck in Defense Position (but negate its effects",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent to the GY as material for a Fusion Summon: You can Special Summon 1 Fusion Monster from your Extra Deck in Defense Position (but negate its effects, also return it to the Extra Deck during the End Phase), also for the rest of this turn, you cannot Special Summon from the Extra D",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -17,12 +22,9 @@ export default defineCard(41763141, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
-            pos: "defense",
             isFusion: true,
           },
           n: {
@@ -30,13 +32,19 @@ export default defineCard(41763141, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
     },
   });

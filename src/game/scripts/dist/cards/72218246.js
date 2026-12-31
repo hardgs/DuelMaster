@@ -1,23 +1,24 @@
 // GENERATED from 72218246.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(72218246, (c) => {
   c.quick({
     range: ["monster"],
-    description: "Special Summon 1 \"Rose\" Synchro Monster or 1 Plant Synchro Monster from your Extra Deck.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "2 monsters with different Types\nDuring the Main Phase (Quick Effect): You can Tribute this card and 1 Plant monster; Special Summon 1 \"Rose\" Synchro Monster or 1 Plant Synchro Monster from your Extra Deck.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -25,13 +26,11 @@ export default defineCard(72218246, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            race: "Plant",
             names: ["rose"],
+            race: "Plant",
+            kind: "monster",
             isSynchro: true,
           },
           n: {
@@ -44,17 +43,16 @@ export default defineCard(72218246, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This is treated as a Synchro Summon.) If a monster(s) you control is destroyed by card effect, while this card is in your GY (except during the Damage Step): You can banish this card; Special Summon 1 \"Rose Dragon\" monster from your GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -68,10 +66,9 @@ export default defineCard(72218246, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["rose dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

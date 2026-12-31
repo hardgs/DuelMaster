@@ -1,21 +1,12 @@
 // GENERATED from 100000101.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(100000101, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Pay 1000 Life Points.",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Pay 1000 Life Points. Special Summon 1 \"Ojama Green\", \"Ojama Yellow\" and \"Ojama Black\" from your Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -24,10 +15,8 @@ export default defineCard(100000101, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
+            names: ["ojama green", "ojama yellow", "ojama black"],
             kind: "monster",
-            names: ["ojama green"],
           },
           n: {
             min: 1,

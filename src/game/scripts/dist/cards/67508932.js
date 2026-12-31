@@ -1,42 +1,16 @@
 // GENERATED from 67508932.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67508932, (c) => {
   c.continuous({
-    props: ["indestructible_battle", "indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Cannot be destroyed by battle or card effects.",
-  });
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "You take no battle damage from attacks involving this card.",
-  });
-  c.trigger({
     range: ["monster"],
-    description: "banish all monsters your opponent controls, also, for the rest of this turn",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
+    description: "Cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle"],
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "At the end of the Damage Step, if this card that was Special Summoned from the Extra Deck battled: You can activate this effect; banish all monsters your opponent controls, also, for the rest of this turn, halve the battle damage your opponent takes.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -45,8 +19,6 @@ export default defineCard(67508932, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

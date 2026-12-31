@@ -6,7 +6,12 @@ export default defineCard(95714077, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 Level 4 or lower \"Wind-Up\" monster from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if an effect of a \"Wind-Up\" monster is activated (except during the Damage Step): You can add 1 Level 4 or lower \"Wind-Up\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,13 +20,9 @@ export default defineCard(95714077, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "WIND",
             names: ["wind-up"],
+            kind: "monster",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

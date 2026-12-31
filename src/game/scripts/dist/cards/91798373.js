@@ -1,11 +1,16 @@
 // GENERATED from 91798373.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(91798373, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Level 4 or lower Gemini monster from your hand.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
+    description: "When this card is Normal or Special Summoned, you can Special Summon 1 Level 4 or lower Gemini monster from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,8 +19,6 @@ export default defineCard(91798373, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             levelMax: 4,
           },

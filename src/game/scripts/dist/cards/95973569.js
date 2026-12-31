@@ -1,13 +1,12 @@
 // GENERATED from 95973569.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(95973569, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "banish it.",
+    description: "You can target 1 monster on the field Special Summoned from the Extra Deck; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,11 +14,9 @@ export default defineCard(95973569, (c) => {
           min: 1,
           max: 1,
         },
-        where: "extra",
+        where: ["extra", "deck"],
         who: "both",
         filter: {
-          where: "extra",
-          who: "both",
           kind: "monster",
         },
       });
@@ -29,27 +26,23 @@ export default defineCard(95973569, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["banished"],
-    description: "Special Summon it to your field, ignoring its Summoning conditions.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "banished",
-      }) : $0);
-    },
-    event: "banished",
+    description: "if a monster(s) is banished face-up (except during the Damage Step): You can target 1 of them; Special Summon it to your field, ignoring its Summoning conditions.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,11 +52,7 @@ export default defineCard(95973569, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -71,6 +60,11 @@ export default defineCard(95973569, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

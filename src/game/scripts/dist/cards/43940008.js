@@ -1,53 +1,60 @@
 // GENERATED from 43940008.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(43940008, (c) => {
-  c.trigger({
-    description: "destroy all cards on the field.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "At the start of each Battle Phase: Each player can reveal 1 monster from their Deck that does not have ? ATK, you banish them face-down, then the player who revealed the monster with the highest ATK (each player, if tied) can Special Summon 1 monster from their hand, and it can attack directly while",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        faceDown: true,
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1, $2;
-      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1)) ? kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      }) : $2);
-    },
-    event: "phase_start",
+    description: "during the End Phase: You can activate this effect; if you control this card during the End Phase of your next turn, destroy all cards on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

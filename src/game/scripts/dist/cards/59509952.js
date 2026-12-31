@@ -1,35 +1,19 @@
 // GENERATED from 59509952.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(59509952, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add that target to your hand.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Fairy",
-        },
-      });
+    range: ["hand", "grave"],
+    description: "If you have exactly 4 Fairy monsters in your GY, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Archlord Kristya" });

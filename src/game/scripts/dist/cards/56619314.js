@@ -1,27 +1,48 @@
 // GENERATED from 56619314.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(56619314, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Tribute 1 Dragon-Type monster and 1 other Fiend-Type monster from your hand and/or your side of the field;",
+    description: "If this card is in your hand: You can Tribute 1 Dragon-Type monster and 1 other Fiend-Type monster from your hand and/or your side of the field; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can discard 1 card; this card gains 500 ATK, then you can destroy 1 Spell/Trap Card on the field.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -29,26 +50,33 @@ export default defineCard(56619314, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        atk: 500,
+        dur: "end_turn",
       });
-    },
-  });
-  c.continuous({
-    stat: {
-      atk: 500,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+      await kit_op(g, {
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
-    description: "this card gains 500 ATK",
   });
 }, { name: "D/D/D Dragon King Pendragon" });

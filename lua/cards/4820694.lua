@@ -1,4 +1,31 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4820694, "Constellar Tempest", function(c)
-  c:ignition{ range = { "monster" }, description = "and if you do, halve your opponent's LP.", limit = { count = 1, per = "duel", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 2, max = 2 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "constellar" }, isXyz = true } }) end, operation = function(g) kit.op(g, { op = "halveLp", who = "opponent" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your End Phase: You can target 2 \"Constellar\" Xyz Monsters you control that have Xyz Material; detach all Xyz Materials from both Xyz Monsters, and if you do, halve your opponent's LP.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "constellar" }, kind = "monster", isXyz = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Standby Phase: You can target 1 \"Constellar\" Xyz Monster you control and 1 \"Constellar\" monster in your Graveyard; attach that monster from the Graveyard to that Xyz Monster as an Xyz Material.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "constellar" }, kind = "monster", isXyz = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

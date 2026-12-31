@@ -1,20 +1,11 @@
 // GENERATED from 75886890.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(75886890, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "You can pay 500 Life Points to target 1 face-up monster you control;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+  c.ignition({
+    range: ["monster"],
+    description: "If this card is sent from the Monster Card Zone to the Graveyard: You can pay 500 Life Points to target 1 face-up monster you control; equip this card to that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "payLp",
@@ -24,26 +15,42 @@ export default defineCard(75886890, (c) => {
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          kind: "monster",
+          faceUp: true,
         },
       });
     },
+    operation: (g) => {
+    },
   });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+  c.ignition({
+    range: ["grave"],
+    description: "You can send this Equip Card to the Graveyard to target 1 Equip Spell Card in your Graveyard; equip that target to the monster this card was equipped to.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          kind: "spell",
+        },
+      });
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Vylon Sphere" });

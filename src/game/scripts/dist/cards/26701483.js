@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(26701483, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "banish that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 card in your opponent's Graveyard; banish that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,11 +20,7 @@ export default defineCard(26701483, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -32,8 +28,12 @@ export default defineCard(26701483, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

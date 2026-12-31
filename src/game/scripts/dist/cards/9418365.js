@@ -1,34 +1,16 @@
 // GENERATED from 9418365.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(9418365, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "You can discard 1 card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "discard",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+  c.ignition({
+    range: ["monster"],
+    description: "If this card, which was Summoned this way, is destroyed by your opponent's card (by battle or card effect), and sent from your side of the field to your Graveyard, and both players have a hand: You can discard 1 card, then your opponent discards 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "discardRandom",
-        n: 1,
         who: "opponent",
+        n: 1,
       });
     },
   });

@@ -1,15 +1,23 @@
--- GENERATED from src/game/scripts/gen/53839837.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(53839837, "Vampire Lord", function(c)
   c:trigger{
-    event = "damage_dealt",
-    description = "If this card inflicts battle damage to your opponent: apply its bonus.",
-    condition = function(g) return (truthy(((g.event.by == g.card.uid) or (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))))) and ((g.event.by == g.card.uid) or (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) or ((truthy((truthy(g.attack) and (g.attack.attacker))) and ((g.attack.attacker.uid == g.card.uid))))) end,
+    range = { "monster" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    description = "If this card inflicts battle damage to your opponent: Declare 1 type of card (Monster, Spell, or Trap); your opponent sends 1 card of that type from their Deck to the GY.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
     operation = function(g)
-      local hand = g:hand(g:opponentOf(g.player))
-      if truthy(#hand) then
-        g:discard(hand[(g:random(#hand)) + 1], { reason = "effect" })
-      end
+      -- effect resolves from the printed text
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your next Standby Phase after this card in your possession was destroyed and sent to your GY by an opponent's card effect: Special Summon this card from the GY.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
 end)

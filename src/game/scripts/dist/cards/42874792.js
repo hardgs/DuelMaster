@@ -6,7 +6,7 @@ export default defineCard(42874792, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "banish it until your next Standby Phase.",
+    description: "You can target 1 \"Wind-Up\" monster you control; banish it until your next Standby Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,11 @@ export default defineCard(42874792, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          attribute: "WIND",
           names: ["wind-up"],
+          kind: "monster",
         },
       });
     },
@@ -30,8 +27,12 @@ export default defineCard(42874792, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

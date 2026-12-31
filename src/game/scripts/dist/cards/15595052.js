@@ -1,26 +1,33 @@
 // GENERATED from 15595052.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(15595052, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy the monster with this card's effect without applying damage calculation.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    speed: 1,
+    event: "summoned",
     mandatory: true,
-    event: "attack_declared",
+    description: "When this card is Summoned, declare different Monster Card Attributes equal to the number of \"Disciple of the Forbidden Spell\"(s) in your Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card attacks a monster that has a declared Attribute, destroy the monster with this card's effect without applying damage calculation.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

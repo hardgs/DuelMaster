@@ -4,20 +4,37 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(19420830, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand, then",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a face-up WIND monster(s) you control is destroyed by battle or an opponent's card effect: You can Special Summon this card from your hand, then, you can place 1 Spell/Trap from the field on top of the Deck.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "toDeck",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "spelltrap",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
+        pos: "top",
       });
     },
   });

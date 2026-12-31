@@ -6,12 +6,12 @@ export default defineCard(57285770, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Therion\" card, except \"Therion Charge\", or 1 \"Endless Engine Argyro System\" from your hand or your face-up Spell & Trap Zone to the GY; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

@@ -4,8 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(68184115, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Inzektor\" monster from your Deck, except \"Inzektor Dragonfly\".",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If an Equip Card(s) is sent to your Graveyard while equipped to this card (except during the Damage Step): You can Special Summon 1 \"Inzektor\" monster from your Deck, except \"Inzektor Dragonfly\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +19,8 @@ export default defineCard(68184115, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["inzektor"],
-            exclude: "inzektor dragonfly",
+            kind: "monster",
           },
           n: {
             min: 1,

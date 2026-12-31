@@ -5,7 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(10040267, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can inflict 600 damage to your opponent.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card destroys an opponent's monster by battle: You can inflict 600 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -15,17 +20,16 @@ export default defineCard(10040267, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; add 1 monster from your Deck to your hand that mentions \"Fossil Fusion\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -39,11 +43,7 @@ export default defineCard(10040267, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            names: ["fossil fusion"],
-            exclude: "deck",
           },
           n: {
             min: 1,

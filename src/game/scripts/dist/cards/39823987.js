@@ -1,51 +1,53 @@
 // GENERATED from 39823987.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(39823987, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Destroy the monster that destroyed this card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "battle_destroyed",
+    mandatory: true,
+    description: "If this card is destroyed by battle and sent to the GY: Destroy the monster that destroyed this card, and if you do, inflict damage to your opponent equal to half the ATK that monster had on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon that target.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the Standby Phase of the next turn after this card on the field was destroyed: You can target 1 \"Moon Dragon Quilla\" in your GY; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -56,11 +58,8 @@ export default defineCard(39823987, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Dragon",
           names: ["moon dragon quilla"],
+          race: "Dragon",
         },
       });
     },
@@ -69,6 +68,11 @@ export default defineCard(39823987, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -6,12 +6,12 @@ export default defineCard(91269402, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Add 1 Level 4 or lower Cyberse monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you took damage by battle or an opponent's card effect this turn: Add 1 Level 4 or lower Cyberse monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,12 +20,9 @@ export default defineCard(91269402, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
+            kind: "monster",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

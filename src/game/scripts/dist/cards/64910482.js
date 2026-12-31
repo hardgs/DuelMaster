@@ -5,7 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(64910482, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"T.G.\" monster from your Deck to your hand, except \"T.G. Cyber Magician\".",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this card is in the GY because it was destroyed on the field and sent there this turn: You can add 1 \"T.G.\" monster from your Deck to your hand, except \"T.G.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +19,8 @@ export default defineCard(64910482, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["t.g."],
-            exclude: "t.g. cyber magician",
+            kind: "monster",
           },
           n: {
             min: 1,

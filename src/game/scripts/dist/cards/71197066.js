@@ -1,40 +1,38 @@
 // GENERATED from 71197066.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71197066, (c) => {
-  c.ignition({
+  c.quick({
     range: ["hand"],
-    description: "You can banish 8 cards from the top of your Deck face-down;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "millBanish",
-        n: 8,
-        faceDown: true,
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy it.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is in your hand or GY (Quick Effect): You can banish 8 cards from the top of your Deck face-down; Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish 3 cards from your Extra Deck face-down, then target 1 face-up monster on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,11 +40,9 @@ export default defineCard(71197066, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -57,6 +53,11 @@ export default defineCard(71197066, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

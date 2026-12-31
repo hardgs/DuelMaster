@@ -1,49 +1,33 @@
 // GENERATED from 35252119.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(35252119, (c) => {
   c.continuous({
-    props: ["indestructible_battle", "indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle or card effects while you have 2 or more monsters in your GY with the same original Type and Attribute, but different names.",
+    props: ["indestructible_battle"],
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish 2 monsters from your GY with the same original Type and Attribute, but different names",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "send it to the GY.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can banish 2 monsters from your GY with the same original Type and Attribute, but different names, then target 1 card on the field; send it to the GY.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 2,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -54,11 +38,7 @@ export default defineCard(35252119, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -66,6 +46,11 @@ export default defineCard(35252119, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

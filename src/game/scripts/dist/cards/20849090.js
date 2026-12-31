@@ -1,49 +1,36 @@
 // GENERATED from 20849090.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(20849090, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be targeted by an opponent's card effects.",
+    props: ["cannot_be_targeted"],
+  });
   c.trigger({
     range: ["monster"],
-    description: "Gain 1000 LP.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
+    speed: 1,
     event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
-      });
+    mandatory: true,
+    description: "During your Standby Phase: Gain 1000 LP.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: (g) => {
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "You can banish this card from your Graveyard;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
+    speed: 1,
     event: "battle_destroyed",
+    description: "If this card is destroyed by battle or card effect and sent to the Graveyard: You can banish this card from your Graveyard; Special Summon 1 Level 6 or lower \"Kozmo\" monster from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -57,10 +44,8 @@ export default defineCard(20849090, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMax: 6,
           },
           n: {

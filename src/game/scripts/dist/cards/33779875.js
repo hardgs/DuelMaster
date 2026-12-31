@@ -1,11 +1,16 @@
 // GENERATED from 33779875.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(33779875, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card, then target 1 monster on the field; Tribute it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -22,25 +27,14 @@ export default defineCard(33779875, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "self",
-        },
-        atk: 200,
-        def: 0,
-        dur: "permanent",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Teardrop the Rikka Queen" });

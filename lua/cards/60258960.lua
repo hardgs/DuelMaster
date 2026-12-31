@@ -1,32 +1,10 @@
--- GENERATED from src/game/scripts/gen/60258960.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(60258960, "Legendary Flame Lord", function(c)
   c:ignition{
-    range = { "hand" },
-    description = "Ritual Summon this card (approximation): tribute monsters from your hand/field with total Level >= 7.",
-    condition = function(g) return (g:freeMonsterZones(g.player) > 0) end,
-    limit = { count = 1, per = "duel" },
+    range = { "monster" },
+    description = "Remove 3 Spell Counters from this card to destroy all monsters on the field except this card.",
     operation = function(g)
-      local pool = aconcat(g:hand(g.player).filter(function(h) return (h.isMonster() and (h.uid ~= g.card.uid)) end), g:monsters(g.player).filter(function(h) return not truthy(h.raw.faceDown) end))
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = #pool, title = "Tribute monsters for the Ritual Summon" })
-      if not truthy(#ts) then
-        return
-      end
-      local total = 0
-      for _, t in ipairs(ts) do
-        total = total + tonumber((truthy(t.level) and t.level or (0)))
-      end
-      if truthy((truthy(7) and ((total < 7)))) then
-        g:log((("Total Level too low (" .. total) .. " < 7)"))
-        return
-      end
-      for _, t in ipairs(ts) do
-        g:sendToGrave(t, { reason = "tribute" })
-      end
-      g:specialSummon(g.card, { position = "attack" })
+      kit.op(g, { op = "counter", mode = "remove", kind = "Spell", n = 3, sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

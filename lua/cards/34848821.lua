@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34848821, "Brigrand the Glory Dragon", function(c)
-  c:continuous{ props = { "indestructible_battle" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by battle." }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle.",
+    props = { "indestructible_battle" },
+  }
 end)

@@ -1,5 +1,31 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(99991455, "Raijin the Breakbolt Star", function(c)
-  c:trigger{ range = { "monster" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
-  c:ignition{ range = { "monster" }, description = "Special Summon them.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 2, max = 2 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", race = "Warrior", levelMax = 7 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "battle_started",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card battles a monster without a Level, any battle damage this card inflicts to your opponent is doubled.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During the End Phase, if this card is in the GY because it was destroyed by battle or card effect and sent there this turn: You can target 2 Level 7 or lower Warrior monsters in your GY; Special Summon them.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { race = "Warrior", kind = "monster", levelMax = 7 } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

@@ -1,12 +1,20 @@
--- GENERATED from src/game/scripts/gen/38275183.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38275183, "Spell Shield Type-8", function(c)
   c:activate{
+    range = { "set" },
     speed = 3,
     description = "Activate 1 of these effects.",
-    condition = function(g) return ((not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) and g.chainLink.card.isSpell()) end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = true })
+      local opt = g:selectOption(g.player, { "When a Spell Card is activated that targets exactly 1 monster on the field: Nega", "When a Spell Card is activated: Send 1 Spell Card from your hand to the Graveyar" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "negate", destroy = true })
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "hand", filter = { kind = "spell" }, n = { min = 1, max = 1 } } })
+        kit.op(g, { op = "negate", destroy = true })
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
     end,
   }
 end)

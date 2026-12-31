@@ -1,20 +1,35 @@
 // GENERATED from 94283662.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(94283662, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "add that target to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["destroyed", "battle_destroyed"],
+    description: "Once per turn: You can discard 1 Fiend-Type monster, and if you do, this card gains 500 ATK until the end of this turn.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["banished"],
+    description: "When this card you control is destroyed and sent to your Graveyard: You can target 1 of your banished DARK monsters; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +40,8 @@ export default defineCard(94283662, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           attribute: "DARK",
+          kind: "monster",
         },
       });
     },
@@ -37,6 +50,11 @@ export default defineCard(94283662, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

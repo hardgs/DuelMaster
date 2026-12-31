@@ -1,32 +1,18 @@
 // GENERATED from 28174796.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(28174796, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card to your zone that monster points to, but banish it when it leaves the field.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control 2 or more \"Marincess\" monsters, while this card is in your hand or GY: You can target 1 WATER Link Monster you control; Special Summon this card to your zone that monster points to, but banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "hand",
-          who: "me",
-          kind: "monster",
-          names: ["marincess"],
-        },
-        n: {
-          min: 2,
-          max: 99,
-          minOnly: true,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -35,25 +21,21 @@ export default defineCard(28174796, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           attribute: "WATER",
+          kind: "monster",
           isLink: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Marincess Mandarin" });

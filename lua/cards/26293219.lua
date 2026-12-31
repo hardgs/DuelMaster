@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(26293219, "Burning Skull Head", function(c)
-  c:trigger{ range = { "monster" }, description = "inflict 1000 damage to your opponent.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "damage", n = 1000, who = "opponent" }) end }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "special_summoned",
+    mandatory = true,
+    description = "When this card is Special Summoned from your hand, inflict 1000 damage to your opponent.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "damage", n = 1000, who = "opponent" })
+    end,
+  }
 end)

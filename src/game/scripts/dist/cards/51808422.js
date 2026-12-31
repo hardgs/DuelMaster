@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(51808422, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon that target.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Level 4 or lower \"X-Saber\" monster in your Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(51808422, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["x-saber"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -34,6 +32,11 @@ export default defineCard(51808422, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

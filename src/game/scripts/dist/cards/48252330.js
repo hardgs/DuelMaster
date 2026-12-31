@@ -1,34 +1,16 @@
 // GENERATED from 48252330.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(48252330, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Shuffle this card into your Deck.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toDeck",
-        sel: {
-          t: "self",
-        },
-        pos: "shuffle",
-      });
-    },
-  });
-  c.ignition({
     range: ["monster"],
-    description: "You can add 1 Field Spell Card from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can add 1 Field Spell Card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -37,10 +19,8 @@ export default defineCard(48252330, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,

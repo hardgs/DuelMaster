@@ -1,21 +1,34 @@
 // GENERATED from 19181420.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(19181420, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "and if you do, add up to 2 \"Memento\" monsters with different names from your Deck to your hand.",
+    speed: 1,
+    event: "fusion_summoned",
+    description: "If this card is Fusion Summoned: You can destroy 1 \"Memento\" monster in your hand or face-up field, and if you do, add up to 2 \"Memento\" monsters with different names from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["memento"],
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -23,14 +36,11 @@ export default defineCard(19181420, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["memento"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 1,
             max: 2,
           },
         },
@@ -39,14 +49,8 @@ export default defineCard(19181420, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 6 or lower \"Memento\" monster from your GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+    range: ["grave"],
+    description: "If this Fusion Summoned card is destroyed: You can Special Summon 1 Level 6 or lower \"Memento\" monster from your GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -55,10 +59,8 @@ export default defineCard(19181420, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["memento"],
+            kind: "monster",
             levelMax: 6,
           },
           n: {

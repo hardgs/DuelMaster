@@ -1,23 +1,19 @@
 // GENERATED from 78783557.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(78783557, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "Special Summon this card to your opponent's field",
+    range: ["hand"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the Main Phase, if this card is in your hand (Quick Effect): You can target 1 card in a Field Zone; Special Summon this card to your opponent's field, and if you do, destroy that card, then you can add to your hand or Set 1 \"Ashened\" Continuous Trap from your Deck.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -28,37 +24,53 @@ export default defineCard(78783557, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["ashened"],
+            kind: "trap",
+            isContinuous: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can destroy all monsters on the field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent from your opponent's field to your GY: You can destroy all monsters on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -67,8 +79,6 @@ export default defineCard(78783557, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

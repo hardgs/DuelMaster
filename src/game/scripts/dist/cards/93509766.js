@@ -4,8 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(93509766, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Ryu-Ge Realm - Dino Domains\" from your Deck to your hand.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can shuffle this card from your hand into the Deck; add 1 \"Ryu-Ge Realm - Dino Domains\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +19,6 @@ export default defineCard(93509766, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ryu-ge realm - dino domains"],
           },
           n: {
@@ -28,27 +30,34 @@ export default defineCard(93509766, (c) => {
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy them.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the Main Phase, if 2 or more cards were destroyed this turn (Quick Effect): You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can place 1 \"Ryu-Ge Realm - Dino Domains\" you control on the bottom of the Deck, then target other cards on the field, up to the number of different Monster Types on the field; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -56,12 +65,11 @@ export default defineCard(93509766, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -70,6 +78,11 @@ export default defineCard(93509766, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

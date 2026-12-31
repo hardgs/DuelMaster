@@ -1,5 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(66200210, "Mecha Phantom Beast Hamstrat", function(c)
-  c:trigger{ range = { "monster" }, description = "Special Summon 2 \"Mecha Phantom Beast Tokens\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "flipped", "flip_summoned" } }) end, mandatory = true, event = { "flipped", "flip_summoned" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", race = "Beast", attribute = "WIND", names = { "mecha phantom beast tokens" }, level = 3, atk = 0, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "Special Summon that target.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "any", isToken = true }, n = { min = 1, max = 1 } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "mecha phantom beast" } } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is flipped face-up: Special Summon 2 \"Mecha Phantom Beast Tokens\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Mecha Phantom Beast Tokens", atk = 0, def = 0, level = 3, attribute = "WIND" })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props = { "indestructible_battle", "indestructible_effect" },
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can Tribute 1 Token, then target 1 \"Mecha Phantom Beast\" monster in your Graveyard; Special Summon that target.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "mecha phantom beast" }, race = "Beast", kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

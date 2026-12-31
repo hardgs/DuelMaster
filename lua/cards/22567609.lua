@@ -1,17 +1,14 @@
--- GENERATED from src/game/scripts/gen/22567609.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22567609, "Nimble Momonga", function(c)
   c:trigger{
-    event = "battle_destroyed",
     range = { "grave" },
-    description = "When destroyed by battle: gain 1000 LP, then Special Summon up to 2 copies from your Deck.",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
+    speed = 1,
+    event = "battle_destroyed",
+    description = "When this card is destroyed by battle and sent to the Graveyard: Gain 1000 Life Points, then you can Special Summon any number of \"Nimble Momongas\" from your Deck in face-down Defense Position.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      g:heal(g.player, 1000)
-      local copies = g:deck(g.player).filter(function(h) return (h.id == 22567609) end).slice(0, math.min(2, g:freeMonsterZones(g.player)))
-      for _, cp in ipairs(copies) do
-        g:specialSummon(cp, { position = "defense" })
-      end
+      kit.op(g, { op = "heal", n = 1000, who = "me" })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "nimble momongas" }, kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
 end)

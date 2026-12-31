@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(24919805, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can inflict 500 damage to your opponent.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can inflict 500 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -21,12 +21,12 @@ export default defineCard(24919805, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 10 EARTH Machine monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the End Phase, if this card is in the GY because it was sent there this turn: You can add 1 Level 10 EARTH Machine monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -35,13 +35,10 @@ export default defineCard(24919805, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Machine",
             attribute: "EARTH",
+            kind: "monster",
             level: 10,
-            exclude: "deck",
           },
           n: {
             min: 1,

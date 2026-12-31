@@ -4,21 +4,20 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(67223587, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 Level 4 or lower \"Gladiator Beast\" monster from your hand or Deck.",
+    description: "Activate only when you Special Summon a \"Gladiator Beast\" monster. Special Summon 1 Level 4 or lower \"Gladiator Beast\" monster from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["gladiator beast"],
+            race: "Beast",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

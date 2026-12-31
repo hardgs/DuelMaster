@@ -1,5 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4661345, "Cubic Defense", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Negate that attack", condition = function(g) return kit.check_cond(g, { t = "attack", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "negateAttack" }) end }
-  c:activate{ description = "you can Special Summon up to 2 \"Cubic\" monsters from your hand and/or Deck, ignoring their Summoning conditions.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "cubic" } }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "set" },
+    speed = 2,
+    event = "attack_declared",
+    description = "When an opponent's monster declares an attack: Negate that attack, then you can Special Summon up to 2 \"Cubic\" monsters from your hand and/or Deck, ignoring their Summoning conditions.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { names = { "cubic" }, kind = "monster" }, n = { min = 2, max = 2 } }, pos = "attack" })
+    end,
+  }
+  c:activate{
+    range = { "grave" },
+    speed = 3,
+    description = "You can banish this card from your GY, then target 1 \"Cubic\" card you control; this turn, negate any card or effect activated by your opponent that targeted that card.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { names = { "cubic" } } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

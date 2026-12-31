@@ -3,14 +3,19 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(11738489, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "Unaffected by other cards' effects.",
+    props: ["indestructible_effect"],
+  });
   c.ignition({
     range: ["monster"],
-    description: "destroy it, and if you do, Special Summon 1 \"@Ignister Token\" (Cyberse/DARK/Level 1/ATK 0/DEF 0) to your zone this card points to.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 other monster on the field; destroy it, and if you do, Special Summon 1 \"@Ignister Token\" (Cyberse/DARK/Level 1/ATK 0/DEF 0) to your zone this card points to.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,12 +23,11 @@ export default defineCard(11738489, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -32,7 +36,21 @@ export default defineCard(11738489, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "@Ignister",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "DARK",
       });
     },
   });

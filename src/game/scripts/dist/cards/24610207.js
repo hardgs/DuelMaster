@@ -1,21 +1,13 @@
 // GENERATED from 24610207.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(24610207, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
+    speed: 1,
+    event: "summoned",
+    description: "If this card is used for an Xyz Summon, you can treat it as a Level 5 monster. An Xyz Monster that was Summoned using this card as an Xyz Material gains this effect.\n● If it is Xyz Summoned: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

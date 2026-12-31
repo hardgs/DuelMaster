@@ -1,63 +1,36 @@
 // GENERATED from 65848811.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(65848811, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If your opponent controls a monster and you control no monsters, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts battle damage to your opponent: You can add 1 \"Heroic\" card from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Heroic\" card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -66,9 +39,6 @@ export default defineCard(65848811, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["heroic"],
           },
           n: {

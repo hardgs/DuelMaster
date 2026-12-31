@@ -1,6 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89812483, "Max Metalmorph", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Tribute 1 face-up monster;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster", faceUp = true } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "max metalmorph" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:activate{ description = "you can equip this card to it with the following effect.", operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Tribute 1 face-up monster; Special Summon 1 monster that cannot be Normal Summoned/Set and mentions \"Max Metalmorph\" from your hand, Deck, or GY, then you can equip this card to it with the following effect.",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster", faceUp = true } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "The equipped monster gains 400 ATK/DEF, it cannot be destroyed by Spell or monst" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "stat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, atk = 400, dur = "end_turn" })
+      end
+    end,
+  }
 end)

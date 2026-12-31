@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(98804359, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Add 1 \"Torrential Tribute\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Torrential Tribute\" from your Deck to your hand. If a WATER monster(s) you control would be destroyed by card effect, you can banish this card from your GY instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,9 +20,6 @@ export default defineCard(98804359, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["torrential tribute"],
           },
           n: {
@@ -31,6 +28,17 @@ export default defineCard(98804359, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

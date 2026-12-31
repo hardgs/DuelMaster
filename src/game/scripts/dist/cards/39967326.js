@@ -6,7 +6,7 @@ export default defineCard(39967326, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it, but it cannot declare an attack this turn",
+    description: "Target 1 \"Earthbound Immortal\" monster in your Graveyard; Special Summon it, but it cannot declare an attack this turn, also your opponent takes no battle damage from attacks involving it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(39967326, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["earthbound immortal"],
+          kind: "monster",
         },
       });
     },
@@ -29,12 +27,13 @@ export default defineCard(39967326, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-      });
-      await kit_op(g, {
-        op: "noBattleDamage",
-        who: "opponent",
       });
     },
   });

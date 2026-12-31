@@ -5,12 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(59297550, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower \"Wind-Up\" monster from your Deck in face-up Defense Position.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    description: "If the effect of a \"Wind-Up\" monster is activated, except \"Wind-Up Magician\": You can Special Summon 1 Level 4 or lower \"Wind-Up\" monster from your Deck in face-up Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,13 +14,8 @@ export default defineCard(59297550, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "defense",
-            attribute: "WIND",
             names: ["wind-up"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

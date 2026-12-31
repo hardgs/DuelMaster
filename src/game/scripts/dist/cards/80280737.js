@@ -6,15 +6,14 @@ export default defineCard(80280737, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 Synchro Monster;",
+    description: "Tribute 1 Synchro Monster; Special Summon 1 \"/Assault Mode\" monster, whose name includes the Tributed monster's name, from your Deck in Attack Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          isSynchro: true,
         },
       }) === false)) {
         return false;
@@ -29,11 +28,8 @@ export default defineCard(80280737, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "attack",
             names: ["/assault mode"],
+            kind: "monster",
           },
           n: {
             min: 1,

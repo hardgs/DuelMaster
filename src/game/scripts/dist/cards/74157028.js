@@ -3,7 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(74157028, (c) => {
   c.continuous({
-    props: [],
-    description: "\"Cyber Dragon\" + \"Cyber Dragon\"\r\nA Fusion Summon of this card can only be done with the above Fusion Materials. This card can make a second attack during each Battle Phase.",
+    range: ["monster"],
+    description: "This card can make a second attack during each Battle Phase.",
+    props: ["attack_twice"],
   });
 }, { name: "Cyber Twin Dragon" });

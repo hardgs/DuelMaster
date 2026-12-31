@@ -1,53 +1,45 @@
 // GENERATED from 58604027.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(58604027, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 1000 ATK for each \"Forbidden One\" monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (1000 * kit_count_per(g, {
-          text: "\"forbidden one\" monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"forbidden one\" monster in your graveyard",
-        }));
+        return (1000 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["forbidden one"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 1000 ATK for each \"Forbidden One\" monster in your Graveyard.",
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Unaffected by other cards' effects.",
+    props: ["indestructible_effect"],
   });
   c.trigger({
     range: ["monster"],
-    description: "Add 1 \"Forbidden One\" monster from your Graveyard to your hand.",
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your End Phase: Add 1 \"Forbidden One\" monster from your Graveyard to your hand.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "end") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -56,10 +48,8 @@ export default defineCard(58604027, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["forbidden one"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -72,16 +62,12 @@ export default defineCard(58604027, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "and if you do, draw 1 card for each.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
-    },
+    speed: 1,
     event: "battle_destroyed",
+    description: "When this card is destroyed by battle and sent to the Graveyard: You can reveal any number of \"Forbidden One\" monsters in your hand, and if you do, draw 1 card for each.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

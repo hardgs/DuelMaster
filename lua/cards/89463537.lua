@@ -1,15 +1,18 @@
--- GENERATED from src/game/scripts/gen/89463537.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89463537, "Nekroz of Unicore", function(c)
-  c:quick{
-    range = { "hand" },
-    description = "You can Ritual Summon this card with any \"Nekroz\" Ritual Spell. Must be Ritual Summoned. You can discard this card, then target 1 \"Nekroz\" card in your GY, except \"Nekroz of Unicore\"; add it to your hand. You can only use this effect of \"Nekroz of Unicore\" once per turn. Negate the effects of face-up monsters on the field that were Special Summoned from the Extra Deck.",
-    condition = function(g) return (not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) end,
+  c:ignition{
+    range = { "hand", "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can discard this card, then target 1 \"Nekroz\" card in your GY, except \"Nekroz of Unicore\"; add it to your hand.",
     cost = function(g)
-      g:sendToGrave(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "nekroz", "nekroz of unicore" } } })
     end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = false })
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(18716735, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy it, and if you do, Set 1 \"Metalfoes\" Spell/Trap directly from your Deck.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 other face-up card you control; destroy it, and if you do, Set 1 \"Metalfoes\" Spell/Trap directly from your Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(18716735, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           faceUp: true,
+          excludeSelf: true,
         },
       });
     },
@@ -33,18 +31,39 @@ export default defineCard(18716735, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["metalfoes"],
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Metalfoes\" monster from your Deck to your hand during the End Phase of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card on the field is destroyed by battle or card effect: You can add 1 \"Metalfoes\" monster from your Deck to your hand during the End Phase of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -53,10 +72,8 @@ export default defineCard(18716735, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["metalfoes"],
+            kind: "monster",
           },
           n: {
             min: 1,

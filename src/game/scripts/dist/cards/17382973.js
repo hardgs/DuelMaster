@@ -1,11 +1,21 @@
 // GENERATED from 17382973.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(17382973, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Prank-Kids\" Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can add 1 \"Prank-Kids\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,8 @@ export default defineCard(17382973, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["prank-kids"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -30,13 +37,13 @@ export default defineCard(17382973, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card, then target 2 \"Prank-Kids\" cards with different names in your GY, except Link Monsters; add them to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -49,28 +56,19 @@ export default defineCard(17382973, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["prank-kids"],
-          exclude: "link monsters",
+          kind: "monster",
           isLink: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Prank-Kids Dodo-Doodle-Doo" });

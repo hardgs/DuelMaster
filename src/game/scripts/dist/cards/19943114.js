@@ -6,12 +6,12 @@ export default defineCard(19943114, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you Special Summon a Link Monster(s): Target 1 card on the field; destroy it, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,7 @@ export default defineCard(19943114, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -33,6 +29,11 @@ export default defineCard(19943114, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {

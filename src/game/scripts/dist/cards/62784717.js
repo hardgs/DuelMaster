@@ -1,19 +1,17 @@
 // GENERATED from 62784717.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(62784717, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["spell", "field"],
     speed: 2,
-    description: "Your opponent cannot Normal Summon or Flip Summon until the End Phase.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "lock",
-        who: "opponent",
-        kind: "summon",
-        dur: "end_turn",
-      });
+    event: "phase_start",
+    mandatory: true,
+    description: "During your opponent's Standby Phase, toss a coin.",
+    condition: (g) => {
+      return ((g.phase === "standby") && !((g.isMyTurn != null && g.isMyTurn !== false)));
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Tour of Doom" });

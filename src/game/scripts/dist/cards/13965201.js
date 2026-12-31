@@ -1,41 +1,24 @@
 // GENERATED from 13965201.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(13965201, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Discard 1 Zombie monster;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If your opponent controls a monster: Discard 1 Zombie monster; Special Summon 1 \"Shiranui\" monster with a different name from your Deck or GY, also you cannot Special Summon monsters, except Zombie monsters, for the rest of this turn after this card resolves.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Zombie",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -48,14 +31,10 @@ export default defineCard(13965201, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Zombie",
             names: ["shiranui"],
-            exclude: "zombie monsters",
+            kind: "monster",
           },
           n: {
             min: 1,

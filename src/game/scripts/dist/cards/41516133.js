@@ -4,41 +4,60 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(41516133, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can send up to 5 Level 10 or lower \"B.E.S.\" monsters with different names from your hand and/or Deck to the GY; Special Summon this card from your hand, then place counters on this card equal to the number sent to the GY to activate this effect.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "counter",
+        mode: "add",
+        kind: "counter",
+        n: 1,
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "destroy them.",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per Chain (Quick Effect): You can remove 1 counter from this card, then target 2 face-up cards on the field, including 1 \"B.E.S.\" monster you control; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["b.e.s."],
           kind: "monster",
           faceUp: true,
-          names: ["b.e.s."],
         },
       });
     },
@@ -47,6 +66,11 @@ export default defineCard(41516133, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

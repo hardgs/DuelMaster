@@ -1,19 +1,14 @@
--- GENERATED from src/game/scripts/gen/55713623.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(55713623, "Shrink", function(c)
   c:activate{
-    speed = 1,
+    range = { "hand", "set" },
+    speed = 2,
     description = "Target 1 face-up monster on the field; its original ATK becomes halved until the end of this turn.",
-    condition = function(g) return g:monsters("both").some(function(h) return not truthy(h.raw.faceDown) end) end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster", faceUp = true } })
+    end,
     operation = function(g)
-      local pool = g:monsters("both").filter(function(h) return not truthy(h.raw.faceDown) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Halve 1 monster's ATK" })
-      if truthy(#ts) then
-        g:modifyStat(ts[1], { setAtk = math.floor((ts[1].baseAtk / 2)) }, { duration = "end_turn" })
-      end
+      kit.op(g, { op = "scaleStat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, key = "atk", factor = 0.5, dur = "end_turn" })
     end,
   }
 end)

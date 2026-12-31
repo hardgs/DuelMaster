@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(93023136, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"Darklord\" monster from your hand, Deck, or banishment, ignoring its Summoning conditions.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is always treated as a \"Darklord\" card.)\nSend 1 Fairy monster from your hand or face-up field to the GY; Special Summon 1 \"Darklord\" monster from your hand, Deck, or banishment, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(93023136, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["darklord"],
+            kind: "monster",
           },
           n: {
             min: 1,

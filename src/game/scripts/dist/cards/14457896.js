@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(14457896, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["hand"],
     speed: 2,
-    description: "equip this card from your hand to that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 face-up monster on the field; equip this card from your hand to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,28 +19,25 @@ export default defineCard(14457896, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 7 or higher Insect monster from your hand, ignoring its Summoning conditions.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Equip Card is sent to the GY: You can Special Summon 1 Level 7 or higher Insect monster from your hand, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -49,10 +46,8 @@ export default defineCard(14457896, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Insect",
+            kind: "monster",
             levelMin: 7,
           },
           n: {
@@ -62,19 +57,6 @@ export default defineCard(14457896, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Parasite Paranoid" });

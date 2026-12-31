@@ -1,12 +1,21 @@
 // GENERATED from 85374678.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(85374678, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Super Quant\" monster from your hand.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal or Special Summoned: You can Special Summon 1 \"Super Quant\" monster from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +24,8 @@ export default defineCard(85374678, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["super quant"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,20 +38,29 @@ export default defineCard(85374678, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "draw 1 card.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the Graveyard: You can discard 1 \"Super Quant\" card; draw 1 card.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["super quant"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

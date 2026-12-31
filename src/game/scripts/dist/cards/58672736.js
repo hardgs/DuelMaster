@@ -3,38 +3,26 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(58672736, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Your opponent's monsters cannot target monsters for attacks, except this one.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-        prop: "cannot_attack",
-        dur: "end_turn",
-      });
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles, your opponent cannot activate Spell/Trap Cards until the end of the Damage Step.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 monster your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,11 +30,9 @@ export default defineCard(58672736, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -56,6 +42,30 @@ export default defineCard(58672736, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card would be destroyed by battle or card effect, you can destroy 1 card you control instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

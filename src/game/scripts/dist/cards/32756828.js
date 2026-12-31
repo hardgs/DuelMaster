@@ -1,38 +1,24 @@
 // GENERATED from 32756828.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(32756828, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 Dragon monster",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the Main Phase, if you control a \"Bystial\" monster: You can Tribute 1 Dragon monster, then target 1 card your opponent controls; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -48,11 +34,7 @@ export default defineCard(32756828, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -60,8 +42,41 @@ export default defineCard(32756828, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the End Phase: You can target 1 \"Branded\" Continuous Spell/Trap in your GY; place it face-up on your field.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["branded"],
+          kind: "spelltrap",
+          isContinuous: true,
+        },
+      });
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Branded Beast" });

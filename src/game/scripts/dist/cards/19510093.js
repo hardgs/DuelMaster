@@ -1,32 +1,16 @@
 // GENERATED from 19510093.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(19510093, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can add 1 \"Superheavy Samurai Soul\" monster from your Deck to your hand.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["superheavy samurai"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control a \"Superheavy Samurai\" monster: You can add 1 \"Superheavy Samurai Soul\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -35,10 +19,8 @@ export default defineCard(19510093, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["superheavy samurai soul"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -50,35 +32,37 @@ export default defineCard(19510093, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you have no Spells/Traps in your GY: You can send 1 \"Superheavy Samurai Big Benkei\" from your hand or Deck to the GY, and if you do, Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "pendulumSet",
+        op: "toGrave",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            names: ["superheavy samurai big benkei"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Superheavy Samurai Monk Big Benkei" });

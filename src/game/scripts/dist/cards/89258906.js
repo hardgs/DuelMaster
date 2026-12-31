@@ -1,19 +1,19 @@
 // GENERATED from 89258906.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(89258906, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If this card is added from your Deck to your hand by a card effect: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Blackwing - Breeze the Zephyr" });

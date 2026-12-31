@@ -1,23 +1,63 @@
 // GENERATED from 71413901.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(71413901, (c) => {
-  c.ignition({
-    description: "Remove 1 Spell Counter (placed when Normal Summoned): destroy 1 Spell/Trap your opponent controls.",
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "normal_summoned",
+    mandatory: true,
+    description: "If this card is Normal Summoned: Place 1 Spell Counter on it (max. 1).",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = truthy((T($0 = truthy(g.card)) ? g.card.onField : $0))) ? (len(g.spellTraps(g.opponentOf(g.player))) > 0) : $1);
+      return kit_self_ok(g, "card");
     },
-    limit: {
-      count: 1,
-      per: "duel",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 1,
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
-    operation: (g) => {
-      let st = g.spellTraps(g.opponentOf(g.player));
-      if (T(truthy(len(st)))) {
-        g.destroy(idx(st, len(st)));
-      }
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can remove 1 Spell Counter from this card, then target 1 Spell/Trap on the field; destroy that target.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "spelltrap",
+        who: "both",
+        filter: {
+          kind: "spelltrap",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Breaker the Magical Warrior" });

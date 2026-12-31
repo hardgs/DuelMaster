@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(36768783, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 monster with the same original Level from your hand to your zone this card points to, in Defense Position, but negate its effects.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 face-up monster this card points to; Special Summon 1 monster with the same original Level from your hand to your zone this card points to, in Defense Position, but negate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(36768783, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -36,17 +34,27 @@ export default defineCard(36768783, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

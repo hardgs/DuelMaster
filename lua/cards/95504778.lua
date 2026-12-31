@@ -1,5 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(95504778, "Triggering Wurm", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your GY in Attack Position, to your zone that Link Monster points to, but it cannot be used as Link Material.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:trigger{ range = { "grave" }, description = "Draw 1 card.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" }, reason = "effect" }) end, mandatory = true, event = { "destroyed", "battle_destroyed" }, operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is sent to the GY as Link Material for the Link Summon of a DARK monster: You can Special Summon this card from your GY in Attack Position, to your zone that Link Monster points to, but it cannot be used as Link Material.",
+    condition = function(g) return kit.self_ok(g, "card") and g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "destroyed",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed or banished by an effect activated by a Link Monster: Draw 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
 end)

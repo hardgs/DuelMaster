@@ -1,44 +1,35 @@
 // GENERATED from 69846323.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(69846323, (c) => {
-  c.continuous({
-    stat: {
-      atk: 600,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "this card gains 600 ATK.",
-  });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "attack_declared",
+    description: "Once per turn: You can Tribute 1 Fish, Sea Serpent, or Aqua-Type monster; this card gains 600 ATK.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        atk: 600,
+        dur: "end_turn",
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Piercing Moray" });

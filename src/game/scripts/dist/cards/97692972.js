@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(97692972, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy it.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When an attack is declared involving your \"Amazoness\" monster: You can target 1 Spell/Trap on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,8 +21,6 @@ export default defineCard(97692972, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
@@ -32,35 +30,11 @@ export default defineCard(97692972, (c) => {
         op: "destroy",
         sel: {
           t: "target",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -6,12 +6,12 @@ export default defineCard(89739383, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Spellbook\" card from your Deck to your hand, except \"Spellbook of Secrets\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Spellbook\" card from your Deck to your hand, except \"Spellbook of Secrets\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,7 @@ export default defineCard(89739383, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["spellbook"],
-            exclude: "spellbook of secrets",
           },
           n: {
             min: 1,

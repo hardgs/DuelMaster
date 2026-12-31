@@ -4,46 +4,49 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(61912252, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 EARTH Machine monster;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 EARTH Machine monster; Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Machine",
           attribute: "EARTH",
+          kind: "monster",
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 Level 5 or lower \"Infinitrack\" monster in your GY, except \"Infinitrack Trencher\"; Special Summon that monster in Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -59,11 +62,8 @@ export default defineCard(61912252, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["infinitrack", "infinitrack trencher"],
           kind: "monster",
-          names: ["infinitrack"],
-          exclude: "infinitrack trencher",
           levelMax: 5,
         },
       });
@@ -73,6 +73,11 @@ export default defineCard(61912252, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

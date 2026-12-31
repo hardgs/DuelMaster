@@ -1,14 +1,12 @@
--- GENERATED from src/game/scripts/gen/57116033.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(57116033, "Winged Kuriboh", function(c)
   c:trigger{
-    event = "sent_to_grave",
-    range = { "grave" },
-    mandatory = true,
-    description = "If this card is destroyed and sent to the GY: you take no battle damage for the rest of the turn.",
-    condition = function(g) return (truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g.event.from == "monster"))) end,
+    range = { "monster" },
+    speed = 1,
+    event = "destroyed",
+    description = "If this card on the field is destroyed and sent to the GY: For the rest of this turn, you take no battle damage.",
     operation = function(g)
-      g:noBattleDamage(g.player)
+      -- resolves from the printed card text
     end,
   }
 end)

@@ -1,22 +1,27 @@
 // GENERATED from 69279219.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(69279219, (c) => {
   c.activate({
-    speed: 3,
+    range: ["hand", "set"],
+    speed: 2,
     description: "When your opponent activates a Spell/Trap Card or monster effect that would destroy a monster(s) on the field: Pay 1500 LP; negate the activation, and if you do, destroy it.",
-    condition: (g) => {
-      return ((!(!(T(truthy(g.chainLink)))) && (g.chainLink.player !== g.player)) && g.chainLink.card.isMonster());
-    },
-    cost: (g) => {
-      g.damage(g.player, 1500, {
-        reason: "cost",
-      });
-    },
-    operation: (g) => {
-      g.negate(g.chainLink, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
         destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

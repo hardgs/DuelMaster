@@ -1,12 +1,19 @@
 // GENERATED from 49565413.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(49565413, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "add it to your hand.",
+    description: "If any card(s) have been banished this turn, this card gains 1000 ATK.",
+    stat: {
+      atk: 1000,
+    },
+  });
+  c.ignition({
+    range: ["banished"],
+    description: "You can target 1 of your banished LIGHT or DARK monsters; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +24,8 @@ export default defineCard(49565413, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -29,39 +34,29 @@ export default defineCard(49565413, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    description: "During your Main Phase, except the turn this card was sent to the GY: You can banish 1 LIGHT and 1 DARK monster from your hand and/or GY, except this card; Special Summon this card from your GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      let $0, $1;
+      return (T($1 = (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0)) ? (g.freeMonsterZones(g.player) > 0) : $1);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Chaos Beast" });

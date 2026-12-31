@@ -1,30 +1,40 @@
 // GENERATED from 60800381.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(60800381, (c) => {
   c.trigger({
-    event: "special_summoned",
-    description: "If this card is Special Summoned: it gains ATK equal to the total ATK of all matching monsters you control.",
+    range: ["monster"],
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
+    description: "If this card is Synchro Summoned: It gains ATK equal to the total ATK of all Level 2 or lower monsters you currently control.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    operation: (g) => {
-      let total = g.monsters(g.player).filter((h) => {
-        let $0, $1;
-        return ((h.uid !== g.card.uid) && (tonum((T($1 = (T($0 = truthy(h.level)) ? h.level : $0)) ? $1 : 0)) <= 2));
-      }).reduce((s, h) => {
-        let $0, $1;
-        return (s + tonum((T($1 = (T($0 = truthy(h.atk)) ? h.atk : $0)) ? $1 : 0)));
-      }, 0);
-      if (T(truthy(total))) {
-        g.modifyStat(g.card, {
-          atk: total,
-        }, {
-          duration: "permanent",
-        });
-      }
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "statPer",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        source: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            levelMax: 2,
+          },
+        },
+        key: "atk",
+        dur: "end_turn",
+      });
     },
   });
 }, { name: "Junk Warrior" });

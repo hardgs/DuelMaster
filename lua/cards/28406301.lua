@@ -1,7 +1,50 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28406301, "D/D Gryphon", function(c)
-  c:ignition{ range = { "spell" }, description = "it gains 500 ATK (until the end of this turn) for each \"Dark Contract\" Spell/Trap with different names currently on your field or in your GY", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", race = "Fiend" } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 500, def = 0, dur = "permanent" }) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your hand in Defense Position.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "d/d" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "defense" }) end }
-  c:trigger{ range = { "monster" }, description = "draw 1 card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, event = "special_summoned", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
-  c:ignition{ range = { "monster" }, description = "You can add 1 \"D/D\" card from your Deck to your hand, except \"D/D Gryphon\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "d/d" }, exclude = "d/d gryphon" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can target 1 Fiend monster you control; it gains 500 ATK (until the end of this turn) for each \"Dark Contract\" Spell/Trap with different names currently on your field or in your GY, then destroy this card.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { race = "Fiend", kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 500, dur = "end_turn" })
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control a \"D/D\" monster: You can Special Summon this card from your hand in Defense Position.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "defense" }) end
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "pendulum_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Pendulum Summoned: You can discard 1 \"D/D\" or \"Dark Contract\" card; draw 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    cost = function(g)
+      if kit.pay(g, { op = "discard", n = 1, filter = { names = { "d/d", "dark contract" } } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Special Summoned from the GY: You can add 1 \"D/D\" card from your Deck to your hand, except \"D/D Gryphon\".",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "d/d" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

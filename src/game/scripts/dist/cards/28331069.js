@@ -1,38 +1,40 @@
 // GENERATED from 28331069.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(28331069, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can take 1 \"Photon\" monster from your Deck, and either Special Summon it in Defense Position or attach it to this card as material.",
+    speed: 1,
+    event: "xyz_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Xyz Summoned: You can take 1 \"Photon\" monster from your Deck, and either Special Summon it in Defense Position or attach it to this card as material.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "summon",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            pos: "defense",
-            names: ["photon"],
-          },
+          t: "event",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+        pos: "defense",
       });
     },
   });
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can detach 3 materials from this card;",
+    description: "You can detach 3 materials from this card; Tribute 1 other Xyz Monster, and if you do, negate the effects of all other face-up cards currently on the field until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -44,8 +46,40 @@ export default defineCard(28331069, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            isXyz: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });

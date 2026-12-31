@@ -1,28 +1,18 @@
 // GENERATED from 66214679.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(66214679, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon that target.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "after resolving a Spell Card that was activated during your opponent's Main Phase: You can target 1 Level 4 DARK monster in your Graveyard; Special Summon that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      }) : $0);
+      return (!((g.isMyTurn != null && g.isMyTurn !== false)) && g.isMainPhase);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -34,10 +24,8 @@ export default defineCard(66214679, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           attribute: "DARK",
+          kind: "monster",
           level: 4,
         },
       });
@@ -47,6 +35,11 @@ export default defineCard(66214679, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(89252157, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; Special Summon 1 Plant monster from your hand, and if you do, it is unaffected by your opponent's Trap effects this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -28,10 +27,8 @@ export default defineCard(89252157, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Plant",
+            kind: "monster",
           },
           n: {
             min: 1,

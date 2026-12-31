@@ -6,7 +6,7 @@ export default defineCard(77098449, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Inflict 500 damage to your opponent.",
+    description: "Each time you Xyz Summon: Inflict 500 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

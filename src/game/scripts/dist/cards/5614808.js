@@ -1,51 +1,66 @@
 // GENERATED from 5614808.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(5614808, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
+    speed: 1,
+    event: "synchro_summoned",
+    description: "When this card is Synchro Summoned: You can destroy all your opponent's Attack Position monsters.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    mandatory: true,
-    event: "attack_declared",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
       });
     },
   });
-  c.trigger({
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
+  });
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon this card, and if you do, it is treated as a Tuner.",
+    description: "If this card you control is destroyed by an opponent's card (by battle or card effect) and sent to your GY: You can banish 1 other WATER monster from your GY; Special Summon this card, and if you do, it is treated as a Tuner.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    event: ["destroyed", "battle_destroyed"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "White Aura Whale" });

@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(31383545, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"X-Saber\" monster from your Deck to your hand.",
+    description: "During the End Phase, if this card was sent from your side of the field to your Graveyard this turn: You can add 1 \"X-Saber\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +14,8 @@ export default defineCard(31383545, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["x-saber"],
+            kind: "monster",
           },
           n: {
             min: 1,

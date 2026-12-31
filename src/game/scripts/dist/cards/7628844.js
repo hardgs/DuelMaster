@@ -3,9 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(7628844, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "(Transfer its materials to this card.) Once per turn (Quick Effect): You can detach 1 material from this card, then target 1 Effect Monster your opponent controls; negate its effects, and if you do, its ATK/DEF become 0.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -22,11 +28,9 @@ export default defineCard(7628844, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -37,26 +41,33 @@ export default defineCard(7628844, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "attack_twice",
         dur: "permanent",
       });
       await kit_op(g, {
-        op: "addProp",
+        op: "setStat",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        key: "def",
+        value: 0,
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "This card can make a second attack during each Battle Phase, also if it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["attack_twice"],
   });
 }, { name: "Number C32: Shark Drake LeVeiss" });

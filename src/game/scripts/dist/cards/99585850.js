@@ -3,21 +3,34 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(99585850, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "also banish all cards your opponent controls.",
+  c.quick({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when your opponent's monster effect is activated, or when an opponent's monster declares an attack (Quick Effect): You can activate this effect; banish this card, also banish all cards your opponent controls.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "cards",
           who: "opponent",
           where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 99,

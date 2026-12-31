@@ -6,7 +6,7 @@ export default defineCard(43633088, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it.",
+    description: "Target 1 of your Level 5 or lower Psychic monsters that is banished or in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(43633088, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Psychic",
+          kind: "monster",
           levelMax: 5,
         },
       });
@@ -30,6 +28,11 @@ export default defineCard(43633088, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,19 +1,16 @@
--- GENERATED from src/game/scripts/gen/63977008.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(63977008, "Junk Synchron", function(c)
   c:trigger{
-    event = "summoned",
-    description = "When this card is Normal Summoned: Special Summon 1 Level 2 or lower monster from your GY in Defense Position.",
-    condition = function(g) return (truthy((truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g:freeMonsterZones(g.player) > 0)))) and (g:grave(g.player).some(function(h) return (h.isMonster() and (tonumber((truthy(h.level) and h.level or (0))) <= 2)) end))) end,
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    description = "When this card is Normal Summoned: You can target 1 Level 2 or lower monster in your Graveyard; Special Summon that target in Defense Position, but it has its effects negated.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { kind = "monster", levelMax = 2 } })
+    end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return (h.isMonster() and (tonumber((truthy(h.level) and h.level or (0))) <= 2)) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your GY" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "defense" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "defense" })
     end,
   }
 end)

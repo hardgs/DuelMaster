@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34767865, "Cynet Ritual", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 2 \"Cynet Tokens\" (Cyberse/LIGHT/Level 4/ATK 0/DEF 0).", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "LIGHT", names = { "cynet tokens" }, level = 4, atk = 0, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "This card can be used to Ritual Summon any Cyberse Ritual Monster. You must also Tribute monsters from your hand or field whose total Levels equal or exceed the Level of the Ritual Monster you Ritual Summon. If you control no monsters: You can banish this card and 1 Ritual Monster from the GY; Speci",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Cynet Tokens", atk = 0, def = 0, level = 4, attribute = "LIGHT" })
+    end,
+  }
 end)

@@ -1,58 +1,45 @@
 // GENERATED from 71279983.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71279983, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A. Dreadnought Dunker\".",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    speed: 1,
+    event: "battle_end",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card inflicts battle damage to your opponent: You can target 1 card on the field; destroy it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "destroy it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
-    },
-    event: "damage_dealt",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -62,11 +49,7 @@ export default defineCard(71279983, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -74,6 +57,11 @@ export default defineCard(71279983, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

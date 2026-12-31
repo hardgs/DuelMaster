@@ -1,32 +1,23 @@
 // GENERATED from 47149093.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(47149093, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "You can send this face-up card to the GY;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "You can only control 1 \"Crystal Brilliance\". Each \"Crystal Beast\" monster you control gains ATK equal to its original DEF. If a \"Crystal Beast\" card(s) is placed in your Spell & Trap Zone, even during the Damage Step: You can send this face-up card to the GY; Special Summon 1 \"Crystal Beast\" monster",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

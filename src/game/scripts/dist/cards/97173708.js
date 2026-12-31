@@ -6,7 +6,7 @@ export default defineCard(97173708, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them, but their effects are negated",
+    description: "Tribute 2 or more Tokens with the same Level, then target monsters in your GY with that same Level, up to the number of Tokens Tributed; Special Summon them, but their effects are negated, also destroy them during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,8 +17,6 @@ export default defineCard(97173708, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           isToken: true,
         },
@@ -29,6 +27,11 @@ export default defineCard(97173708, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -36,6 +39,11 @@ export default defineCard(97173708, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

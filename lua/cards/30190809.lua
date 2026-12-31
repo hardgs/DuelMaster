@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(30190809, "Gear Golem the Moving Fortress", function(c)
-  c:continuous{ props = { "direct_attack" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "this card can attack your opponent directly this turn." }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Main Phase 1: You can pay 800 Life Points; this card can attack your opponent directly this turn.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    cost = function(g)
+      if kit.pay(g, { op = "payLp", n = 800 }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

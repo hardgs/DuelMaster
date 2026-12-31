@@ -1,38 +1,34 @@
 // GENERATED from 69695704.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(69695704, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 100 ATK for each Winged Beast-Type monster you control.",
     stat: {
       atk: (g, t) => {
-        return (100 * kit_count_per(g, {
-          text: "winged beast-type monster you control",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "winged beast-type monster you control",
-        }));
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            race: "Winged Beast",
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 100 ATK for each Winged Beast-Type monster you control.",
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Spell/Trap Card your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -43,8 +39,6 @@ export default defineCard(69695704, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -54,6 +48,11 @@ export default defineCard(69695704, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

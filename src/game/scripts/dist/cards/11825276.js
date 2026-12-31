@@ -1,22 +1,19 @@
 // GENERATED from 11825276.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(11825276, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 \"Ninja\" monster from your Deck in face-up or face-down Defense Position.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a card or effect (Quick Effect): You can Special Summon 1 \"Ninja\" monster from your Deck in face-up or face-down Defense Position.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -26,12 +23,8 @@ export default defineCard(11825276, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["ninja"],
+            kind: "monster",
           },
           n: {
             min: 1,

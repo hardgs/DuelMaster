@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(92377303, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Add 1 Spell Card from your Deck to your hand.",
+    description: "When Special Summoned this way: Add 1 Spell Card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +14,7 @@ export default defineCard(92377303, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

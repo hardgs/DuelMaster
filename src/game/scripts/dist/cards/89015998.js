@@ -6,12 +6,12 @@ export default defineCard(89015998, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "banish it until the End Phase of the next turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 face-up monster you control; banish it until the End Phase of the next turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(89015998, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -34,8 +32,12 @@ export default defineCard(89015998, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

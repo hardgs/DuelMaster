@@ -6,11 +6,48 @@ export default defineCard(88693151, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can banish this card from your GY",
+    description: "Fusion Summon 1 \"Trickstar\" Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            names: ["trickstar"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["hand", "monster"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    description: "You can banish this card from your GY, then target 1 \"Trickstar\" monster in your GY; add it to your hand, but you cannot Normal Summon/Set or Special Summon monsters with that name for the rest of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -26,10 +63,8 @@ export default defineCard(88693151, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["trickstar"],
+          kind: "monster",
         },
       });
     },
@@ -38,7 +73,28 @@ export default defineCard(88693151, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

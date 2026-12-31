@@ -1,12 +1,17 @@
 // GENERATED from 42940335.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(42940335, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can detach 1 material from this card; Special Summon 1 \"Mimighoul Master\" from your hand, Deck or GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -24,10 +29,8 @@ export default defineCard(42940335, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["mimighoul master"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,24 +43,14 @@ export default defineCard(42940335, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "equip this card to it as an Equip Spell that gives it 1000 ATK",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can target 1 \"Mimighoul Master\" you control; equip this card to it as an Equip Spell that gives it 1000 ATK, then you can return cards from the field to the hand, up to the number of materials this card had.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -68,33 +61,24 @@ export default defineCard(42940335, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["mimighoul master"],
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "toHand",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Mimighoul Throne" });

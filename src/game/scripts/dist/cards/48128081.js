@@ -1,50 +1,100 @@
 // GENERATED from 48128081.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(48128081, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can negate the attack",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: Each player can Special Summon 1 monster from their hand in Attack Position, then if there are any other face-up monsters on the field, change all of them to face-down Defense Position. For the rest of this turn after this card resolves, you cannot Normal or Special Summ",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "facedown",
       });
     },
   });
-  c.trigger({
-    description: "Return this card to the hand.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      }) : $1);
+    description: "when your monster declares an attack: You can negate the attack, and if you do, destroy 1 face-down card your opponent controls.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negateAttack",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            faceUp: false,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
-    mandatory: true,
+  });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your opponent's End Phase: Return this card to the hand.",
+    condition: (g) => {
+      return ((g.phase === "end") && !((g.isMyTurn != null && g.isMyTurn !== false)));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

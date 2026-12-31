@@ -6,7 +6,7 @@ export default defineCard(56526564, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all monsters on the field that are not linked.",
+    description: "When a Link Monster is Link Summoned: Destroy all monsters on the field that are not linked.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,8 +15,6 @@ export default defineCard(56526564, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

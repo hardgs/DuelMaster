@@ -1,40 +1,28 @@
 // GENERATED from 1942635.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(1942635, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Your opponent draws 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "While you control a Token, your opponent's monsters cannot target \"Generaider\" Effect Monsters for attacks. If a \"Generaider\" Effect Monster is destroyed by battle: Your opponent draws 1 card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
-          who: "opponent",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            names: ["generaider"],
-            isEffect: true,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }, {
-          t: "event",
-          event: "destroyed",
-        }],
-      });
+      return (len(kit_candidates({
+        t: "cards",
+        who: "me",
+        where: "field",
+        filter: {
+          kind: "monster",
+          isToken: true,
+        },
+      }, g)) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {

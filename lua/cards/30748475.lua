@@ -1,18 +1,12 @@
--- GENERATED from src/game/scripts/gen/30748475.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(30748475, "Destructive Daruma Karma Cannon", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "Change all monsters on the field to face-down Defense Position; then send all face-up monsters to the GY.",
-    condition = function(g) return (#g:monsters("both") > 0) end,
+    description = "Change as many monsters on the field as possible to face-down Defense Position, then, if either player controls a face-up monster(s), they must send all face-up monsters they control to the GY.",
     operation = function(g)
-      for _, m in ipairs(g:monsters("both")) do
-        g:changePosition(m, "facedown")
-      end
-      local left = g:monsters("both").filter(function(h) return not truthy(h.raw.faceDown) end)
-      if truthy(#left) then
-        g:sendToGrave(left)
-      end
+      kit.op(g, { op = "changePos", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "facedown" })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

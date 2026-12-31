@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(78543464, "Kuji-Kiri Curse", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "draw 2 cards.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "draw", n = 2, who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Send 1 Level 9 monster from your hand or face-up field to the GY; draw 2 cards.",
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 2, who = "me" })
+    end,
+  }
 end)

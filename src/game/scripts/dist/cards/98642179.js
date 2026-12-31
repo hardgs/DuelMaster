@@ -1,47 +1,29 @@
 // GENERATED from 98642179.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(98642179, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "2 monsters with different names\nAll Warrior monsters on the field gain 500 ATK.",
     stat: {
       atk: 500,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Warrior",
-          },
-        },
-      });
+      return kit_matches({
+        race: "Warrior",
+        kind: "monster",
+      }, t, g);
     },
-    description: "All Warrior monsters on the field gain 500 ATK.",
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon it, but banish it when it leaves the field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-        who: "opponent",
-      }) : $0);
-    },
-    event: "destroyed",
+    description: "If this Link Summoned card is destroyed by battle, or by an opponent's card effect while in its owner's Monster Zone: You can target 1 non-Link Warrior monster in your GY; Special Summon it, but banish it when it leaves the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -52,10 +34,9 @@ export default defineCard(98642179, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
+          kind: "monster",
+          notLink: true,
         },
       });
     },
@@ -64,6 +45,11 @@ export default defineCard(98642179, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

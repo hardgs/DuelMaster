@@ -1,33 +1,22 @@
 // GENERATED from 83225447.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(83225447, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Stim-Pack",
+    operation: (g) => {
+    },
+  });
   c.continuous({
+    range: ["spell", "field"],
+    description: "The equipped monster gains 700 ATK. During each of your Standby Phases, the equipped monster loses 200 ATK.",
     stat: {
       atk: 700,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "equipped",
-        },
-      });
-    },
-    description: "The equipped monster gains 700 ATK.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
 }, { name: "Stim-Pack" });

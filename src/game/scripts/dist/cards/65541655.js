@@ -1,26 +1,25 @@
 // GENERATED from 65541655.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(65541655, (c) => {
   c.continuous({
-    props: ["indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Cannot be destroyed by card effects.",
-  });
-  c.ignition({
     range: ["monster"],
-    description: "You can add 1 card from your GY to your hand, and if you do, this card gains 2000 ATK.",
+    description: "Cannot be destroyed by card effects.",
+    props: ["indestructible_effect"],
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned: You can add 1 card from your GY to your hand, and if you do, this card gains 2000 ATK.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -29,17 +28,26 @@ export default defineCard(65541655, (c) => {
           t: "search",
           who: "me",
           where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 2000,
+        dur: "end_turn",
       });
     },
   });

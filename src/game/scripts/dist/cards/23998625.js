@@ -5,20 +5,23 @@ import { kit_op } from '../kit.js';
 export default defineCard(23998625, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Number 92: Heart-eartH Dragon\" from your Extra Deck and attach this card from the Graveyard to it as an Xyz Material.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card on the field is destroyed by a card effect while it has no Xyz Materials: You can Special Summon 1 \"Number 92: Heart-eartH Dragon\" from your Extra Deck and attach this card from the Graveyard to it as an Xyz Material.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "grave"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            attribute: "EARTH",
             names: ["number 92: heart-earth dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

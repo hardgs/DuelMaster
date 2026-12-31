@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(87347365, "Revival Golem", function(c)
-  c:trigger{ range = { "grave" }, description = "Special Summon this card from the Graveyard.", condition = function(g) return kit.self_ok(g, "equipped") and kit.check_cond(g, { t = "event", event = "sent_to_grave" }) end, mandatory = true, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "When this card is sent from your Deck to the Graveyard: Activate 1 of these effects.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Special Summon this card from the Graveyard.", "Add this card from the Graveyard to your hand." }, "Choose an effect")
+      if opt == 1 then
+        if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      end
+      if opt == 2 then
+        kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = {}, n = { min = 1, max = 1 } }, reveal = true })
+      end
+    end,
+  }
 end)

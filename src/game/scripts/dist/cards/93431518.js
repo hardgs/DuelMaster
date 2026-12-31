@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(93431518, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon that target.",
+    range: ["grave"],
+    speed: 2,
+    description: "Target 1 \"Dark World\" monster in your Graveyard; Special Summon that target. You cannot Summon other monsters the turn you activate this card (but you can Set).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +17,8 @@ export default defineCard(93431518, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          attribute: "DARK",
           names: ["dark world"],
+          kind: "monster",
         },
       });
     },
@@ -30,6 +27,11 @@ export default defineCard(93431518, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

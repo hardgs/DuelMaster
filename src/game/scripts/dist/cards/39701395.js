@@ -6,7 +6,7 @@ export default defineCard(39701395, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
+    description: "Discard 1 Dragon Tuner with 1000 or less ATK; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

@@ -1,6 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56677752, "Performapal Odd-Eyes Butler", function(c)
-  c:ignition{ range = { "spell" }, description = "and if you do, negate the attack, then you can gain LP equal to that Pendulum Monster's ATK.", operation = function(g) kit.op(g, { op = "negateAttack" }) end }
-  c:ignition{ range = { "hand" }, description = "Special Summon this card", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "performapal" }, exclude = "performapal odd-eyes butler" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can place this card in your Pendulum Zone.", operation = function(g) kit.op(g, { op = "pendulumSet", sel = { t = "self" } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "attack_declared",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when an opponent's monster declares an attack: You can add 1 \"Odd-Eyes\" Pendulum Monster from your GY to the Extra Deck face-up, and if you do, negate the attack, then you can gain LP equal to that Pendulum Monster's ATK.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    operation = function(g)
+      kit.op(g, { op = "negateAttack" })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your hand or GY: You can target 1 \"Performapal\" or \"Odd-Eyes\" Monster Card you control, except \"Performapal Odd-Eyes Butler\"; Special Summon this card, then destroy that card.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "performapal", "odd-eyes", "performapal odd-eyes butler" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

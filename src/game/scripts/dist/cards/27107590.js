@@ -1,39 +1,26 @@
 // GENERATED from 27107590.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(27107590, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If you control no monsters, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; add 1 \"Timelord\" monster with 0 ATK from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -50,12 +37,9 @@ export default defineCard(27107590, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["timelord"],
+            kind: "monster",
             atk: 0,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -67,12 +51,11 @@ export default defineCard(27107590, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    description: "You can banish this card from your GY; Special Summon 1 \"Timelord\" monster with 0 ATK from your Deck, ignoring its Summoning conditions.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -86,10 +69,8 @@ export default defineCard(27107590, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["timelord"],
+            kind: "monster",
             atk: 0,
           },
           n: {

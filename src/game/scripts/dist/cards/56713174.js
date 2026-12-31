@@ -1,39 +1,78 @@
 // GENERATED from 56713174.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(56713174, (c) => {
-  c.ignition({
+  c.quick({
     range: ["hand"],
-    description: "Discard this card: add up to 1 \"thunder dragondark\" from your Deck to your hand.",
-    condition: (g) => {
-      return g.deck(g.player).some((h) => {
-        let $0;
-        return (T($0 = h.name.toLowerCase().includes("thunder dragondark")) ? (h.uid !== g.card.uid) : $0);
-      });
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
     },
-    cost: (g) => {
-      g.discard(g.card, {
-        reason: "cost",
-      });
+    description: "You can discard this card; add 1 \"Thunder Dragondark\" from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        return h.name.toLowerCase().includes("thunder dragondark");
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["thunder dragondark"],
+            race: "Thunder",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add up to 1 \"thunder dragondark\" to your hand",
+    },
+  });
+  c.trigger({
+    range: ["banished"],
+    speed: 1,
+    event: "banished",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is banished, or sent from the field to the GY: You can add 1 \"Thunder Dragon\" card from your Deck to your hand, except \"Thunder Dragondark\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["thunder dragon"],
+            race: "Dragon",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        g.shuffle(g.player);
-      }
     },
   });
 }, { name: "Thunder Dragondark" });

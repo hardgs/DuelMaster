@@ -1,4 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(44852429, "D/D/D Cursed King Siegfried", function(c)
-  c:trigger{ range = { "grave" }, description = "Gain 1000 LP for each \"Dark Contract\" card you control.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "battle_destroyed" } }) end, mandatory = true, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "heal", n = 1000, who = "me" }) end }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can target 1 face-up Spell/Trap Card on the field; that target has its effects negated, until the next Standby Phase.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "spelltrap", who = "both", filter = { kind = "spelltrap", faceUp = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed by battle or card effect and sent to the Graveyard: Gain 1000 LP for each \"Dark Contract\" card you control.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

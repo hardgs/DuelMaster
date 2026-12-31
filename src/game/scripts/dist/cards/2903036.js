@@ -6,14 +6,12 @@ export default defineCard(2903036, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 monster;",
+    description: "Tribute 1 monster; Special Summon 1 Level 7 monster from your hand that can be Normal Summoned/Set. It cannot attack this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -29,8 +27,6 @@ export default defineCard(2903036, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             level: 7,
           },
@@ -44,7 +40,12 @@ export default defineCard(2903036, (c) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "cannot_attack",
         dur: "end_turn",

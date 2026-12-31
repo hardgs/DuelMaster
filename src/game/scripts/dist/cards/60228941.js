@@ -1,22 +1,25 @@
 // GENERATED from 60228941.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(60228941, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "add 1 \"Dark World\" card from your Deck to your hand, then Special Summon that target (if any) in face-up Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "discard",
-      }) : $0);
+  c.ignition({
+    range: ["hand"],
+    description: "If this card is discarded to the Graveyard by a card effect: If it was discarded from your hand to your Graveyard by an opponent's card effect, you can target 1 monster in your opponent's Graveyard; add 1 \"Dark World\" card from your Deck to your hand, then Special Summon that target (if any) in face",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
-    mandatory: true,
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,12 +28,6 @@ export default defineCard(60228941, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "defense",
-            attribute: "DARK",
             names: ["dark world"],
           },
           n: {
@@ -39,6 +36,18 @@ export default defineCard(60228941, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

@@ -1,25 +1,25 @@
 // GENERATED from 21390858.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(21390858, (c) => {
   c.ignition({
-    range: ["monster"],
+    range: ["hand"],
     description: "You can Special Summon this card (from your hand or Deck) by sending 1 face-up \"Dharc the Dark Charmer\" you control and 1 face-up DARK monster you control to the Graveyard.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 3 or 4 LIGHT Spellcaster-Type monster from your Deck to your hand.",
+    description: "When you do: You can add 1 Level 3 or 4 LIGHT Spellcaster-Type monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -28,13 +28,10 @@ export default defineCard(21390858, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "LIGHT",
+            kind: "monster",
             level: 3,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -45,27 +42,9 @@ export default defineCard(21390858, (c) => {
       });
     },
   });
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
+    description: "If this card was Special Summoned by this effect and attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Familiar-Possessed - Dharc" });

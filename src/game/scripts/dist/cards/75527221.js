@@ -1,86 +1,18 @@
 // GENERATED from 75527221.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(75527221, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "send it to the GY.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Zombie",
-          names: ["call of the haunted"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Zombie",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "If you control a Zombie monster and \"Call of the Haunted\": Target 1 monster your opponent controls; send it to the GY. If you control a Zombie monster: You can banish this card from your GY, then target 1 face-up card you control and 1 face-up card your opponent controls; send them to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -88,13 +20,10 @@ export default defineCard(75527221, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          faceUp: true,
+          kind: "monster",
         },
       });
     },
@@ -103,6 +32,33 @@ export default defineCard(75527221, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,34 +1,17 @@
 // GENERATED from 10723472.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(10723472, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Add 1 card from your GY to your hand, except \"Burning Soul\", then, immediately after this effect resolves, Synchro Summon using monsters you control as material.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          levelMin: 8,
-          isSynchro: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control a Level 8 or higher Synchro Monster: Add 1 card from your GY to your hand, except \"Burning Soul\", then, immediately after this effect resolves, Synchro Summon using monsters you control as material. For the rest of this turn after this card resolves, your opponent cannot target Synchr",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -36,13 +19,7 @@ export default defineCard(10723472, (c) => {
           t: "search",
           who: "me",
           where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            names: ["burning soul"],
-            exclude: "burning soul",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

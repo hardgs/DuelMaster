@@ -1,33 +1,63 @@
 // GENERATED from 58132856.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(58132856, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "Special Summon this card.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "opponent",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+  c.ignition({
+    range: ["hand"],
+    description: "You can Set this card from your hand to your Spell & Trap Zone as a Spell.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "setCard",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "During the End Phase, if this Set card in your Spell & Trap Zone was destroyed by an opponent's card effect and sent to the GY this turn: Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "flip_summoned",
+    mandatory: true,
+    description: "If this card is Flip Summoned: Destroy Spells and Traps on the field, equal to the number of \"Toy Magicians\" on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

@@ -1,22 +1,18 @@
--- GENERATED from src/game/scripts/gen/24508238.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(24508238, "D.D. Crow", function(c)
   c:quick{
     range = { "hand" },
-    description = "(Quick Effect): You can discard this card to the GY, then target 1 card in your opponent's GY; banish that target.",
-    condition = function(g) return (#g:grave(g:opponentOf(g.player)) > 0) end,
+    speed = 2,
+    description = "You can discard this card to the GY, then target 1 card in your opponent's GY; banish that target.",
     cost = function(g)
-      g:sendToGrave(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "opponent", filter = {} })
     end,
     operation = function(g)
-      local gs = g:grave(g:opponentOf(g.player))
-      if not truthy(#gs) then
-        return
-      end
-      local ts = g:selectCards({ from = gs, min = 1, max = 1, title = "Banish 1 card from your opponent's GY" })
-      if truthy(#ts) then
-        g:banish(ts[1])
-      end
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

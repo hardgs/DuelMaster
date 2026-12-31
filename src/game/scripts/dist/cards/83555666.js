@@ -1,37 +1,52 @@
 // GENERATED from 83555666.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(83555666, (c) => {
   c.activate({
+    range: ["set"],
     speed: 2,
-    description: "Target 1 face-up opponent monster: destroy it and inflict damage equal to its ATK to both players (approximation).",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your opponent's turn: Target 1 face-up monster your opponent controls whose ATK is less than or equal to their LP; destroy that face-up monster, and if you do, take damage equal to its original ATK, then inflict damage to your opponent, equal to the damage you took.",
     condition: (g) => {
-      return (len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) > 0);
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
+      });
     },
     operation: async (g) => {
-      let $0, $1;
-      let pool = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Target 1 monster",
-      });
-      if (!(T(truthy(len(ts))))) {
-        return;
-      }
-      let atk = tonum((T($1 = (T($0 = truthy(ts[0].baseAtk)) ? ts[0].baseAtk : $0)) ? $1 : 0));
-      g.destroy(ts[0]);
-      g.damage(g.opponentOf(g.player), atk);
-      g.damage(g.player, atk);
     },
   });
 }, { name: "Ring of Destruction" });

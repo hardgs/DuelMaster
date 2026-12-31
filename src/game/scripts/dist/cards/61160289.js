@@ -1,24 +1,24 @@
 // GENERATED from 61160289.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(61160289, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "You can Tribute 2 monsters;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can Tribute 2 monsters; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -26,24 +26,51 @@ export default defineCard(61160289, (c) => {
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 LIGHT or DARK Reptile monster from your GY, except \"Amunessia, the Ogdoadic Queen\".",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) is Special Summoned from your opponent's GY (except during the Damage Step): You can send 1 card they control to the GY.",
+    condition: (g) => {
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster(s) is sent from your opponent's hand or Deck to the GY (except during the Damage Step): You can Special Summon 1 LIGHT or DARK Reptile monster from your GY, except \"Amunessia, the Ogdoadic Queen\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -52,13 +79,9 @@ export default defineCard(61160289, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Reptile",
             attribute: "LIGHT",
-            names: ["amunessia, the ogdoadic queen"],
-            exclude: "amunessia, the ogdoadic queen",
+            kind: "monster",
           },
           n: {
             min: 1,

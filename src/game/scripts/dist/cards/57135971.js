@@ -6,7 +6,7 @@ export default defineCard(57135971, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it.",
+    description: "Target 1 \"Red-Eyes\" monster you control; equip this card to it. It can make up to 2 attacks on monsters during each Battle Phase. You can send this Equip Card to the GY, then target 1 Effect Monster on the field; equip that target to the monster this card was equipped to, and if you do, while a mons",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,36 +14,28 @@ export default defineCard(57135971, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["red-eyes"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "toGrave",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Red-Eyes Fang with Chain" });

@@ -1,21 +1,37 @@
 // GENERATED from 38628859.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(38628859, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict 500 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned: You can send 1 \"Dinomorphia\" card from your Deck to the GY, then if your LP are 2000 or less, inflict 500 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["dinomorphia"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 500,
@@ -25,20 +41,30 @@ export default defineCard(38628859, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon 1 Level 4 or lower \"Dinomorphia\" monster from your GY, except \"Dinomorphia Diplos\".",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is destroyed by battle or card effect: You can banish 1 Trap from your GY; Special Summon 1 Level 4 or lower \"Dinomorphia\" monster from your GY, except \"Dinomorphia Diplos\".",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "battle_destroyed",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          kind: "trap",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -47,11 +73,8 @@ export default defineCard(38628859, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["dinomorphia"],
-            exclude: "dinomorphia diplos",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

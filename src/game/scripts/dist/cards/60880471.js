@@ -1,54 +1,23 @@
 // GENERATED from 60880471.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(60880471, (c) => {
   c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "negate that effect.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
-    },
-  });
-  c.ignition({
-    range: ["grave"],
-    description: "You can Tribute 1 Plant monster;",
+    range: ["monster", "hand"],
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect that targets a monster(s) you control, while you control a \"Rikka\" monster (Quick Effect): You can Tribute this card from your hand or face-up field; negate that effect.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "tribute",
-        n: 1,
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Plant",
-        },
+        op: "tributeSelf",
       }) === false)) {
         return false;
       }
@@ -56,11 +25,50 @@ export default defineCard(60880471, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+        op: "negate",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can Tribute 1 Plant monster; Special Summon this card in Defense Position, but banish it when it leaves the field.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          race: "Plant",
+          kind: "monster",
         },
-        pos: "defense",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

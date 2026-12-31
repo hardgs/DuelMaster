@@ -1,5 +1,22 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(37310367, "Lockout Gardna", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon this card from your hand in Attack Position, and if you do, it cannot be destroyed by battle this turn.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "You can negate the effects of both that Cyberse monster you control and that opponent's monster until the end of this turn.", operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:trigger{
+    range = { "hand" },
+    speed = 1,
+    event = "attack_declared",
+    description = "When an opponent's monster declares a direct attack: You can Special Summon this card from your hand in Attack Position, and if you do, it cannot be destroyed by battle this turn.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) and g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      kit.op(g, { op = "addProp", sel = { t = "event", n = { min = 1, max = 99, all = true } }, prop = "indestructible_battle", dur = "end_turn" })
+    end,
+  }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    description = "When an effect of a monster your opponent controls is activated that targets 1 Cyberse monster you control (and no other cards) (Quick Effect): You can negate the effects of both that Cyberse monster you control and that opponent's monster until the end of this turn.",
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "opponent", where = "monster", filter = { race = "Cyberse", kind = "monster" }, n = { min = 1, max = 1 } }, prop = "negated_effects", dur = "end_turn" })
+    end,
+  }
 end)

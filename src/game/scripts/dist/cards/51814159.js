@@ -4,22 +4,20 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(51814159, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 \"Raidraptor\" monster",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 \"Raidraptor\" monster, then target 1 \"Rank-Up-Magic\" Spell Card in your Graveyard; add it to your hand, also you cannot Xyz Summon for the rest of this turn, except with the effect of a \"Rank-Up-Magic\" Spell Card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["raidraptor"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,10 +34,8 @@ export default defineCard(51814159, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["rank-up-magic"],
+          kind: "spell",
         },
       });
     },
@@ -48,6 +44,11 @@ export default defineCard(51814159, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

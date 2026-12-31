@@ -1,0 +1,12 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(16616620, "Contact", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Send all \"Chrysalis\" monsters you control to the Graveyard, and Special Summon 1 monster from your hand or Deck that is written in the card text of those cards.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "monster", filter = { names = { "chrysalis" }, kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+end)

@@ -6,7 +6,7 @@ export default defineCard(61850482, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Your opponent draws 2 cards.",
+    description: "Your opponent draws 2 cards. Special Summon 1 \"LV\" monster from your Graveyard, ignoring the Summoning conditions. The monster that was Special Summoned by this effect cannot attack, nor activate or apply its effect this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -20,10 +20,8 @@ export default defineCard(61850482, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["lv"],
+            kind: "monster",
           },
           n: {
             min: 1,

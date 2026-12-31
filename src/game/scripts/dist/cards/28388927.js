@@ -1,11 +1,21 @@
 // GENERATED from 28388927.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(28388927, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Battlewasp\" monster from your Deck to your hand, except \"Battlewasp - Sting the Poison\".",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Battlewasp\" monster from your Deck to your hand, except \"Battlewasp - Sting the Poison\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,8 @@ export default defineCard(28388927, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["battlewasp"],
-            exclude: "battlewasp - sting the poison",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,21 +39,19 @@ export default defineCard(28388927, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can Tribute 1 other Insect monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 other Insect monster, then target 1 Effect Monster your opponent controls; negate its effects until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -60,11 +65,9 @@ export default defineCard(28388927, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -75,6 +78,11 @@ export default defineCard(28388927, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

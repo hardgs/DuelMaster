@@ -1,20 +1,21 @@
--- GENERATED from src/game/scripts/gen/17548456.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(17548456, "Jurrac Meteor", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: Special Summon 1 matching monster from your grave.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:grave(g.player, function(h) return ((tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "tuner") and h.isMonster()) end)[1]))) end,
+    range = { "monster" },
+    speed = 1,
+    event = "synchro_summoned",
+    mandatory = true,
+    description = "When this card is Synchro Summoned, destroy all cards on the field.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "grave", filter = function(h) return ((tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "tuner") and h.isMonster()) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your grave" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = {}, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    description = "Then, you can Special Summon 1 Tuner monster from your Graveyard.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { kind = "monster", isTuner = true }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

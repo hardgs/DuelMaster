@@ -4,13 +4,37 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(84569886, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "destroy it",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, before damage calculation, if your \"D/D/D\" Fusion Monster battles an opponent's monster: You can make that opponent's monster lose 1000 ATK until the end of this turn (even if this card leaves the field).",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -1000,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "2 \"D/D/D\" monsters\nYou can target 1 Attack Position monster your opponent controls; destroy it, and if you do, inflict damage to your opponent equal to half its original ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +42,10 @@ export default defineCard(84569886, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
-          pos: "attack",
         },
       });
     },
@@ -33,19 +54,26 @@ export default defineCard(84569886, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    operation: async (g) => {
       await kit_op(g, {
-        op: "pendulumSet",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

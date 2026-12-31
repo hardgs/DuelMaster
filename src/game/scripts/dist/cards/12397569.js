@@ -1,28 +1,21 @@
 // GENERATED from 12397569.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(12397569, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Crystal God Tistina\" from your hand or Deck.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase: You can send 1 \"Tistina\" monster from your Deck to your GY, then if your opponent controls 3 or more face-up cards, you can Special Summon 1 \"Crystal God Tistina\" from your hand or Deck.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -30,12 +23,10 @@ export default defineCard(12397569, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["crystal god tistina"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -47,20 +38,24 @@ export default defineCard(12397569, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Tistina\" monster from your Deck or GY.",
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card in your Field Zone is destroyed by your opponent's card effect: You can Special Summon 1 \"Tistina\" monster from your Deck or GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["tistina"],
+            kind: "monster",
           },
           n: {
             min: 1,

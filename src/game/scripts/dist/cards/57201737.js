@@ -6,12 +6,17 @@ export default defineCard(57201737, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Its ATK becomes 3000, and its effects are negated, until the End Phase.",
+    description: "Select 1 face-up \"Naturia\" monster you control. Its ATK becomes 3000, and its effects are negated, until the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "setStat",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         key: "atk",
         value: 3000,

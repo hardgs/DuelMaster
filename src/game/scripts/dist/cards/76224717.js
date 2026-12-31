@@ -1,54 +1,61 @@
 // GENERATED from 76224717.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(76224717, (c) => {
-  c.trigger({
-    description: "Draw 1 card.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    event: "phase_start",
+    description: "during the End Phase of any turn in which you Tribute Summoned a monster(s): You can apply these effects, in sequence, based on the number of monsters you Tributed for Tribute Summons this turn.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
+      let opt = await g.selectOption(g.player, ["1 or more: Destroy 1 Set card your opponent controls.", "2 or more: Draw 1 card.", "3 or more: Add 1 monster from your Graveyard to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "monster",
+            filter: {
+              faceUp: false,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "draw",
+          n: 1,
           who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+        });
+      }
+      if ((opt === 3)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            exclude: "graveyard",
+            where: "grave",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Advance Zone" });

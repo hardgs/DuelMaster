@@ -1,29 +1,26 @@
 // GENERATED from 61168637.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(61168637, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "You can discard 1 card",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY as Link Material: You can discard 1 card, then target 1 Spell/Trap on the field, or you can target 2 if this card on the field was used as material; destroy that card(s).",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -37,10 +34,8 @@ export default defineCard(61168637, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "both",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
         },
       });
@@ -50,6 +45,11 @@ export default defineCard(61168637, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

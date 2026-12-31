@@ -1,20 +1,31 @@
 // GENERATED from 36609518.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { T, len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(36609518, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned and you control a \"Ki-sikil\" monster: You can target 1 card on the field; destroy it.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (len(kit_candidates({
+        t: "cards",
+        who: "me",
+        where: "field",
+        filter: {
+          names: ["ki-sikil"],
+          kind: "monster",
+        },
+      }, g)) > 0) : $0);
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +35,7 @@ export default defineCard(36609518, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,44 +43,34 @@ export default defineCard(36609518, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Ki-sikil\" monster from your GY, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fiend monsters.",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase, if you do not control a \"Ki-sikil\" monster (Quick Effect): You can Special Summon 1 \"Ki-sikil\" monster from your GY, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fiend monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "grave",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            race: "Fiend",
             names: ["ki-sikil"],
-            exclude: "fiend monsters",
+            kind: "monster",
           },
           n: {
             min: 1,

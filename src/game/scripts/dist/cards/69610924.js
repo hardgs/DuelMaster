@@ -1,14 +1,30 @@
 // GENERATED from 69610924.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(69610924, (c) => {
-  c.continuous({
-    stat: {
-      atk: 500,
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    appliesTo: (g, t) => {
-      return (t.uid === g.card.uid);
+    description: "Once per turn: You can detach 1 Xyz Material from this card; this card gains 500 ATK.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
+      });
     },
-    description: "2 Level 3 monsters\nOnce per turn: You can detach 1 Xyz Material from this card; this card gains 500 ATK. If this card has no Xyz Material, it cannot attack your opponent directly.",
   });
 }, { name: "Number 17: Leviathan Dragon" });

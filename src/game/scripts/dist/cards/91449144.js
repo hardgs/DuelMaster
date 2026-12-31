@@ -4,13 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(91449144, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "draw 1 card.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can shuffle 2 \"Gusto\" monsters from your Graveyard into the Main Deck; draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

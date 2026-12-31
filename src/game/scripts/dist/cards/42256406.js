@@ -1,28 +1,48 @@
 // GENERATED from 42256406.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(42256406, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Change it to Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "summoned",
+    mandatory: true,
+    description: "When this card is Summoned: Change it to Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "When this card is targeted for an attack: You can choose a number from 1 to 3, then send that many cards from the top of your Deck to the Graveyard; this card gains 500 DEF for each card sent, until the End Phase.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        dur: "end_turn",
+        def: 500,
       });
     },
   });

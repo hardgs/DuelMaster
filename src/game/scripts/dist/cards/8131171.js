@@ -3,19 +3,44 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(8131171, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add it to your hand",
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Standby Phase, if this card is in your GY: You can add it to your hand, also banish 1 \"Sinister Serpent\" from your GY during your opponent's next End Phase.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "grave",
+          filter: {
+            names: ["sinister serpent"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

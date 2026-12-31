@@ -1,11 +1,16 @@
 // GENERATED from 40028305.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(40028305, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or your side of the field to that target.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Superheavy Samurai\" monster you control; equip this monster from your hand or your side of the field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,68 +18,42 @@ export default defineCard(40028305, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["superheavy samurai"],
+          kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 500,
-        def: 0,
-        dur: "permanent",
-      });
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "It gains 500 ATK and DEF, also it cannot be destroyed by battle.",
+    stat: {
+      atk: 500,
+      def: 500,
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "While this card is equipped to a monster by this card's effect: You can Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+      return ((g.flag(g.card, "equip") != null) && (g.freeMonsterZones(g.player) > 0));
     },
     operation: (g) => {
-      g.destroy([g.card]);
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Superheavy Samurai Soulclaw" });

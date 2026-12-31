@@ -6,14 +6,12 @@ export default defineCard(43040603, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 monster;",
+    description: "Tribute 1 monster; excavate cards from the top of your Deck until you excavate a monster that can be Normal Summoned/Set. Special Summon it, also send the other excavated cards to the GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -26,8 +24,28 @@ export default defineCard(43040603, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

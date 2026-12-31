@@ -1,22 +1,17 @@
 // GENERATED from 43582229.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(43582229, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can target 1 Level 4 or lower \"Ice Barrier\" monster in your GY; Special Summon it. While you control 3 or more \"Ice Barrier\" monsters, \"Ice Barrier\" monsters you control are unaffected by the activated effects of your opponent's monsters that were Special Summoned fr",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,10 +22,8 @@ export default defineCard(43582229, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ice barrier"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -40,6 +33,11 @@ export default defineCard(43582229, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

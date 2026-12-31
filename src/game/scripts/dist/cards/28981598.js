@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(28981598, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can detach 1 material from this card, then target 1 Level 9 monster in your GY or 1 monster in your opponent's GY; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,10 +28,8 @@ export default defineCard(28981598, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           level: 9,
         },
@@ -42,6 +40,11 @@ export default defineCard(28981598, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

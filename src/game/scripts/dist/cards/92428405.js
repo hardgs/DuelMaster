@@ -1,32 +1,22 @@
 // GENERATED from 92428405.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(92428405, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Pay half your LP;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLpHalf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Pay half your LP; Special Summon 1 \"Supreme King Z-ARC\" from your Extra Deck, ignoring its Summoning conditions, but negate its effects. It is returned to the Extra Deck during the End Phase of the next turn. When your opponent activates a Spell Card or effect: You can banish this card from your GY ",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["supreme king z-arc"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -35,20 +25,17 @@ export default defineCard(92428405, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.quick({
-    range: ["spell"],
-    speed: 2,
-    description: "Special Summon up to 1 each \"Pendulum Dragon\", \"Xyz Dragon\", \"Synchro Dragon\", and \"Fusion Dragon\" monsters from your hand, Deck, Extra Deck, and/or GY.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -56,14 +43,18 @@ export default defineCard(92428405, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["pendulum dragon", "xyz dragon", "synchro dragon", "fusion dragon"],
+            race: "Dragon",
             kind: "monster",
-            names: ["pendulum dragon"],
+            isFusion: true,
+            isSynchro: true,
+            isXyz: true,
+            isPendulum: true,
           },
           n: {
-            min: 0,
-            max: 1,
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",

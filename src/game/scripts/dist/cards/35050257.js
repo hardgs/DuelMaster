@@ -1,22 +1,16 @@
 // GENERATED from 35050257.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(35050257, (c) => {
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When this card is destroyed by battle and sent to the GY: You can Special Summon 1 \"Cyber Larva\" from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
-    description: "You take no battle damage for the rest of this turn.",
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Cyber Larva\" from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -25,10 +19,8 @@ export default defineCard(35050257, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["cyber larva"],
+            kind: "monster",
           },
           n: {
             min: 1,

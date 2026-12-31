@@ -1,21 +1,13 @@
--- GENERATED from src/game/scripts/gen/56506740.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56506740, "Primite Lordly Lode", function(c)
   c:activate{
-    description = "Add 1 primite card from your Deck to your hand.",
-    condition = function(g) return not (not truthy(g:deck(g.player, function(h) return ({ { "primite" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end)[1])) end,
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: Add 1 \"Primite\" card from your Deck to your hand, except \"Primite Lordly Lode\". You can declare 1 Normal Monster Card name; Special Summon 1 declared Normal Monster from your hand, Deck, or GY in Defense Position, also you cannot activate the effects of Special Summoned ",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "deck", filter = function(h) return ({ { "primite" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        if true then
-          g:shuffle(g.player)
-        end
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { kind = "monster", isNormal = true }, n = { min = 1, max = 1 } }, pos = "defense" })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "both", where = "monster", filter = { names = { "primite" }, kind = "monster" }, n = { min = 1, max = 1 } }, atk = 300, dur = "end_turn" })
     end,
   }
 end)

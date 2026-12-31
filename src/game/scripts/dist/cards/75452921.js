@@ -1,24 +1,21 @@
 // GENERATED from 75452921.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(75452921, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "2 monsters with different names\nIf this card is Link Summoned: You can discard 1 card, then target 1 Special Summoned monster in your opponent's Main Monster Zone; destroy it, then, if this card was co-linked when this effect was activated, you can draw 1 card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -31,11 +28,9 @@ export default defineCard(75452921, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -45,24 +40,28 @@ export default defineCard(75452921, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can draw 1 card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Co-linked monsters you control cannot be destroyed by card effects.",
+    props: ["indestructible_effect"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        kind: "monster",
+      }, t, g));
     },
   });
 }, { name: "Knightmare Cerberus" });

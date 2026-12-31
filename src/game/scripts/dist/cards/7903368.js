@@ -1,38 +1,63 @@
 // GENERATED from 7903368.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(7903368, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Take 1000 damage",
+    speed: 1,
+    event: "summoned",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Summoned: Take 1000 damage, then change this card to Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    mandatory: true,
-    event: "summoned",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "damage",
-        n: 1000,
-        who: "me",
-      });
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the End Phase, if you did not take effect damage this turn: You can either add to your hand or Special Summon 1 Rock monster with 0 ATK from your Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            race: "Rock",
+            kind: "monster",
+            atk: 0,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

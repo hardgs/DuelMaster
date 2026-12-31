@@ -1,54 +1,40 @@
 // GENERATED from 74941992.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(74941992, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          isXyz: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "Special Summon it, but negate its effects.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent controls an Xyz Monster, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    event: ["normal_summoned", "special_summoned"],
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can target 1 Level 4 LIGHT monster in your GY, except \"Moon Magician\"; Special Summon it, but negate its effects.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,12 +45,9 @@ export default defineCard(74941992, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          attribute: "LIGHT",
           names: ["moon magician"],
-          exclude: "moon magician",
+          attribute: "LIGHT",
+          kind: "monster",
           level: 4,
         },
       });
@@ -74,6 +57,11 @@ export default defineCard(74941992, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

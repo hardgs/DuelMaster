@@ -1,4 +1,18 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(17643265, "Double Shark", function(c)
-  c:trigger{ range = { "monster" }, description = "This card can make a second attack during each Battle Phase.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "attack_twice", dur = "permanent" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    description = "When this card is Normal Summoned: You can reduce the Levels of all Level 4 Fish-Type monsters you currently control by 1.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "level", sel = { t = "cards", who = "both", where = "monster", filter = { race = "Fish", kind = "monster", level = 4 }, n = { min = 1, max = 99, all = true } }, delta = -1, dur = "end_turn" })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card can make a second attack during each Battle Phase.",
+    props = { "attack_twice" },
+  }
 end)

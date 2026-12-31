@@ -4,9 +4,27 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(50275295, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "negate its effects until the end of this turn (even if this card leaves the field).",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish 1 \"Virtual World\" card from your GY, then target 1 face-up monster on the field; negate its effects until the end of this turn (even if this card leaves the field).",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["virtual world"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +32,9 @@ export default defineCard(50275295, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -29,6 +45,11 @@ export default defineCard(50275295, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",
@@ -36,17 +57,17 @@ export default defineCard(50275295, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; add 1 \"Virtual World\" monster from your Deck to your hand, then send 1 card from your hand to the GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -60,10 +81,8 @@ export default defineCard(50275295, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["virtual world"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -73,9 +92,17 @@ export default defineCard(50275295, (c) => {
         reveal: true,
       });
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

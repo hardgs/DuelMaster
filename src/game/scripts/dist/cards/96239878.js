@@ -1,12 +1,17 @@
 // GENERATED from 96239878.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(96239878, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "banish it.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you Ritual or Fusion Summon using \"Blue-Eyes White Dragon\" or \"Dark Magician\": You can target 1 card your opponent controls or in their GY; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +21,7 @@ export default defineCard(96239878, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,27 +29,24 @@ export default defineCard(96239878, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can send this face-up card from the field to the GY",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "You can send this face-up card from the field to the GY, then target 1 Level 7 or higher Normal Monster in your GY; add it to your hand or shuffle it into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,8 +57,6 @@ export default defineCard(96239878, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           levelMin: 7,
           isNormal: true,
@@ -72,7 +68,24 @@ export default defineCard(96239878, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

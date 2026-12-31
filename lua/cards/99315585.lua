@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(99315585, "The Phantom Knights of Cloven Helm", function(c)
-  c:continuous{ stat = { atk = 500, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 500 ATK." }
-  c:trigger{ range = { "monster" }, description = "add 1 \"Phantom Knights\" card from your GY to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "phantom knights" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "If a \"Phantom Knights\" card(s) is sent to your GY: This card gains 500 ATK.",
+    stat = { atk = 500 },
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can banish this card from your GY; during the End Phase of this turn, add 1 \"Phantom Knights\" card from your GY to your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { names = { "phantom knights" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

@@ -1,38 +1,38 @@
 // GENERATED from 94183877.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(94183877, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "All \"Generaider\" monsters you control gain 1000 ATK/DEF during your opponent's turn only.",
+    stat: {
+      atk: 1000,
+      def: 1000,
+    },
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        names: ["generaider"],
+        kind: "monster",
+      }, t, g));
+    },
+  });
   c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 \"Generaider\" monster;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can Tribute 1 \"Generaider\" monster; Special Summon 1 Level 9 \"Generaider\" monster with a different name from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["generaider"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -47,10 +47,8 @@ export default defineCard(94183877, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["generaider"],
+            kind: "monster",
             level: 9,
           },
           n: {

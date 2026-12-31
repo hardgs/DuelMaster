@@ -1,11 +1,22 @@
 // GENERATED from 29021114.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(29021114, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 4 Machine monster from your hand.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "When this card is Normal or Special Summoned: You can Special Summon 1 Level 4 Machine monster from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +25,8 @@ export default defineCard(29021114, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Machine",
+            kind: "monster",
             level: 4,
           },
           n: {
@@ -29,13 +38,19 @@ export default defineCard(29021114, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 4 \"Gadget\" monster from your Deck, except \"Silver Gadget\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "If this card is destroyed by battle or card effect: You can Special Summon 1 Level 4 \"Gadget\" monster from your Deck, except \"Silver Gadget\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -45,11 +60,8 @@ export default defineCard(29021114, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gadget"],
-            exclude: "silver gadget",
+            kind: "monster",
             level: 4,
           },
           n: {

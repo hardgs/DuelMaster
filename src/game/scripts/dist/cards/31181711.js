@@ -4,8 +4,8 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(31181711, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or your side of the field to that target.",
+    range: ["hand"],
+    description: "You can target 1 \"Superheavy Samurai\" monster you control; equip this monster from your hand or your side of the field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,39 +13,34 @@ export default defineCard(31181711, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["superheavy samurai"],
+          kind: "monster",
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "negateAttack",
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "When the monster equipped with this card by this effect is targeted for an attack: You can send this Equip Card to the Graveyard; negate that attack, but the equipped monster's DEF becomes 0.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setStat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "def",
+        value: 0,
+      });
     },
   });
 }, { name: "Superheavy Samurai Soulshield Wall" });

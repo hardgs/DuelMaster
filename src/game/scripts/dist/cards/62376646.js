@@ -6,26 +6,24 @@ export default defineCard(62376646, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon them in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 2 \"Gouki\" monsters in your GY with different Levels; Special Summon them in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["gouki"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(62376646, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

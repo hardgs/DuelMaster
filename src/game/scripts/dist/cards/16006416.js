@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(16006416, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If another \"D/D\" monster(s) is Normal or Special Summoned to your field while you control this monster (except during the Damage Step): You can target 1 \"D/D\" monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(16006416, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["d/d"],
+          kind: "monster",
         },
       });
     },
@@ -33,18 +31,28 @@ export default defineCard(16006416, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can negate the activation.",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per your turn, when a Spell/Trap Card, or its effect, is activated (Quick Effect): You can negate the activation.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
     },
   });

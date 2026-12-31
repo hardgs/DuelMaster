@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(81570454, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["hand"],
     speed: 2,
-    description: "equip this card from your hand to that target as an Equip Spell that gives that card 500 ATK.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-up monster you control; equip this card from your hand to that target as an Equip Spell that gives that card 500 ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,33 +19,25 @@ export default defineCard(81570454, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 FIRE Warrior monster, except \"Infernoble Knight - Roland\", or 1 Equip Spell from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the End Phase, if this card is in the GY because it was sent there this turn: You can add 1 FIRE Warrior monster, except \"Infernoble Knight - Roland\", or 1 Equip Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -49,13 +46,11 @@ export default defineCard(81570454, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
+            names: ["infernoble knight - roland"],
             race: "Warrior",
             attribute: "FIRE",
-            names: ["infernoble knight - roland"],
-            exclude: "deck",
+            kind: "spell",
+            exclude: "infernoble knight - roland",
           },
           n: {
             min: 1,
@@ -64,19 +59,6 @@ export default defineCard(81570454, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Infernoble Knight - Roland" });

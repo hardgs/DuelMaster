@@ -1,21 +1,42 @@
 // GENERATED from 1769875.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(1769875, (c) => {
-  c.quick({
+  c.trigger({
     range: ["monster"],
-    description: "You can banish this card from your GY",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    speed: 1,
+    event: "fusion_summoned",
+    description: "If this card is Fusion Summoned: You can activate this effect; send 1 random card from your opponent's hand to the GY during the End Phase of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.quick({
+    range: ["grave"],
+    speed: 2,
+    description: "During your opponent's turn (Quick Effect): You can banish this card from your GY, then target 1 Beast, Fiend, or Illusion monster in your GY; Special Summon it.",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -31,10 +52,8 @@ export default defineCard(1769875, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Beast",
           kind: "monster",
-          race: "Illusion",
         },
       });
     },
@@ -43,6 +62,11 @@ export default defineCard(1769875, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

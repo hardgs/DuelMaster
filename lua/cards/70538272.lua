@@ -1,4 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(70538272, "Filia Regis", function(c)
-  c:quick{ range = { "monster" }, description = "banish it, then if you banished a card on the field", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "opponent", filter = { where = "grave", who = "opponent", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:quick{
+    range = { "banished" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During the Main Phase (Quick Effect): You can target 1 card your opponent controls or in their GY; banish it, then if you banished a card on the field, return 1 Dragon monster you control to the hand.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "opponent", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "toHand", sel = { t = "cards", who = "me", where = "monster", filter = { race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "At the start of your opponent's Battle Phase, if this card is in your GY: You can return 1 Dragon monster you control to the hand or Extra Deck, and if you do, Special Summon this card.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "cards", who = "me", where = "monster", filter = { race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } } })
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
 end)

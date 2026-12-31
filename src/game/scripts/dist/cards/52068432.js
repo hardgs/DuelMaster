@@ -1,30 +1,28 @@
 // GENERATED from 52068432.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(52068432, (c) => {
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    speed: 2,
-    description: "You can discard this card;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "monster",
-      });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "discardSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    speed: 1,
+    description: "You can Ritual Summon this card with any \"Nekroz\" Ritual Spell. Must be Ritual Summoned, without using any Level 9 monsters. You can only use each of these effects of \"Nekroz of Trishula\" once per turn.\n● When a card or effect is activated that targets a \"Nekroz\" monster(s) you control (Quick Effect",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

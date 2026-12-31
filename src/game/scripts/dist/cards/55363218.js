@@ -1,12 +1,21 @@
 // GENERATED from 55363218.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(55363218, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 monster with 2000 ATK or DEF that cannot be Normal Summoned/Set from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can add 1 monster with 2000 ATK or DEF that cannot be Normal Summoned/Set from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +24,8 @@ export default defineCard(55363218, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atk: 2000,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -30,18 +36,14 @@ export default defineCard(55363218, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "return them to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "tribute",
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "sent_to_grave",
+    description: "If this card on the field is Tributed: You can target 1 card on the field, or target 2 if you control a monster with 2000 ATK or DEF; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -49,11 +51,9 @@ export default defineCard(55363218, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           atk: 2000,
         },
@@ -64,6 +64,11 @@ export default defineCard(55363218, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

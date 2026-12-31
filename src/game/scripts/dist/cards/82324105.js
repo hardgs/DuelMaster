@@ -1,40 +1,32 @@
 // GENERATED from 82324105.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(82324105, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Send 2 cards from your hand to the GY;",
+    description: "Send 2 cards from your hand to the GY; Special Summon 2 \"Soul Tokens\" (Fiend/DARK/Level 1/ATK 0/DEF 0). They cannot be Tributed except for a Tribute Summon.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 2,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "discard",
-        n: 2,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "DARK",
-            names: ["soul tokens"],
-            level: 1,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 2,
+        name: "Soul Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "DARK",
       });
     },
   });

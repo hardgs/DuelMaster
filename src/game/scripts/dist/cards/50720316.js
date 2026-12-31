@@ -1,41 +1,75 @@
 // GENERATED from 50720316.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(50720316, (c) => {
   c.trigger({
-    event: "summoned",
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+    range: ["monster"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
     },
-    description: "When this card is Summoned: add 1 change card from your Deck to your hand.",
+    description: "If this card is Special Summoned: You can add 1 \"Change\" Quick-Play Spell Card from your Deck to your hand.",
     condition: (g) => {
-      return g.deck(g.player).some((h) => {
-        return [["change"]].some((nm) => {
-          return h.name.toLowerCase().includes(nm);
-        });
-      });
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        return [["change"]].some((nm) => {
-          return h.name.toLowerCase().includes(nm);
-        });
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["change"],
+            kind: "spell",
+            isQuickPlay: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 change card to your hand",
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY: You can add 1 \"HERO\" monster from your Deck to your hand, except \"Elemental HERO Shadow Mist\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["hero"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        g.shuffle(g.player);
-      }
     },
   });
 }, { name: "Elemental HERO Shadow Mist" });

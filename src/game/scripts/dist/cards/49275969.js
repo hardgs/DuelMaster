@@ -3,23 +3,23 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(49275969, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 \"Generaider\" monster or 1 Wyrm monster;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent would Special Summon a monster(s) (Quick Effect): You can Tribute 1 \"Generaider\" monster or 1 Wyrm monster; negate the Summon, and if you do, destroy that monster(s).",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["generaider"],
+          race: "Wyrm",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -28,16 +28,14 @@ export default defineCard(49275969, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "event",
-        },
-        approx: true,
-      });
-      await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,51 +1,48 @@
 // GENERATED from 59531356.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(59531356, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "attack_twice",
-        dur: "permanent",
-      });
-    },
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
   });
   c.ignition({
     range: ["monster"],
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this attacking card destroys a monster by battle: You can activate this effect; this card can make a second attack in a row.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "attack_twice",
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY, then target 1 monster on the field; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -58,11 +55,9 @@ export default defineCard(59531356, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -72,6 +67,11 @@ export default defineCard(59531356, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

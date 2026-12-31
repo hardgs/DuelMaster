@@ -5,12 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(23051413, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon that monster from the Graveyard.",
+    speed: 1,
+    description: "Once per turn, during the Battle Step or Damage Step of this card's attack, when your opponent activates a card or effect, you can select 1 \"Naturia\" monster in your Graveyard. Special Summon that monster from the Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

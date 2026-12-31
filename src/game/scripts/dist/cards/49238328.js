@@ -1,25 +1,23 @@
 // GENERATED from 49238328.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(49238328, (c) => {
-  c.activate({
-    description: "Banish 6 random face-down cards from your Extra Deck; draw 2 cards.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    description: "At the start of your Main Phase 1: Banish 3 or 6 random face-down cards from your Extra Deck, face-down; draw 1 card for every 3 cards banished. For the rest of this turn after this card resolves, you cannot draw any cards by card effects.",
     condition: (g) => {
-      return ((len(g.extraDeck(g.player)) >= 6) && g.canDraw(g.player, 2));
+      return (((g.phase === "main1") || (("main1" === "main1") && (g.phase === "main2"))) && g.isMyTurn);
     },
-    operation: (g) => {
-      let ex = aconcat(g.extraDeck(g.player));
-      let take = [];
-      let i = 0;
-      while (T(truthy(((i < 6) && len(ex))))) {
-        take.push(ex.splice(g.random(len(ex)), 1)[0]);
-        i = (i + 1);
-      }
-      g.banish(take, {
-        faceDown: true,
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
-      g.draw(g.player, Math.floor(2));
     },
   });
 }, { name: "Pot of Extravagance" });

@@ -7,11 +7,6 @@ export default defineCard(97439308, (c) => {
     range: ["hand", "set"],
     speed: 1,
     description: "Draw 2 cards from your Deck.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

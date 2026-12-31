@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12571621, "Virtual World Xiezhi - Jiji", function(c)
-  c:ignition{ range = { "hand" }, description = "you can add 1 \"Virtual World\" monster from your GY to your hand, except \"Virtual World Xiezhi - Jiji\".", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", names = { "virtual world" } } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "virtual world" }, exclude = "virtual world xiezhi - jiji" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "hand", "grave" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your hand: You can target 1 \"Virtual World\" card you control; send 1 \"Virtual World\" card of a different type (Monster, Spell, Trap) from your Deck to the GY, and if you do, Special Summon this card, then, during the End Phase of this turn, you can add 1 \"Virtual World\" monster fr",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { names = { "virtual world" } } })
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { names = { "virtual world" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

@@ -1,26 +1,14 @@
--- GENERATED from src/game/scripts/gen/81480461.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(81480461, "Barrel Dragon", function(c)
   c:ignition{
-    description = "Once per turn: target 1 opponent monster; toss 3 coins, destroy it on 2+ heads.",
-    condition = function(g) return (#g:monsters(g:opponentOf(g.player)) > 0) end,
-    limit = { count = 1 },
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can target 1 monster your opponent controls; toss a coin 3 times and destroy it if at least 2 of the results are heads.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player))
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Target 1 opponent monster" })
-      if not truthy(#ts) then
-        return
-      end
-      local heads = #({ g:random(2), g:random(2), g:random(2) }).filter(function(x) return (x == 0) end)
-      g:log((("Coins: " .. heads) .. " heads"))
-      if (heads >= 2) then
-        g:destroy(ts[1])
-      else
-        g:log("The monster survived.")
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

@@ -1,5 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(82293134, "Heraldic Beast Leo", function(c)
-  c:trigger{ range = { "monster" }, description = "Destroy this card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:trigger{ range = { "grave" }, description = "Add 1 \"Heraldic Beast\" monster from your Deck to your hand, except \"Heraldic Beast Leo\".", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } }) end, mandatory = true, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Beast", names = { "heraldic beast" }, exclude = "heraldic beast leo" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During the End Phase of the turn this card was Normal Summoned: Destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is sent to the Graveyard: Add 1 \"Heraldic Beast\" monster from your Deck to your hand, except \"Heraldic Beast Leo\".",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "heraldic beast" }, race = "Beast", kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

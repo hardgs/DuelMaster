@@ -5,33 +5,22 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(81743801, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "It can make a second attack during this Battle Phase.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "attack_twice",
-        dur: "end_turn",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy them.",
+    description: "if you control this card that was not Summoned this turn: You can target up to 2 monsters your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -41,6 +30,11 @@ export default defineCard(81743801, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

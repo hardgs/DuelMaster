@@ -6,12 +6,12 @@ export default defineCard(94845588, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "shuffle it into the Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Reveal 1 \"Azamina\" Fusion Monster in your Extra Deck, and for every 4 Levels it has (round down), send 1 \"Sinful Spoils\" card from your hand and/or field to the GY (if face-down, reveal it), then Special Summon that revealed monster. (This is treated as a Fusion Summon.) If this card is in the GY: Y",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(94845588, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["azamina"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(94845588, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
@@ -41,6 +44,11 @@ export default defineCard(94845588, (c) => {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

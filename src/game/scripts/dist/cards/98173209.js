@@ -1,25 +1,40 @@
 // GENERATED from 98173209.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(98173209, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can change all monsters your opponent controls to face-down Defense Position.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your Main Phase: You can add 1 \"Red Dragon Archfiend\" or 1 card that mentions it from your Deck or GY to your hand, except \"Crimson Gaia\". When your \"Red Dragon Archfiend\" declares an attack: You can change all monsters your opponent controls to face-down Defense Position. If a monster(s) on ",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            names: ["red dragon archfiend"],
+            race: "Dragon",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
+      });
       await kit_op(g, {
         op: "changePos",
         sel: {
@@ -27,11 +42,7 @@ export default defineCard(98173209, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
           },
           n: {
             min: 1,
@@ -41,17 +52,6 @@ export default defineCard(98173209, (c) => {
         },
         pos: "facedown",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Red Dragon Archfiend\" from your GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -59,11 +59,9 @@ export default defineCard(98173209, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["red dragon archfiend"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

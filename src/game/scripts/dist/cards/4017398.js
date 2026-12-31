@@ -1,64 +1,17 @@
 // GENERATED from 4017398.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(4017398, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "add it to your hand or Special Summon it.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["utopia"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
-    event: "sent_to_grave",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Target 1 \"Utopia\", \"ZW -\", or \"ZS -\" monster in your GY; add it to your hand or Special Summon it. If your opponent's LP are at least 2000 higher than yours, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Zexal\" Spell/Trap in your GY, except \"Zexa",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -69,11 +22,8 @@ export default defineCard(4017398, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["utopia", "zw -", "zs -"],
           kind: "monster",
-          names: ["zexal"],
-          exclude: "zexal entrust",
         },
       });
     },
@@ -82,6 +32,45 @@ export default defineCard(4017398, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

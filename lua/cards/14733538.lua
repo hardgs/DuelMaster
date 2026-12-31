@@ -1,0 +1,12 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(14733538, "Draco Face-Off", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Reveal 1 \"Dracoslayer\" Pendulum Monster and 1 \"Dracoverlord\" Pendulum Monster from your Deck, your opponent randomly picks 1 of them for you to place in your Pendulum Zone or Special Summon (your choice), and you add the other card to your Extra Deck face-up.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { kind = "monster", faceUp = true, excludeSelf = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+end)

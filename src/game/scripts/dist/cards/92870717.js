@@ -3,27 +3,41 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(92870717, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card, then end the Battle Phase.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "attack_declared",
+    description: "When an opponent's monster declares an attack: You can destroy this card, then end the Battle Phase.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 Warrior or Spellcaster-Type monster with 2000 or less ATK in your Graveyard; Special Summon it in face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -39,10 +53,8 @@ export default defineCard(92870717, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
           atkMax: 2000,
         },
       });
@@ -52,6 +64,11 @@ export default defineCard(92870717, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

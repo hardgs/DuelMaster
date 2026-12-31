@@ -6,12 +6,12 @@ export default defineCard(97474300, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Synchro\" Spell/Trap from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you have a Tuner on your field or in your GY: Add 1 \"Synchro\" Spell/Trap from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,9 @@ export default defineCard(97474300, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["synchro"],
-            exclude: "deck",
+            kind: "spelltrap",
+            isSynchro: true,
           },
           n: {
             min: 1,

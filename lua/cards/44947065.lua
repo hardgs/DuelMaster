@@ -1,10 +1,11 @@
--- GENERATED from src/game/scripts/gen/44947065.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(44947065, "Burden of the Mighty", function(c)
-  c:continuous{
-    range = { "spell" },
-    stat = { atk = function(g, t) return ((-100) * tonumber((truthy(t.level) and t.level or (0)))) end },
-    appliesTo = function(g, t) return (g:monsters(g:opponentOf(g.player)).some(function(h) return (h.uid == t.uid) end) and not truthy(t.raw.faceDown)) end,
-    description = "Each face-up opponent monster loses 100 ATK x its own Level.",
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Each face-up monster your opponent controls loses 100 ATK x its own Level.",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 99, all = true } }, atk = -100, dur = "end_turn" })
+    end,
   }
 end)

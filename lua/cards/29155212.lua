@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(29155212, "Pumpking the King of Ghosts", function(c)
-  c:continuous{ stat = { atk = 100, def = 100 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 100 ATK/DEF." }
+  c:continuous{
+    range = { "monster" },
+    description = "Also, during your Standby Phase, if \"Castle of Dark Illusions\" is on the field: This card gains 100 ATK/DEF.",
+    stat = { atk = 100, def = 100 },
+  }
 end)

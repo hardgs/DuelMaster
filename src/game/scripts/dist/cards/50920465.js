@@ -4,17 +4,18 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(50920465, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; Special Summon 2 WATER Winged Beast-Type monsters, 1 from your hand and 1 from your Graveyard, except \"Blizzard Thunderbird\", then return this card from the field to the hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -26,15 +27,11 @@ export default defineCard(50920465, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
+            race: "Winged Beast",
             attribute: "WATER",
-            names: ["blizzard thunderbird"],
-            exclude: "blizzard thunderbird",
+            kind: "monster",
           },
           n: {
             min: 2,
@@ -42,6 +39,17 @@ export default defineCard(50920465, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(37043180, "D.D. Warrior", function(c)
-  c:ignition{ range = { "monster" }, description = "Banish that monster", operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    description = "After damage calculation, when this card battles a monster: Banish that monster, also banish this card.",
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

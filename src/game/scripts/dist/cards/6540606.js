@@ -6,16 +6,14 @@ export default defineCard(6540606, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 WATER monster;",
+    description: "Tribute 1 WATER monster; look at your opponent's hand, then send 1 card from their hand to the Graveyard.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "WATER",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -24,8 +22,17 @@ export default defineCard(6540606, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "revealHand",
-        who: "opponent",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

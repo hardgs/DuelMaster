@@ -1,26 +1,21 @@
 // GENERATED from 62111090.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(62111090, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is destroyed by battle: You can target 1 Cyberse monster in your GY, except \"Earth Golem @Ignister\"; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "battle_destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -31,13 +26,9 @@ export default defineCard(62111090, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Cyberse",
-          attribute: "EARTH",
           names: ["earth golem @ignister"],
-          exclude: "earth golem @ignister",
+          race: "Cyberse",
+          kind: "monster",
         },
       });
     },
@@ -46,6 +37,11 @@ export default defineCard(62111090, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

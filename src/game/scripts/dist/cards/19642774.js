@@ -1,11 +1,16 @@
 // GENERATED from 19642774.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(19642774, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 2 or lower monster from your hand.",
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the Graveyard as a Synchro Material: You can Special Summon 1 Level 2 or lower monster from your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,8 +19,6 @@ export default defineCard(19642774, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             levelMax: 2,
           },

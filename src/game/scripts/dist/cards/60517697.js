@@ -1,24 +1,21 @@
 // GENERATED from 60517697.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(60517697, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "You can discard 1 card to the GY;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "sent_to_grave",
+    description: "If this Xyz Summoned card is sent to the GY: You can discard 1 card to the GY; Special Summon 3 Level 3 or lower Fish, Sea Serpent, and/or Aqua monsters from your hand and/or GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -30,12 +27,10 @@ export default defineCard(60517697, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
+            race: "Sea Serpent",
             kind: "monster",
-            race: "Aqua",
             levelMax: 3,
           },
           n: {

@@ -5,19 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(32615065, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Idaten the Conqueror Star\" from your Extra Deck.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Fusion Summoned card you control is destroyed by an opponent's card and sent to your GY: You can Special Summon 1 \"Idaten the Conqueror Star\" from your Extra Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["idaten the conqueror star"],
+            kind: "monster",
           },
           n: {
             min: 1,

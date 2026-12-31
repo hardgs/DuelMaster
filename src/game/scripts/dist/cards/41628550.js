@@ -1,30 +1,22 @@
 // GENERATED from 41628550.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_self_ok } from '../kit.js';
 
 export default defineCard(41628550, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can change its battle position.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
+    speed: 1,
+    event: "summoned",
+    description: "When this card is Normal or Special Summoned: You can change its battle position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
   });
 }, { name: "Superheavy Samurai Blue Brawler" });

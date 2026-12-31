@@ -1,19 +1,17 @@
 // GENERATED from 44584775.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(44584775, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "you can Special Summon 1 Reptile-Type monster from your Deck with ATK less than or equal to the Battle Damage you took.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        who: "me",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "when you take Battle Damage from a battle involving a Reptile-Type monster, you can Special Summon 1 Reptile-Type monster from your Deck with ATK less than or equal to the Battle Damage you took.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -22,10 +20,8 @@ export default defineCard(44584775, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Reptile",
+            kind: "monster",
           },
           n: {
             min: 1,

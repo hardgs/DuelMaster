@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(84133008, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can pay 1000 Life Points;",
+    range: ["grave"],
+    description: "You can pay 1000 Life Points; add 1 \"Polymerization\" from your Graveyard to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "payLp",
@@ -23,9 +23,6 @@ export default defineCard(84133008, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["polymerization"],
           },
           n: {

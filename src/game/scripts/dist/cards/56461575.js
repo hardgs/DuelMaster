@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(56461575, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Level 7 or lower Dragon monster in your GY; Special Summon it. If you Special Summoned a \"Gaia the Dragon Champion\" by this effect, your opponent cannot target it with card effects, and it cannot be destroyed by their card effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(56461575, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
           levelMax: 7,
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(56461575, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

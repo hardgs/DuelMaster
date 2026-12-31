@@ -4,20 +4,18 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(7913375, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster; Special Summon 1 \"Gaia The Fierce Knight\" monster, or 1 Level 5 Dragon monster, from your hand or Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -31,13 +29,11 @@ export default defineCard(7913375, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["gaia the fierce knight"],
+            race: "Dragon",
+            kind: "monster",
             level: 5,
           },
           n: {

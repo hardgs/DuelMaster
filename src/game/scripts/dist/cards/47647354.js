@@ -1,22 +1,21 @@
 // GENERATED from 47647354.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(47647354, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "You can reveal this card in your hand; Special Summon 1 monster \"Fur Hire\" from your hand, except \"Rex, Ride Fur Hire\", then Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -27,11 +26,8 @@ export default defineCard(47647354, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["fur hire"],
-            exclude: "rex, ride fur hire",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,11 +36,21 @@ export default defineCard(47647354, (c) => {
         },
         pos: "attack",
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can draw 1 card.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a card(s) is added from the Deck to your opponent's hand, except by a card effect \"Fur Hire\", and you control another monster \"Fur Hire\" (except during the Damage Step): You can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

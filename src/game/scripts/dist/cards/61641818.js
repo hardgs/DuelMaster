@@ -1,27 +1,22 @@
 // GENERATED from 61641818.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(61641818, (c) => {
   c.continuous({
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Your opponent cannot target this card with card effects while it has Xyz Material.",
-  });
-  c.ignition({
     range: ["monster"],
-    description: "You can detach 2 materials from this card;",
+    description: "Your opponent cannot target this card with card effects while it has Xyz Material.",
+    props: ["cannot_be_targeted"],
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates the effect of a monster with an Attribute that is not on their field, while they control a face-up monster (Quick Effect): You can detach 2 materials from this card; negate the activation.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -34,7 +29,6 @@ export default defineCard(61641818, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
     },
   });

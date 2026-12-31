@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(43270827, "Therion Cross", function(c)
-  c:activate{ range = { "set" }, speed = 3, description = "Negate that effect.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "monster" }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) kit.op(g, { op = "banish", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When your opponent activates a monster effect, while you control a \"Therion\" monster: You can activate 1 of these effects; \u{25cf} Negate that effect.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) and g.chainLink.card ~= nil and g.chainLink.card:isMonster() and #kit.candidates({ t = "cards", who = "me", where = "field", filter = { names = { "therion" }, kind = "monster" } }, g) > 0 end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Banish that monster. If you have \"Endless Engine Argyro System\" in your GY at ac" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

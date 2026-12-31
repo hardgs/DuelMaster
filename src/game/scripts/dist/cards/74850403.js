@@ -6,12 +6,12 @@ export default defineCard(74850403, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Magician\" Pendulum Monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Your opponent cannot target Spellcaster-Type monsters you control with Spell Cards or effects. If a face-up \"Magician\" Pendulum Monster Card(s) leaves your Monster Zone or Pendulum Zone: Add 1 \"Magician\" Pendulum Monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(74850403, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["magician"],
-            typeInc: "Pendulum",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,22 +1,13 @@
--- GENERATED from src/game/scripts/gen/86148577.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86148577, "Guardragon Elpy", function(c)
-  c:ignition{
-    description = "Once per duel: Special Summon 1 Dragon monster from your Extra Deck in Defense Position.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and g:extraDeck(g.player).some(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end)) end,
-    limit = { count = 1, per = "duel" },
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your Main Phase: You can Special Summon 1 Dragon monster from your hand or Deck to your zone that 2 or more Link Monsters point to.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)
-      local pool = aconcat(g:extraDeck(g.player).filter(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end), g:hand(g.player).filter(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end), g:deck(g.player).filter(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end))
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 Dragon" })
-      if truthy(#ts) then
-        if (ts[1].location == "deck") then
-          g:shuffle(g.player)
-        end
-        g:specialSummon(ts[1], { position = "defense" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

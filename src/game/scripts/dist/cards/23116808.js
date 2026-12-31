@@ -1,41 +1,25 @@
 // GENERATED from 23116808.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(23116808, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If you control a FIRE monster, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          attribute: "FIRE",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
+    description: "When you do: Target 1 FIRE monster you control; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -43,13 +27,11 @@ export default defineCard(23116808, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           attribute: "FIRE",
+          kind: "monster",
         },
       });
     },
@@ -58,66 +40,47 @@ export default defineCard(23116808, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Special Summon 1 \"Fireball Token\" (Pyro-Type/FIRE/Level 1/ATK 100/DEF 100) in Defense Position.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "both",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      }) : $1);
-    },
-    mandatory: true,
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    description: "During each of your Standby Phases: Special Summon 1 \"Fireball Token\" (Pyro-Type/FIRE/Level 1/ATK 100/DEF 100) in Defense Position.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            pos: "defense",
-            attribute: "FIRE",
-            names: ["fireball token"],
-            level: 1,
-            atk: 100,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Fireball",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "FIRE",
+        pos: "defense",
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other FIRE monster;",
+    description: "You can Tribute 1 other FIRE monster; this card gains 500 ATK until the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "FIRE",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -129,10 +92,14 @@ export default defineCard(23116808, (c) => {
         op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

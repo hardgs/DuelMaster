@@ -1,11 +1,21 @@
 // GENERATED from 32044675.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(32044675, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Level 8 or higher monster with 0 ATK from your Deck to your hand.",
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Synchro Summoned: You can add 1 Level 8 or higher monster with 0 ATK from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +24,9 @@ export default defineCard(32044675, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             levelMin: 8,
             atk: 0,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -31,13 +38,13 @@ export default defineCard(32044675, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, but negate its effects, also it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 monster with 0 ATK in your GY; Special Summon it, but negate its effects, also it cannot be used as material for a Fusion, Synchro, Xyz, or Link Summon.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,8 +55,6 @@ export default defineCard(32044675, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           atk: 0,
         },
@@ -60,6 +65,11 @@ export default defineCard(32044675, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

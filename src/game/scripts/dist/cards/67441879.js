@@ -6,12 +6,12 @@ export default defineCard(67441879, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 \"Battlewasp\" monster with less ATK than that monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Twice per turn, if a \"Battlewasp\" monster(s) is Normal or Special Summoned to your field (except during the Damage Step): You can target 1 of them; add 1 \"Battlewasp\" monster with less ATK than that monster from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,7 @@ export default defineCard(67441879, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,11 +32,8 @@ export default defineCard(67441879, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["battlewasp"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -49,6 +42,33 @@ export default defineCard(67441879, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can target 1 Insect monster you control with a Level; this turn, you can treat it as a Tuner if used as Synchro Material.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          race: "Insect",
+          kind: "monster",
+        },
+      });
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Battlewasp Wind" });

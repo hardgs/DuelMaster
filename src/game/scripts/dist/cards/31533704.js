@@ -5,47 +5,37 @@ import { kit_op } from '../kit.js';
 export default defineCard(31533704, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a Token(s) is Special Summoned to your side of the field: Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            race: "Beast",
-            attribute: "WIND",
-            names: ["mecha phantom beast token"],
-            level: 3,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Mecha Phantom Beast",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "WIND",
       });
     },
   });
+  c.continuous({
+    range: ["monster"],
+    description: "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
+  });
   c.ignition({
     range: ["monster"],
-    description: "add 1 \"Mecha Phantom Beast\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 Token; add 1 \"Mecha Phantom Beast\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -54,10 +44,9 @@ export default defineCard(31533704, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mecha phantom beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

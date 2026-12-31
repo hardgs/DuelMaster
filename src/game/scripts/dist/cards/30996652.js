@@ -6,7 +6,7 @@ export default defineCard(30996652, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it, but place it on the bottom of the Deck when it leaves the field.",
+    description: "Target 1 \"Appliancer\" monster in your GY; Special Summon it, but place it on the bottom of the Deck when it leaves the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(30996652, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["appliancer"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(30996652, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -5,11 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(60434101, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card to the GY",
+    description: "You can discard 1 card to the GY, then target 1 monster your opponent controls with DEF less than or equal to this card's ATK; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -22,11 +23,9 @@ export default defineCard(60434101, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -36,6 +35,11 @@ export default defineCard(60434101, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

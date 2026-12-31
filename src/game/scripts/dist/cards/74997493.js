@@ -1,30 +1,26 @@
 // GENERATED from 74997493.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(74997493, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 monster from your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    speed: 1,
+    description: "This card gains effects based on the number of materials used for its Link Summon.\n● 2+: If a monster(s) is Normal or Special Summoned to a zone this card points to: That monster(s) gains 300 ATK/DEF.\n● 3+: Once per turn, during your Main Phase: You can Special Summon 1 monster from your hand.\n● 4: ",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 300,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -32,8 +28,6 @@ export default defineCard(74997493, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -43,12 +37,6 @@ export default defineCard(74997493, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can draw 4 cards",
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 4,
@@ -58,11 +46,9 @@ export default defineCard(74997493, (c) => {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 3,
             max: 3,

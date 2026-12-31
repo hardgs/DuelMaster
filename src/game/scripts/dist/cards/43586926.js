@@ -2,24 +2,23 @@
 import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(43586926, (c) => {
-  c.trigger({
-    event: "phase_start",
-    range: ["grave"],
-    description: "End Phase (if destroyed this turn): Special Summon this card from your GY with 1000 ATK/DEF.",
-    condition: (g) => {
-      return ((((g.event.phase === "end") && (g.event.player === g.player)) && (g.card.location === "grave")) && (g.freeMonsterZones(g.player) > 0));
-    },
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the End Phase, if this card is in the GY because it was destroyed on the field and sent there this turn: You can Special Summon this card, but its ATK/DEF become 1000.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     operation: (g) => {
-      g.specialSummon(g.card);
-      g.modifyStat(g.card, {
-        setAtk: 1000,
-        setDef: 1000,
-      }, {
-        duration: "permanent",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Twin-Headed Behemoth" });

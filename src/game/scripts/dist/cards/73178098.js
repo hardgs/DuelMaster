@@ -1,36 +1,46 @@
 // GENERATED from 73178098.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(73178098, (c) => {
-  c.activate({
-    speed: 1,
-    description: "Target 1 face-up monster on the field; it gains 1000 ATK until the end of this turn.",
+  c.trigger({
+    range: ["hand", "set"],
+    speed: 2,
+    event: "attack_declared",
+    mandatory: true,
+    description: "When a monster declares an attack: Target 1 face-up monster on the field; it gains 1000 ATK until the end of the Battle Phase.",
     condition: (g) => {
-      return g.monsters("both").some((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+      return (g.attack != null);
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
       });
     },
     operation: async (g) => {
-      let pool = g.monsters("both").filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Boost 1 monster",
-      });
-      if (T(truthy(len(ts)))) {
-        g.modifyStat(ts[0], {
-          atk: 1000,
-        }, {
-          duration: "end_turn",
-        });
-      }
     },
   });
 }, { name: "Ego Boost" });

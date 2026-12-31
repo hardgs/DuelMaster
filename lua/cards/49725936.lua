@@ -1,7 +1,35 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(49725936, "Triple Burst Dragon", function(c)
-  c:ignition{ range = { "monster" }, description = "You can negate the activation.", operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
-  c:trigger{ range = { "monster" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
-  c:ignition{ range = { "monster" }, description = "You can Tribute this card", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "target" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "you can Special Summon 1 Level 4 or lower Dragon monster from your hand.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Dragon", levelMax = 4 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "damage_step",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during the Damage Step, when a Spell/Trap Card, or monster effect, is activated (Quick Effect): You can negate the activation.",
+    operation = function(g)
+      kit.op(g, { op = "negate" })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
+  }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    description = "During your Main Phase, except the turn this card was Special Summoned: You can Tribute this card, then target 1 Link-2 or lower monster in your GY; Special Summon it, then you can Special Summon 1 Level 4 or lower Dragon monster from your hand.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    cost = function(g)
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { kind = "monster", isLink = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { race = "Dragon", kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

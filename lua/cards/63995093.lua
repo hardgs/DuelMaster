@@ -1,19 +1,14 @@
--- GENERATED from src/game/scripts/gen/63995093.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(63995093, "Machine Duplication", function(c)
   c:activate{
+    range = { "hand", "set" },
     speed = 1,
-    description = "Special Summon 1 matching monster from your deck with 500 or less ATK.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:deck(g.player, function(h) return (h.isMonster() and (tonumber(((h.baseAtk ~= nil and h.baseAtk or h.atk) ~= nil and (h.baseAtk ~= nil and h.baseAtk or h.atk) or 0)) <= 500)) end)[1]))) end,
+    description = "Target 1 Machine monster you control with 500 or less ATK; Special Summon up to 2 monsters from your Deck with the same name as that face-up monster.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { race = "Machine", kind = "monster", atkMax = 500 } })
+    end,
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "deck", filter = function(h) return (h.isMonster() and (tonumber(((h.baseAtk ~= nil and h.baseAtk or h.atk) ~= nil and (h.baseAtk ~= nil and h.baseAtk or h.atk) or 0)) <= 500)) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 2, max = 2 } }, pos = "attack" })
     end,
   }
 end)

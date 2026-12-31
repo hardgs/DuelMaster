@@ -1,5 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(69831560, "Arcana Force EX - The Dark Ruler", function(c)
-  c:trigger{ range = { "monster" }, description = "This card can make a second attack during each Battle Phase, but if it does so using this effect", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "attack_twice", dur = "permanent" }) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "defense" }) end }
-  c:trigger{ range = { "grave" }, description = "destroy all cards on the field.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "destroyed", "battle_destroyed" } }) end, mandatory = true, event = { "destroyed", "battle_destroyed" }, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "field", filter = { where = "field", who = "both", kind = "any" }, n = { min = 1, max = 99, all = true } } }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    mandatory = true,
+    description = "When this card is Special Summoned: Toss a coin and gain the appropriate effect.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Heads: This card can make a second attack during each Battle Phase, but if it do", "Tails: If this card is destroyed, destroy all cards on the field." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "event", n = { min = 1, max = 99, all = true } }, prop = "attack_twice", dur = "end_turn" })
+        kit.op(g, { op = "changePos", sel = { t = "event", n = { min = 1, max = 99, all = true } }, pos = "defense" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = {}, n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

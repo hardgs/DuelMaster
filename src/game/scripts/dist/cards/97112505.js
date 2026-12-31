@@ -1,12 +1,16 @@
 // GENERATED from 97112505.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(97112505, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card; Special Summon 1 \"Chronomaly\" monster from your Deck, except \"Chronomaly Magella Globe\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -23,11 +27,8 @@ export default defineCard(97112505, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["chronomaly"],
-            exclude: "chronomaly magella globe",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -38,27 +39,37 @@ export default defineCard(97112505, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "add this card to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+    description: "If this card is in your GY, except the turn it was sent there: You can banish 1 \"Chronomaly\" card from your GY, except \"Chronomaly Magella Globe\"; add this card to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["chronomaly"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -4,15 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(23099524, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster;",
+    range: ["hand"],
+    description: "You can Tribute 1 monster; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -20,14 +21,18 @@ export default defineCard(23099524, (c) => {
       }
       return true;
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can Tribute 1 Fairy, Fiend, or Reptile monster; add 1 Continuous Trap from your Deck to your hand, also you cannot Special Summon monsters for the rest of this turn.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -35,10 +40,8 @@ export default defineCard(23099524, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "trap",
+            isContinuous: true,
           },
           n: {
             min: 1,

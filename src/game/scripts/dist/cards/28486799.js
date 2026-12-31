@@ -6,7 +6,7 @@ export default defineCard(28486799, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Draw 1 card for every 1000 damage you took.",
+    description: "Each time you take 1000 or more damage by your opponent's card effect or their monster's attack: Draw 1 card for every 1000 damage you took.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

@@ -3,48 +3,63 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(31600513, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Baby Mantis Token\" (Insect/WIND/Level 1/ATK 500/DEF 500).",
+    speed: 1,
+    event: "attack_declared",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
+    },
+    description: "when an opponent's monster declares an attack: You can send 1 card from your Spell & Trap Zone to the GY; return that opponent's monster to the hand.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            attribute: "WIND",
-            names: ["baby mantis token"],
-            level: 1,
-            atk: 500,
-            isToken: true,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+      });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    description: "During your Standby Phase: You can Special Summon 1 \"Baby Mantis Token\" (Insect/WIND/Level 1/ATK 500/DEF 500).",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Baby Mantis",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "WIND",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    description: "You can banish this card from your GY; Special Summon 1 \"Baby Mantis Token\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -52,24 +67,12 @@ export default defineCard(31600513, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-            names: ["baby mantis token"],
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Baby Mantis",
+        atk: 0,
+        def: 0,
+        level: 1,
       });
     },
   });

@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(7602800, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon it.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you Special Summon a DARK Synchro Monster from the Extra Deck (except during the Damage Step): You can target 1 of your \"Blackwing\" monsters, or \"Black-Winged Dragon\", that is banished or in your GY, with less ATK than that Special Summoned monster; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +19,12 @@ export default defineCard(7602800, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["blackwing", "black-winged dragon"],
+          race: "Dragon",
           kind: "monster",
-          names: ["blackwing"],
         },
       });
     },
@@ -29,6 +33,11 @@ export default defineCard(7602800, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

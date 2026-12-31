@@ -1,38 +1,35 @@
 // GENERATED from 5050644.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(5050644, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can gain 500 LP, also all monsters you control gain 500 ATK and DEF until the end of your opponent's next turn (even if this card leaves the field).",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you control an \"Aroma\" monster: You can gain 500 LP, also all monsters you control gain 500 ATK and DEF until the end of your opponent's next turn (even if this card leaves the field). If a face-up \"Aroma\" monster you control is destroyed by battle or card effect and sent to the Graveyard: Gain 1",
     operation: async (g) => {
       await kit_op(g, {
-        op: "heal",
-        n: 500,
-        who: "me",
-      });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "Gain 1000 LP.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "sent_to_grave",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
+        op: "stat",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
       });
     },
   });

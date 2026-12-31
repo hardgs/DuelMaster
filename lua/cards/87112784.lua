@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(87112784, "Banishment of the Darklords", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 \"Darklord\" card from your Deck to your hand, except \"Banishment of the Darklords\".", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "darklord" }, exclude = "banishment of the darklords" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Add 1 \"Darklord\" card from your Deck to your hand, except \"Banishment of the Darklords\".",
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "darklord" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

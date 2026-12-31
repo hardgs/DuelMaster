@@ -4,12 +4,15 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(94350039, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand, then the targeted monster loses 1000 ATK.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can target 1 \"T.G.\" monster you control; Special Summon this card from your hand, then the targeted monster loses 1000 ATK.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -18,23 +21,32 @@ export default defineCard(94350039, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["t.g."],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        atk: -1000,
+        dur: "end_turn",
       });
     },
   });

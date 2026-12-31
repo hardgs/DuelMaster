@@ -6,12 +6,12 @@ export default defineCard(58421530, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it, and if you do, Special Summon 1 \"Rokket\" monster with a different original name from your Deck or GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 face-up monster you control; destroy it, and if you do, Special Summon 1 \"Rokket\" monster with a different original name from your Deck or GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(58421530, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -34,7 +32,29 @@ export default defineCard(58421530, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            names: ["rokket"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

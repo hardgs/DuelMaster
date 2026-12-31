@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(80559548, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "change this card to Defense Position, and if you do, that target loses 800 ATK until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up monster on the field; change this card to Defense Position, and if you do, that target loses 800 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(80559548, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -33,8 +31,26 @@ export default defineCard(80559548, (c) => {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -800,
+        dur: "end_turn",
       });
     },
   });

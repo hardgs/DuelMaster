@@ -4,8 +4,8 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(21065189, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 2 materials from this card",
+    range: ["grave"],
+    description: "You can detach 2 materials from this card, then target 1 Link-4 Cyberse Link Monster in your GY; Special Summon it to your field so it points to this card, also you cannot Special Summon other monsters or attack directly for the rest of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -25,10 +25,8 @@ export default defineCard(21065189, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
           isLink: true,
         },
       });
@@ -38,6 +36,11 @@ export default defineCard(21065189, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

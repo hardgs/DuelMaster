@@ -3,21 +3,22 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(11522979, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can destroy all cards your opponent controls.",
+    speed: 1,
+    event: "attack_declared",
+    description: "When an opponent's monster declares an attack: You can destroy all cards your opponent controls.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

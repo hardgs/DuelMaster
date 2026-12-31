@@ -1,26 +1,37 @@
 // GENERATED from 36006208.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(36006208, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy those targets.",
+    description: "Send 2 face-up \"Burning Abyss\" monsters you control to the Graveyard, then target up to 3 cards on the field; destroy those targets.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 2,
+        filter: {
+          names: ["burning abyss"],
+          kind: "monster",
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +39,11 @@ export default defineCard(36006208, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

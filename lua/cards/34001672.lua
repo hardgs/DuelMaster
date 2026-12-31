@@ -1,4 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34001672, "Goblin Biker Big Gabonga", function(c)
-  c:ignition{ range = { "monster" }, description = "You can add 1 \"Goblin\" monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "goblin" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "xyz_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Xyz Summoned: You can add 1 \"Goblin\" monster from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "goblin" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If material is detached from a monster(s) on the field (except during the Damage Step): You can target 1 face-up monster on the field, except this card; attach it to this card as material.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster", faceUp = true, excludeSelf = true } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

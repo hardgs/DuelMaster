@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(36750412, "Magna Drago", function(c)
-  c:trigger{ range = { "monster" }, description = "It gains 200 ATK.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "damage_dealt", reason = "battle", who = "opponent" }) end, mandatory = true, event = "damage_dealt", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 200, def = 0, dur = "permanent" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    description = "If this card inflicts battle damage to your opponent: It gains 200 ATK.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = 200, dur = "end_turn" })
+    end,
+  }
 end)

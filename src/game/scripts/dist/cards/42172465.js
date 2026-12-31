@@ -4,26 +4,24 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(42172465, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"World Legacy\" monster from your hand or Deck, but destroy it during the End Phase of the next turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"World Legacy\" monster from your hand or Deck, but destroy it during the End Phase of the next turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["world legacy"],
+            kind: "monster",
           },
           n: {
             min: 1,

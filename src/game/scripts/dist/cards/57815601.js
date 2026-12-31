@@ -6,12 +6,12 @@ export default defineCard(57815601, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 of your \"Ritual Beast Tamer\" monsters and 1 of your \"Spiritual Beast\" monsters that are banished and/or in your Graveyard; Special Summon them in Defense Position. After this card is activated, you cannot Special Summon monsters, except \"Ritual Beast\" monsters, for the rest of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,14 +19,13 @@ export default defineCard(57815601, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          names: ["ritual beast tamer", "spiritual beast"],
           race: "Beast",
-          names: ["ritual beast tamer"],
+          kind: "monster",
+          isRitual: true,
         },
       });
     },
@@ -35,6 +34,11 @@ export default defineCard(57815601, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(9628664, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "draw 1 card.",
+    description: "After a Chain with 3 or more Links resolves, draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

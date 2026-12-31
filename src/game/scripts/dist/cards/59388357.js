@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(59388357, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "destroy that monster you control, and if you do, Special Summon that other monster from your GY.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 FIRE monster you control and 1 FIRE monster in your GY; destroy that monster you control, and if you do, Special Summon that other monster from your GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(59388357, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           attribute: "FIRE",
+          kind: "monster",
         },
       });
     },
@@ -34,7 +32,29 @@ export default defineCard(59388357, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "monster",
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

@@ -5,13 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(30453613, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "you can add 1 Level 5 or higher DARK Pyro monster from your Deck to your hand.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Place 1 \"Obsidim, the Ashened City\" from your Deck, face-up in either Field Zone, then if your opponent controls a card in their Field Zone, you can add 1 Level 5 or higher DARK Pyro monster from your Deck to your hand. For the rest of this turn after this card resolves, you cannot Special Summon fr",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,13 +20,10 @@ export default defineCard(30453613, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Pyro",
             attribute: "DARK",
+            kind: "monster",
             levelMin: 5,
-            exclude: "deck",
           },
           n: {
             min: 1,

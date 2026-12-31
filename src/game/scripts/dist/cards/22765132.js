@@ -1,17 +1,16 @@
 // GENERATED from 22765132.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(22765132, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "negate the attack",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares a direct attack: Target that attacking monster; negate the attack, and if you do, add up to 2 \"Performapal\" monsters from your Deck to your hand, whose total DEF is less than or equal to the ATK of the targeted monster. Until the end of your next turn after this c",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -20,11 +19,9 @@ export default defineCard(22765132, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -40,14 +37,11 @@ export default defineCard(22765132, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["performapal"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 1,
             max: 2,
           },
         },

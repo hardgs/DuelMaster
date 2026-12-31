@@ -1,36 +1,25 @@
 // GENERATED from 91588074.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(91588074, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Shuffle all cards into the Deck, except this card, from each player's hand, field, Graveyard, and face-up Pendulum Monsters from the Extra Deck.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "If this card is Special Summoned: Shuffle all cards into the Deck, except this card, from each player's hand, field, Graveyard, and face-up Pendulum Monsters from the Extra Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toDeck",
         sel: {
-          t: "search",
+          t: "cards",
           who: "both",
-          where: "extra",
-          filter: {
-            where: "extra",
-            who: "both",
-            kind: "monster",
-            faceUp: true,
-            exclude: "this card",
-            typeInc: "Pendulum",
-          },
+          where: "field",
+          filter: [],
           n: {
             min: 1,
             max: 99,

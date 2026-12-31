@@ -1,28 +1,21 @@
 // GENERATED from 33103459.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(33103459, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "and if you do, add 1 \"Odd-Eyes\" monster from your Deck to your hand.",
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Main Phase, if this card was Normal or Special Summoned this turn: You can target 1 other \"Performapal\" monster you control with 1000 or less ATK; change both it and this card, that you control, from face-up Attack Position to Defense Position, and if you do, add 1 \"Odd-Eyes\" monster fro",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -31,14 +24,13 @@ export default defineCard(33103459, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["performapal"],
+          kind: "monster",
           atkMax: 1000,
+          excludeSelf: true,
         },
       });
     },
@@ -50,10 +42,8 @@ export default defineCard(33103459, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["odd-eyes"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -64,15 +54,13 @@ export default defineCard(33103459, (c) => {
       });
     },
   });
-  c.quick({
-    range: ["monster"],
-    description: "gain 500 LP (this is a Quick Effect).",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 500,
-        who: "me",
-      });
+  c.ignition({
+    range: ["grave"],
+    description: "During your opponent's turn: You can banish 1 \"Performapal\" monster, except \"Performapal Corn\", and this card from your Graveyard; gain 500 LP (this is a Quick Effect).",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Performapal Corn" });

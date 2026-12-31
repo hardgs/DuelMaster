@@ -6,7 +6,7 @@ export default defineCard(62271284, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all monsters on the field, except face-up Attack Position Normal Monsters.",
+    description: "Activate only when your opponent declares an attack against a face-up Normal Monster you control. Destroy all monsters on the field, except face-up Attack Position Normal Monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,13 +15,7 @@ export default defineCard(62271284, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            faceUp: true,
-            pos: "attack",
-            exclude: "face-up attack position normal monsters",
-            isNormal: true,
           },
           n: {
             min: 1,

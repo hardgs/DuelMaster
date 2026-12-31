@@ -5,26 +5,45 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(17751597, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "and if you do, negate the activation, and if you do that, destroy that card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-    },
-  });
-  c.activate({
-    description: "You can banish this card from your GY",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "When a Spell/Trap Card, or monster effect, is activated that includes an effect that Special Summons a monster(s): Return to the Extra Deck, 1 face-up Fusion Monster you control, or 2 Fusion Monsters in your GY, that mention \"Fallen of Albaz\" as material, and if you do, negate the activation, and if",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your GY, then target 1 \"Branded\" Spell/Trap in your GY, except \"Branded Retribution\"; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -40,11 +59,8 @@ export default defineCard(17751597, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["branded"],
-          exclude: "branded retribution",
+          names: ["branded", "branded retribution"],
+          kind: "spelltrap",
         },
       });
     },
@@ -53,6 +69,11 @@ export default defineCard(17751597, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

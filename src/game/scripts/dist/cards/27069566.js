@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(27069566, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 2 materials from this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 2 materials from this card, then target 1 face-up card your opponent controls and 1 card in either GY; banish them.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,11 +28,8 @@ export default defineCard(27069566, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "both",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           faceUp: true,
         },
       });
@@ -42,19 +39,23 @@ export default defineCard(27069566, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 2 \"Virtual World\" monsters with the same Type and Attribute as each other from your Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Xyz Summoned card is destroyed by battle with an opponent's attacking monster, or by an opponent's card effect while in its owner's Monster Zone: You can Special Summon 2 \"Virtual World\" monsters with the same Type and Attribute as each other from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -63,14 +64,14 @@ export default defineCard(27069566, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["virtual world"],
+            kind: "monster",
+            excludeSelf: true,
           },
           n: {
-            min: 2,
-            max: 2,
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",

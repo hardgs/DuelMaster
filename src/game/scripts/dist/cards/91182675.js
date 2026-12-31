@@ -1,31 +1,16 @@
 // GENERATED from 91182675.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(91182675, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy this card",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If you have no card in your other Pendulum Zone: You can target 1 face-up card you control that you can place a Spell Counter on; destroy this card, and if you do, place 1 Spell Counter on that card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -36,8 +21,6 @@ export default defineCard(91182675, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spell",
           faceUp: true,
         },
@@ -48,19 +31,69 @@ export default defineCard(91182675, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 1,
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    speed: 2,
-    description: "Special Summon 1 \"Mythical Beast\" Effect Monster from your Deck, except \"Mythical Beast Jackal\".",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Each time a Spell Card is activated, place 1 Spell Counter on this card when that Spell resolves.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can remove 3 Spell Counters from your field and Tribute this card; Special Summon 1 \"Mythical Beast\" Effect Monster from your Deck, except \"Mythical Beast Jackal\".",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -70,12 +103,9 @@ export default defineCard(91182675, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
             names: ["mythical beast"],
-            exclude: "mythical beast jackal",
+            race: "Beast",
+            kind: "monster",
             isEffect: true,
           },
           n: {

@@ -6,7 +6,7 @@ export default defineCard(84491298, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all Attack Position monsters your opponent controls.",
+    description: "Activate only when an opponent's monster with an A-Counter declares an attack. Destroy all Attack Position monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,10 +15,7 @@ export default defineCard(84491298, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "attack",
           },
           n: {
             min: 1,

@@ -4,8 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(47363932, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Scrap\" monster in your GY; Special Summon it, then destroy 1 card you control.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +21,8 @@ export default defineCard(47363932, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["scrap"],
+          kind: "monster",
         },
       });
     },
@@ -28,6 +31,11 @@ export default defineCard(47363932, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -36,12 +44,8 @@ export default defineCard(47363932, (c) => {
         sel: {
           t: "cards",
           who: "me",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -52,12 +56,12 @@ export default defineCard(47363932, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Scrap\" monster from your Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If another face-up \"Scrap\" monster is destroyed by card effect, while you control this monster (except during the Damage Step): You can Special Summon 1 \"Scrap\" monster from your Deck, then destroy 1 card on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -66,10 +70,8 @@ export default defineCard(47363932, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["scrap"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -83,12 +85,8 @@ export default defineCard(47363932, (c) => {
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,

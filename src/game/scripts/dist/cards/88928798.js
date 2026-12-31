@@ -6,11 +6,18 @@ export default defineCard(88928798, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Negate the effect and destroy that card.",
+    description: "Activate only when a card is activated with an effect that would target and destroy 1 monster you control. Negate the effect and destroy that card. Then inflict 500 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
       await kit_op(g, {
         op: "damage",

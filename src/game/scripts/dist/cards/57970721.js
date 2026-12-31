@@ -1,24 +1,17 @@
 // GENERATED from 57970721.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(57970721, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "destroy that opponent's monster.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+  c.activate({
+    range: ["hand", "set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the Main Phase: Target 1 \"Drytron\" monster or 1 Ritual Monster you control, and 1 face-up monster your opponent controls; your monster loses exactly 1000 ATK until the end of your opponent's turn, and if it does, destroy that opponent's monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -26,15 +19,13 @@ export default defineCard(57970721, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
           names: ["drytron"],
+          kind: "monster",
           isRitual: true,
+          faceUp: true,
         },
       });
     },
@@ -42,7 +33,16 @@ export default defineCard(57970721, (c) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

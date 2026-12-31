@@ -1,11 +1,22 @@
 // GENERATED from 61173621.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(61173621, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Edge Imp Chain\" from your Deck to your hand.",
+    speed: 1,
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "When this card declares an attack: You can add 1 \"Edge Imp Chain\" from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +25,6 @@ export default defineCard(61173621, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["edge imp chain"],
           },
           n: {
@@ -30,12 +38,13 @@ export default defineCard(61173621, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Frightfur\" card from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is sent from the hand or field to the Graveyard: You can add 1 \"Frightfur\" card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -44,9 +53,6 @@ export default defineCard(61173621, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["frightfur"],
           },
           n: {

@@ -1,26 +1,16 @@
 // GENERATED from 1735088.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(1735088, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "attach this card to it as material.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed and sent to the GY: You can target 1 \"Wind-Up\" Xyz Monster you control; attach this card to it as material.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["destroyed", "battle_destroyed"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -28,75 +18,70 @@ export default defineCard(1735088, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          attribute: "WIND",
           names: ["wind-up"],
+          kind: "monster",
           isXyz: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Wind-Up\" card from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["If this card is Link Summoned: You can add 1 \"Wind-Up\" card from your Deck to yo", "You can banish 1 face-up \"Wind-Up\" monster you control, face-down; Special Summo"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            attribute: "WIND",
-            names: ["wind-up"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
             where: "deck",
+            filter: {
+              names: ["wind-up"],
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          reveal: true,
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "cards",
             who: "me",
-            kind: "monster",
+            where: "monster",
+            filter: {
+              names: ["wind-up"],
+              kind: "monster",
+              faceUp: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+        });
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "deck",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Wind-Up Zenmaintenance" });

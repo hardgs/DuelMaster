@@ -4,9 +4,15 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(92714517, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"Labrynth\" monster from your hand, Deck, or GY",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Special Summon 1 \"Labrynth\" monster from your hand, Deck, or GY, then return 1 monster you control to the hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +21,8 @@ export default defineCard(92714517, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["labrynth"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -34,8 +38,6 @@ export default defineCard(92714517, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -47,16 +49,18 @@ export default defineCard(92714517, (c) => {
     },
   });
   c.activate({
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY, then target 1 Fiend monster you control, or, if you control a Level 8 or higher Fiend monster, you can target 1 card your opponent controls instead; return that card to the hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -69,13 +73,11 @@ export default defineCard(92714517, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Fiend",
+          kind: "monster",
           levelMin: 8,
         },
       });
@@ -85,6 +87,11 @@ export default defineCard(92714517, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

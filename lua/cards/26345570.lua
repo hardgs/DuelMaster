@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(26345570, "Chronomaly Pyramid Eye Tablet", function(c)
-  c:continuous{ stat = { atk = 800, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", names = { "chronomaly" } } } }) end, description = "All \"Chronomaly\" monsters you control gain 800 ATK." }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Chronomaly Pyramid Eye Tablet",
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "All \"Chronomaly\" monsters you control gain 800 ATK.",
+    stat = { atk = 800 },
+    appliesTo = function(g, t) return t.controller == g.player and kit.matches({ names = { "chronomaly" }, kind = "monster" }, t, g) end,
+  }
 end)

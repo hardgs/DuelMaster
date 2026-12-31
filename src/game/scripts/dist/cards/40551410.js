@@ -6,12 +6,12 @@ export default defineCard(40551410, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Nouvelles Token\" (Fiend/DARK/Level 1/ATK 50/DEF 50).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 Ritual Monster you control; Special Summon 1 \"Nouvelles Token\" (Fiend/DARK/Level 1/ATK 50/DEF 50). This Token's Level becomes the same as that monster's.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(40551410, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isRitual: true,
         },
@@ -31,27 +29,56 @@ export default defineCard(40551410, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Nouvelles",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "DARK",
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send this face-up card from your Spell & Trap Zone to the GY; Ritual Summon 1 \"Nouvelles\" Ritual Monster from your hand by Tributing monsters from your hand or field whose total Levels exactly equal the Level of that Ritual Monster.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "ritual",
         sel: {
           t: "search",
-          who: "both",
-          where: "deck",
+          who: "me",
+          where: "hand",
           filter: {
-            where: "field",
-            who: "both",
+            names: ["nouvelles"],
             kind: "monster",
-            attribute: "DARK",
-            names: ["nouvelles token"],
-            level: 1,
-            atk: 50,
-            isToken: true,
+            isRitual: true,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["hand", "field"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

@@ -5,13 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(34611551, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 Level 3 \"Armed Dragon\" monster from your Deck in Defense Position.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 Level 3 \"Armed Dragon\" monster from your Deck in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,11 +20,9 @@ export default defineCard(34611551, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["armed dragon"],
+            race: "Dragon",
+            kind: "monster",
             level: 3,
           },
           n: {
@@ -32,7 +30,7 @@ export default defineCard(34611551, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

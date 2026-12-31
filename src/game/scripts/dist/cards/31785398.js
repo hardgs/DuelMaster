@@ -6,7 +6,7 @@ export default defineCard(31785398, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "change that target to face-down Defense Position.",
+    description: "Target 1 Warrior or Spellcaster monster on the field; change that target to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(31785398, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(31785398, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

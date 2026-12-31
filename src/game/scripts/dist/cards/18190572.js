@@ -6,7 +6,7 @@ export default defineCard(18190572, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "that target's DEF becomes 0 until the end of this turn.",
+    description: "Target 1 face-up monster on the field; that target's DEF becomes 0 until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(18190572, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -29,6 +27,11 @@ export default defineCard(18190572, (c) => {
         op: "setStat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         key: "def",
         value: 0,

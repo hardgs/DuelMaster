@@ -1,48 +1,66 @@
 // GENERATED from 26420373.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(26420373, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    description: "Once per turn: You can send 1 \"Speedroid\" Tuner from your hand or face-up from your field to the GY; increase or reduce (min. 1) this card's Pendulum Scale by the original Level of the sent monster until the end of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["speedroid"],
+          isTuner: true,
+          faceUp: true,
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If there are no monsters on the field, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "tribute_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "normal_summoned",
+    description: "When this card is Tribute Summoned: You can target 1 Level 4 or lower \"Speedroid\" monster in your GY; Special Summon it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -53,10 +71,8 @@ export default defineCard(26420373, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["speedroid"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -66,26 +82,13 @@ export default defineCard(26420373, (c) => {
         op: "summon",
         sel: {
           t: "target",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
           n: {
             min: 1,
             max: 99,
             all: true,
           },
         },
-        prop: "cannot_attack",
-        dur: "end_turn",
+        pos: "attack",
       });
     },
   });

@@ -1,25 +1,38 @@
 // GENERATED from 12678601.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(12678601, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Special Summon it in face-down Defense Position.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    range: ["monster"],
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: You can send 1 Spell/Trap from your Deck to the GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If this card is sent from the hand or Deck to the GY: You can target 1 \"Tindangle\" monster in your GY, except \"Tindangle Dholes\"; Special Summon it in face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,11 +43,8 @@ export default defineCard(12678601, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["tindangle", "tindangle dholes"],
           kind: "monster",
-          names: ["tindangle"],
-          exclude: "tindangle dholes",
         },
       });
     },
@@ -43,6 +53,11 @@ export default defineCard(12678601, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

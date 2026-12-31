@@ -1,29 +1,37 @@
 // GENERATED from 8463720.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(8463720, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "attack_declared",
+    description: "during your Standby Phase: You can destroy all cards in the Spell & Trap Zones.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
       });
     },
   });

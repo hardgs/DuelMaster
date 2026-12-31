@@ -1,25 +1,32 @@
 // GENERATED from 58589739.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(58589739, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "change its battle position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    description: "Each of your opponent's monsters in the same column as one of your \"S-Force\" monsters cannot change its battle position.",
+    operation: (g) => {
     },
-    event: ["normal_summoned", "special_summoned"],
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can target 1 face-up monster your opponent controls; change its battle position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,24 +34,15 @@ export default defineCard(58589739, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "S-Force Professor DiGamma" });

@@ -11,12 +11,28 @@ export default defineCard(16008155, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Destroy this card when it is targeted by the effect of a Spell or Trap Card.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

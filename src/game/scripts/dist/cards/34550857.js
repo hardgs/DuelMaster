@@ -1,15 +1,20 @@
 // GENERATED from 34550857.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(34550857, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Level 1 Winged Beast-Type monster from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned: You can add 1 Level 1 Winged Beast-Type monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,12 +24,9 @@ export default defineCard(34550857, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            race: "Winged Beast",
             kind: "monster",
-            race: "Beast",
             level: 1,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -34,16 +36,5 @@ export default defineCard(34550857, (c) => {
         reveal: true,
       });
     },
-  });
-  c.continuous({
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Your opponent cannot target this card with card effects.",
   });
 }, { name: "Lyrilusc - Cobalt Sparrow" });

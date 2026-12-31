@@ -1,18 +1,17 @@
 // GENERATED from 12444060.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(12444060, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Artifact\" monster from your Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Artifact\" monster from your Deck. You cannot conduct your Battle Phase the turn you activate this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -21,10 +20,8 @@ export default defineCard(12444060, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["artifact"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -35,17 +32,15 @@ export default defineCard(12444060, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "destroy that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card in its owner's possession is destroyed by an opponent's card: You can target 1 card on the field; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -55,11 +50,7 @@ export default defineCard(12444060, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -67,6 +58,11 @@ export default defineCard(12444060, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

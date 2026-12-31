@@ -1,17 +1,12 @@
 // GENERATED from 36499284.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(36499284, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "and if you do, destroy that card.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can target 1 face-up card your opponent controls; discard 1 Beast-Warrior monster, and if you do, destroy that card. All Beast-Warrior monsters you control gain 100 ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,9 +17,6 @@ export default defineCard(36499284, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -34,29 +26,32 @@ export default defineCard(36499284, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.continuous({
-    stat: {
-      atk: 100,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+      await kit_op(g, {
+        op: "stat",
         sel: {
           t: "cards",
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            kind: "monster",
             race: "Beast-Warrior",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
+        atk: 100,
+        dur: "end_turn",
       });
     },
-    description: "All Beast-Warrior monsters you control gain 100 ATK.",
   });
 }, { name: "Fire Formation - Yoko" });

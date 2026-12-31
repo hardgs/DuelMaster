@@ -1,17 +1,16 @@
 // GENERATED from 28884172.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(28884172, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, also you cannot Special Summon monsters for the rest of this turn, except \"Gagaga\" monsters.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 \"Gagaga\" monster in your Graveyard, except \"Gagaga Mancer\"; Special Summon it, also you cannot Special Summon monsters for the rest of this turn, except \"Gagaga\" monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +21,8 @@ export default defineCard(28884172, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["gagaga", "gagaga mancer"],
           kind: "monster",
-          names: ["gagaga"],
-          exclude: "gagaga mancer",
         },
       });
     },
@@ -35,22 +31,19 @@ export default defineCard(28884172, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "it gains 500 ATK until the end of this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
-    event: "sent_to_grave",
+  c.ignition({
+    range: ["monster"],
+    description: "If this card is detached from an Xyz Monster and sent to the Graveyard to activate that monster's effect: You can target 1 face-up Xyz Monster you control; it gains 500 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -58,14 +51,12 @@ export default defineCard(28884172, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          faceUp: true,
           isXyz: true,
+          faceUp: true,
         },
       });
     },
@@ -74,9 +65,13 @@ export default defineCard(28884172, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
         dur: "end_turn",
       });
     },

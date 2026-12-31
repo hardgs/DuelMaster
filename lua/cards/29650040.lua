@@ -1,5 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(29650040, "Solfachord Harmonia", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Add 1 face-up \"Solfachord\" Pendulum Monster from your Extra Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", faceUp = true, names = { "solfachord" }, typeInc = "Pendulum", exclude = "extra deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:activate{ range = { "hand" }, description = "destroy 1 card your opponent controls.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "solfachord" }, typeInc = "Pendulum" }, n = { min = 3, max = 3 } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "field", filter = { where = "field", who = "opponent", kind = "any" }, n = { min = 1, max = 1 } } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can activate 1 of these effects; \u{25cf} Add 1 face-up \"Solfachord\" Pendulum Monster from your Extra Deck to your hand.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Increase the Pendulum Scale of 1 \"Solfachord\" card in your Pendulum Zone by its ", "If you control \"Solfachord\" Pendulum Monster Cards with at least 3 different eve" }, "Choose an effect")
+      if opt == 2 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = {}, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

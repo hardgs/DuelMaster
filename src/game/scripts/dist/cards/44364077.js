@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(44364077, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Performapal\" Pendulum Monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card destroys an opponent's monster by battle and sends it to the Graveyard: You can add 1 \"Performapal\" Pendulum Monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,11 +19,8 @@ export default defineCard(44364077, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["performapal"],
-            typeInc: "Pendulum",
+            kind: "monster",
           },
           n: {
             min: 1,

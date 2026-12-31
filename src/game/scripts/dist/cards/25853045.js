@@ -1,42 +1,65 @@
 // GENERATED from 25853045.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(25853045, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (200 * kit_count_per(g, {
-          text: "xyz material attached to it",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "xyz material attached to it",
-        }));
-      },
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+  c.ignition({
+    range: ["monster"],
+    description: "You can also Xyz Summon this card by using a Rank 3 WATER Xyz Monster you control that has no Xyz Materials as the Xyz Material.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "xyz",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            attribute: "WATER",
+            kind: "monster",
+            isXyz: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
-    description: "This card gains 200 ATK for each Xyz Material attached to it.",
   });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
+  c.continuous({
+    range: ["monster"],
+    description: "This card gains 200 ATK for each Xyz Material attached to it.",
+    stat: {
+      atk: (g, t) => {
+        return (200 * len(kit_candidates({
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            isXyz: true,
+          },
+        }, g)));
+      },
     },
-    event: "battle_destroyed",
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card destroys an opponent's monster by battle: You can target 1 Spell/Trap Card your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,8 +70,6 @@ export default defineCard(25853045, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -58,6 +79,11 @@ export default defineCard(25853045, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

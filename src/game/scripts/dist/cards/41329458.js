@@ -4,22 +4,59 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(41329458, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 2 \"Mecha Phantom Beast\" monsters;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can Tribute 2 \"Mecha Phantom Beast\" monsters; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["mecha phantom beast"],
+          race: "Beast",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can discard 1 \"Mecha Phantom Beast\" monster; Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["mecha phantom beast"],
+          race: "Beast",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -28,46 +65,13 @@ export default defineCard(41329458, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            race: "Beast",
-            attribute: "WIND",
-            names: ["mecha phantom beast token"],
-            level: 3,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Mecha Phantom Beast",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "WIND",
       });
     },
   });

@@ -1,11 +1,16 @@
 // GENERATED from 13764881.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(13764881, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Resonator\" monster from your Deck, except \"Chain Resonator\".",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned while a Synchro Monster is on the field: You can Special Summon 1 \"Resonator\" monster from your Deck, except \"Chain Resonator\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +19,8 @@ export default defineCard(13764881, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["resonator"],
-            exclude: "chain resonator",
+            kind: "monster",
           },
           n: {
             min: 1,

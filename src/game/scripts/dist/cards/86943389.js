@@ -1,29 +1,16 @@
 // GENERATED from 86943389.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(86943389, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the End Phase, if this card is in the Graveyard because this Synchro Summoned card was sent there from the field this turn: You can target 1 \"Speedroid\" monster in your Graveyard, except \"Hi-Speedroid Puzzle\"; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,11 +21,8 @@ export default defineCard(86943389, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["speedroid", "hi-speedroid puzzle"],
           kind: "monster",
-          names: ["speedroid"],
-          exclude: "hi-speedroid puzzle",
         },
       });
     },
@@ -47,6 +31,11 @@ export default defineCard(86943389, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

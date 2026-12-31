@@ -6,11 +6,17 @@ export default defineCard(99064191, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can discard 1 card;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when a Level 5 or higher monster's effect is activated (except during the Damage Step), and you control an Xyz Monster: You can discard 1 card; negate the effect, and if you do, destroy that monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -18,13 +24,14 @@ export default defineCard(99064191, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-      await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

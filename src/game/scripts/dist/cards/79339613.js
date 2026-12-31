@@ -1,41 +1,22 @@
 // GENERATED from 79339613.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(79339613, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Tribute 2 other face-up monsters;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          attribute: "DIVINE",
-          names: ["obelisk the tormentor"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control \"Obelisk the Tormentor\" whose original Attribute is DIVINE in your Monster Zone: Tribute 2 other face-up monsters; destroy as many monsters your opponent controls as possible, and if you do, inflict 4000 damage to your opponent. During the Main or Battle Phase: You can banish this car",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -46,9 +27,51 @@ export default defineCard(79339613, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "damage",
         n: 4000,
         who: "opponent",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            names: ["obelisk the tormentor"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
     },
   });

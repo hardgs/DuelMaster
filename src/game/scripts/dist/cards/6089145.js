@@ -6,12 +6,12 @@ export default defineCard(6089145, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 monster that mentions \"Clear World\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If \"Clear World\" is on the field: You can add 1 monster that mentions \"Clear World\" from your Deck to your hand. Monsters that mention \"Clear World\" cannot be destroyed by battle, also you take no battle damage from that battle. While you control a Level 7 or higher monster that mentions \"Clear Worl",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(6089145, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["clear world"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,6 +29,25 @@ export default defineCard(6089145, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["clear world"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_battle",
+        dur: "end_turn",
       });
     },
   });

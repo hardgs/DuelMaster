@@ -1,25 +1,46 @@
 // GENERATED from 52698008.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(52698008, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "add 1 Cyberse Tuner from your Deck to your hand.",
+    description: "Cyberse monsters this card points to cannot be destroyed by card effects.",
+    props: ["indestructible_effect"],
+    appliesTo: (g, t) => {
+      return kit_matches({
+        race: "Cyberse",
+        kind: "monster",
+      }, t, g);
+    },
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) is Special Summoned to a zone(s) this card points to while you control this monster (except during the Damage Step): You can banish 1 Cyberse monster from your GY; add 1 Cyberse Tuner from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return true;
     },
-    event: "special_summoned",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Cyberse",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -28,12 +49,8 @@ export default defineCard(52698008, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
-            typeInc: "Tuner",
-            exclude: "deck",
+            isTuner: true,
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(31189536, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Vampire\" monster from your Deck, but destroy it during the End Phase of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Vampire\" monster from your Deck, but destroy it during the End Phase of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(31189536, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["vampire"],
+            kind: "monster",
           },
           n: {
             min: 1,

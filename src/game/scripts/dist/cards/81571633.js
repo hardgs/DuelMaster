@@ -1,25 +1,16 @@
 // GENERATED from 81571633.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(81571633, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can pay 500 LP",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 500 LP, then target 1 \"D/D\" monster you control; it gains 500 ATK (even if this card leaves the field).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,13 +18,11 @@ export default defineCard(81571633, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["d/d"],
+          kind: "monster",
         },
       });
     },
@@ -42,32 +31,36 @@ export default defineCard(81571633, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 face-up DARK Pendulum Monster from your Extra Deck, but it has its effects negated, also you cannot Special Summon monsters for the rest of this turn, except \"D/D\" monsters.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 face-up DARK Pendulum Monster from your Extra Deck, but it has its effects negated, also you cannot Special Summon monsters for the rest of this turn, except \"D/D\" monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
+            attribute: "DARK",
             kind: "monster",
             faceUp: true,
-            attribute: "DARK",
-            names: ["d/d"],
-            exclude: "d/d",
-            typeInc: "Pendulum",
           },
           n: {
             min: 1,

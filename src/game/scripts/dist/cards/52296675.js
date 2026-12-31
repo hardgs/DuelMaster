@@ -1,43 +1,28 @@
 // GENERATED from 52296675.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(52296675, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "extra",
-          who: "me",
-          kind: "monster",
-          names: ["anchamoufrite"],
-          exclude: "anchamoufrite",
-        },
-        n: {
-          min: 0,
-          max: 0,
+    description: "If you have no cards in your Extra Deck except \"Anchamoufrite\": You can destroy this card, then draw 1 card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroySelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
@@ -45,25 +30,25 @@ export default defineCard(52296675, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "left_field",
+    description: "If this face-up card in the Monster Zone leaves the field, banish it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

@@ -1,43 +1,40 @@
 // GENERATED from 81275020.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(81275020, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Speedroid\" monster from your Deck to your hand, except \"Speedroid Terrortop\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If you control no monsters, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal or Special Summoned: You can add 1 \"Speedroid\" monster from your Deck to your hand, except \"Speedroid Terrortop\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -47,11 +44,8 @@ export default defineCard(81275020, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["speedroid"],
-            exclude: "speedroid terrortop",
+            kind: "monster",
           },
           n: {
             min: 1,

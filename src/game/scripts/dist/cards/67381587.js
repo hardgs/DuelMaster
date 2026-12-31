@@ -1,37 +1,15 @@
 // GENERATED from 67381587.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(67381587, (c) => {
-  c.trigger({
-    description: "End the Battle Phase.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "opponent",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
-    },
-  });
   c.activate({
-    description: "You can banish this card from your Graveyard",
+    range: ["grave"],
+    speed: 2,
+    description: "You can banish this card from your Graveyard, then target 2 face-up monsters on the field, including at least 1 \"Prediction Princess\" monster; change them to face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -41,17 +19,15 @@ export default defineCard(67381587, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
+          names: ["prediction princess"],
           kind: "monster",
           faceUp: true,
-          names: ["prediction princess"],
         },
       });
     },
@@ -60,6 +36,11 @@ export default defineCard(67381587, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

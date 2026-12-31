@@ -1,37 +1,19 @@
 // GENERATED from 39806198.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
 
 export default defineCard(39806198, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
+    description: "If your opponent controls a monster, and all monsters you control are face-up \"Gimmick Puppet\" monsters (min. 1), you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          names: ["gimmick puppet"],
-        },
-        n: {
-          min: 1,
-          max: 99,
-          all: true,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Gimmick Puppet Magnet Doll" });

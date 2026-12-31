@@ -6,19 +6,15 @@ export default defineCard(36458063, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all cards your opponent controls and in their hand.",
+    description: "If your opponent negates the Normal or Special Summon of a monster(s), or the activation of a card or effect: Destroy all cards your opponent controls and in their hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

@@ -13,16 +13,15 @@ export default defineCard(74845897, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "grave",
+          where: ["grave", "banished"],
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "FIRE",
+            kind: "monster",
+            def: 200,
           },
           n: {
             min: 1,
-            max: 99,
+            max: 1,
           },
         },
         pos: "attack",

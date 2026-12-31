@@ -3,14 +3,42 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(83438826, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can only control 1 \"Noble Arms - Arfeudutyr\". Equip only to a Warrior-Type monster.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          race: "Warrior",
+          kind: "monster",
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can target 1 Set card your opponent controls; the equipped monster loses exactly 500 ATK, and if it does, destroy that target. (This ATK loss remains even if this card leaves the field or the monster becomes unaffected by card effects.) If this face-up card on the field is destroy",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +49,7 @@ export default defineCard(83438826, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
+          faceUp: false,
         },
       });
     },
@@ -32,56 +58,13 @@ export default defineCard(83438826, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "equip this card to that target.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          race: "Warrior",
-          names: ["noble knight"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Noble Arms - Arfeudutyr" });

@@ -1,25 +1,21 @@
 // GENERATED from 29301450.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(29301450, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish it, also your monsters cannot attack directly this turn.",
+    speed: 1,
+    event: "link_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Link Summoned using a Fusion, Synchro, Xyz, or Link Monster as material: You can target 1 card on the field or in either GY; banish it, also your monsters cannot attack directly this turn.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -29,11 +25,7 @@ export default defineCard(29301450, (c) => {
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -41,8 +33,55 @@ export default defineCard(29301450, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When your opponent activates a card or effect (Quick Effect): You can target 2 face-up monsters on the field, including a monster you control; banish both until the End Phase.",
+    condition: (g) => {
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

@@ -4,17 +4,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(67050396, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card; Special Summon 1 Level 5 or higher \"Kozmo\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -28,10 +28,8 @@ export default defineCard(67050396, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMin: 5,
           },
           n: {
@@ -45,21 +43,12 @@ export default defineCard(67050396, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can pay 500 LP",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 500 LP, then target 1 face-up monster your opponent controls; change it to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -67,11 +56,9 @@ export default defineCard(67050396, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -82,6 +69,11 @@ export default defineCard(67050396, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

@@ -1,21 +1,16 @@
 // GENERATED from 72971064.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(72971064, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-        who: "opponent",
-      }) : $0);
-    },
+    range: ["monster", "spell", "field"],
+    speed: 1,
     event: "special_summoned",
+    description: "If your opponent Special Summons a monster(s) (except during the Damage Step): You can detach 1 material from this card, then target 1 of those Special Summoned monsters; return it to the hand.",
+    condition: (g) => {
+      return (g.event.player !== g.player);
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -32,11 +27,9 @@ export default defineCard(72971064, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -46,21 +39,18 @@ export default defineCard(72971064, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "add it to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+    description: "If this card in your possession is sent to your GY by an opponent's card: You can target 1 other \"Lyrilusc\" monster in your GY; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -71,10 +61,9 @@ export default defineCard(72971064, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["lyrilusc"],
+          kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -83,6 +72,11 @@ export default defineCard(72971064, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

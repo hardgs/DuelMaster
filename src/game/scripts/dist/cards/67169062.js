@@ -1,32 +1,47 @@
 // GENERATED from 67169062.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(67169062, (c) => {
   c.activate({
-    description: "Target 5 monsters in your GY; shuffle them into the Deck, then draw 2 cards.",
-    condition: (g) => {
-      return ((len(g.grave(g.player).filter((h) => {
-        return h.isMonster();
-      })) >= 5) && g.canDraw(g.player, 2));
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        return h.isMonster();
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
-      let ts = await g.selectCards({
-        from: pool,
-        min: 5,
-        max: 5,
-        title: "Choose 5 monsters to shuffle into the Deck",
+      await kit_op(g, {
+        op: "draw",
+        n: 2,
+        who: "me",
       });
-      if ((len(ts) < 5)) {
-        return;
-      }
-      g.toDeck(ts, {
-        position: "shuffle",
-      });
-      g.draw(g.player, 2);
     },
   });
 }, { name: "Pot of Avarice" });

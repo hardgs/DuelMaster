@@ -1,12 +1,11 @@
 // GENERATED from 12451640.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(12451640, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 EARTH Pendulum Monster from your Deck to your hand.",
+    description: "During the End Phase, if this card was Normal Summoned this turn: You can add 1 EARTH Pendulum Monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,12 +14,8 @@ export default defineCard(12451640, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
-            typeInc: "Pendulum",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,17 +26,9 @@ export default defineCard(12451640, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
-    event: "normal_summoned",
+    description: "If this card was Normal Summoned, during the End Phase of the Summoning player's next turn: You can Tribute this card; add 1 EARTH monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -58,11 +45,8 @@ export default defineCard(12451640, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

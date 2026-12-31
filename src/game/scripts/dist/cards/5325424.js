@@ -6,7 +6,7 @@ export default defineCard(5325424, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "add that target to your hand.",
+    description: "Target 1 of your banished Dragon-Type monsters; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(5325424, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(5325424, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

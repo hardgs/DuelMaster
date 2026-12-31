@@ -5,14 +5,29 @@ import { kit_op } from '../kit.js';
 export default defineCard(13313278, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
+    description: "When you take battle damage: You can Special Summon this card from your hand, and if you do, gain Life Points equal to the damage you took.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "healPer",
+        who: "me",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        stat: "atk",
+        mult: 1,
       });
     },
   });

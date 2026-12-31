@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(91596726, "Dark Crusader", function(c)
-  c:continuous{ stat = { atk = 400, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "this card gains 400 ATK." }
+  c:ignition{
+    range = { "hand" },
+    description = "You can send 1 DARK monster from your hand to the Graveyard; this card gains 400 ATK.",
+    cost = function(g)
+      if kit.pay(g, { op = "sendFrom", from = "hand", n = 1, filter = { attribute = "DARK", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, atk = 400, dur = "end_turn" })
+    end,
+  }
 end)

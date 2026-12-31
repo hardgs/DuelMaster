@@ -6,7 +6,7 @@ export default defineCard(41097056, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "return it to the Extra Deck",
+    description: "Target 1 Synchro Monster you control; return it to the Extra Deck, and if you do, destroy all face-up monsters your opponent controls with ATK less than or equal to that Synchro Monster's original ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(41097056, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isSynchro: true,
         },
@@ -26,10 +24,16 @@ export default defineCard(41097056, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
       await kit_op(g, {
         op: "destroy",
@@ -38,11 +42,9 @@ export default defineCard(41097056, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            faceUp: true,
             isSynchro: true,
+            faceUp: true,
           },
           n: {
             min: 1,

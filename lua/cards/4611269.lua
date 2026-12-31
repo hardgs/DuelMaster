@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4611269, "Lion Alligator", function(c)
-  c:ignition{ range = { "monster" }, description = "inflict piercing battle damage to your opponent.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "me", kind = "monster", pos = "defense", race = "Reptile" }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "While you control a Reptile-Type monster (other than this card), if a Reptile-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props = { "piercing" },
+  }
 end)

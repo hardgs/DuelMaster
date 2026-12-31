@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(20193924, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Set card; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +21,7 @@ export default defineCard(20193924, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
+          faceUp: false,
         },
       });
     },
@@ -32,6 +30,11 @@ export default defineCard(20193924, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

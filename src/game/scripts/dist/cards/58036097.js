@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(58036097, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "return it to the hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Melffy\" monster in your field or GY; return it to the hand, then you can Fusion Summon 1 Beast Fusion Monster from your Extra Deck, using monsters from your hand or field. If you control a \"Melffy\" Xyz Monster: You can banish this card from your GY; for the rest of this turn, \"Melffy\" mons",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(58036097, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["melffy"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,42 @@ export default defineCard(58036097, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            race: "Beast",
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["hand", "monster"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

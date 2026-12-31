@@ -6,25 +6,26 @@ export default defineCard(67331360, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster from your Deck with the same name as each target, as a Level 6 DARK monster.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 Normal Monster in your GY with 0 ATK or DEF, or, if you control \"Princess Cologne\", you can target 2 such monsters instead; Special Summon 1 monster from your Deck with the same name as each target, as a Level 6 DARK monster. When an opponent's monster declares an attack: You can at",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
-        who: "both",
+        where: "grave",
+        who: "me",
         filter: {
-          where: "field",
-          who: "both",
+          names: ["princess cologne"],
           kind: "monster",
+          atk: 0,
+          isNormal: true,
         },
       });
     },
@@ -36,27 +37,17 @@ export default defineCard(67331360, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "DARK",
+            kind: "monster",
             level: 6,
           },
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can attach 1 \"Grandpa Demetto\" you control to \"Princess Cologne\" you control as material, then end the Battle Phase.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
       });
     },
   });

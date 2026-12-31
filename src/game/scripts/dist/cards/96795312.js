@@ -1,52 +1,66 @@
 // GENERATED from 96795312.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(96795312, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 Spell;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "discard",
-        n: 1,
-        filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "add it to your hand.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is always treated as a \"Sky Striker\" card.)\nYou can discard 1 Spell; Special Summon this card from your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a Link Monster(s) you control would be destroyed by battle or card effect, you can banish 1 Spell from your GY instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "spell",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "battle_destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed by battle or card effect and sent to the GY: You can target 1 of your banished \"Sky Striker\" Spells; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -57,9 +71,6 @@ export default defineCard(96795312, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["sky striker"],
         },
       });
@@ -69,6 +80,11 @@ export default defineCard(96795312, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

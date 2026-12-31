@@ -1,16 +1,19 @@
 // GENERATED from 40041559.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(40041559, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "Special Summon this card, also that target becomes a Spellcaster monster.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your hand: You can target 1 face-up monster on the field; Special Summon this card, also that target becomes a Spellcaster monster.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -19,39 +22,46 @@ export default defineCard(40041559, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add this card to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Tributed, or banished, to activate a Spellcaster monster's effect: You can add this card to your hand.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

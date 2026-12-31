@@ -1,15 +1,13 @@
 // GENERATED from 42562690.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(42562690, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "and if you do, negate that attack.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    speed: 1,
+    event: "summoned",
+    description: "When this face-up Attack Position card is targeted for an attack: You can change this card to face-up Defense Position, and if you do, negate that attack.",
+    operation: (g) => {
     },
   });
 }, { name: "Performapal Skeeter Skimmer" });

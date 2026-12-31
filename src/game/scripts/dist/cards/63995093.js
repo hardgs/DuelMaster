@@ -1,40 +1,45 @@
 // GENERATED from 63995093.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(63995093, (c) => {
   c.activate({
+    range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 matching monster from your deck with 500 or less ATK.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.deck(g.player, (h) => {
-        let $0, $1, $2, $3;
-        return (T($3 = h.isMonster()) ? (tonum((T($2 = (((T($0 = ((h.baseAtk != null) && h.baseAtk)) ? $0 : h.atk) != null) && (T($1 = ((h.baseAtk != null) && h.baseAtk)) ? $1 : h.atk))) ? $2 : 0)) <= 500) : $3);
-      })[0])))));
-    },
-    operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "deck",
-        filter: (h) => {
-          let $0, $1, $2, $3;
-          return (T($3 = h.isMonster()) ? (tonum((T($2 = (((T($0 = ((h.baseAtk != null) && h.baseAtk)) ? $0 : h.atk) != null) && (T($1 = ((h.baseAtk != null) && h.baseAtk)) ? $1 : h.atk))) ? $2 : 0)) <= 500) : $3);
+    description: "Target 1 Machine monster you control with 500 or less ATK; Special Summon up to 2 monsters from your Deck with the same name as that face-up monster.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          race: "Machine",
+          kind: "monster",
+          atkMax: 500,
         },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 2,
+            max: 2,
+          },
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
     },
   });
 }, { name: "Machine Duplication" });

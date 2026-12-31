@@ -1,17 +1,20 @@
 // GENERATED from 37478723.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(37478723, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 Level 5 or lower FIRE Warrior monster from your Deck to your hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "While this card is equipped to a monster: You can add 1 Level 5 or lower FIRE Warrior monster from your Deck to your hand, then destroy this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+      return (g.flag(g.card, "equip") != null);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,13 +24,10 @@ export default defineCard(37478723, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
             attribute: "FIRE",
+            kind: "monster",
             levelMax: 5,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -40,21 +40,29 @@ export default defineCard(37478723, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
-    range: ["spell"],
-    description: "Special Summon it, also you cannot Special Summon monsters for the rest of the turn, except Warrior monsters.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
+    range: ["grave"],
+    speed: 1,
     event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY because the equipped monster is sent to the GY: You can target 1 Level 5 or lower FIRE Warrior monster in your GY; Special Summon it, also you cannot Special Summon monsters for the rest of the turn, except Warrior monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -65,11 +73,9 @@ export default defineCard(37478723, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
           attribute: "FIRE",
+          kind: "monster",
           levelMax: 5,
         },
       });
@@ -79,6 +85,11 @@ export default defineCard(37478723, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

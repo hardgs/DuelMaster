@@ -3,14 +3,19 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(31733941, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can Special Summon 1 Toon monster from your hand, except \"Red-Eyes Toon Dragon\", ignoring its Summoning conditions.",
+    description: "While you control \"Toon World\" and your opponent controls no Toon monsters, this card can attack your opponent directly.",
+    props: ["direct_attack"],
+  });
+  c.ignition({
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Special Summon 1 Toon monster from your hand, except \"Red-Eyes Toon Dragon\", ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,11 +24,7 @@ export default defineCard(31733941, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            names: ["red-eyes toon dragon"],
-            exclude: "red-eyes toon dragon",
           },
           n: {
             min: 1,

@@ -1,19 +1,13 @@
--- GENERATED from src/game/scripts/gen/4796100.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4796100, "Chimera the Flying Mythical Beast", function(c)
-  c:trigger{
-    event = "destroyed",
-    description = "When this card is destroyed: Special Summon 1 matching monster from your GY.",
-    condition = function(g) return (truthy((truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g:freeMonsterZones(g.player) > 0)))) and (g:grave(g.player).some(function(h) return (h.isMonster() and h.name.toLowerCase().includes("berfomet")) end))) end,
+  c:ignition{
+    range = { "grave" },
+    description = "(This card is always treated as a \"Phantom Beast\" card.)\nWhen this card is destroyed: You can target 1 \"Berfomet\" or 1 \"Gazelle the King of Mythical Beasts\" in your Graveyard; Special Summon that target.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "berfomet", "gazelle the king of mythical beasts" } } })
+    end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return (h.isMonster() and h.name.toLowerCase().includes("berfomet")) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your GY" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1])
-      end
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
 end)

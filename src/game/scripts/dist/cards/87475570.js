@@ -5,7 +5,7 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(87475570, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; add 1 \"Ultimate Crystal\" monster, \"Crystal Beast\" monster, or \"Crystal\" Spell/Trap from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,11 +22,9 @@ export default defineCard(87475570, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["ultimate crystal"],
-            exclude: "deck",
+            names: ["ultimate crystal", "crystal beast", "crystal"],
+            race: "Beast",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

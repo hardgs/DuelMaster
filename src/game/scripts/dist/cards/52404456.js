@@ -1,34 +1,34 @@
 // GENERATED from 52404456.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(52404456, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Shuffle this card into the Deck.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+  c.ignition({
+    range: ["monster"],
+    description: "When this card in your possession is destroyed by your opponent's card (either by battle or by card effect) and sent to your Graveyard: Shuffle this card into the Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toDeck",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Madolche\" Spell/Trap Card from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
+    description: "When this card is Special Summoned: You can add 1 \"Madolche\" Spell/Trap Card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -37,11 +37,8 @@ export default defineCard(52404456, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["madolche"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

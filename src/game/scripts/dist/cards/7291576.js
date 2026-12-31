@@ -1,20 +1,16 @@
 // GENERATED from 7291576.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(7291576, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 of your banished \"Six Samurai\" monsters; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +21,8 @@ export default defineCard(7291576, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["six samurai"],
+          kind: "monster",
         },
       });
     },
@@ -37,6 +31,28 @@ export default defineCard(7291576, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If exactly 1 \"Six Samurai\" monster you control (and no other cards) would be destroyed by card effect, you can banish this card from your GY instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

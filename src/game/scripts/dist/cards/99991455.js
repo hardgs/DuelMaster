@@ -1,66 +1,50 @@
 // GENERATED from 99991455.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(99991455, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
+  });
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    speed: 1,
+    event: "battle_started",
     mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card battles a monster without a Level, any battle damage this card inflicts to your opponent is doubled.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the End Phase, if this card is in the GY because it was destroyed by battle or card effect and sent there this turn: You can target 2 Level 7 or lower Warrior monsters in your GY; Special Summon them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
+          kind: "monster",
           levelMax: 7,
         },
       });
@@ -70,6 +54,11 @@ export default defineCard(99991455, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,29 +1,17 @@
 // GENERATED from 43989315.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(43989315, (c) => {
   c.quick({
     range: ["monster"],
-    description: "Special Summon it to your field in Defense Position, but negate its effects.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can target 1 Level 6 or lower monster in either GY; Special Summon it to your field in Defense Position, but negate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,8 +22,6 @@ export default defineCard(43989315, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
           kind: "monster",
           levelMax: 6,
         },
@@ -46,8 +32,68 @@ export default defineCard(43989315, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can Fusion Summon 1 \"Invoked\" Fusion Monster from your Extra Deck, by banishing this card from your GY and monsters from your field or GY as material.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            names: ["invoked"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["grave", "monster"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

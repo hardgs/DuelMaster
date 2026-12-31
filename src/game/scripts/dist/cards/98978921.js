@@ -4,13 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(98978921, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower Normal Monster from your hand to your zone this card points to.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Special Summon 1 Level 4 or lower Normal Monster from your hand to your zone this card points to.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,8 +19,6 @@ export default defineCard(98978921, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             levelMax: 4,
             isNormal: true,

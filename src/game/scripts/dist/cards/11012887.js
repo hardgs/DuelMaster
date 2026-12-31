@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(11012887, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Jurrac\" monster with 1700 or less ATK from your Deck, but it cannot declare an attack this turn.",
+    description: "If this card destroys an opponent's monster by battle: You can Special Summon 1 \"Jurrac\" monster with 1700 or less ATK from your Deck, but it cannot declare an attack this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +14,8 @@ export default defineCard(11012887, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["jurrac"],
+            kind: "monster",
             atkMax: 1700,
           },
           n: {

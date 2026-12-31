@@ -79,6 +79,22 @@ local function kit_matches(f, h, g)
   if f.isLink and not h:isLink() then return false end
   if f.isRitual and not h:isRitual() then return false end
   if f.isToken and not h:typeIncludes('Token') then return false end
+  if f.isContinuous and not h:isContinuous() then return false end
+  if f.isQuickPlay and not h:isQuickPlay() then return false end
+  if f.isFieldSpell and not h:isFieldSpell() then return false end
+  if f.isTuner and not h:isTuner() then return false end
+  if f.nonTuner and h:isTuner() then return false end
+  if f.isExtra and not h:isExtraDeckMonster() then return false end
+  if f.isPendulum and not h:typeIncludes('Pendulum') then return false end
+  if f.def ~= nil and h.baseDef ~= f.def then return false end
+  if f.defMax ~= nil and h.baseDef > f.defMax then return false end
+  if f.defMin ~= nil and h.baseDef < f.defMin then return false end
+  if f.notFusion and h:isFusion() then return false end
+  if f.notSynchro and h:isSynchro() then return false end
+  if f.notXyz and h:isXyz() then return false end
+  if f.notLink and h:isLink() then return false end
+  if f.notRitual and h:isRitual() then return false end
+  if f.notToken and h:typeIncludes('Token') then return false end
   if f.excludeSelf and g.card ~= nil and h.uid == g.card.uid then return false end
   return true
 end
@@ -145,7 +161,13 @@ local function kit_candidates(sel, g)
   if where == nil then where = 'field' end
   local out = {}
   for i, p in ipairs(kit_players(g, who)) do
-    for j, h in ipairs(kit_where(where, g, p, f)) do out[#out + 1] = h end
+    if type(where) == 'table' then
+      for k, w in ipairs(where) do
+        for j, h in ipairs(kit_where(w, g, p, f)) do out[#out + 1] = h end
+      end
+    else
+      for j, h in ipairs(kit_where(where, g, p, f)) do out[#out + 1] = h end
+    end
   end
   return out
 end
@@ -295,7 +317,53 @@ local function kit_check_cond(g, cond, ev)
     if cond.reason ~= nil and ev.reason ~= cond.reason then return false end
     if cond.who == 'opponent' and ev.player == g.player then return false end
     if cond.who == 'me' and ev.player ~= nil and ev.player ~= g.player then return false end
+    if cond.summonType ~= nil then
+      local st = ev.summonType
+      if st == nil then st = 'special' end
+      if type(cond.summonType) == 'table' then
+        if not kit_is_in(st, cond.summonType) then return false end
+      elseif st ~= cond.summonType then return false end
+    end
+    if cond.kind ~= nil and ev.card ~= nil then
+      if cond.kind == 'monster' and not ev.card:isMonster() then return false end
+      if cond.kind == 'spell' and not ev.card:isSpell() then return false end
+      if cond.kind == 'trap' and not ev.card:isTrap() then return false end
+    end
+    if cond.controller ~= nil and ev.card ~= nil then
+      if cond.controller == 'me' and ev.card.controller ~= g.player then return false end
+      if cond.controller == 'opponent' and ev.card.controller ~= g.opponent then return false end
+    end
     return true
+  end
+  if t == 'hasCounter' then
+    local f = kit_clone(cond.filter)
+    f.hasCounter = nil
+    local who = cond.who or 'both'
+    local where = cond.where or 'field'
+    local list = kit_candidates({ t = 'cards', who = who, where = where, filter = f }, g)
+    local total = 0
+    for i, h in ipairs(list) do
+      if cond.kind == nil or (h.raw.counterMap ~= nil) then
+        if cond.kind ~= nil then total = total + ((h.raw.counterMap or {})[cond.kind] or 0) end
+      end
+    end
+    if cond.kind == nil then
+      for i, h in ipairs(list) do
+        for k, v in pairs(h.raw.counterMap or {}) do total = total + v end
+      end
+    end
+    local op = cond.op or '>='
+    local need = cond.n or 1
+    if op == '>=' then return total >= need end
+    if op == '<=' then return total <= need end
+    if op == '>' then return total > need end
+    if op == '<' then return total < need end
+    return total == need
+  end
+  if t == 'hasCard' then
+    local f = kit_clone(cond.filter)
+    local list = kit_candidates({ t = 'cards', who = cond.who or 'both', where = cond.where or 'field', filter = f }, g)
+    return #list > 0
   end
   return true
 end
@@ -476,11 +544,21 @@ local function kit_op(g, op)
     return
   end
   if kind == 'damage' then
-    g:damage(kit_player(g, op.who), op.n)
+    if op.who == 'both' then
+      g:damage(g.player, op.n)
+      g:damage(g.opponent, op.n)
+    else
+      g:damage(kit_player(g, op.who), op.n)
+    end
     return
   end
   if kind == 'heal' then
-    g:heal(kit_player(g, op.who), op.n)
+    if op.who == 'both' then
+      g:heal(g.player, op.n)
+      g:heal(g.opponent, op.n)
+    else
+      g:heal(kit_player(g, op.who), op.n)
+    end
     return
   end
   if kind == 'halveLp' then
@@ -512,6 +590,11 @@ local function kit_op(g, op)
     g:sendToGrave(kit_pick(g, sel, 'Choose cards to send to the GY'))
     return
   end
+  if kind == 'tribute' then
+    local picked = kit_pick(g, sel, 'Choose monsters to Tribute')
+    if #picked > 0 then g:sendToGrave(picked, { reason = 'tribute' }) end
+    return
+  end
   if kind == 'toExtra' then
     g:toExtraDeck(kit_pick(g, sel))
     return
@@ -525,23 +608,54 @@ local function kit_op(g, op)
     return
   end
   if kind == 'discardRandom' then
-    local p = kit_player(g, op.who)
-    if op.who == 'me' then
-      local pool = g:hand(me)
-      local picked = g:selectCards({ from = pool, min = op.n, max = op.n, title = string.format('Discard %d card(s)', op.n) })
-      g:discard(picked, { reason = 'discard' })
-      return
+    local players = { kit_player(g, op.who) }
+    if op.who == 'both' then players = { me, opp } end
+    for pi, p in ipairs(players) do
+      if op.who == 'me' and not op.random and not op.all then
+        local pool = g:hand(me)
+        local picked = g:selectCards({ from = pool, min = op.n, max = op.n, title = string.format('Discard %d card(s)', op.n) })
+        g:discard(picked, { reason = 'discard' })
+      else
+        local hand = {}
+        for i, h in ipairs(g:hand(p)) do hand[#hand + 1] = h end
+        local i = 1
+        local limit = op.n
+        if op.all then limit = #hand end
+        while i <= limit and #hand > 0 do
+          local k = g:random(#hand) + 1
+          local h = hand[k]
+          table.remove(hand, k)
+          g:discard({ h }, { reason = 'discard' })
+          i = i + 1
+        end
+      end
     end
-    local hand = {}
-    for i, h in ipairs(g:hand(p)) do hand[#hand + 1] = h end
-    local i = 1
-    while i <= op.n and #hand > 0 do
-      local k = g:random(#hand) + 1
-      local h = hand[k]
-      table.remove(hand, k)
-      g:discard({ h }, { reason = 'discard' })
-      i = i + 1
+    return
+  end
+  if kind == 'addExtraDeck' then
+    local cards = kit_pick(g, sel, 'Choose a card to add to the Extra Deck')
+    for i, h in ipairs(cards) do
+      g.duel.moveCard(h.raw, 'extra', { reason = 'effect', by = me })
+      h.raw.faceUp = true
     end
+    return
+  end
+  if kind == 'statPer' then
+    local targets = kit_pick(g, sel, 'Choose a monster')
+    local sources = kit_candidates(op.source, g)
+    local total = 0
+    for i, h in ipairs(sources) do
+      if op.key == 'def' then total = total + h.baseDef else total = total + h.baseAtk end
+    end
+    for i, h in ipairs(targets) do
+      if op.key == 'def' then g:modifyStat(h, { def = total }, { duration = op.dur or 'end_turn' })
+      else g:modifyStat(h, { atk = total }, { duration = op.dur or 'end_turn' }) end
+    end
+    return
+  end
+  if kind == 'placeSpell' then
+    local cards = kit_pick(g, sel, 'Choose a card to place')
+    for i, h in ipairs(cards) do g:setCard(h, { zone = 'spell', faceUp = true }) end
     return
   end
   if kind == 'add' then
@@ -721,18 +835,166 @@ local function kit_op(g, op)
   if kind == 'attach' then
     local target = g.targets[1]
     if target ~= nil then
-      local mats = {}
-      if target.raw.materials ~= nil then
-        for i, id in ipairs(target.raw.materials) do mats[#mats + 1] = id end
-      end
-      mats[#mats + 1] = g.card.raw.instanceId
-      target.raw.materials = mats
-      g.duel.detach(g.card.raw)
+      g:attachMaterial(target, { g.card })
     end
+    return
+  end
+  if kind == 'attachCards' then
+    local card = kit_pick(g, sel, 'Choose cards to attach')
+    if #card == 0 and g.card ~= nil then card = { g.card } end
+    g:attachMaterial(g.card, card)
+    return
+  end
+  if kind == 'detach' then
+    local cards = kit_pick(g, sel, 'Choose an Xyz Monster')
+    for i, h in ipairs(cards) do g:detachMaterial(h, op.n or 1) end
     return
   end
   if kind == 'pendulumSet' then
     return g.duel.placeInPendulumZone(g.card.raw, me)
+  end
+  if kind == 'counter' then
+    local cards = kit_pick(g, sel, 'Choose cards for counters')
+    local cnt = op.n or 1
+    for i, h in ipairs(cards) do
+      if op.mode == 'remove' then g:removeCounter(h, op.kind or 'counter', cnt)
+      elseif op.mode == 'removeAll' then g:removeCounter(h, op.kind or 'counter', 99)
+      else g:addCounter(h, op.kind or 'counter', cnt) end
+    end
+    return
+  end
+  if kind == 'distributeCounter' then
+    local srcs = kit_pick(g, sel, 'Choose a card with counters')
+    local total = 0
+    for i, h in ipairs(srcs) do
+      local cnt = g:counterCount(h, op.kind)
+      total = total + cnt
+      if cnt > 0 then g:removeCounter(h, op.kind, cnt) end
+    end
+    local dsts = kit_pick(g, op.target, 'Choose cards to place counters on')
+    if total > 0 and #dsts > 0 then
+      local each = math.floor(total / #dsts)
+      local rem = total - each * #dsts
+      for i, h in ipairs(dsts) do
+        local n = each
+        if i <= rem then n = n + 1 end
+        if n > 0 then g:addCounter(h, op.kind, n) end
+      end
+    end
+    return
+  end
+  if kind == 'control' then
+    local cards = kit_pick(g, sel, 'Choose a monster')
+    local to = me
+    if op.who == 'opponent' then to = opp end
+    for i, h in ipairs(cards) do g:changeControl(h, to) end
+    return
+  end
+  if kind == 'level' then
+    local cards = kit_pick(g, sel, 'Choose a monster')
+    for i, h in ipairs(cards) do
+      if op.value ~= nil then g:setLevel(h, op.value, { duration = op.dur or 'permanent' })
+      else g:modifyLevel(h, op.delta or 0, { duration = op.dur or 'end_turn' }) end
+    end
+    return
+  end
+  if kind == 'setCard' then
+    local cards = kit_pick(g, sel, 'Choose a card to Set')
+    for i, h in ipairs(cards) do g:setCard(h, { zone = op.zone, faceUp = op.faceUp }) end
+    return
+  end
+  if kind == 'token' then
+    local cnt = op.count or 1
+    for i = 1, cnt do
+      g:createToken({ name = op.name or 'Token', atk = op.atk or 0, def = op.def or 0, level = op.level or 1, attribute = op.attribute, race = op.race, position = op.pos }, kit_player(g, op.who or 'me'))
+    end
+    return
+  end
+  if kind == 'extraSummon' or kind == 'fusionSummon' or kind == 'synchroSummon' or kind == 'xyzSummon' or kind == 'linkSummon' or kind == 'ritualSummon' then
+    local k = op.kind
+    if kind == 'fusionSummon' then k = 'fusion' end
+    if kind == 'synchroSummon' then k = 'synchro' end
+    if kind == 'xyzSummon' then k = 'xyz' end
+    if kind == 'linkSummon' then k = 'link' end
+    if kind == 'ritualSummon' then k = 'ritual' end
+    if k == nil then k = 'fusion' end
+    local targets = kit_candidates(sel, g)
+    local avail = {}
+    for i, h in ipairs(targets) do if h.location ~= 'monster' then avail[#avail + 1] = h end end
+    if #avail == 0 then return end
+    local picked = g:selectCards({ from = avail, min = 1, max = 1, title = 'Choose a monster to Summon' })
+    local target = picked[1]
+    if target == nil then return end
+    local mats = {}
+    local msel = op.mats
+    if msel ~= nil then
+      local pool = kit_candidates(msel, g)
+      local mn = msel.n or { min = 1, max = 99, all = true }
+      if mn.all then mats = pool
+      else
+        local minv = mn.min or 1
+        local maxv = mn.max or minv
+        if k == 'xyz' and maxv < 2 then maxv = 2 end
+        if k == 'xyz' and minv < 2 then minv = 2 end
+        if maxv > #pool then maxv = #pool end
+        if minv > maxv then minv = maxv end
+        if #pool > 0 then mats = g:selectCards({ from = pool, min = minv, max = maxv, title = 'Choose materials' }) end
+      end
+    end
+    g:extraSummon(k, target, mats, { position = op.pos })
+    return
+  end
+  if kind == 'pendulumSummon' then
+    g:pendulumSummon({}, {})
+    return
+  end
+  if kind == 'tributeSummon' then
+    local targets = kit_candidates(sel, g)
+    if #targets == 0 then return end
+    local picked = g:selectCards({ from = targets, min = 1, max = 1, title = 'Choose a monster to Tribute Summon' })
+    local target = picked[1]
+    if target == nil then return end
+    local tribs = {}
+    if op.tributes ~= nil then tribs = kit_pick(g, op.tributes, 'Choose monsters to Tribute') end
+    g:tributeSummon(target, tribs)
+    return
+  end
+  if kind == 'scaleStat' then
+    local cards = kit_pick(g, sel, 'Choose a monster')
+    for i, h in ipairs(cards) do
+      local f = op.factor or 0.5
+      local change = {}
+      if op.key == 'atk' then change.setAtk = math.floor(h.atk * f)
+      elseif op.key == 'def' then change.setDef = math.floor(h.def * f)
+      else change.setAtk = math.floor(h.atk * f); change.setDef = math.floor(h.def * f) end
+      g:modifyStat(h, change, { duration = op.dur or 'end_turn' })
+    end
+    return
+  end
+  if kind == 'damagePer' then
+    local p = kit_player(g, op.who or 'opponent')
+    local cards = kit_candidates(sel, g)
+    local total = 0
+    for i, h in ipairs(cards) do
+      local v = h.baseAtk
+      if op.stat == 'def' then v = h.baseDef end
+      if op.stat == 'level' then v = h.level end
+      total = total + v * (op.mult or 1)
+    end
+    if total > 0 then g:damage(p, total) end
+    return
+  end
+  if kind == 'healPer' then
+    local cards = kit_candidates(sel, g)
+    local total = 0
+    for i, h in ipairs(cards) do
+      local v = h.baseAtk
+      if op.stat == 'def' then v = h.baseDef end
+      if op.stat == 'level' then v = h.level end
+      total = total + v * (op.mult or 1)
+    end
+    if total > 0 then g:heal(kit_player(g, op.who or 'me'), total) end
+    return
   end
   return
 end

@@ -1,15 +1,29 @@
 // GENERATED from 19036557.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(19036557, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Elementsaber\" or \"Elemental Lord\" monster from your Deck to your hand, except \"Elementsaber Makani\".",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Once per turn: You can send 1 \"Elementsaber\" monster from your hand to the GY; add 1 \"Elementsaber\" or \"Elemental Lord\" monster from your Deck to your hand, except \"Elementsaber Makani\".",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          names: ["elementsaber"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,11 +33,8 @@ export default defineCard(19036557, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["elementsaber", "elemental lord"],
             kind: "monster",
-            names: ["elementsaber"],
-            exclude: "deck",
           },
           n: {
             min: 1,

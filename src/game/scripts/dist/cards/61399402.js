@@ -3,16 +3,28 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(61399402, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Link Monster from your GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+    speed: 1,
+    event: "destroyed",
+    description: "If a monster(s) you control would be destroyed by card effect, you can detach 1 material from this card instead. You can only use each of the following effects of \"Light Dragon @Ignister\" once per turn.\n● You can detach 1 material from this card; destroy face-up monsters your opponent controls, up t",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -20,8 +32,6 @@ export default defineCard(61399402, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
             isLink: true,
           },

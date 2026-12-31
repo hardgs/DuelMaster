@@ -5,7 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(83656563, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can inflict 800 damage to your opponent.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card destroys an opponent's monster by battle: You can inflict 800 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -15,17 +20,16 @@ export default defineCard(83656563, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 Spell/Trap on the field; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -41,8 +45,6 @@ export default defineCard(83656563, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
@@ -52,6 +54,11 @@ export default defineCard(83656563, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

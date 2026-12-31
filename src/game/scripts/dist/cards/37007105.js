@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(37007105, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "banish 1 monster from your GY that has the same Link Rating as that monster",
+    range: ["grave"],
+    speed: 2,
+    description: "Target 1 Link Monster your opponent controls; banish 1 monster from your GY that has the same Link Rating as that monster, and if you do, destroy that monster, then, if the original Type of the monster you banished was Cyberse, you can destroy 1 face-up card in your opponent's Spell & Trap Zone.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(37007105, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isLink: true,
         },
@@ -32,9 +30,8 @@ export default defineCard(37007105, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
+            isLink: true,
           },
           n: {
             min: 1,
@@ -46,6 +43,27 @@ export default defineCard(37007105, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "spelltrap",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

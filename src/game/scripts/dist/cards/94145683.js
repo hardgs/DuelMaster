@@ -5,18 +5,16 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(94145683, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Tribute 1 face-up Winged Beast-Type monster;",
+    speed: 2,
+    description: "Tribute 1 face-up Winged Beast-Type monster; Special Summon 1 Winged Beast-Type monster from your Deck with the same Level the Tributed monster had on the field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
+          race: "Winged Beast",
           kind: "monster",
           faceUp: true,
-          race: "Beast",
         },
       }) === false)) {
         return false;
@@ -31,10 +29,8 @@ export default defineCard(94145683, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            race: "Winged Beast",
             kind: "monster",
-            race: "Beast",
           },
           n: {
             min: 1,

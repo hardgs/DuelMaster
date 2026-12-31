@@ -4,8 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(48356796, (c) => {
   c.activate({
-    range: ["hand"],
-    description: "you can draw 2 cards instead of 1 for your normal draw.",
+    range: ["hand", "set"],
+    speed: 1,
+    description: "You cannot use 1 of your Spell & Trap Card Zones. During your Draw Phase, if you control another \"Mystical Cards of Light\", you can draw 2 cards instead of 1 for your normal draw.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

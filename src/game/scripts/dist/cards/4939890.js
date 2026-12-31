@@ -1,11 +1,23 @@
 // GENERATED from 4939890.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(4939890, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Shaddoll\" Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "FLIP: You can add 1 \"Shaddoll\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +26,8 @@ export default defineCard(4939890, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["shaddoll"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -29,13 +38,19 @@ export default defineCard(4939890, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Shaddoll\" monster from your Deck to your hand, except \"Shaddoll Hedgehog\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY by a card effect: You can add 1 \"Shaddoll\" monster from your Deck to your hand, except \"Shaddoll Hedgehog\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -45,11 +60,8 @@ export default defineCard(4939890, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["shaddoll"],
-            exclude: "shaddoll hedgehog",
+            kind: "monster",
           },
           n: {
             min: 1,

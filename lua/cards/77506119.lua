@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(77506119, "Thunder Unicorn", function(c)
-  c:ignition{ range = { "monster" }, description = "It loses 500 ATK for each monster you control, until the End Phase.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = -500, def = 0, dur = "end_turn" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Main Phase, you can select 1 face-up monster your opponent controls.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

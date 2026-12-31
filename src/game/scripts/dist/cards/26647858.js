@@ -1,12 +1,12 @@
 // GENERATED from 26647858.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(26647858, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    description: "Target 1 Warrior-Type monster with 1500 or less ATK; equip this card to that target. Monsters your opponent controls with 1900 or more ATK cannot attack that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,37 +14,16 @@ export default defineCard(26647858, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Warrior",
+          kind: "monster",
           atkMax: 1500,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Hero Ring" });

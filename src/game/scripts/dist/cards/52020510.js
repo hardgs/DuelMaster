@@ -1,25 +1,17 @@
 // GENERATED from 52020510.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(52020510, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Pay half your LP;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLpHalf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Pay half your LP; Special Summon up to 2 \"Dinomorphia\" monsters from your GY whose total Levels equal 8 or less, but you cannot declare an attack with them this turn, also you cannot Special Summon for the rest of this turn, except \"Dinomorphia\" monsters. When your opponent activates a card or effec",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -28,18 +20,26 @@ export default defineCard(52020510, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["dinomorphia"],
-            exclude: "dinomorphia",
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

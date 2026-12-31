@@ -6,26 +6,25 @@ export default defineCard(20036055, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target any number of \"Burning Abyss\" monsters in your Graveyard that were sent there this turn; Special Summon them in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["burning abyss"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +33,11 @@ export default defineCard(20036055, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

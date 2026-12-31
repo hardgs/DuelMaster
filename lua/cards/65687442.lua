@@ -1,4 +1,34 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65687442, "Ride of the Valkyries", function(c)
-  c:activate{ range = { "hand" }, description = "You can banish this card from your GY;", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "mischief of the time goddess" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Special Summon any number of \"Valkyrie\" monsters with different names from your hand. If you Special Summoned 3 or more monsters with this effect, you take no battle damage until the end of the next turn.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "valkyrie" }, kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During the End Phase of the turn you activated this card, shuffle all monsters you control into the Deck.",
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+    end,
+  }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can banish this card from your GY; add 1 \"Mischief of the Time Goddess\" from your Deck to your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "mischief of the time goddess" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

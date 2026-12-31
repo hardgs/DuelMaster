@@ -5,11 +5,25 @@ import { kit_op } from '../kit.js';
 export default defineCard(27927359, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Negate the effects of Flip monsters this card destroys by battle.",
+    speed: 1,
+    description: "(This card's name is always treated as \"Harpie Lady\".)\nNegate the effects of Flip monsters this card destroys by battle.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

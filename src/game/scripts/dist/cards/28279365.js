@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(28279365, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "return it to the Extra Deck",
+    range: ["grave"],
+    speed: 2,
+    description: "Target 1 Link Monster on the field; return it to the Extra Deck, then you can Special Summon 1 of the monsters from your GY that was sent there as its Link Material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(28279365, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           isLink: true,
         },
@@ -26,17 +24,17 @@ export default defineCard(28279365, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 of the monsters from your GY that was sent there as its Link Material.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -44,8 +42,6 @@ export default defineCard(28279365, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
           },
           n: {

@@ -4,8 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(15381421, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 Dragon monster from your Deck to your hand, whose Level equals the total original Levels of those monsters sent to the GY.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send any number of Dragon monsters from your hand and/or face-up field to the GY; add 1 Dragon monster from your Deck to your hand, whose Level equals the total original Levels of those monsters sent to the GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +19,8 @@ export default defineCard(15381421, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,17 +32,16 @@ export default defineCard(15381421, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 Level 8 LIGHT or DARK Dragon monster in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -56,11 +57,9 @@ export default defineCard(15381421, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
           attribute: "LIGHT",
+          kind: "monster",
           level: 8,
         },
       });
@@ -70,6 +69,11 @@ export default defineCard(15381421, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

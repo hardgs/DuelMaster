@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(89423971, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Spell/Trap Card on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,8 +21,6 @@ export default defineCard(89423971, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
@@ -32,33 +30,31 @@ export default defineCard(89423971, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "during your opponent's turn: You can Tribute 1 monster, then target 1 card in your opponent's Graveyard; banish it (this is a Quick Effect).",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -75,11 +71,7 @@ export default defineCard(89423971, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -87,8 +79,12 @@ export default defineCard(89423971, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

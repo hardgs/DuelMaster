@@ -6,12 +6,12 @@ export default defineCard(89753095, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 Thunder monster from your Deck to your hand, but you cannot Normal Summon/Set monsters with that name until the end of the next turn after this card resolves.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 Thunder monster from your Deck to your hand, but you cannot Normal Summon/Set monsters with that name until the end of the next turn after this card resolves.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(89753095, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Thunder",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

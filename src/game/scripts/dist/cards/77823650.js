@@ -1,11 +1,11 @@
 // GENERATED from 77823650.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(77823650, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "send it to the GY.",
+    range: ["hand"],
+    description: "You can send this card from your hand and 1 Spell/Trap or \"Umi\" from your hand or face-up field to the GY, then target 1 card your opponent controls; send it to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,11 +15,7 @@ export default defineCard(77823650, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -27,33 +23,21 @@ export default defineCard(77823650, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["atlantis, city of the sea dragon"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    range: ["hand", "grave"],
+    description: "If you control \"Atlantis, City of the Sea Dragon\": You can banish this card from your GY; Special Summon 1 Level 4 or lower Sea Serpent monster from your hand or Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -65,12 +49,10 @@ export default defineCard(77823650, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Sea Serpent",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

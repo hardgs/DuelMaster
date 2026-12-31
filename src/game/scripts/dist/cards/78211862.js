@@ -1,22 +1,22 @@
 // GENERATED from 78211862.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(78211862, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Discard 1 card",
-    operation: async (g) => {
-      await kit_op(g, {
+    description: "Discard 1 card, then target 1 face-up monster on the field; that target gains 1500 ATK until the End Phase.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
         op: "discard",
         n: 1,
-        who: "me",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.activate({
-    description: "that target gains 1500 ATK until the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +24,9 @@ export default defineCard(78211862, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -39,10 +37,14 @@ export default defineCard(78211862, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

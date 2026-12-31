@@ -1,36 +1,24 @@
 // GENERATED from 80993256.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(80993256, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "It gains 200 ATK.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "unknown",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 200,
-        def: 0,
-        dur: "permanent",
-      });
+    description: "At the start of the Damage Step, if this card battles: It gains 200 ATK.",
+    stat: {
+      atk: 200,
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When another monster's effect is activated (Quick Effect): You can detach 1 material from this card; negate the activation, and if you do, destroy that card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -43,12 +31,17 @@ export default defineCard(80993256, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

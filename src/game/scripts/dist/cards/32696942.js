@@ -4,8 +4,8 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(32696942, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 3 or lower monster from your hand.",
+    range: ["hand"],
+    description: "If this card is detached from an Xyz Monster and sent to the Graveyard to activate that monster's effect: You can Special Summon 1 Level 3 or lower monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,8 +14,6 @@ export default defineCard(32696942, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             levelMax: 3,
           },

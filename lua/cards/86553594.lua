@@ -1,6 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86553594, "Discordance of the Tistina", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Banish 1 card from your opponent's GY, face-down.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "tistina" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "grave", filter = { where = "grave", who = "opponent", kind = "monster", faceUp = false }, n = { min = 1, max = 1 } } }) end }
-  c:activate{ description = "Banish all cards from your opponent's GY, face-down.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "extra", who = "both", kind = "monster", names = { "tistina" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "grave", filter = { where = "grave", who = "opponent", kind = "monster", faceUp = false }, n = { min = 1, max = 99, all = true } } }) end }
-  c:activate{ description = "You can banish this card from your GY", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "tistina" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "Activate 1 of these effects; \u{25cf} If you control a \"Tistina\" monster: Banish 1 card from your opponent's GY, face-down.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "If you control a \"Tistina\" monster Special Summoned from the Extra Deck: Banish " }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "grave", filter = {}, n = { min = 1, max = 99, all = true } } })
+        kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+        kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

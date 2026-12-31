@@ -4,17 +4,20 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(73445448, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card and send 1 card from your hand to the Graveyard",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can detach 1 Xyz Material from this card and send 1 card from your hand to the Graveyard, then target 1 face-up card your opponent controls; change this card to Defense Position, and if you do, that face-up card has its effects negated until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "detach",
+        op: "sendFrom",
+        from: "hand",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -30,9 +33,6 @@ export default defineCard(73445448, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -42,6 +42,11 @@ export default defineCard(73445448, (c) => {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

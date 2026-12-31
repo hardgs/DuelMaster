@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(58504745, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 2 materials from this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can detach 2 materials from this card, then target 2 \"Fire Fist\" / \"Fire Formation\" cards in your GY and/or face-up field, and 2 cards in your opponent's GY and/or face-up field; shuffle those targets into the Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -24,18 +24,14 @@ export default defineCard(58504745, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          names: ["fire fist", "fire formation"],
           faceUp: true,
-          attribute: "FIRE",
-          names: ["fire fist"],
         },
       });
     },
@@ -44,6 +40,11 @@ export default defineCard(58504745, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

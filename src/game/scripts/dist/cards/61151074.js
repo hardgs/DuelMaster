@@ -1,24 +1,17 @@
 // GENERATED from 61151074.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(61151074, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can discard this card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
+    range: ["hand"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the Battle Phase (Quick Effect): You can discard this card, then target 1 \"Sky Striker\" monster on the field; it gains 1500 ATK until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -34,13 +27,11 @@ export default defineCard(61151074, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["sky striker"],
+          kind: "monster",
         },
       });
     },
@@ -49,29 +40,30 @@ export default defineCard(61151074, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1500,
-        def: 0,
         dur: "end_turn",
       });
     },
   });
   c.trigger({
-    range: ["monster"],
-    description: "equip this card to it as an Equip Spell that gives it 1500 ATK.",
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) is Special Summoned, while this card is in your GY (except during the Damage Step): You can target 1 \"Sky Striker\" Link Monster you control; equip this card to it as an Equip Spell that gives it 1500 ATK.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return true;
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -79,37 +71,16 @@ export default defineCard(61151074, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["sky striker"],
+          kind: "monster",
           isLink: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Sky Striker Mecha - Adil Saber" });

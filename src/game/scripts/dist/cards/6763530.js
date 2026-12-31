@@ -6,12 +6,12 @@ export default defineCard(6763530, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Despia\" monster or 1 Level 8 or higher Fusion Monster in your GY; Special Summon it, then you can apply this effect.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,23 +22,49 @@ export default defineCard(6763530, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["despia"],
+          kind: "monster",
           levelMin: 8,
           isFusion: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["Fusion Summon 1 Level 8 or higher Fusion Monster from your Extra Deck, by banish"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "extraSummon",
+          kind: "fusion",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "extra",
+            filter: {
+              kind: "monster",
+              levelMin: 8,
+              isFusion: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          mats: {
+            t: "cards",
+            who: "me",
+            where: "monster",
+            filter: {
+              isFusion: true,
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Branded Banishment" });

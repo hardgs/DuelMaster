@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(88789641, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Discard 1 card from your hand.",
+    description: "Discard 1 card from your hand. This turn, any damage you take from your opponent's cards and effects becomes 0.",
     operation: async (g) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

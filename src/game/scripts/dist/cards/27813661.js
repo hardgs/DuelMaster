@@ -6,12 +6,12 @@ export default defineCard(27813661, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Your opponent cannot target \"Magician\", \"Performapal\", or \"Odd-Eyes\" cards in your Pendulum Zones with card effects. You can target 1 other face-up card you control; destroy it, and if you do, add 1 \"Odd-Eyes\" card from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,9 @@ export default defineCard(27813661, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
+          names: ["magician", "performapal", "odd-eyes"],
           faceUp: true,
+          excludeSelf: true,
         },
       });
     },
@@ -34,6 +33,11 @@ export default defineCard(27813661, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -43,9 +47,6 @@ export default defineCard(27813661, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["odd-eyes"],
           },
           n: {

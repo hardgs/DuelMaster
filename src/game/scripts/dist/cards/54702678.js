@@ -1,47 +1,43 @@
 // GENERATED from 54702678.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(54702678, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
     description: "This card can make a second attack during each Battle Phase.",
+    props: ["attack_twice"],
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "This card cannot attack your opponent directly.",
+    props: ["cannot_attack"],
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    mandatory: true,
+    description: "After damage calculation, if this card attacked an opponent's monster: Negate the effects of that monster (including in the Graveyard).",
     operation: async (g) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "attack_twice",
+        prop: "negated_effects",
         dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Inflict 1000 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["monster"],
+    description: "If this card destroys an opponent's monster by battle: Inflict 1000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

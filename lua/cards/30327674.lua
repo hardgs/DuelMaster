@@ -1,5 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(30327674, "Chaos Witch", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Tribute this card;", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, cost = function(g) if kit.pay(g, { op = "tributeSelf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", race = "Beast", attribute = "DARK", names = { "dark beast tokens" }, level = 2, atk = 1000, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 2 \"Light Beast Tokens\" (Fairy/Tuner/LIGHT/Level 2/ATK 500/DEF 1000).", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", race = "Beast", attribute = "LIGHT", names = { "light beast tokens" }, level = 2, atk = 500, typeInc = "Tuner", isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can Tribute this card; Special Summon 2 \"Dark Beast Tokens\" (Fiend/DARK/Level 2/ATK 1000/DEF 500).",
+    cost = function(g)
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Dark Beast Tokens", atk = 0, def = 0, level = 2, attribute = "DARK" })
+    end,
+  }
+  c:trigger{
+    range = { "banished" },
+    speed = 1,
+    event = "banished",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is banished from the hand or GY: You can Special Summon 2 \"Light Beast Tokens\" (Fairy/Tuner/LIGHT/Level 2/ATK 500/DEF 1000).",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Light Beast Tokens", atk = 0, def = 0, level = 2, attribute = "LIGHT" })
+    end,
+  }
 end)

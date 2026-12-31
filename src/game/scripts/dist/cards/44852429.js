@@ -1,27 +1,50 @@
 // GENERATED from 44852429.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(44852429, (c) => {
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-up Spell/Trap Card on the field; that target has its effects negated, until the next Standby Phase.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "spelltrap",
+        who: "both",
+        filter: {
+          kind: "spelltrap",
+          faceUp: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
   c.trigger({
     range: ["grave"],
-    description: "Gain 1000 LP for each \"Dark Contract\" card you control.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "battle_destroyed",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
-      });
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed by battle or card effect and sent to the Graveyard: Gain 1000 LP for each \"Dark Contract\" card you control.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "D/D/D Cursed King Siegfried" });

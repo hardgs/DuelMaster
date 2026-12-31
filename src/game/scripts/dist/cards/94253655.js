@@ -1,32 +1,41 @@
 // GENERATED from 94253655.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(94253655, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "All other Fiend monsters you control gain 500 ATK.",
     stat: {
       atk: 500,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Fiend",
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        race: "Fiend",
+        kind: "monster",
+      }, t, g));
     },
-    description: "All other Fiend monsters you control gain 500 ATK.",
   });
   c.ignition({
     range: ["monster"],
-    description: "banish it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 \"Plunder Patroll\" card, then target 1 Spell/Trap your opponent controls; banish it, then you can add 1 \"Plunder Patroll\" monster from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["plunder patroll"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,8 +46,6 @@ export default defineCard(94253655, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
         },
       });
@@ -48,20 +55,13 @@ export default defineCard(94253655, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 \"Plunder Patroll\" monster from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -69,10 +69,8 @@ export default defineCard(94253655, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["plunder patroll"],
+            kind: "monster",
           },
           n: {
             min: 1,

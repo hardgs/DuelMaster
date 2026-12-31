@@ -1,15 +1,20 @@
 // GENERATED from 45655875.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(45655875, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Magikey Maftea\" from your GY to your hand.",
+    speed: 1,
+    event: "fusion_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Fusion Summoned: You can add 1 \"Magikey Maftea\" from your GY to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,9 +24,6 @@ export default defineCard(45655875, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["magikey maftea"],
           },
           n: {
@@ -34,13 +36,13 @@ export default defineCard(45655875, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "change it to Defense Position, and if you do, it loses 1000 DEF.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Attack Position monster your opponent controls with the same Attribute as a Normal Monster or \"Magikey\" monster in your GY; change it to Defense Position, and if you do, it loses 1000 DEF.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -49,13 +51,10 @@ export default defineCard(45655875, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          pos: "attack",
           names: ["magikey"],
+          kind: "monster",
           isNormal: true,
         },
       });
@@ -65,8 +64,52 @@ export default defineCard(45655875, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        dur: "end_turn",
+        def: -1000,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Banish any monster destroyed by battle with this card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

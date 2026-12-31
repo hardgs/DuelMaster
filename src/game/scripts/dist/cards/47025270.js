@@ -1,26 +1,30 @@
 // GENERATED from 47025270.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(47025270, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Draw 1 card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["hand"],
+    description: "If this card destroys an opponent's monster by battle: Draw 1 card, then return 1 card from your hand to the bottom of the Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "bottom",
       });
     },
   });

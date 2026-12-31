@@ -1,57 +1,62 @@
 // GENERATED from 77799846.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(77799846, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can detach 1 Xyz Material from this card; it gains 1000 ATK, until the end of your opponent's next turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon this card from your Graveyard, then",
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed while it has Xyz Material: You can banish 1 \"Super Defense Robot\" monster from your Graveyard; Special Summon this card from your Graveyard, then, you can attach 1 \"Super Defense Robot\" monster from your Graveyard to this card as an Xyz Material.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (g.freeMonsterZones(g.player) > 0) : $0);
     },
-    event: ["destroyed", "battle_destroyed"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["super defense robot"],
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Googly-Eyes Drum Dragon" });

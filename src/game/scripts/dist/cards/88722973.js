@@ -1,11 +1,16 @@
 // GENERATED from 88722973.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(88722973, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Pendulum Monster from your Deck to your hand during the End Phase of this turn.",
+    speed: 1,
+    event: "xyz_summoned",
+    description: "When this card is Xyz Summoned: You can add 1 Pendulum Monster from your Deck to your hand during the End Phase of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +19,7 @@ export default defineCard(88722973, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            typeInc: "Pendulum",
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -31,35 +32,23 @@ export default defineCard(88722973, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can detach 1 Xyz Material from this card; Special Summon 1 face-up \"Dracoslayer\" Pendulum Monster from your Extra Deck, but it cannot be used as an Xyz Material for a Summon.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
+            names: ["dracoslayer"],
             kind: "monster",
             faceUp: true,
-            names: ["dracoslayer"],
-            typeInc: "Pendulum",
           },
           n: {
             min: 1,

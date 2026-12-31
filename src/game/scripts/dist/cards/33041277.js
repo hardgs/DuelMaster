@@ -6,19 +6,18 @@ export default defineCard(33041277, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Cyber Dragon\" from your hand or GY.",
+    description: "Special Summon 1 \"Cyber Dragon\" from your hand or GY. It cannot be destroyed by card effects.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["cyber dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,11 +29,15 @@ export default defineCard(33041277, (c) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_effect",
         dur: "end_turn",
-        both: false,
       });
     },
   });

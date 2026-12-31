@@ -6,7 +6,7 @@ export default defineCard(2362787, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Pay 800 Life Points",
+    description: "Pay 800 Life Points, then target 1 of your banished LIGHT monsters; add that target to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "payLp",
@@ -26,10 +26,8 @@ export default defineCard(2362787, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -38,6 +36,11 @@ export default defineCard(2362787, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,48 +1,65 @@
 // GENERATED from 2411269.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(2411269, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Inflict 100 damage to your opponent for each Dragon.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can apply these effects in sequence, depending on the Types of monsters in the GYs (skip over any that do not apply).",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "damage",
-        n: 100,
-        who: "opponent",
-      });
+      let opt = await g.selectOption(g.player, ["Inflict 100 damage to your opponent for each Dragon.", "This card gains 200 ATK for each Dinosaur.", "All monsters your opponent currently controls lose 300 ATK for each Sea Serpent.", "You gain 400 LP for each Wyrm."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "damage",
+          n: 100,
+          who: "opponent",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          atk: 200,
+          dur: "end_turn",
+        });
+      }
+      if ((opt === 3)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          atk: -300,
+          dur: "end_turn",
+        });
+      }
     },
-  });
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (200 * kit_count_per(g, {
-          text: "dinosaur",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "dinosaur",
-        }));
-      },
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 200 ATK for each Dinosaur.",
   });
 }, { name: "Agave Dragon" });

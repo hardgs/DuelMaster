@@ -4,8 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(62411811, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card; add 1 \"Labyrinth Wall\" card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -22,9 +27,6 @@ export default defineCard(62411811, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["labyrinth wall"],
           },
           n: {
@@ -37,17 +39,16 @@ export default defineCard(62411811, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "At the start of the Damage Step, if your opponent's monster battles, while you control a \"Labyrinth Wall\" card: You can banish this card from your GY; destroy that opponent's monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -57,7 +58,16 @@ export default defineCard(62411811, (c) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

@@ -1,11 +1,19 @@
 // GENERATED from 74968065.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(74968065, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Valhalla, Hall of the Fallen\" from your Deck to your hand.",
+    range: ["hand"],
+    description: "You can discard this card to the GY; add 1 \"Valhalla, Hall of the Fallen\" from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +22,6 @@ export default defineCard(74968065, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["valhalla, hall of the fallen"],
           },
           n: {

@@ -1,11 +1,21 @@
 // GENERATED from 77406972.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(77406972, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can banish 1 monster your opponent controls with equal or higher ATK than this card.",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can banish 1 monster your opponent controls with equal or higher ATK than this card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -14,8 +24,6 @@ export default defineCard(77406972, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {
@@ -28,16 +36,17 @@ export default defineCard(77406972, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; add 1 of the following monsters from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -51,10 +60,7 @@ export default defineCard(77406972, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            exclude: "deck",
           },
           n: {
             min: 1,

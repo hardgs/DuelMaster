@@ -1,36 +1,26 @@
 // GENERATED from 83340560.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(83340560, (c) => {
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack directly.",
+    props: ["direct_attack"],
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is destroyed by battle or card effect: You can target 1 of your non-Effect Monsters that is banished or in your GY; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "battle_destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -38,13 +28,10 @@ export default defineCard(83340560, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
-          isEffect: true,
         },
       });
     },
@@ -53,6 +40,11 @@ export default defineCard(83340560, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

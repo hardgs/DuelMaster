@@ -1,24 +1,21 @@
 // GENERATED from 3679218.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(3679218, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "1 \"Knightmare\" monster, except \"Knightmare Mermaid\"\nIf this card is Link Summoned: You can discard 1 card; Special Summon 1 \"Knightmare\" monster from your Deck, then, if this card was co-linked when this effect was activated, you can draw 1 card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -32,10 +29,8 @@ export default defineCard(3679218, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["knightmare"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -44,22 +39,24 @@ export default defineCard(3679218, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can draw 1 card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Monsters on the field lose 1000 ATK/DEF, unless they are co-linked.",
+    stat: {
+      atk: -1000,
+      def: -1000,
+    },
+    appliesTo: (g, t) => {
+      return kit_matches({
+        kind: "monster",
+      }, t, g);
     },
   });
 }, { name: "Knightmare Mermaid" });

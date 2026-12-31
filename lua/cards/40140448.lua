@@ -1,5 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(40140448, "Ancient Warriors - Masterful Sun Mou", function(c)
-  c:ignition{ range = { "monster" }, description = "add 1 \"Ancient Warriors\" monster from your Deck to your hand, except \"Ancient Warriors - Masterful Sun Mou\".", condition = function(g) return kit.check_cond(g, { t = "control", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster", names = { "ancient warriors" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "ancient warriors" }, exclude = "ancient warriors - masterful sun mou" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:ignition{ range = { "monster" }, description = "return it to the hand.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "While you control another \"Ancient Warriors\" monster, your opponent's monsters cannot target this card for attacks. You can only use each of the following effects of \"Ancient Warriors - Masterful Sun Mou\" once per turn.\n\u{25cf} You can send 1 card from your hand or field to the GY; add 1 \"Ancient Warriors",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "hand", filter = {}, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ancient warriors" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

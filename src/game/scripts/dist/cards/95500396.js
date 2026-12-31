@@ -1,11 +1,16 @@
 // GENERATED from 95500396.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(95500396, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or field to that target.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Superheavy Samurai\" monster you control; equip this monster from your hand or field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,37 +18,44 @@ export default defineCard(95500396, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["superheavy samurai"],
+          kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While this card is equipped to a monster by this effect, monsters your opponent controls cannot attack monsters you control, except the equipped monster.",
+    props: ["cannot_attack"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.opponent) && t.isMonster());
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "Special Summon 1 \"Superheavy Samurai\" monster from your Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+    description: "You can Tribute a monster you control equipped with this card by this card's effect; Special Summon 1 \"Superheavy Samurai\" monster from your Deck.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -53,10 +65,8 @@ export default defineCard(95500396, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["superheavy samurai"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -65,19 +75,6 @@ export default defineCard(95500396, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Superheavy Samurai Soulpeacemaker" });

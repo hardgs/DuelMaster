@@ -1,25 +1,16 @@
 // GENERATED from 86066372.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(86066372, (c) => {
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "Your opponent cannot activate cards or effects in response to this card's effect activations.",
-  });
   c.trigger({
     range: ["monster"],
-    description: "destroy 1 card your opponent controls, also for the rest of this turn, you cannot banish monsters with that same Attribute to activate this effect of \"Accesscode Talker\".",
+    speed: 1,
+    event: "link_summoned",
+    description: "If this card is Link Summoned: You can target 1 Link Monster that was used as material for its Link Summon; this card gains ATK equal to that monster's Link Rating x 1000.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,28 +18,42 @@ export default defineCard(86066372, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          isLink: true,
         },
       });
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can banish 1 Link Monster from your field or GY; destroy 1 card your opponent controls, also for the rest of this turn, you cannot banish monsters with that same Attribute to activate this effect of \"Accesscode Talker\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
-          who: "me",
+          who: "opponent",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
             names: ["accesscode talker"],
+            kind: "monster",
           },
           n: {
             min: 1,

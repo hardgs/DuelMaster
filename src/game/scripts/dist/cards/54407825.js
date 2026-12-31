@@ -6,7 +6,7 @@ export default defineCard(54407825, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "shuffle it into the Deck, also neither player can send cards from the Deck to the Graveyard for the rest of this turn.",
+    description: "If a card(s) is sent from the Deck to the Graveyard: Target 1 card in either player's Graveyard; shuffle it into the Deck, also neither player can send cards from the Deck to the Graveyard for the rest of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(54407825, (c) => {
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,8 +24,26 @@ export default defineCard(54407825, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

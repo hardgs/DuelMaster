@@ -1,30 +1,49 @@
 // GENERATED from 62279055.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(62279055, (c) => {
   c.trigger({
-    event: "attack_declared",
+    range: ["set"],
     speed: 2,
-    description: "When an opponent monster declares an attack: negate the attack, and inflict damage to your opponent equal to its ATK.",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack: Target the attacking monster; negate the attack, and if you do, inflict damage to your opponent equal to its ATK.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.controller !== g.player) : $0);
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    operation: (g) => {
-      let $0, $1;
-      let atk;
-      if (T(truthy(g.eventCard))) {
-        atk = tonum((T($1 = (T($0 = truthy(g.eventCard.atk)) ? g.eventCard.atk : $0)) ? $1 : 0));
-      } else {
-        atk = 0;
-      }
-      g.negateAttack();
-      if (true) {
-        g.damage(g.opponentOf(g.player), atk);
-      } else {
-        g.heal(g.player, atk);
-      }
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negateAttack",
+      });
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
+      });
     },
   });
 }, { name: "Magic Cylinder" });

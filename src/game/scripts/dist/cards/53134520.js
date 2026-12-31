@@ -4,8 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(53134520, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card; add 1 \"Uria, Lord of Searing Flames\", \"Hamon, Lord of Striking Thunder\" or \"Raviel, Lord of Phantasms\" from your Deck or GY to your hand, then you can Special Summon 1 Level 10 Pyro, Thunder, or Fiend monster from your hand whose ATK equals its own DEF, ignoring its Summon",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -16,16 +21,31 @@ export default defineCard(53134520, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            names: ["uria, lord of searing flames", "hamon, lord of striking thunder", "raviel, lord of phantasms"],
+            race: "Thunder",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
+      });
+      await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Fiend",
+            kind: "monster",
             level: 10,
           },
           n: {
@@ -35,20 +55,32 @@ export default defineCard(53134520, (c) => {
         },
         pos: "attack",
       });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "cannot_attack",
+        dur: "end_turn",
+      });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; add 1 \"Dimension Fusion Destruction\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -62,10 +94,8 @@ export default defineCard(53134520, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dimension fusion destruction"],
+            isFusion: true,
           },
           n: {
             min: 1,

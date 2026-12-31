@@ -1,5 +1,32 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9765723, "Dark Contract with the Witch", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "destroy it.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:trigger{ description = "Take 1000 damage.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "damage", n = 1000, who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can send 1 \"D/D\" or \"Dark Contract\" card from your hand to the Graveyard, then target 1 card on the field; destroy it. All Fiend-Type monsters you control gain 1000 ATK during your opponent's turn only.",
+    cost = function(g)
+      if kit.pay(g, { op = "sendFrom", from = "hand", n = 1, filter = { names = { "d/d", "dark contract" } } }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "monster", filter = { race = "Fiend", kind = "monster" }, n = { min = 1, max = 99, all = true } }, atk = 1000, dur = "end_turn" })
+    end,
+  }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 2,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Standby Phase: Take 1000 damage.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54529134, "Salamangreat Transcendence", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"Salamangreat\" Link Monster with the same name from your Extra Deck, using that monster you control as the entire material.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "salamangreat" }, isLink = true } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "salamangreat" }, isLink = true }, n = { min = 1, max = 99, all = true } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 \"Salamangreat\" Link Monster you control; Special Summon 1 \"Salamangreat\" Link Monster with the same name from your Extra Deck, using that monster you control as the entire material. (This is treated as a Link Summon.) You can only activate 1 \"Salamangreat Transcendence\" per turn.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "salamangreat" }, kind = "monster", isLink = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "salamangreat" }, kind = "monster", isLink = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

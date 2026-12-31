@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(45215225, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "Special Summon it, also, you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fusion Monsters (even if this card leaves the field).",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Fluffal\" or \"Edge Imp\" monster in your GY; Special Summon it, also, you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fusion Monsters (even if this card leaves the field).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(45215225, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["fluffal", "edge imp"],
           kind: "monster",
-          names: ["fluffal"],
         },
       });
     },
@@ -33,19 +31,24 @@ export default defineCard(45215225, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card, then target 1 \"Frightfur\" Fusion Monster in your GY; discard 1 card, and if you do, Special Summon the targeted monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -64,10 +67,8 @@ export default defineCard(45215225, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["frightfur"],
+          kind: "monster",
           isFusion: true,
         },
       });
@@ -76,7 +77,19 @@ export default defineCard(45215225, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

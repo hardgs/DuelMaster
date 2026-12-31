@@ -6,12 +6,12 @@ export default defineCard(73866096, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Dododo\" monster from your hand or face-up from your side of the field to the Graveyard; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

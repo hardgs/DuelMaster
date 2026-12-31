@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(10300821, "Number C79: Battlin' Boxer General Kaiser", function(c)
-  c:ignition{ range = { "monster" }, description = "You can detach 2 materials from this card", cost = function(g) if kit.pay(g, { op = "detach", n = 2 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "event" }, approx = true }) end }
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when your opponent would Special Summon a monster(s) (Quick Effect): You can detach 2 materials from this card, and if you do, negate the Summon, and if you do that, destroy that monster(s).",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Once per turn, when an attack is declared involving your \"Battlin' Boxer\" monste" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = { "deck", "hand" }, filter = { names = { "battlin' boxer" }, kind = "monster" }, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

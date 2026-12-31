@@ -6,7 +6,7 @@ export default defineCard(43341600, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them.",
+    description: "Target cards in your opponent's GY, up to the number of \"Valkyrie\" monsters you control; banish them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,12 +15,10 @@ export default defineCard(43341600, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["valkyrie"],
+          kind: "monster",
         },
       });
     },
@@ -29,8 +27,12 @@ export default defineCard(43341600, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

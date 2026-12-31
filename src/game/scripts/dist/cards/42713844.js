@@ -1,25 +1,22 @@
 // GENERATED from 42713844.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(42713844, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish it.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "FLIP: You can target 1 monster your opponent controls; banish it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,11 +24,9 @@ export default defineCard(42713844, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -41,37 +36,52 @@ export default defineCard(42713844, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand in Defense Position.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a face-up monster you control is flipped face-down, if you control no face-up monsters: You can Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

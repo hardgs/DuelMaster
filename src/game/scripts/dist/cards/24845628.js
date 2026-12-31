@@ -1,18 +1,12 @@
 // GENERATED from 24845628.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(24845628, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Duston\" monster from your Deck to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
-      });
-    },
+    description: "When this card you control is destroyed by an opponent's card effect and sent to your Graveyard: You can add 1 \"Duston\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -21,10 +15,8 @@ export default defineCard(24845628, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["duston"],
+            kind: "monster",
           },
           n: {
             min: 1,

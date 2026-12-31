@@ -5,19 +5,17 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(92723496, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 monster; Special Summon 1 Level 4 or lower Wyrm-Type monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -33,10 +31,8 @@ export default defineCard(92723496, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Wyrm",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

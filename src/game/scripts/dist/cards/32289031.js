@@ -1,16 +1,16 @@
 // GENERATED from 32289031.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(32289031, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card; add 1 \"tellarknight\" or \"Constellar\" monster from your Deck to your hand, then immediately after this effect resolves, you can Normal Summon 1 LIGHT monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,11 +28,8 @@ export default defineCard(32289031, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["tellarknight", "constellar"],
             kind: "monster",
-            names: ["tellarknight"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -43,21 +40,24 @@ export default defineCard(32289031, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"tellarknight\" or \"Constellar\" monster from your hand or banishment.",
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the GY, except from the field: You can Special Summon 1 \"tellarknight\" or \"Constellar\" monster from your hand or banishment.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["banished", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["tellarknight", "constellar"],
             kind: "monster",
-            names: ["tellarknight"],
           },
           n: {
             min: 1,

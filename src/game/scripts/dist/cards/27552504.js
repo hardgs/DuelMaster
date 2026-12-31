@@ -1,48 +1,46 @@
 // GENERATED from 27552504.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(27552504, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "You can detach 1 Xyz Material from this card; send 1 card from your Deck to the Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "mill",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Burning Abyss\" monster from your Extra Deck, ignoring its Summoning conditions.",
+    description: "If this card in your possession is destroyed by your opponent's card (by battle or card effect) and sent to your Graveyard: You can Special Summon 1 \"Burning Abyss\" monster from your Extra Deck, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["burning abyss"],
+            kind: "monster",
           },
           n: {
             min: 1,

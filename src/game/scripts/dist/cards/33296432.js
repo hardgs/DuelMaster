@@ -3,28 +3,30 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(33296432, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be destroyed by battle with a monster Special Summoned from the Extra Deck.",
+    props: ["indestructible_battle"],
+  });
+  c.trigger({
+    range: ["monster", "spell", "field", "hand"],
+    speed: 1,
+    event: "special_summoned",
+    description: "If a monster Special Summoned from the Extra Deck is on the field: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (true && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Dogmatika\" monster from your Deck, except \"Dogmatika Adin, the Enlightened\".",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+    description: "If this card on the field is destroyed by battle or card effect: You can Special Summon 1 \"Dogmatika\" monster from your Deck, except \"Dogmatika Adin, the Enlightened\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -33,11 +35,8 @@ export default defineCard(33296432, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dogmatika"],
-            exclude: "dogmatika adin, the enlightened",
+            kind: "monster",
           },
           n: {
             min: 1,

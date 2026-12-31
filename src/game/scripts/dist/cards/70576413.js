@@ -1,25 +1,21 @@
 // GENERATED from 70576413.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(70576413, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Synchro Summoned: You can target 1 of your banished \"D/D\" monsters, or if a \"Dark Contract\" card is on the field, you can target 1 in your GY instead; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,11 +23,10 @@ export default defineCard(70576413, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
-        who: "me",
+        where: ["grave", "banished"],
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["d/d", "dark contract"],
           kind: "monster",
         },
       });
@@ -41,32 +36,30 @@ export default defineCard(70576413, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
   c.trigger({
-    range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+    range: ["banished"],
+    speed: 1,
+    event: "banished",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
+    description: "If this card is banished: You can activate this effect; if your \"D/D\" monster attacks a Defense Position monster this turn, inflict piercing battle damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "D/D/D First King Clovis" });

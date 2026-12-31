@@ -1,31 +1,45 @@
 // GENERATED from 54374642.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(54374642, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon from your Extra Deck any number of non-Link Cyberse monster(s) with 2300 ATK, whose combined ATK is less than or equal to the attacking monster's ATK, then end the Battle Phase.",
+    description: "While you control a Link-3 or higher \"@Ignister\" monster in the Extra Monster Zone, when an opponent's monster declares an attack: Special Summon from your Extra Deck any number of non-Link Cyberse monster(s) with 2300 ATK, whose combined ATK is less than or equal to the attacking monster's ATK, the",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
+      return (len(kit_candidates({
+        t: "cards",
+        who: "me",
+        where: "field",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
           names: ["@ignister"],
+          kind: "monster",
+          isLink: true,
         },
-        n: {
-          min: 3,
-          max: 3,
-        },
-      });
+      }, g)) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            race: "Cyberse",
+            kind: "monster",
+            atk: 2300,
+            notLink: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

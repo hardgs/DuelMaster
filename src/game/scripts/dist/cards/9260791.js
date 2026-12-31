@@ -1,16 +1,16 @@
 // GENERATED from 9260791.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(9260791, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card; Special Summon 1 \"Galaxy-Eyes\" monster from your hand or Graveyard, except \"Galaxy-Eyes Cloudragon\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -25,13 +25,10 @@ export default defineCard(9260791, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["galaxy-eyes"],
-            exclude: "galaxy-eyes cloudragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,6 +37,33 @@ export default defineCard(9260791, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in the Graveyard: You can target 1 \"Galaxy-Eyes\" Xyz Monster you control; attach this card to it as an Xyz Material.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["galaxy-eyes"],
+          kind: "monster",
+          isXyz: true,
+        },
+      });
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Galaxy-Eyes Cloudragon" });

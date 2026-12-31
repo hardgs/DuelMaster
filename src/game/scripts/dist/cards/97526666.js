@@ -5,7 +5,7 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(97526666, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; add 1 Field Spell Card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,10 +22,8 @@ export default defineCard(97526666, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,

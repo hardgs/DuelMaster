@@ -1,22 +1,16 @@
 // GENERATED from 10000080.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(10000080, (c) => {
   c.continuous({
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Your opponent cannot target this card for attacks or by card effects.",
+    props: ["cannot_be_targeted"],
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    description: "You can Tribute this card; Special Summon 1 \"The Winged Dragon of Ra\" from your hand or Deck, ignoring its Summoning conditions, and if you do, its ATK/DEF become 4000.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -31,13 +25,11 @@ export default defineCard(10000080, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["the winged dragon of ra"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -45,6 +37,19 @@ export default defineCard(10000080, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "setStat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "def",
+        value: 4000,
       });
     },
   });

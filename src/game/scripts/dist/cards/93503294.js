@@ -1,33 +1,25 @@
 // GENERATED from 93503294.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(93503294, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 other \"Altergeist\" monster;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the Main Phase (Quick Effect): You can Tribute 1 other \"Altergeist\" monster; Special Summon 1 \"Altergeist\" monster from your Deck to your zone this card points to.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["altergeist"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -42,10 +34,8 @@ export default defineCard(93503294, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["altergeist"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -58,20 +48,18 @@ export default defineCard(93503294, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "add it to your hand.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent from the field to the GY: You can target 1 \"Altergeist\" card in your GY; add it to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -82,9 +70,6 @@ export default defineCard(93503294, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["altergeist"],
         },
       });
@@ -94,6 +79,11 @@ export default defineCard(93503294, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,25 +1,21 @@
 // GENERATED from 63731062.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(63731062, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it, but it cannot attack this turn.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is Synchro Summoned: You can target 1 Fish monster in your GY; Special Summon it, but it cannot attack this turn.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,10 +26,8 @@ export default defineCard(63731062, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Fish",
+          kind: "monster",
         },
       });
     },
@@ -42,30 +36,47 @@ export default defineCard(63731062, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon this card, and if you do, it is treated as a Tuner.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["destroyed", "battle_destroyed"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    description: "If this card you control is destroyed by your opponent's card and sent to your GY: You can banish 1 other WATER monster from your GY; Special Summon this card, and if you do, it is treated as a Tuner.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "White Aura Monoceros" });

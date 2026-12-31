@@ -5,16 +5,14 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(63612442, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"X-Saber\" monster, then choose 1 of these effects;",
+    description: "You can Tribute 1 \"X-Saber\" monster, then choose 1 of these effects; this card gains that effect until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["x-saber"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -22,12 +20,20 @@ export default defineCard(63612442, (c) => {
       return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["At the start of the Damage Step, if this card battles an opponent's monster: Des", "This card cannot be destroyed by Trap effects."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "X-Saber Souza" });

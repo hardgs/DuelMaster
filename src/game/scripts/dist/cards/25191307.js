@@ -1,63 +1,62 @@
 // GENERATED from 25191307.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(25191307, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon them in Defense Position.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
+      group: "all",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
+    description: "If you do not control any face-up monsters, other than Winged Beast monsters: You can Special Summon both this card and 1 \"Raidraptor\" monster from your hand.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
           who: "me",
+          where: "hand",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            faceUp: true,
-            race: "Beast",
-          },
-          n: {
-            min: 0,
-            max: 0,
-          },
-        }, {
-          t: "control",
-          who: "me",
-          filter: {
-            where: "field",
-            who: "both",
+            names: ["raidraptor"],
             kind: "monster",
           },
           n: {
-            min: 0,
-            max: 0,
+            min: 1,
+            max: 1,
           },
-        }],
+        },
+        pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If you control no monsters: You can target 2 Level 4 or lower \"Raidraptor\" monsters in your GY, including this card; Special Summon them in Defense Position.",
+    condition: (g) => {
+      return (len(g.monsters(g.player)) === 0);
     },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["raidraptor"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -67,6 +66,11 @@ export default defineCard(25191307, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

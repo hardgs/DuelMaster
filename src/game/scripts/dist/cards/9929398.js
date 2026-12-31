@@ -1,26 +1,30 @@
 // GENERATED from 9929398.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(9929398, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 2 \"Vague Shadow Tokens\" (Winged Beast-Type/DARK/Level 1/ATK 0/DEF 0), but they cannot be Tributed or be used as Synchro Material.",
+    speed: 1,
+    event: "special_summoned",
+    description: "When this card is Special Summoned from the hand: You can Special Summon 2 \"Vague Shadow Tokens\" (Winged Beast-Type/DARK/Level 1/ATK 0/DEF 0), but they cannot be Tributed or be used as Synchro Material.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
-          who: "both",
+          who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "DARK",
             names: ["vague shadow tokens"],
+            race: "Winged Beast",
+            attribute: "DARK",
+            kind: "monster",
             level: 1,
-            atk: 0,
+            isSynchro: true,
             isToken: true,
           },
           n: {
@@ -33,8 +37,16 @@ export default defineCard(9929398, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, and if you do, it is treated as a Tuner.",
+    range: ["grave", "banished"],
+    description: "You can banish this card and 1 or more face-up non-Tuners you control, then target 1 \"Blackwing\" Synchro Monster in your Graveyard whose Level equals the total Levels the banished monsters had on the field; Special Summon it, and if you do, it is treated as a Tuner.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,13 +54,11 @@ export default defineCard(9929398, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
-        who: "me",
+        where: ["grave", "banished"],
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["blackwing"],
+          kind: "monster",
           isSynchro: true,
         },
       });
@@ -58,6 +68,11 @@ export default defineCard(9929398, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

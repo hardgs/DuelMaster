@@ -1,27 +1,15 @@
--- GENERATED from src/game/scripts/gen/35027493.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35027493, "Deck Devastation Virus", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "Tribute 1 DARK monster with 2000+ ATK: your opponent sends all monsters with 2000+ ATK from their hand to the GY, then sends the top 3 cards of their Deck to the GY.",
-    condition = function(g) return g:monsters(g.player).some(function(h) return ((tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "dark") and (h.atk >= 2000)) end) end,
+    description = "Tribute 1 DARK monster with 2000 or more ATK; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less ATK.",
     cost = function(g)
-      local pool = g:monsters(g.player).filter(function(h) return ((tostring((truthy(h.attribute) and h.attribute or (""))).toLowerCase() == "dark") and (h.atk >= 2000)) end)
-      if not truthy(#pool) then
-        return false
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Tribute 1 DARK monster (2000+ ATK)" })
-      if not truthy(#ts) then
-        return false
-      end
-      g:sendToGrave(ts[1], { reason = "tribute" })
+      if kit.pay(g, { op = "tribute", n = 1, filter = { attribute = "DARK", kind = "monster", atkMin = 2000 } }) == false then return false end
+      return true
     end,
     operation = function(g)
-      local hand = g:hand(g:opponentOf(g.player)).filter(function(h) return (h.isMonster() and (tonumber((truthy(h.baseAtk) and h.baseAtk or (0))) >= 2000)) end)
-      if truthy(#hand) then
-        g:discard(hand)
-      end
-      g:mill(g:opponentOf(g.player), 3)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", atkMax = 1500 }, n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

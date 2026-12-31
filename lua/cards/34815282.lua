@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34815282, "Miniaturize", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "destroy this card.", condition = function(g) return kit.check_cond(g, { t = "event", event = "left_field" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Miniaturize",
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "Activate this card by targeting 1 face-up monster on the field with more than 1000 original ATK that has a Level; its Level is reduced by 1, also it loses 1000 ATK. When that monster leaves the field, destroy this card.",
+    stat = { atk = -1000 },
+  }
 end)

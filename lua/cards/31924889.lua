@@ -1,5 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(31924889, "Arcanite Magician", function(c)
-  c:continuous{ stat = { atk = function(g, t) return 1000 * kit.count_per(g, { text = "spell counter on it" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "spell counter on it" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 1000 ATK for each Spell Counter on it." }
-  c:ignition{ range = { "monster" }, description = "destroy that target.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "synchro_summoned",
+    mandatory = true,
+    description = "If this card is Synchro Summoned: Place 2 Spell Counters on it.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "counter", mode = "add", kind = "Spell", n = 2, sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains 1000 ATK for each Spell Counter on it.",
+    stat = { atk = function(g, t) return 1000 * #kit.candidates({ t = "cards", who = "both", where = "spelltrap", filter = { kind = "spell" } }, g) end },
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "You can remove 1 Spell Counter from your field, then target 1 card your opponent controls; destroy that target.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -1,20 +1,21 @@
 // GENERATED from 59106048.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(59106048, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "return it to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned, and you control \"Regulus, the Prince of Endymion\" or a \"Witchcrafter\" monster, except \"Witchcrafter Seed\": You can target 1 face-up card on the field; return it to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,9 +26,6 @@ export default defineCard(59106048, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -37,22 +35,26 @@ export default defineCard(59106048, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; reveal any number of cards in your hand, including a Spell, shuffle them into the Deck, then draw cards equal to the number shuffled.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -62,7 +64,12 @@ export default defineCard(59106048, (c) => {
       await kit_op(g, {
         op: "toDeck",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

@@ -1,42 +1,53 @@
 // GENERATED from 56506740.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(56506740, (c) => {
   c.activate({
-    description: "Add 1 primite card from your Deck to your hand.",
-    condition: (g) => {
-      return !(!(T(truthy(g.deck(g.player, (h) => {
-        return [["primite"]].some((nm) => {
-          return h.name.toLowerCase().includes(nm);
-        });
-      })[0]))));
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "When this card is activated: Add 1 \"Primite\" card from your Deck to your hand, except \"Primite Lordly Lode\". You can declare 1 Normal Monster Card name; Special Summon 1 declared Normal Monster from your hand, Deck, or GY in Defense Position, also you cannot activate the effects of Special Summoned ",
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "deck",
-        filter: (h) => {
-          return [["primite"]].some((nm) => {
-            return h.name.toLowerCase().includes(nm);
-          });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            kind: "monster",
+            isNormal: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+        pos: "defense",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 card to your hand",
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["primite"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        atk: 300,
+        dur: "end_turn",
       });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        if (true) {
-          g.shuffle(g.player);
-        }
-      }
     },
   });
 }, { name: "Primite Lordly Lode" });

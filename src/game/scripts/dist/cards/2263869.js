@@ -6,7 +6,7 @@ export default defineCard(2263869, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "shuffle it into the Deck.",
+    description: "Your opponent cannot activate monster effects in response to this card's activation. Send 1 monster from your Extra Deck to the GY, then target 1 monster your opponent controls with the same card type (Fusion, Synchro, Xyz, Pendulum, or Link); shuffle it into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,12 +14,15 @@ export default defineCard(2263869, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
+          isFusion: true,
+          isSynchro: true,
+          isXyz: true,
+          isLink: true,
+          isPendulum: true,
         },
       });
     },
@@ -28,6 +31,11 @@ export default defineCard(2263869, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

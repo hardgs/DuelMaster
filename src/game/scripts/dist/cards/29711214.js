@@ -6,7 +6,7 @@ export default defineCard(29711214, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy them.",
+    description: "Target Spells/Traps on the field up to the number of \"Marincess\" Link Monsters you control; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,12 +15,10 @@ export default defineCard(29711214, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "both",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spell",
           names: ["marincess"],
+          kind: "spelltrap",
           isLink: true,
         },
       });
@@ -30,16 +28,22 @@ export default defineCard(29711214, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY;",
+    range: ["hand", "set"],
+    speed: 2,
+    description: "You can banish this card from your GY; send 1 Link-3 or higher \"Marincess\" Link Monster Card you control to the GY, then you can Special Summon 1 WATER Cyberse Ritual Monster from your hand or GY (this is treated as a Ritual Summon). If you control a Link-3 or higher \"Marincess\" Link Monster, you ca",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -47,17 +51,32 @@ export default defineCard(29711214, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["marincess"],
+            kind: "monster",
+            isLink: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
             attribute: "WATER",
+            kind: "monster",
             isRitual: true,
           },
           n: {

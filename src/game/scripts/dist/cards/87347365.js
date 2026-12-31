@@ -1,29 +1,36 @@
 // GENERATED from 87347365.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(87347365, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon this card from the Graveyard.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "sent_to_grave",
+  c.ignition({
+    range: ["monster"],
+    description: "When this card is sent from your Deck to the Graveyard: Activate 1 of these effects.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["Special Summon this card from the Graveyard.", "Add this card from the Graveyard to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        if ((g.freeMonsterZones(g.player) > 0)) {
+          g.specialSummon(g.card, {
+            position: "attack",
+          });
+        }
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "grave",
+            filter: [],
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Revival Golem" });

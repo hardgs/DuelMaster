@@ -1,18 +1,12 @@
--- GENERATED from src/game/scripts/gen/15693423.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(15693423, "Evenly Matched", function(c)
   c:trigger{
-    event = "battle_end",
+    range = { "monster", "spell", "field" },
     speed = 2,
-    description = "At the end of the Battle Phase: your opponent banishes cards face-down until they control the same number as you.",
-    condition = function(g) return (#g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } }) > #g:cards({ player = g.player, location = { "monster", "spell", "field" } })) end,
+    event = "battle_end",
+    description = "At the end of the Battle Phase, if your opponent controls more cards than you do: You can make your opponent banish cards from their field face-down so they control the same number of cards as you do. If you control no cards, you can activate this card from your hand.",
     operation = function(g)
-      local mine = #g:cards({ player = g.player, location = { "monster", "spell", "field" } })
-      local pool = g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } }).sort(function(a, b) return (b.atk - a.atk) end)
-      while (#pool > mine) do
-        g:banish(pool[1], { faceDown = true })
-        pool = pool.slice(1)
-      end
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "both", where = "field", filter = { faceUp = false }, n = { min = 1, max = 1 } }, faceDown = true })
     end,
   }
 end)

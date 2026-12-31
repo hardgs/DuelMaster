@@ -1,38 +1,40 @@
 // GENERATED from 26548709.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(26548709, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by placing 1 of your banished Insect, Plant, or Reptile monsters on the bottom of your Main Deck.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon it in Defense Position.",
+    range: ["hand", "banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Special Summon this card (from your hand) by placing 1 of your banished Insect, Plant, or Reptile monsters on the bottom of your Main Deck.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY as material for a \"Ragnaraika\" Link Monster: You can target 1 Level 4 or lower Insect, Plant, or Reptile monster in your GY, except \"Ragnaraika Samurai Beetle\"; Special Summon it in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -43,12 +45,9 @@ export default defineCard(26548709, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Reptile",
           names: ["ragnaraika samurai beetle"],
-          exclude: "ragnaraika samurai beetle",
+          race: "Insect",
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -58,6 +57,11 @@ export default defineCard(26548709, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

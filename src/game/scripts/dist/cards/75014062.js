@@ -6,12 +6,12 @@ export default defineCard(75014062, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "you can add 1 \"Spell Power Grasp\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 face-up card on the field that you can place a Spell Counter on; place 1 Spell Counter on that target, then you can add 1 \"Spell Power Grasp\" from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,10 +20,8 @@ export default defineCard(75014062, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "both",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spell",
           faceUp: true,
         },
@@ -31,16 +29,28 @@ export default defineCard(75014062, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Spell",
+        n: 1,
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "add",
         sel: {
           t: "search",
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["spell power grasp"],
+            kind: "spell",
           },
           n: {
             min: 1,

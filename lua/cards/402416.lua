@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(402416, "Obliterate!!! Blaze", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can pay half your LP;", condition = function(g) return kit.check_cond(g, { t = "attack" }) end, cost = function(g) if kit.pay(g, { op = "payLpHalf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    description = "One Level 10 or higher monster on the field with \"Exodia\" in its original name gains these effects.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "You can pay half your LP; destroy as many cards in the Spell & Trap Zones as pos", "If this card attacks a Defense Position monster, inflict piercing battle damage " }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "spelltrap" }, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

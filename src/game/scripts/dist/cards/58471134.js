@@ -1,34 +1,28 @@
 // GENERATED from 58471134.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(58471134, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can discard 1 WATER monster to the Graveyard;",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is Normal or Special Summoned: You can discard 1 WATER monster to the Graveyard; add 1 Level 3 WATER monster from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           attribute: "WATER",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -43,12 +37,9 @@ export default defineCard(58471134, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
+            kind: "monster",
             level: 3,
-            exclude: "deck",
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(14025912, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it, and if you do, it gains 1000 ATK until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Mathmech\" monster in your GY; Special Summon it, and if you do, it gains 1000 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(14025912, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["mathmech"],
+          kind: "monster",
         },
       });
     },
@@ -34,8 +32,26 @@ export default defineCard(14025912, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
   });

@@ -1,32 +1,20 @@
 // GENERATED from 82496097.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(82496097, (c) => {
   c.quick({
-    range: ["grave"],
+    range: ["monster"],
     speed: 2,
-    description: "You can Tribute this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
-    },
+    description: "You can Tribute this card, then target 1 \"Time Thief\" Xyz Monster you control; attach 1 card from your opponent's GY to that monster as material.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
       }) === false)) {
         return false;
       }
@@ -39,25 +27,44 @@ export default defineCard(82496097, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["time thief"],
+          kind: "monster",
           isXyz: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in the GY: You can detach 1 material from an Xyz Monster you control; Special Summon this card, but banish it when it leaves the field.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 1,
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Time Thief Bezel Ship" });

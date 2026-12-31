@@ -6,7 +6,7 @@ export default defineCard(56916805, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "it gains 200 ATK/DEF for each card your opponent currently has in their hand, until the end of this turn.",
+    description: "Target 1 face-up monster you control; it gains 200 ATK/DEF for each card your opponent currently has in their hand, until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(56916805, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -29,10 +27,14 @@ export default defineCard(56916805, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 200,
-        def: 200,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

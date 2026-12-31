@@ -1,11 +1,12 @@
 // GENERATED from 79606837.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(79606837, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 2,
+    description: "When a Spell/Trap Card, or monster effect, is activated (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy that card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -17,19 +18,29 @@ export default defineCard(79606837, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 Ritual Monster or 1 Ritual Spell from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the GY: You can add 1 Ritual Monster or 1 Ritual Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -38,11 +49,8 @@ export default defineCard(79606837, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
+            kind: "spell",
             isRitual: true,
-            exclude: "deck",
           },
           n: {
             min: 1,

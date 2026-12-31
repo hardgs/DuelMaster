@@ -4,26 +4,25 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(52558178, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "they gain 500 ATK for each monster targeted, until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target any number of face-up monsters you control (if you target 2 or more monsters, they must have the same Type); they gain 500 ATK for each monster targeted, until the end of this turn. If you activated \"Armament Reincarnation\" this turn: You can add this card from your GY to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -34,10 +33,28 @@ export default defineCard(52558178, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
     },
   });

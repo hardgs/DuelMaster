@@ -1,22 +1,19 @@
 // GENERATED from 84521924.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(84521924, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 \"Solfachord\" card with an odd Pendulum Scale from your Pendulum Zone to your zone this card points to",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when your opponent activates a card or effect (Quick Effect): You can Special Summon 1 \"Solfachord\" card with an odd Pendulum Scale from your Pendulum Zone to your zone this card points to, and if you do, negate the activation, then you can add 1 \"Solfachord\" Pendulum Monster with an even Pendulum S",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -26,10 +23,8 @@ export default defineCard(84521924, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "me",
-            kind: "any",
             names: ["solfachord"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -40,7 +35,6 @@ export default defineCard(84521924, (c) => {
       });
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
     },
   });

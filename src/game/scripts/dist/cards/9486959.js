@@ -1,12 +1,16 @@
 // GENERATED from 9486959.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(9486959, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card, then target 1 monster your opponent controls; banish it until your opponent's End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -23,11 +27,9 @@ export default defineCard(9486959, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -37,27 +39,23 @@ export default defineCard(9486959, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "shuffle them into the Deck.",
+  c.ignition({
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card in its owner's control is destroyed by an opponent's card: You can target banished monsters, up to the number of materials this card had; shuffle them into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -68,8 +66,6 @@ export default defineCard(9486959, (c) => {
         where: "banished",
         who: "both",
         filter: {
-          where: "banished",
-          who: "both",
           kind: "monster",
         },
       });
@@ -79,6 +75,11 @@ export default defineCard(9486959, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

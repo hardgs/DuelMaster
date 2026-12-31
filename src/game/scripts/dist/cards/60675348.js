@@ -1,26 +1,24 @@
 // GENERATED from 60675348.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(60675348, (c) => {
   c.activate({
     range: ["set"],
-    speed: 3,
-    description: "You can Tribute 1 \"Dinomist\" monster",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "if this card is already face-up in your Spell & Trap Zone: You can Tribute 1 \"Dinomist\" monster, then target 1 card your opponent controls; return it to the hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["dinomist"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,11 +34,7 @@ export default defineCard(60675348, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -48,6 +42,11 @@ export default defineCard(60675348, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

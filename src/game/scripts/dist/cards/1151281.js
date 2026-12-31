@@ -1,50 +1,75 @@
 // GENERATED from 1151281.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(1151281, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can send 1 card from your Deck to the Graveyard.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "mill",
-        n: 1,
-        who: "me",
-      });
+    description: "FLIP: You can send 1 card from your Deck to the Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "toGrave",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "defense",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a face-up monster you control is flipped face-down, if you control no face-up monsters: You can Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

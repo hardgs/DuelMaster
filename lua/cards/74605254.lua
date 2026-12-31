@@ -1,5 +1,31 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(74605254, "D/D Savant Galilei", function(c)
-  c:trigger{ range = { "spell" }, description = "destroy all monsters you control with a Level less than or equal to this card's Pendulum Scale, except \"D/D\" monsters.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "me", kind = "monster", names = { "d/d" }, exclude = "d/d" }, n = { min = 1, max = 99, all = true } } }) end }
-  c:quick{ range = { "monster" }, description = "You can discard this card", limit = { count = 1, per = "turn", scope = "name" }, cost = function(g) if kit.pay(g, { op = "discardSelf" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "any", attribute = "DARK", names = { "d/d" } } }) end, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your Standby Phase: Increase this card's Pendulum Scale by 2 (max. 10), then destroy all monsters you control with a Level less than or equal to this card's Pendulum Scale, except \"D/D\" monsters.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:quick{
+    range = { "hand" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can discard this card, then target 1 \"D/D\" or \"Dark Contract\" card you control; return it to the hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { names = { "d/d", "dark contract" } } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

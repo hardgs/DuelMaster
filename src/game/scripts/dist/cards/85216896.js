@@ -1,27 +1,16 @@
 // GENERATED from 85216896.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(85216896, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "Add 1 monster from your GY or 1 face-up Pendulum Monster from your Extra Deck to your hand.",
+  c.ignition({
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-        reason: "battle",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
+    description: "If a monster(s) this card points to that was Special Summoned from the Extra Deck is destroyed by battle or an opponent's card effect: Add 1 monster from your GY or 1 face-up Pendulum Monster from your Extra Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -30,12 +19,8 @@ export default defineCard(85216896, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             faceUp: true,
-            typeInc: "Pendulum",
-            exclude: "extra deck",
           },
           n: {
             min: 1,
@@ -43,6 +28,46 @@ export default defineCard(85216896, (c) => {
           },
         },
         reveal: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 monster on each player's field that was Special Summoned from the Extra Deck, except this card; banish both until the End Phase.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 99,
+          all: true,
+        },
+        where: ["extra", "deck"],
+        who: "both",
+        filter: {
+          kind: "monster",
+          excludeSelf: true,
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

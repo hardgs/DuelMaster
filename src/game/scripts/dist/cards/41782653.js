@@ -1,55 +1,64 @@
 // GENERATED from 41782653.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(41782653, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["hand"],
     speed: 2,
-    description: "You can destroy 1 Dinosaur monster in your hand or face-up on your field",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
-      });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroyFrom",
-        n: 1,
-        from: "hand",
-        filter: {
-          where: "hand",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          race: "Dinosaur",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "when your opponent activates a Spell/Trap Card (Quick Effect): You can destroy 1 Dinosaur monster in your hand or face-up on your field, and if you do, negate the activation, and if you do that, destroy that card.",
     operation: async (g) => {
       await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            race: "Dinosaur",
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Evolution Pill\" Spell from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent to the GY by a card effect: You can add 1 \"Evolution Pill\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -59,10 +68,8 @@ export default defineCard(41782653, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["evolution pill"],
+            kind: "spell",
           },
           n: {
             min: 1,

@@ -6,7 +6,13 @@ export default defineCard(2759860, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy them.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can target 1 other \"Graydle\" card you control and 1 card your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,12 +21,10 @@ export default defineCard(2759860, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["graydle"],
+          excludeSelf: true,
         },
       });
     },
@@ -29,17 +33,28 @@ export default defineCard(2759860, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Graydle\" card from your Deck to your hand.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "During your End Phase: You can add 1 \"Graydle\" card from your Deck to your hand.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -49,9 +64,6 @@ export default defineCard(2759860, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["graydle"],
           },
           n: {

@@ -1,5 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12503902, "Rare Metalmorph", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "it gains 500 ATK.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 500, def = 0, dur = "permanent" }) end }
-  c:trigger{ range = { "spell" }, description = "destroy this card.", condition = function(g) return kit.self_ok(g, "equipped") and kit.check_cond(g, { t = "event", event = "left_field" }) end, mandatory = true, event = "left_field", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Rare Metalmorph",
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "Activate this card by targeting 1 Machine-Type monster on the field; it gains 500 ATK. Once, negate a Spell effect that targets that monster. When that monster leaves the field, destroy this card.",
+    stat = { atk = 500 },
+  }
 end)

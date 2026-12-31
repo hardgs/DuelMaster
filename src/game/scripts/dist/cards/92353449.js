@@ -6,12 +6,12 @@ export default defineCard(92353449, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 \"Red-Eyes\" Spell/Trap Card from your Deck to your hand, except \"Red-Eyes Insight\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Red-Eyes\" monster from your hand or Deck to the Graveyard; add 1 \"Red-Eyes\" Spell/Trap Card from your Deck to your hand, except \"Red-Eyes Insight\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(92353449, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["red-eyes"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

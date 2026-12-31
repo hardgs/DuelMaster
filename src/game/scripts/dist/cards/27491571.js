@@ -5,17 +5,22 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(27491571, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
@@ -23,12 +28,12 @@ export default defineCard(27491571, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "change it to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up monster your opponent controls; change it to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -36,11 +41,9 @@ export default defineCard(27491571, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -51,6 +54,11 @@ export default defineCard(27491571, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

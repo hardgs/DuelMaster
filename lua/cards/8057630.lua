@@ -1,5 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(8057630, "Core Reinforcement", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "destroy that monster.", condition = function(g) return kit.check_cond(g, { t = "and", c = { { t = "event", event = { "destroyed", "battle_destroyed" } }, { t = "event", event = "left_field" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:trigger{ range = { "spell" }, description = "destroy this card.", condition = function(g) return kit.self_ok(g, "equipped") and kit.check_cond(g, { t = "event", event = "destroyed" }) end, mandatory = true, event = "destroyed", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Select and Special Summon 1 \"Koa'ki Meiru\" monster from your Graveyard in Attack Position. When that monster is destroyed during your End Phase, the controller of this card takes damage equal to that monster's ATK.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { names = { "koa'ki meiru" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "When this card is removed from the field, destroy that monster. When that monster is destroyed, destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

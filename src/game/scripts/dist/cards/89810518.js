@@ -5,12 +5,21 @@ import { kit_op } from '../kit.js';
 export default defineCard(89810518, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls.",
+    speed: 1,
+    description: "Send 1 card from your hand to the Graveyard and select 1 face-up monster your opponent controls. The ATK of the selected monster becomes 0, and it cannot change its battle position.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

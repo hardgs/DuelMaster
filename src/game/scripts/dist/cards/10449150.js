@@ -1,39 +1,37 @@
 // GENERATED from 10449150.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(10449150, (c) => {
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "You can banish this card.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "any",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+  c.ignition({
+    range: ["grave"],
+    description: "When this card is targeted for an attack: You can banish this card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "banish",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
       });
-      await kit_op(g, {
-        op: "damage",
-        n: 1000,
-        who: "opponent",
-      });
+    },
+  });
+  c.ignition({
+    range: ["banished"],
+    description: "During your next Standby Phase: Special Summon this card banished by this effect.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Shuttleroid" });

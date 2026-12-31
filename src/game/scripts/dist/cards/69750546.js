@@ -1,21 +1,17 @@
 // GENERATED from 69750546.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(69750546, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Inflict 500 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "sent_to_grave",
+    mandatory: true,
+    description: "If this card is sent to the Graveyard: Inflict 500 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -25,16 +21,13 @@ export default defineCard(69750546, (c) => {
     },
   });
   c.trigger({
-    range: ["grave"],
-    description: "destroy all monsters your opponent controls.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
+    range: ["grave", "hand"],
+    speed: 1,
     event: "sent_to_grave",
+    description: "If this card is sent to the Graveyard by the effect of a \"Blaze Accelerator\" card: You can send 2 \"Volcanic Scattershots\" from your hand and/or Deck to the Graveyard; destroy all monsters your opponent controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -43,8 +36,6 @@ export default defineCard(69750546, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

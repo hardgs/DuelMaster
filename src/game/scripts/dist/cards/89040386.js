@@ -1,17 +1,16 @@
 // GENERATED from 89040386.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(89040386, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "Destroy all monsters your opponent controls.",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares a direct attack while you have 5 or more \"Blackwing\" monsters in your Graveyard: Destroy all monsters your opponent controls.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,8 +20,6 @@ export default defineCard(89040386, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

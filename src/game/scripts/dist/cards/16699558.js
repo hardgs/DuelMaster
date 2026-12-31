@@ -1,27 +1,40 @@
 // GENERATED from 16699558.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(16699558, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can negate the effects of all face-up cards your opponent currently controls.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    speed: 1,
+    event: "xyz_summoned",
+    description: "If this card is Xyz Summoned: You can negate the effects of all face-up cards your opponent currently controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: {
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
+    description: "You can detach 1 material from this card, then target 1 Normal Monster in your GY or banishment; Special Summon it, and if you do, it gains 1000 ATK.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -38,11 +51,9 @@ export default defineCard(16699558, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           isNormal: true,
         },
@@ -53,8 +64,26 @@ export default defineCard(16699558, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
   });

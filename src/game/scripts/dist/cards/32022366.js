@@ -1,71 +1,22 @@
 // GENERATED from 32022366.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
 
 export default defineCard(32022366, (c) => {
   c.activate({
-    description: "Equip to 1 face-up monster. It gains 500 ATK.",
-    condition: (g) => {
-      return g.cards({
-        player: "both",
-        location: "monster",
-        faceUp: true,
-      }).some((h) => {
-        return true;
-      });
-    },
-    operation: async (g) => {
-      let ts = await g.selectCards({
-        from: g.cards({
-          player: "both",
-          location: "monster",
-          faceUp: true,
-          filter: (h) => {
-            return true;
-          },
-        }),
-        min: 1,
-        max: 1,
-        title: "Select 1 monster to equip",
-      });
-      if (T(truthy(len(ts)))) {
-        g.setFlag(g.card, "equip", ts[0].uid);
-      } else {
-        g.destroy(g.card);
-      }
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Gravity Axe - Grarl",
+    operation: (g) => {
     },
   });
   c.continuous({
-    range: ["spell"],
+    range: ["spell", "field"],
+    description: "The equipped monster gains 500 ATK. Monsters your opponent controls cannot change their battle positions.",
     stat: {
       atk: 500,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return (t.uid === g.flag(g.card, "equip"));
+      return (g.flag(g.card, "equip") === t.uid);
     },
-    description: "It gains 500 ATK.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.event.card)) ? (g.event.card.uid === g.flag(g.card, "equip")) : $0);
-    },
-    operation: (g) => {
-      g.destroy(g.card);
-    },
-  });
-  c.continuous({
-    range: ["spell"],
-    props: ["cannot_change_position"],
-    appliesTo: (g, t) => {
-      return g.monsters(g.opponentOf(g.player)).some((h) => {
-        return (h.uid === t.uid);
-      });
-    },
-    description: "Monsters your opponent controls cannot change their battle positions.",
   });
 }, { name: "Gravity Axe - Grarl" });

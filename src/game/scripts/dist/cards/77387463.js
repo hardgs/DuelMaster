@@ -1,21 +1,17 @@
 // GENERATED from 77387463.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(77387463, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Inflict 800 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "If this card is Special Summoned from the hand: Inflict 800 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -24,30 +20,19 @@ export default defineCard(77387463, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["monster"],
-    description: "send this card to the Graveyard, and if you do, Special Summon them",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "attacker")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_end",
-      }) : $0);
-    },
-    event: "battle_end",
+  c.ignition({
+    range: ["grave"],
+    description: "At the end of the Damage Step, if this card battled: You can target up to 3 \"Vijam the Cubic Seed\" in your Graveyard; send this card to the Graveyard, and if you do, Special Summon them, then you can add 1 \"Indiora Doom Volt the Cubic Emperor\" from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["vijam the cubic seed"],
         },
       });
@@ -57,14 +42,25 @@ export default defineCard(77387463, (c) => {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 \"Indiora Doom Volt the Cubic Emperor\" from your Deck to your hand.",
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -72,9 +68,6 @@ export default defineCard(77387463, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["indiora doom volt the cubic emperor"],
           },
           n: {

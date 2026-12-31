@@ -5,17 +5,25 @@ import { kit_op } from '../kit.js';
 export default defineCard(33784505, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
+    speed: 2,
     description: "Negate the effect of the \"Pot of Greed\" and draw 1 card from your Deck.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["pot of greed"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

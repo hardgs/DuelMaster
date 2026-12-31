@@ -6,7 +6,12 @@ export default defineCard(54807656, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you Link Summon an \"Unchained\" Link Monster: You can target 1 card on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +21,7 @@ export default defineCard(54807656, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,18 +29,24 @@ export default defineCard(54807656, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Unchained\" monster from your Deck.",
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Set card is destroyed by card effect: You can Special Summon 1 \"Unchained\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -48,10 +55,8 @@ export default defineCard(54807656, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["unchained"],
+            kind: "monster",
           },
           n: {
             min: 1,

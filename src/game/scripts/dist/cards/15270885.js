@@ -1,42 +1,28 @@
 // GENERATED from 15270885.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15270885, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "This card cannot attack the turn it is Summoned.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "destroyed",
+    description: "If \"Toon World\" on the field is destroyed, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While you control \"Toon World\" and your opponent controls no Toon Monsters, this card can attack your opponent directly.",
+    props: ["direct_attack"],
   });
 }, { name: "Toon Goblin Attack Force" });

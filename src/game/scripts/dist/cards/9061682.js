@@ -1,37 +1,47 @@
 // GENERATED from 9061682.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(9061682, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "discard 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon it to your field, but negate its effects.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Special Summoned: Your opponent can discard 1 card to negate this effect, otherwise you can draw 2 cards, then discard 1 card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 2,
+        who: "me",
+      });
+      await kit_op(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster(s) is sent from your opponent's hand to the GY (except during the Damage Step): You can target 1 of those monsters; Special Summon it to your field, but negate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -39,11 +49,9 @@ export default defineCard(9061682, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -53,6 +61,11 @@ export default defineCard(9061682, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

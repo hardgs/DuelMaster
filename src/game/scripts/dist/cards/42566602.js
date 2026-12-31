@@ -5,16 +5,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(42566602, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -29,11 +30,7 @@ export default defineCard(42566602, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -41,18 +38,23 @@ export default defineCard(42566602, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Synchro Summoned card is sent from the field to the GY: You can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

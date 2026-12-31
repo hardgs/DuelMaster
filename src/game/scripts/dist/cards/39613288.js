@@ -1,18 +1,17 @@
 // GENERATED from 39613288.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(39613288, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish it",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "Target face-up cards your opponent controls, up to the number of \"Dark Fusion\" and Spells that mention it in your GY; negate their effects until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,48 +20,51 @@ export default defineCard(39613288, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          attribute: "DARK",
           names: ["dark fusion"],
+          isFusion: true,
+          faceUp: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "banish",
+        op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });
   c.activate({
-    description: "shuffle them into the Deck.",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY, except the turn it was sent there: You can banish it, then target up to 5 \"HERO\" monsters in your GY and/or banishment; shuffle them into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 5,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["hero"],
+          kind: "monster",
         },
       });
     },
@@ -71,6 +73,11 @@ export default defineCard(39613288, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

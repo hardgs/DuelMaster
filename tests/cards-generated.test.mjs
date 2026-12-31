@@ -26,13 +26,16 @@ test('the registry holds only Lua scripts (hand-written + generated), compiled t
   assert.ok(listScripts().every((s) => !s.ir), 'no IR-backed cards remain');
 });
 
-test('a generated Normal Spell draws 2 cards and goes to the Graveyard', async () => {
+test('a generated Normal Spell pays its cost, draws 2 cards and goes to the Graveyard', async () => {
   const s = await Sim.create();
-  const card = s.give(1, 1073952, 'hand'); // Magic Planter: draw 2 cards
+  const card = s.give(1, 1073952, 'hand'); // Magic Planter: send 1 face-up Continuous Trap you control to the GY; draw 2 cards
+  const trap = s.give(1, 97077563, 'spell', { faceUp: true }); // Call of the Haunted (Continuous Trap)
   s.turnOf(1);
+  s.answer(s.pick(trap)); // cost: send the Continuous Trap to the GY
   assert.equal((await s.activate(1, card)).success, true);
   assert.equal(s.count(1, 'hand'), 2);
   assert.equal(s.where(card), 'grave');
+  assert.equal(s.where(trap), 'grave');
 });
 
 test('Doomdog Octhros: sent from the field to the GY -> add 1 Level 8 Fiend from the Deck (race + level enforced)', async () => {

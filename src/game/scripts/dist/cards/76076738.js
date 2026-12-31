@@ -1,59 +1,55 @@
 // GENERATED from 76076738.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(76076738, (c) => {
-  c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "It gains 600 ATK, also it cannot be destroyed by your opponent's card effects.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 600,
-        def: 0,
-        dur: "permanent",
-      });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Equip only to a DARK monster. It gains 600 ATK, also it cannot be destroyed by your opponent's card effects.",
+    stat: {
+      atk: 600,
+    },
+    appliesTo: (g, t) => {
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can Special Summon that monster",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY because the equipped monster was destroyed by battle and sent to the GY: You can Special Summon that monster, and if you do, equip this card to it, but banish this card when it leaves the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
       await kit_op(g, {
-        op: "equip",
+        op: "banish",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Dragon Nails" });

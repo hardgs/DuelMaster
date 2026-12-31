@@ -1,22 +1,16 @@
 // GENERATED from 10532969.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(10532969, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy that target.",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts battle damage to your opponent: You can target 1 monster your opponent controls; destroy that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "damage_dealt",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +18,9 @@ export default defineCard(10532969, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -38,6 +30,11 @@ export default defineCard(10532969, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

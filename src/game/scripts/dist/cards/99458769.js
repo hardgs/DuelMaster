@@ -1,54 +1,39 @@
 // GENERATED from 99458769.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(99458769, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon this card from the Graveyard.",
+  c.ignition({
+    range: ["hand"],
+    description: "If this card is discarded from your hand to your Graveyard by an opponent's card effect: Special Summon this card from the Graveyard.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "discard",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    mandatory: true,
-    event: "sent_to_grave",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Destroy all monsters your opponent controls OR all Spell/Trap Cards they control.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "When this card is Special Summoned this way: Destroy all monsters your opponent controls OR all Spell/Trap Cards they control.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "opponent",
             kind: "spelltrap",
           },
           n: {

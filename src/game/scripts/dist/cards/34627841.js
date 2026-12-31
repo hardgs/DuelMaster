@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(34627841, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    description: "You can Tribute this card; Special Summon 1 \"Blue-Eyes White Dragon\" from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,10 +22,9 @@ export default defineCard(34627841, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["blue-eyes white dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

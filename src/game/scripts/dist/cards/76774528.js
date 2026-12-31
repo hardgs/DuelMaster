@@ -1,17 +1,16 @@
 // GENERATED from 76774528.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(76774528, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 card you control and 1 card your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,12 +19,8 @@ export default defineCard(76774528, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        who: "opponent",
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -33,21 +28,18 @@ export default defineCard(76774528, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
+    description: "When this card in your possession is destroyed by your opponent's card and sent to your GY: Target 1 non-Synchro \"Scrap\" monster in your GY; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -58,10 +50,9 @@ export default defineCard(76774528, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["scrap"],
+          kind: "monster",
+          notSynchro: true,
         },
       });
     },
@@ -70,6 +61,11 @@ export default defineCard(76774528, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

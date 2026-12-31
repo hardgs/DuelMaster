@@ -15,10 +15,8 @@ export default defineCard(94940436, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Machine",
+            kind: "monster",
             levelMax: 2,
           },
           n: {

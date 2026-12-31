@@ -1,30 +1,12 @@
 // GENERATED from 15989522.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(15989522, (c) => {
   c.quick({
     range: ["monster"],
-    description: "destroy that card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    speed: 2,
+    description: "During the Main Phase (Quick Effect): You can target 1 other card on the field; this card loses exactly 2600 ATK, and if it does, destroy that card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -35,9 +17,7 @@ export default defineCard(15989522, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
+          excludeSelf: true,
         },
       });
     },
@@ -46,7 +26,31 @@ export default defineCard(15989522, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "When this card destroys an opponent's monster by battle: You can make this card gain 2600 ATK.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 2600,
+        dur: "end_turn",
       });
     },
   });

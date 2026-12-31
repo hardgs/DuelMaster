@@ -4,17 +4,18 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(21770839, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can discard 1 card;",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; add 1 face-up Dragon Pendulum Monster from your Extra Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -28,13 +29,9 @@ export default defineCard(21770839, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
+            race: "Dragon",
             kind: "monster",
             faceUp: true,
-            race: "Dragon",
-            typeInc: "Pendulum",
-            exclude: "extra deck",
           },
           n: {
             min: 1,
@@ -47,19 +44,48 @@ export default defineCard(21770839, (c) => {
   });
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you have 2 cards in your Pendulum Zones and a face-up \"Odd-Eyes\" Pendulum Monster in your Extra Deck: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (((g.spellTraps(g.player, (x) => {
+        return x.typeIncludes("Pendulum");
+      })[0] != null) && (g.spellTraps(g.player, (x) => {
+        return x.typeIncludes("Pendulum");
+      })[1] != null)) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During damage calculation, if this card attacks an opponent's monster: You can make that opponent's monster lose 1000 ATK for each face-up Pendulum Monster in your Extra Deck, during damage calculation only.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        atk: -1000,
+        dur: "end_turn",
       });
     },
   });

@@ -1,25 +1,26 @@
--- GENERATED from src/game/scripts/gen/83107873.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(83107873, "Thunder Dragonhawk", function(c)
   c:ignition{
-    range = { "hand" },
-    description = "Discard this card: Special Summon 1 matching monster from your GY or banishment.",
-    condition = function(g) return (g:grave(g.player).some(function(h) return (h.isMonster() and h.name.toLowerCase().includes("thunder dragon")) end) or g:banished(g.player).some(function(h) return (h.isMonster() and h.name.toLowerCase().includes("thunder dragon")) end)) end,
+    range = { "hand", "grave", "banished" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can discard this card; Special Summon 1 of your \"Thunder Dragon\" monsters that is banished or in your GY, except \"Thunder Dragonhawk\".",
     cost = function(g)
-      g:discard(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
     end,
     operation = function(g)
-      if (g:freeMonsterZones(g.player) < 1) then
-        return
-      end
-      local pool = aconcat(g:grave(g.player).filter(function(h) return (h.isMonster() and h.name.toLowerCase().includes("thunder dragon")) end), g:banished(g.player).filter(function(h) return (h.isMonster() and h.name.toLowerCase().includes("thunder dragon")) end)).filter(function(h) return (h.uid ~= g.card.uid) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 matching monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1])
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "grave", "banished" }, filter = { names = { "thunder dragon", "thunder dragonhawk" }, race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:trigger{
+    range = { "banished", "hand" },
+    speed = 1,
+    event = "banished",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is banished, or sent from the field to the GY: You can shuffle any number of cards from your hand into the Deck, then draw the same number of cards.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "cards", who = "both", where = "field", filter = {}, n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
     end,
   }
 end)

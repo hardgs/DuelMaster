@@ -6,27 +6,80 @@ export default defineCard(11035075, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "and if you do, equip this card to it.",
+    description: "Special Summon 1 Level/Rank 1 monster from either GY to your field, and if you do, equip this card to it.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "summon",
         sel: {
-          t: "target",
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+        pos: "attack",
+      });
+    },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase: Increase the equipped monster's Level/Rank by 1. Apply the following effects based on the equipped monster's Level/Rank.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });
   c.trigger({
-    event: "left_field",
-    range: ["spell"],
+    range: ["spell", "field"],
+    speed: 2,
+    event: "phase_start",
     mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      g.destroy([g.card]);
+    description: "during your Standby Phase, if the equipped monster's Level/Rank is 7 or higher: Send all cards on the field to the GY.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Shichi-Go-San" });

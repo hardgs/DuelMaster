@@ -1,32 +1,41 @@
 // GENERATED from 27315304.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(27315304, (c) => {
   c.trigger({
-    event: "summoned",
+    range: ["monster"],
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
+    description: "If this card is Synchro Summoned: Target up to 3 cards your opponent controls; return those targets to the hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    description: "When this card is Summoned: return up to 3 cards your opponent controls to the hand.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 3,
+        },
+        where: "field",
+        who: "opponent",
+        filter: [],
+      });
+    },
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.opponentOf(g.player),
-        location: ["monster", "spell", "field"],
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 3,
-        title: "Return up to 3 cards to the hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Mist Wurm" });

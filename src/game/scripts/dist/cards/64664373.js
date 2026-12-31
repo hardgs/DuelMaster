@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(64664373, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 monster from your hand, Deck, or Extra Deck that has 2 or more of the same Type, Attribute, and/or ATK (but negate its effects)",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 face-up non-Token monster your opponent controls; Special Summon 1 monster from your hand, Deck, or Extra Deck that has 2 or more of the same Type, Attribute, and/or ATK (but negate its effects), and if you do, negate that targeted monster's effects, also, after that, if these monsters have",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,12 +19,11 @@ export default defineCard(64664373, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
+          notToken: true,
           faceUp: true,
           isToken: true,
         },
@@ -38,17 +37,40 @@ export default defineCard(64664373, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
-            min: 2,
-            max: 99,
-            minOnly: true,
+            min: 1,
+            max: 1,
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

@@ -5,7 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(11496832, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "it can make a second attack during each Battle Phase this turn.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 monster you control with \"Guardian\" in its original name, that cannot be Normal Summoned/Set; it can make a second attack during each Battle Phase this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,13 +18,11 @@ export default defineCard(11496832, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["guardian"],
+          kind: "monster",
         },
       });
     },
@@ -28,6 +31,11 @@ export default defineCard(11496832, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",
@@ -35,17 +43,16 @@ export default defineCard(11496832, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 \"Guardian\" monster in your GY that cannot be Normal Summoned/Set, and activate 1 of these effects; ● Add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -61,39 +68,31 @@ export default defineCard(11496832, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["guardian"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+      let opt = await g.selectOption(g.player, ["Add 1 other card that is mentioned on that monster from your GY to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            exclude: "gy",
+            where: "grave",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Principug" });

@@ -1,26 +1,17 @@
--- GENERATED from src/game/scripts/gen/91998119.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(91998119, "XYZ-Dragon Cannon", function(c)
   c:ignition{
-    description = "Discard 1 card: destroy 1 card your opponent controls.",
-    condition = function(g) return ((#g:hand(g.player) > 0) and (#g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } }) > 0)) end,
-    limit = { count = 1 },
+    range = { "monster" },
+    description = "You can discard 1 card, then target 1 card your opponent controls; destroy that target.",
     cost = function(g)
-      local hs = g:selectCards({ from = g:hand(g.player), min = 1, max = 1, title = "Discard 1 card" })
-      if not truthy(#hs) then
-        return false
-      end
-      g:discard(hs[1], { reason = "cost" })
+      if kit.pay(g, { op = "discard", n = 1, filter = {} }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = {} })
     end,
     operation = function(g)
-      local pool = g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Destroy 1 opponent card" })
-      if truthy(#ts) then
-        g:destroy(ts)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

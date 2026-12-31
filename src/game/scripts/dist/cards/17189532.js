@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(17189532, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 2 \"Bounzer\" cards from your Deck to your hand.",
+    description: "If this card on the field is destroyed and sent to the Graveyard: You can add 2 \"Bounzer\" cards from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +14,6 @@ export default defineCard(17189532, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["bounzer"],
           },
           n: {

@@ -1,4 +1,22 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(75892194, "Ancient Gear Dragon", function(c)
-  c:quick{ range = { "monster" }, speed = 2, description = "negate that effect.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control no monsters, or all monsters you control are EARTH Machine monsters, you can Normal Summon this card without Tributing.",
+    condition = function(g) return #g:monsters(g.player) == 0 end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:quick{
+    range = { "monster", "hand" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When your opponent activates a Spell/Trap Card or effect (Quick Effect): You can send to the GY, 1 Machine monster from your hand or face-up field, or 1 \"Ancient Gear Golem\" from your Deck; negate that effect.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) and g.chainLink.card ~= nil and g.chainLink.card:isSpell() end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

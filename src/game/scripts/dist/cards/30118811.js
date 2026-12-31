@@ -1,44 +1,39 @@
 // GENERATED from 30118811.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(30118811, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "extra",
-          who: "both",
-          kind: "monster",
-          race: "Cyberse",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 DARK Cyberse monster from your Deck to your hand, except \"Backup @Ignister\"",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If you control a Cyberse monster that was Special Summoned from the Extra Deck: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 DARK Cyberse monster from your Deck to your hand, except \"Backup @Ignister\", then discard 1 card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -48,13 +43,9 @@ export default defineCard(30118811, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
             attribute: "DARK",
-            names: ["backup @ignister"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -66,7 +57,7 @@ export default defineCard(30118811, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

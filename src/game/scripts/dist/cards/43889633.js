@@ -3,14 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(43889633, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "banish that target.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Level 4 or lower Fish, Sea Serpent or Aqua-Type monster you control; banish that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +19,11 @@ export default defineCard(43889633, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          race: "Sea Serpent",
           kind: "monster",
-          race: "Aqua",
           levelMax: 4,
         },
       });
@@ -34,8 +33,36 @@ export default defineCard(43889633, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+    },
+  });
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    event: "phase_start",
+    mandatory: true,
+    description: "During your End Phase: Special Summon the monster(s) banished by this effect.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

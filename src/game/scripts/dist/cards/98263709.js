@@ -1,25 +1,38 @@
 // GENERATED from 98263709.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(98263709, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower \"Galaxy\" monster from your Deck or Graveyard in face-down Defense Position.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: You gain 500 LP for each \"Galaxy\" monster in your Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    description: "When this card is destroyed and sent from the field to the Graveyard after being flipped face-up: You can Special Summon 1 Level 4 or lower \"Galaxy\" monster from your Deck or Graveyard in face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["galaxy"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -29,12 +42,22 @@ export default defineCard(98263709, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Banish it when it leaves the field.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

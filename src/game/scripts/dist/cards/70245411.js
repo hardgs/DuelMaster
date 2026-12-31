@@ -1,20 +1,22 @@
 // GENERATED from 70245411.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(70245411, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card; draw 1 card and show it, then if it is a \"Fluffal\" monster, you can Special Summon 1 monster from your hand. Otherwise, discard the card you drew.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -26,12 +28,6 @@ export default defineCard(70245411, (c) => {
         n: 1,
         who: "me",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -39,8 +35,6 @@ export default defineCard(70245411, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -52,9 +46,14 @@ export default defineCard(70245411, (c) => {
       });
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Edge Imp Sabres\" or 1 \"Fluffal\" monster from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the Graveyard: You can add 1 \"Edge Imp Sabres\" or 1 \"Fluffal\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -63,11 +62,8 @@ export default defineCard(70245411, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["edge imp sabres", "fluffal"],
             kind: "monster",
-            names: ["edge imp sabres"],
-            exclude: "deck",
           },
           n: {
             min: 1,

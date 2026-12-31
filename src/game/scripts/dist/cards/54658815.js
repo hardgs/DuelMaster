@@ -6,7 +6,7 @@ export default defineCard(54658815, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it in an opponent's Main Monster Zone your Link Monster points to.",
+    description: "Target 1 monster in your opponent's GY; Special Summon it in an opponent's Main Monster Zone your Link Monster points to.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,8 +17,6 @@ export default defineCard(54658815, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(54658815, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

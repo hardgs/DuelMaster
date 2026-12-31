@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(9617996, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Crusadia\" Spell/Trap from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If an Effect Monster(s) is Special Summoned to a zone(s) this card points to (except during the Damage Step): You can add 1 \"Crusadia\" Spell/Trap from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,11 +19,8 @@ export default defineCard(9617996, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["crusadia"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

@@ -1,16 +1,16 @@
 // GENERATED from 76218313.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(76218313, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or your side of the field to that target.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Buster Blader\" you control; equip this monster from your hand or your side of the field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,43 +21,41 @@ export default defineCard(76218313, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["buster blader"],
         },
       });
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "While this card is equipped to a monster: You can Special Summon this equipped card.",
+    condition: (g) => {
+      return (g.flag(g.card, "equip") != null);
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "summon",
         sel: {
-          t: "target",
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+        pos: "attack",
       });
-    },
-  });
-  c.continuous({
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "your opponent cannot Special Summon monsters from the Extra Deck.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Dragon Buster Destruction Sword" });

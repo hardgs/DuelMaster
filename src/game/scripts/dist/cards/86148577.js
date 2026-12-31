@@ -1,48 +1,40 @@
 // GENERATED from 86148577.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(86148577, (c) => {
-  c.ignition({
-    description: "Once per duel: Special Summon 1 Dragon monster from your Extra Deck in Defense Position.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && g.extraDeck(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      }));
-    },
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your Main Phase: You can Special Summon 1 Dragon monster from your hand or Deck to your zone that 2 or more Link Monsters point to.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
-      let pool = aconcat(g.extraDeck(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      }), g.hand(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      }), g.deck(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      }));
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 Dragon",
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        if ((ts[0].location === "deck")) {
-          g.shuffle(g.player);
-        }
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
     },
   });
 }, { name: "Guardragon Elpy" });

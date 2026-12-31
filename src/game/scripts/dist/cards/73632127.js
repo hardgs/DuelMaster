@@ -3,10 +3,14 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(73632127, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["monster", "spell", "field"],
     speed: 2,
-    description: "banish that target.",
+    event: "special_summoned",
+    description: "When a monster(s) is Special Summoned to your side of the field (except during the Damage Step): Target 1 face-up monster your opponent controls; banish that target. If the Summon is an Xyz Summon, you can activate this card the turn it was Set.",
+    condition: (g) => {
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +18,9 @@ export default defineCard(73632127, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -29,8 +31,12 @@ export default defineCard(73632127, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

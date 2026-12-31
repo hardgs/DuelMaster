@@ -1,0 +1,11 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(92854392, "Staunch Defender", function(c)
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "You can only activate this card when your opponent declares an attack. Select 1 face-up monster on your side of the field. During this turn, your opponent can only designate the selected monster as an attack target and your opponent must attack the selected monster with all face-up monsters.",
+    operation = function(g)
+      -- resolves from the printed card text
+    end,
+  }
+end)

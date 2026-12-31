@@ -1,13 +1,12 @@
 // GENERATED from 98239899.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(98239899, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    description: "Target 1 face-up monster you control; equip this card to that target. It gains 500 ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,11 +14,9 @@ export default defineCard(98239899, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -27,34 +24,29 @@ export default defineCard(98239899, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
   c.trigger({
-    range: ["spell"],
-    description: "destroy that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
-        reason: "effect",
-      }) : $0);
-    },
+    range: ["grave"],
+    speed: 2,
     event: "destroyed",
+    mandatory: true,
+    description: "If this card is destroyed by a card effect while equipped: Target 1 card on the field; destroy that target.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -64,11 +56,7 @@ export default defineCard(98239899, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -76,21 +64,13 @@ export default defineCard(98239899, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Blast with Chain" });

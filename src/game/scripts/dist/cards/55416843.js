@@ -13,16 +13,14 @@ export default defineCard(55416843, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
+            kind: "monster",
             level: 5,
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

@@ -1,19 +1,12 @@
--- GENERATED from src/game/scripts/gen/28649820.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28649820, "Embodiment of Apophis", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "Special Summon 1 matching monster from your GY.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:grave(g.player, function(h) return h.isMonster() end)[1]))) end,
+    description = "During either player's Main Phase: Special Summon this card as a Normal Monster (Reptile-Type/EARTH/Level 4/ATK 1600/DEF 1800). (This card is also still a Trap Card.)",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "grave", filter = function(h) return h.isMonster() end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
 end)

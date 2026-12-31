@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(42908201, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 4 or lower Beast monster from your Deck to your hand.",
+    description: "When this card destroys an opponent's monster by battle: You can add 1 Level 4 or lower Beast monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +14,9 @@ export default defineCard(42908201, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Beast",
+            kind: "monster",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

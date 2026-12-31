@@ -1,17 +1,31 @@
 // GENERATED from 85605684.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(85605684, (c) => {
-  c.continuous({
-    props: ["attack_all"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    description: "During each of your End Phases, this card loses 500 ATK.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: -500,
+        dur: "end_turn",
       });
     },
-    description: "This card can attack all monsters your opponent controls once each.",
   });
 }, { name: "Berserk Dragon" });

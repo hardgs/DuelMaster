@@ -6,7 +6,7 @@ export default defineCard(85775486, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add that target to your hand.",
+    description: "Shuffle 1 \"Meklord\" monster from your hand into the Deck, then target 1 \"Meklord\" card in your Graveyard; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,6 @@ export default defineCard(85775486, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["meklord"],
         },
       });
@@ -29,6 +26,11 @@ export default defineCard(85775486, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

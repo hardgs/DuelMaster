@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22593417, "Topologic Gumblar Dragon", function(c)
-  c:ignition{ range = { "monster" }, description = "inflict 3000 damage to them.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "damage", n = 3000, who = "opponent" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "During your Main Phase, if this card is Extra Linked and your opponent has at least 1 card in their hand: You can make your opponent discard 1 or 2 cards (whichever is higher), then, if they have no more cards in their hand, inflict 3000 damage to them.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+    end,
+  }
 end)

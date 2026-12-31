@@ -1,49 +1,35 @@
 // GENERATED from 28139785.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(28139785, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can pay 500 LP;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $0);
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "during the Standby Phase: You can pay 500 LP; send the top card of your Deck to the Graveyard, and if you do, this card gains ATK and DEF equal to that monster's Level x 200 if it was a monster.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "mill",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can add 1 monster with the lowest Level from your Graveyard to your hand (your choice, if tied).",
+    range: ["grave"],
+    description: "If this card in your possession is destroyed by your opponent's card (by battle or card effect) and sent to your Graveyard: You can add 1 monster with the lowest Level from your Graveyard to your hand (your choice, if tied).",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -52,10 +38,7 @@ export default defineCard(28139785, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
-            exclude: "graveyard",
           },
           n: {
             min: 1,

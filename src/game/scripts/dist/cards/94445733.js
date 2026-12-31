@@ -1,59 +1,38 @@
 // GENERATED from 94445733.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(94445733, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "destroy it",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "spelltrap",
-        who: "opponent",
-        filter: {
-          where: "spelltrap",
-          who: "opponent",
-          kind: "spelltrap",
-        },
-      });
-    },
+    description: "Activate 1 of these effects, but skip your next Battle Phase after activation; ● Target 1 Spell/Trap your opponent controls; destroy it, then banish the top 4 cards of your opponent's Deck.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
+      let opt = await g.selectOption(g.player, ["Special Summon 1 \"Runick\" monster from your Extra Deck to the Extra Monster Zone"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["runick"],
+            where: ["extra", "deck"],
+            filter: {
+              names: ["runick"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Runick Destruction" });

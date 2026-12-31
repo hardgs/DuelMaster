@@ -1,20 +1,16 @@
 // GENERATED from 17465972.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(17465972, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 of your banished Level 4 or lower \"Blackwing\" monsters; Special Summon it in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +21,8 @@ export default defineCard(17465972, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["blackwing"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -38,9 +32,51 @@ export default defineCard(17465972, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "You can banish this card from the GY to activate 1 of the following effects; ● Place Black Feather Counter(s) on 1 \"Black-Winged Dragon\" you control, equal to the number of card(s) your opponent controls.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      let opt = await g.selectOption(g.player, ["Place 1 Wedge Counter on each face-up monster your opponent controls that does n"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "counter",
+          mode: "add",
+          kind: "Wedge",
+          n: 1,
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "monster",
+            filter: {
+              kind: "monster",
+              faceUp: true,
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Blackwing - Auster the South Wind" });

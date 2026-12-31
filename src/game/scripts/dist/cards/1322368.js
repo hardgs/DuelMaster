@@ -5,31 +5,35 @@ import { kit_op } from '../kit.js';
 export default defineCard(1322368, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "take 1 \"SPYRAL\" monster from your Deck or GY, and either add it to your hand or Special Summon it to your zone this card points to.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can declare 1 card type (Monster, Spell, or Trap); reveal the top card of your opponent's Deck, and if you do, and its type matches the declared type, take 1 \"SPYRAL\" monster from your Deck or GY, and either add it to your hand or Special Summon it to your zone this card points to.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["spyral"],
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

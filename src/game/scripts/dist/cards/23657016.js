@@ -1,30 +1,53 @@
 // GENERATED from 23657016.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(23657016, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card as a Tuner",
+  c.trigger({
+    range: ["hand"],
+    speed: 1,
+    event: "added_to_hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is added to your hand, except by drawing it: You can Special Summon this card as a Tuner, then you can increase its Level by 1.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.freeMonsterZones(g.player) > 0) : $0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "level",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can Tribute this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card; Special Summon 1 \"Tenpai Dragon\" monster from your Deck, except \"Tenpai Dragon Genroku\", also you cannot Special Summon for the rest of this turn, except Dragon monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -41,12 +64,9 @@ export default defineCard(23657016, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["tenpai dragon"],
-            exclude: "tenpai dragon genroku",
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

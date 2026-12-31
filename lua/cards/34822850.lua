@@ -1,5 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34822850, "Void Expansion", function(c)
-  c:activate{ range = { "hand" }, description = "You can Special Summon 1 \"Infernoid Token\" (Fiend-Type/FIRE/Level 1/ATK 0/DEF 0).", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "FIRE", names = { "infernoid token" }, level = 1, atk = 0, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:continuous{ props = { "cannot_be_attack_target" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "both", kind = "monster", names = { "infernoid" }, exclude = "the" } } }) end, description = "Your opponent cannot target \"Infernoid\" monsters you control for attacks or with card effects, except the \"Infernoid\" monster you control with the highest Level (either, if tied)." }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    description = "During your Standby Phase: You can Special Summon 1 \"Infernoid Token\" (Fiend-Type/FIRE/Level 1/ATK 0/DEF 0). To Special Summon an \"Infernoid\" monster using its own procedure, you can banish \"Infernoid\" monster(s) you control instead of those in the Graveyard (or any combination of both). Your oppone",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 1, name = "Infernoid", atk = 0, def = 0, level = 1, attribute = "FIRE" })
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "monster", filter = { names = { "infernoid" }, kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

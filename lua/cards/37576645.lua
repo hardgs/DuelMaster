@@ -1,11 +1,11 @@
--- GENERATED from src/game/scripts/gen/37576645.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(37576645, "Reckless Greed", function(c)
   c:activate{
-    description = "Draw 2 cards.",
-    condition = function(g) return g:canDraw(g.player, 2) end,
+    range = { "set" },
+    speed = 2,
+    description = "Draw 2 cards and skip your next 2 Draw Phases.",
     operation = function(g)
-      g:draw(g.player, 2)
+      kit.op(g, { op = "draw", n = 2, who = "me" })
     end,
   }
 end)

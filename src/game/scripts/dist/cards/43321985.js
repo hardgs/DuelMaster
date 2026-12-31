@@ -1,15 +1,20 @@
 // GENERATED from 43321985.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(43321985, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can draw 1 card, or if \"World of Spirits\" is on the field",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Synchro Summoned: You can draw 1 card, or if \"World of Spirits\" is on the field, add 1 LIGHT monster (Beast, Plant, or Fairy) or 1 \"Eternal Sunshine\" from your Deck to your hand instead.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -24,12 +29,10 @@ export default defineCard(43321985, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "LIGHT",
             names: ["eternal sunshine"],
-            exclude: "deck",
+            race: "Beast",
+            attribute: "LIGHT",
+            kind: "monster",
           },
           n: {
             min: 1,

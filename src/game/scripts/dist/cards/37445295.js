@@ -1,20 +1,23 @@
 // GENERATED from 37445295.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(37445295, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in face-down Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
     },
-    event: ["flipped", "flip_summoned"],
+    description: "FLIP: You can target 1 \"Shaddoll\" monster in your GY, except \"Shaddoll Falco\"; Special Summon it in face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +28,8 @@ export default defineCard(37445295, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["shaddoll", "shaddoll falco"],
           kind: "monster",
-          names: ["shaddoll"],
-          exclude: "shaddoll falco",
         },
       });
     },
@@ -38,24 +38,40 @@ export default defineCard(37445295, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon it in face-down Defense Position.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "If this card is sent to the GY by a card effect: You can Special Summon it in face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,26 +1,37 @@
 // GENERATED from 88610708.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(88610708, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "It gains 1000 ATK.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
+    description: "Bashing Shield",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        atk: 1000,
-        def: 0,
-        dur: "permanent",
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
       });
-      await kit_op(g, {
-        op: "noBattleDamage",
-        who: "me",
-      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Equip only to a Normal Summoned/Set monster. It gains 1000 ATK. You take no battle damage from attacks involving it.",
+    stat: {
+      atk: 1000,
+    },
+    appliesTo: (g, t) => {
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
 }, { name: "Bashing Shield" });

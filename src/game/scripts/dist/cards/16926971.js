@@ -1,20 +1,21 @@
 // GENERATED from 16926971.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(16926971, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Synchro Summoned: You can target 1 Cyberse monster in your GY or banishment; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,13 +23,11 @@ export default defineCard(16926971, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       });
     },
@@ -37,17 +36,54 @@ export default defineCard(16926971, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"A.I.\" Spell from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can target 1 other Cyberse monster you control with a Level; this card's Level becomes that monster's.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          race: "Cyberse",
+          kind: "monster",
+          excludeSelf: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY as Link Material: You can add 1 \"A.I.\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -57,10 +93,8 @@ export default defineCard(16926971, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["a.i."],
+            kind: "spell",
           },
           n: {
             min: 1,

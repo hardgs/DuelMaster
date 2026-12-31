@@ -1,22 +1,18 @@
 // GENERATED from 50604072.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(50604072, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "You can reveal this card in your hand; add 1 \"Assault Mode Activate\" or 1 card that mentions it from your Deck to your hand, and if you do, shuffle this card into the Deck.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -27,11 +23,7 @@ export default defineCard(50604072, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["assault mode activate"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -44,14 +36,29 @@ export default defineCard(50604072, (c) => {
         op: "toDeck",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Crimson Blader\" from your GY.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed: You can Special Summon 1 \"Crimson Blader\" from your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -60,10 +67,8 @@ export default defineCard(50604072, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["crimson blader"],
+            kind: "monster",
           },
           n: {
             min: 1,

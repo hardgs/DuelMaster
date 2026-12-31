@@ -6,7 +6,7 @@ export default defineCard(48444114, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it.",
+    description: "Target 1 \"Lunalight\" monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(48444114, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["lunalight"],
+          kind: "monster",
         },
       });
     },
@@ -29,24 +27,30 @@ export default defineCard(48444114, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 1,
+    description: "You can banish this card from your GY, then discard 1 card; add 1 \"Lunalight\" monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
+        op: "discard",
+        n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
       if ((await kit_pay(g, {
-        op: "discard",
-        n: 1,
+        op: "banishSelf",
       }) === false)) {
         return false;
       }
@@ -60,10 +64,8 @@ export default defineCard(48444114, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["lunalight"],
+            kind: "monster",
           },
           n: {
             min: 1,

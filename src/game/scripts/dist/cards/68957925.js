@@ -1,54 +1,56 @@
 // GENERATED from 68957925.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(68957925, (c) => {
-  c.continuous({
-    stat: {
-      atk: 500,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-          },
-        },
-      });
-    },
-    description: "All Link Monsters you control gain 500 ATK.",
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Gain 1500 LP.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Apply this effect depending on the number of different original Attributes of the Link Monsters on the field.\n● 1: All Link Monsters you control gain 500 ATK.\n● 2: All Link Monsters your opponent controls lose 1000 ATK.\n● 3: Gain 1500 LP.\n● 4: Inflict 2000 damage to your opponent.\n● 5: Special Summo",
     operation: async (g) => {
       await kit_op(g, {
-        op: "heal",
-        n: 1500,
-        who: "me",
+        op: "stat",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            isLink: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Inflict 2000 damage to your opponent.",
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            isLink: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -1000,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "damage",
         n: 2000,
         who: "opponent",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 monster with 2500 or more ATK from your Deck.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -56,8 +58,6 @@ export default defineCard(68957925, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atkMin: 2500,
           },
@@ -68,12 +68,6 @@ export default defineCard(68957925, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Destroy all monsters your opponent controls with 3000 or less ATK.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
@@ -81,8 +75,6 @@ export default defineCard(68957925, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
             atkMax: 3000,
           },

@@ -1,16 +1,11 @@
 // GENERATED from 1688285.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(1688285, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "unknown",
-      });
-    },
+    description: "You can detach 1 material from this card; add 1 \"Traptrix\" monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,10 +23,8 @@ export default defineCard(1688285, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["traptrix"],
+            kind: "monster",
           },
           n: {
             min: 1,

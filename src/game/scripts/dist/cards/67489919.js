@@ -1,46 +1,23 @@
 // GENERATED from 67489919.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(67489919, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    description: "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If your opponent controls a monster and you control no monsters: You can banish this card from your Graveyard; Special Summon 1 \"Mecha Phantom Beast Token\" (Machine-Type/WIND/Level 3/ATK 0/DEF 0).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
-          who: "me",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }, {
-          t: "control",
-          who: "opponent",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }],
-      });
+      return (len(g.monsters(g.player)) === 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -48,28 +25,13 @@ export default defineCard(67489919, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            race: "Beast",
-            attribute: "WIND",
-            names: ["mecha phantom beast token"],
-            level: 3,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Mecha Phantom Beast",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "WIND",
       });
     },
   });

@@ -1,29 +1,40 @@
 // GENERATED from 22567609.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(22567609, (c) => {
   c.trigger({
-    event: "battle_destroyed",
     range: ["grave"],
-    description: "When destroyed by battle: gain 1000 LP, then Special Summon up to 2 copies from your Deck.",
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When this card is destroyed by battle and sent to the Graveyard: Gain 1000 Life Points, then you can Special Summon any number of \"Nimble Momongas\" from your Deck in face-down Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    operation: (g) => {
-      let $0;
-      g.heal(g.player, 1000);
-      let copies = g.deck(g.player).filter((h) => {
-        return (h.id === 22567609);
-      }).slice(0, Math.min(2, g.freeMonsterZones(g.player)));
-      $0 = copies;
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const cp = $0[$i3];
-        g.specialSummon(cp, {
-          position: "defense",
-        });
-      }
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "heal",
+        n: 1000,
+        who: "me",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["nimble momongas"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
+      });
     },
   });
 }, { name: "Nimble Momonga" });

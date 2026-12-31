@@ -1,39 +1,35 @@
 // GENERATED from 9839115.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(9839115, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (300 * kit_count_per(g, {
-          text: "level that the non-tuners used had",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "level that the non-tuners used had",
-        }));
-      },
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "this card gains 300 ATK for each Level that the non-Tuners used had",
-  });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "inflict 300 damage to your opponent for each Level that the Tuner used had.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Synchro Summoned: You can activate this effect; this card gains 300 ATK for each Level that the non-Tuners used had, then inflict 300 damage to your opponent for each Level that the Tuner used had.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 300,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "damage",
         n: 300,

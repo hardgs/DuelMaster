@@ -1,20 +1,35 @@
 // GENERATED from 82777208.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(82777208, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned: You can send 1 WATER monster from your hand to the GY; draw 1 card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -23,26 +38,17 @@ export default defineCard(82777208, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "You can banish this card;",
+  c.ignition({
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    event: "battle_destroyed",
+    description: "If a face-up WATER monster(s) you control is destroyed by battle or card effect, while this card is in your GY: You can banish this card; Special Summon 1 \"Icejade\" monster from your hand or GY, except \"Icejade Acti\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -54,13 +60,10 @@ export default defineCard(82777208, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["icejade"],
-            exclude: "icejade acti",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,22 +1,17 @@
 // GENERATED from 18046862.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(18046862, (c) => {
-  c.continuous({
-    props: ["cannot_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "equipped",
-        },
-      });
-    },
-    description: "The equipped monster cannot attack or be Tributed, also its effects are negated.",
-  });
   c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Wedju\" card from your Deck to your hand, except \"Grief Tablet\".",
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you control the equipped monster: You can add 1 \"Wedju\" card from your Deck to your hand, except \"Grief Tablet\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,11 +20,7 @@ export default defineCard(18046862, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["wedju"],
-            exclude: "grief tablet",
           },
           n: {
             min: 1,
@@ -40,28 +31,25 @@ export default defineCard(18046862, (c) => {
       });
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can inflict 500 damage to your opponent.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY because the equipped monster is destroyed: You can inflict 500 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 500,
         who: "opponent",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Grief Tablet" });

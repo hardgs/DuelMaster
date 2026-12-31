@@ -4,8 +4,8 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(61248471, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Summoned Skull\" from your hand, Deck, or GY.",
+    range: ["hand"],
+    description: "If this Xyz Summoned card you control is sent to your GY by an opponent's card: You can Special Summon 1 \"Summoned Skull\" from your hand, Deck, or GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +14,8 @@ export default defineCard(61248471, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["summoned skull"],
+            kind: "monster",
           },
           n: {
             min: 1,

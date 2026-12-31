@@ -7,15 +7,22 @@ export default defineCard(36868108, (c) => {
     range: ["set"],
     speed: 2,
     description: "Negate the effects of all Equip Cards on the field during the turn this card is activated.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

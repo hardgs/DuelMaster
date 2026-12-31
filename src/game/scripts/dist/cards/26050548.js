@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(26050548, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can draw 1 card for every 1000 damage you inflicted.",
+    description: "When this card inflicts 1000 or more battle damage to your opponent: You can draw 1 card for every 1000 damage you inflicted.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

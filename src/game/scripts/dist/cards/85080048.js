@@ -6,19 +6,15 @@ export default defineCard(85080048, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy 1 card your opponent controls.",
+    description: "Activate only when you Summon a Thunder-Type monster(s). Destroy 1 card your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,

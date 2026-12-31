@@ -4,8 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(39024589, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can add 1 face-up Level 1 or 8 \"Abyss Actor\" Pendulum Monster from your Extra Deck to your hand.",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When you Pendulum Summon a monster: You can add 1 face-up Level 1 or 8 \"Abyss Actor\" Pendulum Monster from your Extra Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,14 +19,10 @@ export default defineCard(39024589, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["abyss actor"],
+            kind: "monster",
             level: 1,
-            typeInc: "Pendulum",
-            exclude: "extra deck",
+            faceUp: true,
           },
           n: {
             min: 1,
@@ -33,12 +34,19 @@ export default defineCard(39024589, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If you have 2 \"Abyss Actor\" cards in your Pendulum Zones: You can Tribute this card; Special Summon 1 Level 1 or 8 \"Abyss Actor\" Pendulum Monster from your hand or face-up from your Extra Deck.",
+    condition: (g) => {
+      return ((g.spellTraps(g.player, (x) => {
+        return x.typeIncludes("Pendulum");
+      })[0] != null) && (g.spellTraps(g.player, (x) => {
+        return x.typeIncludes("Pendulum");
+      })[1] != null));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -54,15 +62,11 @@ export default defineCard(39024589, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["extra", "deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["abyss actor"],
+            kind: "monster",
             level: 1,
-            typeInc: "Pendulum",
           },
           n: {
             min: 1,

@@ -1,25 +1,23 @@
 // GENERATED from 34318086.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(34318086, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"Magician Girl\" monster, except \"Lemon Magician Girl\";",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 \"Magician Girl\" monster, except \"Lemon Magician Girl\"; add 1 Spellcaster-Type monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["magician girl"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -34,11 +32,8 @@ export default defineCard(34318086, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -49,20 +44,14 @@ export default defineCard(34318086, (c) => {
       });
     },
   });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 Spellcaster-Type monster from your hand, but its effects (if any) are negated",
+  c.ignition({
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "if this card is targeted for an attack: You can Special Summon 1 Spellcaster-Type monster from your hand, but its effects (if any) are negated, then change the attack target to it, and if you do, the attacking monster's ATK becomes half its current ATK.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -71,10 +60,8 @@ export default defineCard(34318086, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -82,6 +69,20 @@ export default defineCard(34318086, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        factor: 2,
+        dur: "permanent",
       });
     },
   });

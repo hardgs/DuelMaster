@@ -1,20 +1,16 @@
 // GENERATED from 57019473.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(57019473, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 Level 4 LIGHT Thunder-Type monster with 1600 or less ATK in your Graveyard, except \"Sishunder\"; banish that target.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,13 +21,10 @@ export default defineCard(57019473, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          names: ["sishunder"],
           race: "Thunder",
           attribute: "LIGHT",
-          names: ["sishunder"],
-          exclude: "sishunder",
+          kind: "monster",
           level: 4,
           atkMax: 1600,
         },
@@ -42,33 +35,28 @@ export default defineCard(57019473, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "add that card to your hand.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+    description: "During the End Phase of this turn, add that card to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

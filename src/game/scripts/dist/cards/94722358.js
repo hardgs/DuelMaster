@@ -6,12 +6,12 @@ export default defineCard(94722358, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Add 1 \"Maliss\" monster from your Deck to your hand, then if you control a \"Maliss\" Link Monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can activate this card the turn it was Set, by banishing 1 face-up \"Maliss\" monster you control. Add 1 \"Maliss\" monster from your Deck to your hand, then if you control a \"Maliss\" Link Monster, you can banish 1 card on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,8 @@ export default defineCard(94722358, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["maliss"],
-            isLink: true,
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -33,22 +30,13 @@ export default defineCard(94722358, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    description: "you can banish 1 card on the field.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

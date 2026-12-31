@@ -6,22 +6,35 @@ export default defineCard(313513, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon up to 1 \"Ancient Gear Golem\" from your hand and 1 from your Deck, ignoring the Summoning conditions.",
+    description: "Send 3 \"Ancient Gear\" cards you control to the Graveyard. You can Special Summon up to 1 \"Ancient Gear Golem\" from your hand and 1 from your Deck, ignoring the Summoning conditions. Then, destroy all monsters you control except \"Ancient Gear Golems\". You cannot Normal Summon or Set until the end of ",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "field",
+          filter: {
+            names: ["ancient gear"],
+          },
+          n: {
+            min: 3,
+            max: 3,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["ancient gear golem"],
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 1,
             max: 1,
           },
         },
@@ -34,11 +47,8 @@ export default defineCard(313513, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
             names: ["ancient gear golems"],
-            exclude: "ancient gear golems",
+            kind: "monster",
           },
           n: {
             min: 1,

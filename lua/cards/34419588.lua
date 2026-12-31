@@ -1,4 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34419588, "Kuribeh", function(c)
-  c:quick{ range = { "monster" }, speed = 2, description = "You can discard this card", cost = function(g) if kit.pay(g, { op = "discardSelf" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "kuriboh" } } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 1500, def = 0, dur = "permanent" }) end }
+  c:quick{
+    range = { "hand" },
+    speed = 2,
+    description = "(This card is always treated as a \"Kuriboh\" card.)\n(Quick Effect): You can discard this card, then target 1 \"Kuriboh\" monster you control; it gains 1500 ATK.",
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "kuriboh" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 1500, dur = "end_turn" })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    description = "You can Tribute this card you control and 1 each of \"Kuribah\", \"Kuribee\", \"Kuriboo\" and \"Kuriboh\" from your hand and/or field; add 1 \"Kuribandit\" from your Deck or GY to your hand, then, immediately after this effect resolves, you can Normal Summon 1 Fiend monster from your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = { "deck", "grave" }, filter = { names = { "kuribandit" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

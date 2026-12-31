@@ -1,0 +1,12 @@
+// GENERATED from 40633297.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+
+export default defineCard(40633297, (c) => {
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "As long as this card remains face-up on the field, any effect of increasing your opponent's Life Points is changed to inflict the same amount of points in damage to your opponent's Life Points.",
+    operation: (g) => {
+    },
+  });
+}, { name: "Bad Reaction to Simochi" });

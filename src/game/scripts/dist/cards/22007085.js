@@ -6,12 +6,12 @@ export default defineCard(22007085, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Starry Knight\" monster, or 1 Level 7 LIGHT Dragon monster, from your Deck to your hand, then, if you control no monsters and your opponent controls a DARK monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Starry Knight\" monster, or 1 Level 7 LIGHT Dragon monster, from your Deck to your hand, then, if you control no monsters and your opponent controls a DARK monster, you can Special Summon 1 Level 7 LIGHT Dragon monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,14 +20,11 @@ export default defineCard(22007085, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
+            names: ["starry knight"],
             race: "Dragon",
             attribute: "LIGHT",
-            names: ["starry knight"],
+            kind: "monster",
             level: 7,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -36,12 +33,6 @@ export default defineCard(22007085, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 Level 7 LIGHT Dragon monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -49,11 +40,9 @@ export default defineCard(22007085, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
             attribute: "LIGHT",
+            kind: "monster",
             level: 7,
           },
           n: {

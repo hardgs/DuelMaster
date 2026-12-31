@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(7617253, "Rainbow Path", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "negate the attack", condition = function(g) return kit.check_cond(g, { t = "attack", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "negateAttack" }) end }
-  c:activate{ description = "you can add 1 \"Rainbow Dragon\" or \"Rainbow Dark Dragon\" from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", attribute = "DARK", names = { "rainbow dragon" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "set" },
+    speed = 2,
+    event = "attack_declared",
+    description = "When an opponent's monster declares an attack: Send 1 \"Crystal Beast\" card from your Spell & Trap Card Zone to the Graveyard to target the attacking monster; negate the attack, then you can add 1 \"Rainbow Dragon\" or \"Rainbow Dark Dragon\" from your Deck to your hand.",
+    condition = function(g) return (g.attack ~= nil and g.attack.player ~= g.player) end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "negateAttack" })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "rainbow dragon", "rainbow dark dragon" }, race = "Dragon" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

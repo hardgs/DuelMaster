@@ -1,18 +1,52 @@
 // GENERATED from 28369508.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(28369508, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "You can add 1 \"Subterror\" monster from your Deck to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
+    description: "You can banish 1 \"Subterror\" monster from your Graveyard; for the rest of this turn, face-down monsters you control cannot be destroyed by card effects, and your opponent cannot target them with card effects.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["subterror"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: false,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_effect",
+        dur: "end_turn",
       });
     },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "If this card on the field is destroyed by a card effect: You can add 1 \"Subterror\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -21,10 +55,8 @@ export default defineCard(28369508, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["subterror"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -36,11 +68,12 @@ export default defineCard(28369508, (c) => {
     },
   });
   c.activate({
-    description: "You can banish this card from your Graveyard",
+    range: ["grave"],
+    speed: 2,
+    description: "You can banish this card from your Graveyard, then target 1 \"Subterror\" monster you control; change it to face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -53,13 +86,11 @@ export default defineCard(28369508, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["subterror"],
+          kind: "monster",
         },
       });
     },
@@ -68,6 +99,11 @@ export default defineCard(28369508, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

@@ -1,18 +1,18 @@
 // GENERATED from 25799717.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(25799717, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can reveal this card in your hand; add 1 \"Dragon Card\" card from your Deck to your hand, then discard 1 card.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -23,10 +23,8 @@ export default defineCard(25799717, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dragon card"],
+            race: "Dragon",
           },
           n: {
             min: 1,
@@ -38,30 +36,19 @@ export default defineCard(25799717, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });
   c.quick({
     range: ["monster"],
-    description: "You can destroy 1 monster your opponent controls",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can destroy 1 monster your opponent controls, and if you do, send this card to the GY, then if an EARTH monster is on the field, you can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -70,8 +57,6 @@ export default defineCard(25799717, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {
@@ -84,7 +69,17 @@ export default defineCard(25799717, (c) => {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
     },
   });

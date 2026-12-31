@@ -5,28 +5,40 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(24696097, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can negate the effect",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when a card or effect is activated that would destroy a card(s) on the field: You can negate the effect, and if you do, destroy it.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "and if you do, negate that attack.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when an opponent's monster declares an attack: You can target the attacking monster; banish this card, and if you do, negate that attack.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,26 +46,39 @@ export default defineCard(24696097, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
-      });
-      await kit_op(g, {
-        op: "summon",
+        op: "banish",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["banished"],
+    description: "During the next End Phase: Special Summon this card banished by this effect.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Shooting Star Dragon" });

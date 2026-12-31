@@ -1,45 +1,42 @@
 // GENERATED from 94432298.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(94432298, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "send this card to the Graveyard.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    event: "phase_start",
+    description: "During each of your Standby Phases: You can send up to 2 \"Infernoid\" monsters from your Deck to the Graveyard. If you control a monster that is not an \"Infernoid\" monster, send this card to the Graveyard.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      })) ? kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "phase",
-          phase: "standby",
-          who: "both",
-        }, {
-          t: "control",
-          who: "me",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            names: ["infernoid"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }],
-      }) : $0);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "toGrave",
         sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["infernoid"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 2,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

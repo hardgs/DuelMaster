@@ -4,16 +4,41 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(11067666, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "negate that effect, then destroy this card.",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when an activated card or effect resolves that targets a DARK Spellcaster-Type monster you control, negate that effect, then destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "(This card is always treated as a \"Synchro Dragon\" card.)\nIf this Pendulum Summoned card is used for a Synchro Summon, banish it.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "negated_effects",
-        dur: "end_turn",
       });
     },
   });

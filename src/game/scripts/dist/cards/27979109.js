@@ -1,41 +1,28 @@
 // GENERATED from 27979109.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(27979109, (c) => {
-  c.trigger({
-    description: "draw 1 card.",
+  c.activate({
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Draw Phase, instead of conducting your normal draw: You can add 1 Equip Spell from your Deck or GY to your hand. If you control an Equip Spell: You can place 1 FIRE Warrior monster or 1 Gemini monster from your GY on the bottom of your Deck; draw 1 card.",
     condition: (g) => {
-      let $0, $1, $2;
-      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
+      return (len(kit_candidates({
+        t: "cards",
         who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "draw",
-        who: "me",
-      }) : $1)) ? kit_check_cond(g, {
-        t: "control",
-        who: "me",
+        where: "field",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spell",
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      }) : $2);
+      }, g)) > 0);
     },
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

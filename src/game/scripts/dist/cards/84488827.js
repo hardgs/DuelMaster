@@ -1,59 +1,55 @@
 // GENERATED from 84488827.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(84488827, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Destroy all monsters on the field, except this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "tribute_summoned",
     mandatory: true,
-    event: "normal_summoned",
+    description: "When this card is Tribute Summoned by Tributing 2 \"Steelswarm\" monsters: Activate 1 of these effects.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "cards",
-          who: "both",
-          where: "monster",
-          filter: {
-            where: "field",
+      let opt = await g.selectOption(g.player, ["Destroy all monsters on the field, except this card.", "Destroy all Spell and Trap Cards on the field."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "cards",
             who: "both",
-            kind: "monster",
-            exclude: "this card",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "cards",
-          who: "both",
-          where: "spelltrap",
-          filter: {
-            where: "spelltrap",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "cards",
             who: "both",
-            kind: "spelltrap",
+            where: "monster",
+            filter: {
+              kind: "spelltrap",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-      });
+        });
+      }
     },
   });
 }, { name: "Steelswarm Caucastag" });

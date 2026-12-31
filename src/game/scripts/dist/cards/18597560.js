@@ -6,24 +6,23 @@ export default defineCard(18597560, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 Fusion Monster from your Extra Deck that lists a \"Cyber Dragon\" monster as material, but it cannot attack directly, and is destroyed during the End Phase of the next turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 \"Cyber Dragon\"; Special Summon 1 Fusion Monster from your Extra Deck that lists a \"Cyber Dragon\" monster as material, but it cannot attack directly, and is destroyed during the End Phase of the next turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["cyber dragon"],
+            race: "Dragon",
+            kind: "monster",
             isFusion: true,
           },
           n: {

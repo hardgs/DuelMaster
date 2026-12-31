@@ -1,45 +1,62 @@
 // GENERATED from 43150717.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(43150717, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Detach 2 materials from a monster(s) you control;",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 2,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "The equipped monster gains 200 ATK for each Xyz Material on the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
-          },
+          t: "self",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        pos: "attack",
+        atk: 200,
+        dur: "end_turn",
       });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can activate the following effect, based on the equipped monster's card type; ● Xyz: Detach 2 materials from a monster(s) you control; Set 1 \"Xyz\" Spell/Trap from your Deck.",
+    operation: async (g) => {
+      let opt = await g.selectOption(g.player, ["Other: Special Summon 1 monster with the same Level as the equipped monster from"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "hand",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          pos: "defense",
+        });
+      }
     },
   });
 }, { name: "Xyz Lay" });

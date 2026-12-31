@@ -1,6 +1,47 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89399912, "Tempest, Dragon Ruler of Storms", function(c)
-  c:ignition{ range = { "monster" }, description = "add 1 Dragon monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Dragon", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:trigger{ range = { "monster" }, description = "Return it to the hand.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "opponent" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "toHand", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can add 1 WIND Dragon monster from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Dragon", attribute = "WIND", exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can discard this card and 1 WIND monster to the GY; add 1 Dragon monster from your Deck to your hand.",
+    cost = function(g)
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can banish a total of 2 WIND and/or Dragon monsters from your hand and/or GY; Special Summon this card from your hand or GY.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "During your opponent's End Phase, if you control this Special Summoned card: Return it to the hand.",
+    condition = function(g) return g.phase == "end" and (not g.isMyTurn) end,
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "banished" },
+    speed = 1,
+    event = "banished",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is banished: You can add 1 WIND Dragon monster from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Dragon", attribute = "WIND", kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

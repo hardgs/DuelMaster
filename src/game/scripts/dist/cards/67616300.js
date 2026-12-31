@@ -1,41 +1,39 @@
 // GENERATED from 67616300.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67616300, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Draw 1 card.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the Main Phase: The turn player can pay 1000 LP, then activate 1 of these effects; ● Draw 1 card.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "self",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["Destroy this card.", "Your opponent gains 1000 LP. Neither player can activate cards or effects in res"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "lock",
+          who: "both",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Chicken Game" });

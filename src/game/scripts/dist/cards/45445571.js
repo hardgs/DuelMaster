@@ -1,45 +1,59 @@
 // GENERATED from 45445571.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(45445571, (c) => {
-  c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "Cannot be destroyed by battle.",
-  });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can banish this card from your GY",
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
+    description: "during your Standby Phase, pay 500 LP or destroy this card.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    description: "During your Main Phase, you can: Immediately after this effect resolves, Normal Summon 1 monster.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "You can banish this card from your GY, then target 1 Level 4 or higher Fiend or Zombie monster in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -55,10 +69,8 @@ export default defineCard(45445571, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Zombie",
           kind: "monster",
-          race: "Fiend",
           levelMin: 4,
         },
       });
@@ -68,6 +80,11 @@ export default defineCard(45445571, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(47474172, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "it loses 1000 ATK for each monster your opponent controls.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up monster your opponent controls; it loses 1000 ATK for each monster your opponent controls.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(47474172, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -33,9 +31,13 @@ export default defineCard(47474172, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -1000,
-        def: 0,
         dur: "end_turn",
       });
     },

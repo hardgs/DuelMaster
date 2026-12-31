@@ -1,25 +1,21 @@
 // GENERATED from 21663205.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(21663205, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Attack Position or face-down Defense Position.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Summoned: You can target 1 Level 4 \"Gravekeeper's\" monster in your GY; Special Summon it in Attack Position or face-down Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,10 +26,8 @@ export default defineCard(21663205, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["gravekeeper's"],
+          kind: "monster",
           level: 4,
         },
       });
@@ -43,6 +37,11 @@ export default defineCard(21663205, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

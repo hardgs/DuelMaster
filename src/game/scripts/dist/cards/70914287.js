@@ -4,27 +4,55 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(70914287, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
+    range: ["monster"],
+    speed: 1,
+    description: "Gains 300 ATK/DEF for each \"Kuriboh\" monster you control and in your GY. You can only use 1 of the following effects of \"Kuribabylon\" per turn, and only once that turn.\n● If you have more monsters in your GY than your opponent: You can Special Summon this card from your hand.\n● During your Main or B",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        atk: 300,
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can return this card to the hand, and if you do, Special Summon 5 monsters (1 \"Kuribah\", 1 \"Kuribee\", 1 \"Kuriboo\", 1 \"Kuribeh\", and 1 \"Kuriboh\") from your hand and/or GY in Attack Position.",
-    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["grave", "hand"],
+          filter: {
+            names: ["kuribah", "kuribee", "kuriboo", "kuribeh", "kuriboh"],
+            kind: "monster",
+          },
+          n: {
+            min: 5,
+            max: 5,
+          },
+        },
+        pos: "attack",
       });
     },
   });

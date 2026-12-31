@@ -6,12 +6,7 @@ export default defineCard(7512044, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Gather Your Mind\" card from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    description: "Add 1 \"Gather Your Mind\" card from your Deck to your hand. Your Deck is then shuffled.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,9 +15,6 @@ export default defineCard(7512044, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gather your mind"],
           },
           n: {

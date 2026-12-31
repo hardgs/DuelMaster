@@ -1,43 +1,21 @@
 // GENERATED from 12652643.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(12652643, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon it, ignoring its Summoning conditions.",
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed: You can target 1 \"Ancient Gear Golem\" in your GY; Special Summon it, ignoring its Summoning conditions.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["destroyed", "battle_destroyed"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,9 +26,6 @@ export default defineCard(12652643, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ancient gear golem"],
         },
       });
@@ -60,6 +35,11 @@ export default defineCard(12652643, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

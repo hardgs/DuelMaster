@@ -6,7 +6,7 @@ export default defineCard(23122036, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    description: "Target 1 face-up monster you control; equip this card to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,40 +14,40 @@ export default defineCard(23122036, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "noBattleDamage",
-        who: "me",
-      });
+    operation: (g) => {
     },
   });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      g.destroy([g.card]);
+    description: "Once per turn, while the equipped monster is in Attack Position, it cannot be destroyed by battle. You take no battle damage from attacks involving it.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_battle",
+        dur: "end_turn",
+      });
     },
   });
 }, { name: "Intrigue Shield" });

@@ -13,13 +13,10 @@ export default defineCard(77826734, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
             faceUp: true,
-            typeInc: "Pendulum",
           },
           n: {
             min: 1,

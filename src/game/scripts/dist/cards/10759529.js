@@ -1,17 +1,16 @@
 // GENERATED from 10759529.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(10759529, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "negate the attack",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack: Tribute 1 \"Hero Kid\"; negate the attack, then add 1 \"Elemental HERO\" monster from your Deck to your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -24,10 +23,8 @@ export default defineCard(10759529, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["elemental hero"],
+            kind: "monster",
           },
           n: {
             min: 1,

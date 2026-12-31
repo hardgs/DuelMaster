@@ -6,19 +6,17 @@ export default defineCard(93775296, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them to your opponent's side of the field, in face-up or face-down Defense Position.",
+    description: "Target up to 2 Flip monsters in your Graveyard; Special Summon them to your opponent's side of the field, in face-up or face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(93775296, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

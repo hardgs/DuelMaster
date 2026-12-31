@@ -1,13 +1,18 @@
 // GENERATED from 95664204.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(95664204, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"ZW -\" or \"ZS -\" monster from your hand, then, if you control a \"Utopia\" monster",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Special Summon 1 \"ZW -\" or \"ZS -\" monster from your hand, then, if you control a \"Utopia\" monster, you can make all monsters you currently control become all Level 4 or all Level 5.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -16,10 +21,8 @@ export default defineCard(95664204, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["zw -", "zs -"],
             kind: "monster",
-            names: ["zw -"],
           },
           n: {
             min: 1,
@@ -30,25 +33,32 @@ export default defineCard(95664204, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy it.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase, except the turn this card was sent to the GY: You can banish 1 \"ZW -\" or \"ZS -\" monster and this card from your GY, then target 1 card your opponent controls; destroy it.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["zw -", "zs -"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -59,11 +69,7 @@ export default defineCard(95664204, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -71,6 +77,11 @@ export default defineCard(95664204, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

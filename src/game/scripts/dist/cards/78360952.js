@@ -5,26 +5,47 @@ import { kit_op } from '../kit.js';
 export default defineCard(78360952, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card",
+    description: "You can Set this card from your hand to your Spell & Trap Zone as a Spell.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "setCard",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the Standby Phase of the next turn after this Set card was destroyed and sent to the GY: You can Special Summon this card, then destroy all cards your opponent controls in this card's column.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

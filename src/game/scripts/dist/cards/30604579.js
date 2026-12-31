@@ -1,27 +1,68 @@
 // GENERATED from 30604579.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(30604579, (c) => {
   c.ignition({
-    description: "Negate the effects of all face-up opponent monsters (end of turn approximation).",
-    condition: (g) => {
-      return (len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) > 0);
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can negate the effects of all face-up monsters your opponent currently controls, until the end of this turn.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this face-up card you controlled was destroyed by your opponent's card and sent to your GY this turn: You can banish 1 \"Nordic Beast\" Tuner from your GY; Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["nordic beast"],
+          race: "Beast",
+          isTuner: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: (g) => {
-      let $0;
-      $0 = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      });
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const m = $0[$i3];
-        g.addProp(m, "negated_effects", {
-          duration: "end_turn",
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
         });
       }
     },

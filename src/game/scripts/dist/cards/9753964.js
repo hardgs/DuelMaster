@@ -1,13 +1,17 @@
 // GENERATED from 9753964.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(9753964, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "negate its effects until the end of this turn.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-up card your opponent controls; negate its effects until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,9 +22,6 @@ export default defineCard(9753964, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -30,6 +31,11 @@ export default defineCard(9753964, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",
@@ -38,22 +44,17 @@ export default defineCard(9753964, (c) => {
   });
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Defense Position.",
+    speed: 1,
+    event: "battle_end",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card inflicts battle damage to your opponent: You can target 1 Tuner in your GY; Special Summon it in Defense Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "damage_dealt",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -64,10 +65,7 @@ export default defineCard(9753964, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          typeInc: "Tuner",
+          isTuner: true,
         },
       });
     },
@@ -76,6 +74,11 @@ export default defineCard(9753964, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

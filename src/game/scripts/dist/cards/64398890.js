@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(64398890, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Set Spell/Trap Card; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +21,8 @@ export default defineCard(64398890, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
+          faceUp: false,
         },
       });
     },
@@ -32,6 +31,35 @@ export default defineCard(64398890, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card would be destroyed, you can destroy another face-up \"Six Samurai\" monster you control instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["six samurai"],
+            kind: "monster",
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

@@ -6,12 +6,17 @@ export default defineCard(46480475, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Send this card to the Graveyard during your 3rd End Phase after activation.",
+    description: "Neither player can Synchro Summon. Send this card to the Graveyard during your 3rd End Phase after activation.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

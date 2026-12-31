@@ -1,20 +1,34 @@
 // GENERATED from 53839837.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
 
 export default defineCard(53839837, (c) => {
   c.trigger({
-    event: "damage_dealt",
-    description: "If this card inflicts battle damage to your opponent: apply its bonus.",
+    range: ["monster"],
+    speed: 1,
+    event: "battle_end",
+    mandatory: true,
+    description: "If this card inflicts battle damage to your opponent: Declare 1 type of card (Monster, Spell, or Trap); your opponent sends 1 card of that type from their Deck to the GY.",
     condition: (g) => {
-      let $0, $1, $2, $3, $4, $5;
-      return (T($5 = (T($2 = truthy(((g.event.by === g.card.uid) || (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0)))) ? ((g.event.by === g.card.uid) || (T($1 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $1)) : $2)) ? $5 : (T($4 = truthy((T($3 = truthy(g.attack)) ? g.attack.attacker : $3))) ? (g.attack.attacker.uid === g.card.uid) : $4));
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
     operation: (g) => {
-      let hand = g.hand(g.opponentOf(g.player));
-      if (T(truthy(len(hand)))) {
-        g.discard(idx(hand, (g.random(len(hand)) + 1)), {
-          reason: "effect",
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your next Standby Phase after this card in your possession was destroyed and sent to your GY by an opponent's card effect: Special Summon this card from the GY.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
         });
       }
     },

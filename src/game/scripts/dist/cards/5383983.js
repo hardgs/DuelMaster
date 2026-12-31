@@ -4,25 +4,39 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(5383983, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "and if you do, destroy 1 card your opponent controls.",
+    range: ["banished"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can shuffle all your banished \"Cubic\" cards into the Deck, and if you do, destroy 1 card your opponent controls.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "banished",
+          filter: {
+            names: ["cubic"],
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -32,8 +46,8 @@ export default defineCard(5383983, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 3 \"Vijam the Cubic Seed\" from your GY.",
+    range: ["grave"],
+    description: "If this face-up card in its owner's control leaves the field by an opponent's card: You can Special Summon up to 3 \"Vijam the Cubic Seed\" from your GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -42,13 +56,11 @@ export default defineCard(5383983, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["vijam the cubic seed"],
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 3,
             max: 3,
           },
         },

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(21698716, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "return that target to the top of the Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up \"Crystal Beast\" card you control; return that target to the top of the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,9 @@ export default defineCard(21698716, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          faceUp: true,
           names: ["crystal beast"],
+          race: "Beast",
+          faceUp: true,
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(21698716, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "top",
       });

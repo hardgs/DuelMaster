@@ -1,5 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(100295131, "Conviction of the Unchained", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "destroy them, then if you destroyed a face-down card", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 2 }, where = "spelltrap", who = "me", filter = { where = "spelltrap", who = "me", kind = "spell" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:activate{ range = { "hand" }, description = "You can Special Summon 1 Level 8 \"Unchained\" monster from your Deck", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "unchained" }, level = 8 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target up to 2 Spells/Traps on the field, including a card you control; destroy them, then if you destroyed a face-down card, you can send 1 \"Unchained\" monster from your Deck to the GY.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "spelltrap", who = "both", filter = { kind = "spelltrap" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "unchained" }, kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card on the field is destroyed by an \"Unchained\" card's effect: You can Special Summon 1 Level 8 \"Unchained\" monster from your Deck, then you can shuffle 1 card each from both your hand and your opponent's GY into the Deck.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "unchained" }, kind = "monster", level = 8 }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "toDeck", sel = { t = "cards", who = "opponent", where = { "grave", "hand" }, filter = {}, n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+    end,
+  }
 end)

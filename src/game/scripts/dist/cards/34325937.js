@@ -1,22 +1,15 @@
 // GENERATED from 34325937.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(34325937, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "You can banish this card from your Graveyard;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      });
-    },
+    description: "Fusion Summon 1 \"Cubic\" Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Materials. If a face-up \"Cubic\" monster is destroyed by battle or leaves the field: You can banish this card from your Graveyard; Special Summon 1 Level 4 or lower \"Cubic\" monster from your ",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -28,12 +21,10 @@ export default defineCard(34325937, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["cubic"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -42,6 +33,32 @@ export default defineCard(34325937, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_battle",
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "indestructible_effect",
+        dur: "end_turn",
       });
     },
   });

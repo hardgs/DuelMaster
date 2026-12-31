@@ -4,21 +4,32 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(25166510, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand in Defense Position.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you have 3 or more \"Salamangreat\" monsters in your GY: You can Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "return them to the Extra Deck, then",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target FIRE Link Monsters in your GY, up to the number of face-up cards your opponent controls; return them to the Extra Deck, then, you can negate the effects of face-up cards your opponent controls until the end of this turn, up to the number of cards you returned.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,38 +38,44 @@ export default defineCard(25166510, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
           attribute: "FIRE",
+          kind: "monster",
           isLink: true,
+          faceUp: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can negate the effects of face-up cards your opponent controls until the end of this turn, up to the number of cards you returned.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: {
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });

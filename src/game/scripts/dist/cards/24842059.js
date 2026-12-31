@@ -1,18 +1,19 @@
 // GENERATED from 24842059.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(24842059, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Tribute this card;",
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When your opponent activates a Trap Card (Quick Effect): You can Tribute this card; negate that card's effect, and if you do, banish it.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "trap",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isTrap());
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -24,51 +25,52 @@ export default defineCard(24842059, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "negate",
+      });
+      await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["grave"],
-    description: "You can Tribute 1 \"@Ignister\" monster that was Summoned from the Extra Deck;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY (Quick Effect): You can Tribute 1 \"@Ignister\" monster that was Summoned from the Extra Deck; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["@ignister"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Linguriboh" });

@@ -1,73 +1,67 @@
 // GENERATED from 36894320.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(36894320, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Timelord\" monster from your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            names: ["timelord"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
-    },
-  });
   c.activate({
-    description: "shuffle it into the Deck, then",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["timelord"],
-        },
-      });
+    range: ["set"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "Once per turn, you can activate 1 of these effects.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toDeck",
-        sel: {
-          t: "target",
-        },
-        pos: "shuffle",
-      });
+      let opt = await g.selectOption(g.player, ["During the Main Phase: Special Summon 1 \"Timelord\" monster from your hand.", "You can target 1 \"Timelord\" monster in your GY; shuffle it into the Deck, then, "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "hand",
+            filter: {
+              names: ["timelord"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          pos: "attack",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "toDeck",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "shuffle",
+        });
+        await kit_op(g, {
+          op: "setCard",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "hand",
+            filter: {
+              names: ["infinite light"],
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Infinite Machine" });

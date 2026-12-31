@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(69303178, "Majestic Mech - Ohka", function(c)
-  c:ignition{ range = { "monster" }, description = "Send it to the Graveyard.", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "You can Normal Summon this card without Tributing. If you do, during the End Phase: Send it to the Graveyard.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

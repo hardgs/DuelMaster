@@ -1,12 +1,24 @@
 // GENERATED from 46384672.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(46384672, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
+    range: ["hand"],
+    description: "You can send 1 monster from your hand to the GY, then target 1 monster your opponent controls with ATK less than or equal to the sent monster's ATK; destroy that target.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +26,9 @@ export default defineCard(46384672, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -28,25 +38,18 @@ export default defineCard(46384672, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card to the GY;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
+    range: ["hand"],
+    description: "During the End Phase, if this card destroyed a monster by battle this turn: You can send this card to the GY; Special Summon 1 \"Armed Dragon LV7\" from your hand or Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -61,13 +64,11 @@ export default defineCard(46384672, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["armed dragon lv7"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

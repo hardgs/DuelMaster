@@ -1,20 +1,17 @@
 // GENERATED from 72427512.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(72427512, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy it, and if you do, this card gains ATK equal to that monster's original ATK",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: Target 1 monster on the field; destroy it, and if you do, this card gains ATK equal to that monster's original ATK, then you can change this card's Type to that monster's original Type.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +19,9 @@ export default defineCard(72427512, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -36,19 +31,18 @@ export default defineCard(72427512, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
   });
 }, { name: "Mimicking Man-Eater Bug" });

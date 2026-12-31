@@ -6,7 +6,7 @@ export default defineCard(9287078, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "you can Special Summon 1 DARK Spellcaster monster from your Deck or GY.",
+    description: "When your opponent Normal or Special Summons a monster(s): Target 1 of those monsters and 1 Spellcaster monster you control; send both monsters to the GY, then you can Special Summon 1 DARK Spellcaster monster from your Deck or GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,29 +14,40 @@ export default defineCard(9287078, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "DARK",
+            kind: "monster",
           },
           n: {
             min: 1,

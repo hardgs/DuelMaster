@@ -1,12 +1,16 @@
 // GENERATED from 11161666.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(11161666, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "return it to the hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Mikanko\" card you control; return it to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +21,6 @@ export default defineCard(11161666, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["mikanko"],
         },
       });
@@ -29,26 +30,34 @@ export default defineCard(11161666, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 non-Illusion \"Mikanko\" monster from your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Mikanko\" monsters.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If an Equip Card becomes equipped to this card: You can Special Summon 1 non-Illusion \"Mikanko\" monster from your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Mikanko\" monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["mikanko"],
-            exclude: "mikanko",
+            race: "Illusion",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -61,20 +70,17 @@ export default defineCard(11161666, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "equip this card to it as an Equip Spell.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY: You can target 1 face-up monster on the field; equip this card to it as an Equip Spell.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -82,36 +88,15 @@ export default defineCard(11161666, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Sanaki the Mikanko Devotee" });

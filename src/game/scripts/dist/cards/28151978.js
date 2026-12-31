@@ -1,26 +1,23 @@
 // GENERATED from 28151978.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(28151978, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can discard 1 WIND monster",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 WIND monster, then target 1 of your banished WIND monsters; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "WIND",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -37,10 +34,8 @@ export default defineCard(28151978, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           attribute: "WIND",
+          kind: "monster",
         },
       });
     },
@@ -49,29 +44,34 @@ export default defineCard(28151978, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "special_summoned",
+    description: "If this card, Special Summoned from the Extra Deck, is used as a Material for a Synchro Summon, banish it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

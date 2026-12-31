@@ -1,5 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3129133, "Delta of Invitation", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can Special Summon 1 \"Delta Token\" (Zombie/DARK/Level 5/ATK 0/DEF 0).", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "DARK", names = { "delta token" }, level = 5, atk = 0, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:activate{ range = { "hand" }, description = "You can add this card to your hand.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "toHand", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: You can send 1 Level 5 or higher Zombie monster from your Deck to the GY. If a Zombie monster is on the field: You can Special Summon 1 \"Delta Token\" (Zombie/DARK/Level 5/ATK 0/DEF 0). If a monster(s) is added from the GY to the hand, while this card is in your GY (excep",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { race = "Zombie", kind = "monster", levelMin = 5 }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "token", count = 1, name = "Delta", atk = 0, def = 0, level = 5, attribute = "DARK" })
+      kit.op(g, { op = "toHand", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

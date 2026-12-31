@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(29888389, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    description: "You can discard this card; add 1 \"Gishki\" Ritual Spell Card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -22,11 +22,9 @@ export default defineCard(29888389, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gishki"],
-            exclude: "deck",
+            kind: "spell",
+            isRitual: true,
           },
           n: {
             min: 1,

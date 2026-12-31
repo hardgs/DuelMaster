@@ -1,24 +1,21 @@
 // GENERATED from 81866673.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(81866673, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 other monster; this card gains 1000 ATK until the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -31,51 +28,30 @@ export default defineCard(81866673, (c) => {
         op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
-      });
-    },
-  });
-  c.trigger({
-    range: ["monster"],
-    description: "change it to Defense Position at the end of the Battle Phase.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
+        dur: "end_turn",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal it;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    range: ["grave"],
+    description: "One time only, when you draw a Monster Card during your Draw Phase while this card is in your Graveyard: You can reveal it; Special Summon it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

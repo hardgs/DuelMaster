@@ -1,11 +1,34 @@
 // GENERATED from 9350312.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(9350312, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "add 1 \"Vernusylph\" card from your Deck to your hand, except \"Vernusylph of the Flourishing Hills\"",
+    description: "\"Vernusylph\" monsters you control cannot be destroyed by card effects.",
+    props: ["indestructible_effect"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        kind: "monster",
+      }, t, g));
+    },
+  });
+  c.ignition({
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card, and 1 monster or \"Vernusylph\" card; add 1 \"Vernusylph\" card from your Deck to your hand, except \"Vernusylph of the Flourishing Hills\", then you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +37,7 @@ export default defineCard(9350312, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["vernusylph"],
-            exclude: "vernusylph of the flourishing hills",
           },
           n: {
             min: 1,
@@ -27,17 +46,6 @@ export default defineCard(9350312, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -45,10 +53,8 @@ export default defineCard(9350312, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
+            kind: "monster",
           },
           n: {
             min: 1,

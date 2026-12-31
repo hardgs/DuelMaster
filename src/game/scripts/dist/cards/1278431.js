@@ -5,16 +5,17 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(1278431, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; add 1 \"Ancient Gear Golem\", or 1 Spell/Trap that specifically lists the card \"Ancient Gear Golem\" in its text, from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -28,11 +29,8 @@ export default defineCard(1278431, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ancient gear golem"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -44,8 +42,13 @@ export default defineCard(1278431, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 3 \"Ancient Gear Golem\" and/or \"Ancient Gear Golem - Ultimate Pound\" from your hand, ignoring their Summoning conditions.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon up to 3 \"Ancient Gear Golem\" and/or \"Ancient Gear Golem - Ultimate Pound\" from your hand, ignoring their Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -54,13 +57,11 @@ export default defineCard(1278431, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["ancient gear golem", "ancient gear golem - ultimate pound"],
             kind: "monster",
-            names: ["ancient gear golem"],
           },
           n: {
-            min: 0,
+            min: 3,
             max: 3,
           },
         },

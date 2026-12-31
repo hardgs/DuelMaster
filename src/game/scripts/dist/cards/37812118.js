@@ -6,18 +6,16 @@ export default defineCard(37812118, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Draw 2 cards.",
+    description: "Toss a coin: ● Heads: Draw 2 cards.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 2,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "draw",
-        n: 2,
-        who: "opponent",
-      });
+      let opt = await g.selectOption(g.player, ["Tails: Your opponent draws 2 cards."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "draw",
+          n: 2,
+          who: "opponent",
+        });
+      }
     },
   });
 }, { name: "Cup of Ace" });

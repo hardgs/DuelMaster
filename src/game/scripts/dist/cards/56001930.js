@@ -6,12 +6,12 @@ export default defineCard(56001930, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all monsters on the field with less ATK than that monster.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When exactly 1 monster is Normal or Special Summoned face-up (except during the Damage Step): Destroy all monsters on the field with less ATK than that monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -20,8 +20,6 @@ export default defineCard(56001930, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

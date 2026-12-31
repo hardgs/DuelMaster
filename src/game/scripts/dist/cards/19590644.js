@@ -1,22 +1,23 @@
 // GENERATED from 19590644.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_matches, kit_op } from '../kit.js';
 
 export default defineCard(19590644, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon 1 monster from your hand or Deck with ATK less than or equal to that destroyed monster, in face-down Defense Position.",
+    event: "battle_destroyed",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a monster you control is destroyed by battle: Special Summon 1 monster from your hand or Deck with ATK less than or equal to that destroyed monster, in face-down Defense Position.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      });
+      return (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        kind: "monster",
+      }, g.event.card, g));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -24,13 +25,10 @@ export default defineCard(19590644, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             faceUp: false,
-            pos: "defense",
           },
           n: {
             min: 1,

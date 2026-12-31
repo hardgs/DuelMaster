@@ -1,78 +1,37 @@
 // GENERATED from 25419323.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(25419323, (c) => {
   c.activate({
-    description: "Pay half your LP;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLpHalf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+    range: ["grave"],
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "At the start of your opponent's Battle Phase: Pay half your LP; Special Summon 1 \"Dinomorphia Token\" (Dinosaur/DARK/Level 10/ATK 0/DEF 3000), and if you do, for the rest of this turn, while you control that Token in your Monster Zone, your opponent cannot target other monsters for attacks, except th",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Dinomorphia",
+        atk: 0,
+        def: 0,
+        level: 10,
+        attribute: "DARK",
+      });
+      await kit_op(g, {
+        op: "banish",
         sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
-            names: ["dinomorphia token"],
-            level: 10,
-            atk: 0,
-            isToken: true,
-          },
+          t: "self",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        pos: "attack",
-      });
-    },
-  });
-  c.continuous({
-    props: ["cannot_be_attack_target"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            exclude: "that one",
-          },
-        },
-      });
-    },
-    description: "your opponent cannot target other monsters for attacks, except that one.",
-  });
-  c.activate({
-    description: "You can banish this card from your GY;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "noBattleDamage",
-        who: "me",
       });
     },
   });

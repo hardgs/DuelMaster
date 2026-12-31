@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(46044841, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Gusto\" monster from your Deck in face-down Defense Position.",
+    description: "When this face-up card on the field is sent to the Graveyard, except by battle: You can Special Summon 1 \"Gusto\" monster from your Deck in face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +14,8 @@ export default defineCard(46044841, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["gusto"],
+            kind: "monster",
           },
           n: {
             min: 1,

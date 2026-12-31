@@ -1,32 +1,60 @@
 // GENERATED from 89604813.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(89604813, (c) => {
+  c.ignition({
+    range: ["grave"],
+    description: "Your opponent cannot banish cards from your GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can negate the activation, and if you do, this card gains 1000 ATK until the end of this turn.",
+    speed: 3,
+    description: "When a card or effect is activated on the field (Quick Effect): You can negate the activation, and if you do, this card gains 1000 ATK until the end of this turn.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+      return (g.chainLink != null);
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 LIGHT Dragon monster from your GY, except \"Blue-Eyes Ultimate Spirit Dragon\".",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "If this card is destroyed by battle or card effect: You can Special Summon 1 LIGHT Dragon monster from your GY, except \"Blue-Eyes Ultimate Spirit Dragon\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -36,13 +64,9 @@ export default defineCard(89604813, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
             attribute: "LIGHT",
-            names: ["blue-eyes ultimate spirit dragon"],
-            exclude: "blue-eyes ultimate spirit dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -3,14 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(10177359, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "add 1 Insect monster from your Deck to your hand with the same original Level, but a different original name.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can send 1 \"Reindsurm\" monster or Dragon monster from your hand or face-up field to the GY; add 1 Insect monster from your Deck to your hand with the same original Level, but a different original name.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,11 +20,8 @@ export default defineCard(10177359, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Insect",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

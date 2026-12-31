@@ -1,15 +1,20 @@
 // GENERATED from 14541657.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(14541657, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Ninja\" monster from your Deck to your hand, except \"Twilight Ninja Shingetsu\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is destroyed by battle and sent to the Graveyard, or if this card in your possession is destroyed by an opponent's card effect and sent to your Graveyard: You can add 1 \"Ninja\" monster from your Deck to your hand, except \"Twilight Ninja Shingetsu\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,11 +24,8 @@ export default defineCard(14541657, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ninja"],
-            exclude: "twilight ninja shingetsu",
+            kind: "monster",
           },
           n: {
             min: 1,

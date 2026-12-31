@@ -1,23 +1,18 @@
 // GENERATED from 94861297.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(94861297, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "Look at your opponent's hand, and if there is a Monster Card",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack: Look at your opponent's hand, and if there is a Monster Card, negate the attack, then discard 1 monster from their hand (your choice).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "revealHand",
-        who: "opponent",
-      });
       await kit_op(g, {
         op: "negateAttack",
       });

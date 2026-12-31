@@ -1,11 +1,23 @@
 // GENERATED from 61901281.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(61901281, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"White Dragon Wyverburster\" from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent from the field to the GY: You can add 1 \"White Dragon Wyverburster\" from your Deck to your hand.",
+    condition: (g) => {
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +26,8 @@ export default defineCard(61901281, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["white dragon wyverburster"],
+            race: "Dragon",
           },
           n: {
             min: 1,

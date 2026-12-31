@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(46241344, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "return it to the hand",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Fire Formation\" Spell/Trap you control or in your GY; return it to the hand, then send 1 \"Fire Fist\" monster from your Deck to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,8 @@ export default defineCard(46241344, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          attribute: "FIRE",
           names: ["fire formation"],
+          kind: "spelltrap",
         },
       });
     },
@@ -34,6 +31,27 @@ export default defineCard(46241344, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["fire fist"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

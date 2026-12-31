@@ -4,9 +4,9 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(59921227, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "add 1 Thunder monster with a different name from your Deck to your hand.",
+    description: "Monsters your opponent controls lose 300 ATK/DEF for each Thunder monster you control. You can shuffle 1 other \"Blitzclique\" card from your hand or face-up field into the Deck; add 1 Thunder monster with a different name from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +15,8 @@ export default defineCard(59921227, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Thunder",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,11 +28,12 @@ export default defineCard(59921227, (c) => {
     },
   });
   c.activate({
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 2,
+    description: "You can banish this card from your GY; add 1 \"Blitzclique\" Spell or \"Hideout in the Sky, Coulomb\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -49,11 +47,8 @@ export default defineCard(59921227, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["blitzclique"],
-            exclude: "deck",
+            names: ["blitzclique", "hideout in the sky, coulomb"],
+            kind: "spell",
           },
           n: {
             min: 1,

@@ -6,7 +6,7 @@ export default defineCard(30683373, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy that target.",
+    description: "Target 1 Defense Position monster on the field; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,10 @@ export default defineCard(30683373, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          pos: "defense",
         },
       });
     },
@@ -29,6 +26,11 @@ export default defineCard(30683373, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

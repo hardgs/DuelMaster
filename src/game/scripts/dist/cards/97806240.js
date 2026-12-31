@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(97806240, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Discard 1 card from your hand.",
+    description: "Discard 1 card from your hand. No Trap Cards can be activated until the end of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

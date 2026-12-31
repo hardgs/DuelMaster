@@ -1,29 +1,13 @@
 // GENERATED from 71801447.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71801447, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "destroy it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "phase",
-          phase: "battle",
-          who: "me",
-        }, {
-          t: "phaseEnd",
-        }],
-      }) : $0);
-    },
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if you have an \"Enneacraft\" card in your other Pendulum Zone: You can target 1 monster your opponent controls with less ATK than this card; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -31,11 +15,9 @@ export default defineCard(71801447, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -45,47 +27,44 @@ export default defineCard(71801447, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "your opponent cannot activate cards or effects in response to their card or effect activation.",
-  });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "negate the activation of your opponent's cards and effects activated before this card in this Chain",
+    speed: 3,
+    description: "When your opponent activates a card or effect as Chain Link 3 or higher (Quick Effect): You can change this face-down card to face-up Defense Position; negate the activation of your opponent's cards and effects activated before this card in this Chain, and if you do, destroy them.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    range: ["hand"],
+    description: "You can reveal this card in your hand; Special Summon 1 monster from your hand in face-down Defense Position.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -96,11 +75,7 @@ export default defineCard(71801447, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
           },
           n: {
             min: 1,

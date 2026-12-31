@@ -1,17 +1,9 @@
 // GENERATED from 95166228.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(95166228, (c) => {
   c.continuous({
-    props: ["attack_all"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card can attack all monsters your opponent controls once each.",
+    range: ["monster"],
+    description: "This card is treated as a Normal Monster while face-up on the field or in the Graveyard. While this card is face-up on the field, you can Normal Summon it to have it be treated as an Effect Monster with this effect:\n● This card can attack all monsters your opponent controls once each.",
   });
 }, { name: "Grasschopper" });

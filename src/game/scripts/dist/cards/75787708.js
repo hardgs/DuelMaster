@@ -1,38 +1,34 @@
 // GENERATED from 75787708.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(75787708, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase: You can destroy this card, and if you do, add 1 Pendulum Monster with 1500 or less ATK from your Deck to your hand, also for the rest of this turn, you cannot activate monster effects on the field until you Pendulum Summon.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroySelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -40,12 +36,8 @@ export default defineCard(75787708, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atkMax: 1500,
-            typeInc: "Pendulum",
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -54,33 +46,51 @@ export default defineCard(75787708, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add this card to your hand, then if it was destroyed by your opponent's card",
-    operation: async (g) => {
       await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "self",
-        },
+        op: "pendulumSummon",
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "you can Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "This Pendulum Summoned card gains these effects.",
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card in the Monster Zone is destroyed by battle or card effect: You can add this card to your hand, then if it was destroyed by your opponent's card, you can Special Summon it.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

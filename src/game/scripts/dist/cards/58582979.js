@@ -1,62 +1,57 @@
 // GENERATED from 58582979.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_pay } from '../kit.js';
 
 export default defineCard(58582979, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by sending 1 other monster from your hand to the GY.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["grave"],
-    description: "You can banish 3 monsters from your GY with the same name, except \"Defrag Dragon\";",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Special Summon this card (from your hand) by sending 1 other monster from your hand to the GY.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            names: ["defrag dragon"],
-            exclude: "defrag dragon",
-          },
-          n: {
-            min: 3,
-            max: 3,
-          },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in the GY: You can banish 3 monsters from your GY with the same name, except \"Defrag Dragon\"; Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 3,
+        filter: {
+          kind: "monster",
         },
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Defrag Dragon" });

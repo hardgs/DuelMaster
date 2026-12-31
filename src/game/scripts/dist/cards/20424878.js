@@ -1,20 +1,21 @@
 // GENERATED from 20424878.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(20424878, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned: You can target 1 \"Great Sand Sea - Gold Golgonda\" or 1 \"Springans\" monster in your GY, except \"Springans Rockey\"; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +26,8 @@ export default defineCard(20424878, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["great sand sea - gold golgonda", "springans", "springans rockey"],
           kind: "monster",
-          names: ["great sand sea - gold golgonda"],
-          exclude: "springans rockey",
         },
       });
     },
@@ -38,24 +36,23 @@ export default defineCard(20424878, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["hand"],
-    description: "attach this card to it as material.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
-    },
+    description: "If this card is in your hand, field, or GY: You can target 1 \"Springans\" Xyz Monster you control; attach this card to it as material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -63,24 +60,16 @@ export default defineCard(20424878, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["springans"],
+          kind: "monster",
           isXyz: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Springans Rockey" });

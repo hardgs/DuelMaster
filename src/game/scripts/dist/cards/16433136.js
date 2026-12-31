@@ -6,12 +6,12 @@ export default defineCard(16433136, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Equip only to a \"Mikanko\" monster. The equipped monster cannot be destroyed by card effects. If a monster(s) is Special Summoned to your opponent's field (except during the Damage Step): You can target 1 monster you control and 1 monster your opponent controls; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(16433136, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -33,6 +31,11 @@ export default defineCard(16433136, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

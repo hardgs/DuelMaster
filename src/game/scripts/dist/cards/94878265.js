@@ -1,11 +1,16 @@
 // GENERATED from 94878265.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(94878265, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 Level 4 Beast-Type monster from your Graveyard to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When this card is destroyed by battle and sent to the Graveyard, you can add 1 Level 4 Beast-Type monster from your Graveyard to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +19,9 @@ export default defineCard(94878265, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Beast",
+            kind: "monster",
             level: 4,
-            exclude: "graveyard",
           },
           n: {
             min: 1,

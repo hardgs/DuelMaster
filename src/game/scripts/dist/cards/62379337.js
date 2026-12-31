@@ -1,22 +1,17 @@
 // GENERATED from 62379337.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(62379337, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Add 1 Plant-Type monster with 1500 or less DEF from your Deck to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "battle_destroyed",
+    mandatory: true,
+    description: "If this card is destroyed by battle and sent to the Graveyard: Add 1 Plant-Type monster with 1500 or less DEF from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,11 +20,9 @@ export default defineCard(62379337, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Plant",
-            exclude: "deck",
+            kind: "monster",
+            defMax: 1500,
           },
           n: {
             min: 1,

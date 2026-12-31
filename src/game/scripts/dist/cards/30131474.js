@@ -1,29 +1,17 @@
 // GENERATED from 30131474.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(30131474, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, but destroy it during the End Phase.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      }) : $0);
-    },
+    description: "During each Standby Phase, if you control a \"Borrel\" Link Monster: You can target 1 \"Rokket\" monster in your GY; Special Summon it, but destroy it during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,10 +22,8 @@ export default defineCard(30131474, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["rokket"],
+          kind: "monster",
         },
       });
     },
@@ -46,6 +32,11 @@ export default defineCard(30131474, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

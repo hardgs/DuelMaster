@@ -1,20 +1,23 @@
 // GENERATED from 97518132.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(97518132, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in face-up or face-down Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
     },
-    event: ["flipped", "flip_summoned"],
+    description: "FLIP: You can target 1 of your banished \"Shaddoll\" monsters; Special Summon it in face-up or face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +28,8 @@ export default defineCard(97518132, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["shaddoll"],
+          kind: "monster",
         },
       });
     },
@@ -37,6 +38,11 @@ export default defineCard(97518132, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -44,35 +50,28 @@ export default defineCard(97518132, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "banish them.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is sent to the GY by a card effect: You can target up to 3 cards in the GY(s); banish them.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "effect",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -80,8 +79,12 @@ export default defineCard(97518132, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

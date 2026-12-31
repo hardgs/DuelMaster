@@ -1,49 +1,36 @@
 // GENERATED from 38331244.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(38331244, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by revealing 1 face-down card you control and returning it to the hand or Extra Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "You can Special Summon this card (from your hand) by revealing 1 face-down card you control and returning it to the hand or Extra Deck.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "change all face-up monsters your opponent controls to face-down Defense Position.",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can send 1 Trap from your hand or face-down field to the GY; change all face-up monsters your opponent controls to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
@@ -52,11 +39,8 @@ export default defineCard(38331244, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
+            faceUp: true,
           },
           n: {
             min: 1,
@@ -65,6 +49,38 @@ export default defineCard(38331244, (c) => {
           },
         },
         pos: "facedown",
+      });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your End Phase: You can Set 1 \"Ashtra\" Trap from your Deck.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["ashtra"],
+            kind: "trap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

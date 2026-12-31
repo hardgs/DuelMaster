@@ -1,4 +1,22 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(7443908, "Hayate the Earth Star", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 Level 5 LIGHT Warrior monster from your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", race = "Warrior", attribute = "LIGHT", level = 5 }, n = { min = 1, max = 1 } }, pos = "attack" }) kit.op(g, { op = "negateAttack" }) end }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can Special Summon 1 Level 5 LIGHT Warrior monster from your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { race = "Warrior", attribute = "LIGHT", kind = "monster", level = 5 }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when your Warrior monster is targeted for an attack: You can make this card lose exactly 500 ATK, and if you do, negate the attack.",
+    operation = function(g)
+      kit.op(g, { op = "negateAttack" })
+    end,
+  }
 end)

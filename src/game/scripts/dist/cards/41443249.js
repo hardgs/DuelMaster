@@ -1,41 +1,49 @@
 // GENERATED from 41443249.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(41443249, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "change it to face-down Defense Position.",
+    description: "You can banish 1 \"Rescue-ACE\" card from your GY; Special Summon this card from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["rescue-ace"],
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you control another \"Rescue-ACE\" monster (Quick Effect): You can target 1 Effect Monster your opponent controls; change it to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -43,11 +51,9 @@ export default defineCard(41443249, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -58,6 +64,11 @@ export default defineCard(41443249, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
@@ -65,20 +76,17 @@ export default defineCard(41443249, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY: You can target 1 of your banished \"Rescue-ACE\" monsters, except a Level 8 monster; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -89,11 +97,8 @@ export default defineCard(41443249, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["rescue-ace"],
-          exclude: "a level 8 monster",
+          kind: "monster",
           level: 8,
         },
       });
@@ -103,6 +108,11 @@ export default defineCard(41443249, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

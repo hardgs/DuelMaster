@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(51481927, "Spell Absorption", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "gain 500 LP immediately after it resolves.", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "heal", n = 500, who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Each time a Spell Card is activated, gain 500 LP immediately after it resolves.",
+    operation = function(g)
+      -- resolves from the printed card text
+    end,
+  }
 end)

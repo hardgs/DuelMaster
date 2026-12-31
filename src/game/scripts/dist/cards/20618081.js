@@ -1,28 +1,22 @@
 // GENERATED from 20618081.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(20618081, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "return that monster to the hand, and if you do, Special Summon this card.",
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is sent to the GY: You can target 1 \"Salamangreat\" Spell/Trap in your GY; Set that target to your field.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0)) ? kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      }) : $1);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,14 +24,52 @@ export default defineCard(20618081, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "grave",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["salamangreat"],
-          exclude: "salamangreat falco",
+          kind: "spelltrap",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is in your GY: You can target 1 \"Salamangreat\" monster you control, except \"Salamangreat Falco\"; return that monster to the hand, and if you do, Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["salamangreat", "salamangreat falco"],
+          kind: "monster",
         },
       });
     },
@@ -46,8 +78,18 @@ export default defineCard(20618081, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Salamangreat Falco" });

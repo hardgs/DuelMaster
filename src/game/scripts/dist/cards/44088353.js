@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(44088353, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "destroy it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 monster you control; destroy it, and if you do, draw 2 cards, then you can change the battle position of 1 monster your opponent controls. If a monster(s) is Special Summoned from your GY while this card is in your GY (except during the Damage Step): You can add this card to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +19,9 @@ export default defineCard(44088353, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +31,11 @@ export default defineCard(44088353, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -35,21 +43,15 @@ export default defineCard(44088353, (c) => {
         n: 2,
         who: "me",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can add this card to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

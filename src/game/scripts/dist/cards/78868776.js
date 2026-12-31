@@ -3,17 +3,12 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(78868776, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can shuffle it into the Deck;",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 \"Gladiator Beast\" monster from your Deck, except \"Gladiator Beast Laquari\".",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toDeck",
-        sel: {
-          t: "target",
-        },
-        pos: "shuffle",
-      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -21,12 +16,9 @@ export default defineCard(78868776, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
             names: ["gladiator beast"],
-            exclude: "gladiator beast laquari",
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

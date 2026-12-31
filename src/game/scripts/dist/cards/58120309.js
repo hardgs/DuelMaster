@@ -1,38 +1,58 @@
 // GENERATED from 58120309.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(58120309, (c) => {
   c.activate({
-    speed: 2,
-    description: "Special Summon 1 matching monster from your extra.",
+    range: ["hand", "set"],
+    speed: 3,
+    description: "When a card or effect is activated that would destroy 2 or more cards you control: Negate the effect, and if you do, destroy that card, then you can Special Summon 1 \"Stardust Dragon\" from your Extra Deck.",
     condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.extraDeck(g.player, (h) => {
-        return h.isMonster();
-      })[0])))));
+      return (g.chainLink != null);
     },
     operation: async (g) => {
-      let pool = g.cards({
-        player: g.player,
-        location: "extra",
-        filter: (h) => {
-          return h.isMonster();
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 2,
+            max: 2,
+          },
         },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster",
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "attack",
-        });
-      }
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            names: ["stardust dragon"],
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
     },
   });
 }, { name: "Starlight Road" });

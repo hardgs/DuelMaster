@@ -6,12 +6,12 @@ export default defineCard(43658697, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"U.A.\" monster from your Deck, but its effects are negated, also it cannot be used as Synchro or Xyz Material for a Summon.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"U.A.\" monster from your Deck, but its effects are negated, also it cannot be used as Synchro or Xyz Material for a Summon. Then you lose LP equal to the Level of the monster you Special Summoned by this effect x 300. Signing Deal\" per turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,7 @@ export default defineCard(43658697, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            names: ["u.a."],
           },
           n: {
             min: 1,

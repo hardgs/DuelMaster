@@ -1,30 +1,9 @@
 // GENERATED from 31632536.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(31632536, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
+    description: "This card gains effects based on the number of \"Laval\" monsters in your Graveyard:\n● 2+: Once per turn, if this card attacks a Defense Position monster, it can attack once again in a row.\n● 3+: If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
   });
 }, { name: "Laval Dual Slasher" });

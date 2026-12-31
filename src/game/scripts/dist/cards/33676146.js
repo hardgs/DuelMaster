@@ -1,26 +1,20 @@
 // GENERATED from 33676146.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(33676146, (c) => {
   c.activate({
     range: ["set"],
     speed: 3,
-    description: "You can Tribute 1 monster;",
+    description: "When your opponent activates a card or effect that targets a monster(s) you control, except a Token: You can Tribute 1 monster; Special Summon 1 \"Escapegoat Token\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position. If a non-Token monster(s) you control would be destroyed by battle or card effect",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -30,20 +24,23 @@ export default defineCard(33676146, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Escapegoat",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "destroy",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
+          t: "cards",
+          who: "me",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            pos: "defense",
-            attribute: "EARTH",
-            names: ["escapegoat token"],
-            level: 1,
-            atk: 0,
             isToken: true,
           },
           n: {
@@ -51,7 +48,6 @@ export default defineCard(33676146, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
       });
     },
   });

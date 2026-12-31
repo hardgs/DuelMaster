@@ -6,12 +6,12 @@ export default defineCard(9334391, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Crystal Beast\" monster from your Deck to your hand, and place 1 \"Crystal Beast\" monster with a different name from your Deck face-up in your Spell & Trap Zone as a Continuous Spell.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Crystal Beast\" monster from your Deck to your hand, and place 1 \"Crystal Beast\" monster with a different name from your Deck face-up in your Spell & Trap Zone as a Continuous Spell.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,9 @@ export default defineCard(9334391, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,6 +30,23 @@ export default defineCard(9334391, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "placeSpell",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

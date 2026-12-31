@@ -6,7 +6,10 @@ export default defineCard(54297661, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon this card in Attack Position as an Effect Monster (Spellcaster-Type/DARK/Level 4/ATK ?/DEF ?) with ATK and DEF equal to that face-up monster's ATK.",
+    description: "Activate this card by banishing 2 monsters you control, then target 1 face-up monster your opponent controls; Special Summon this card in Attack Position as an Effect Monster (Spellcaster-Type/DARK/Level 4/ATK ?/DEF ?) with ATK and DEF equal to that face-up monster's ATK. (This card is also still a ",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,23 +17,33 @@ export default defineCard(54297661, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
       });
     },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        stat: "atk",
+        mult: 1,
       });
     },
   });

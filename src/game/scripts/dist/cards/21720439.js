@@ -1,27 +1,20 @@
 // GENERATED from 21720439.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(21720439, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Artmage\" monster from your Deck in Defense Position, with a different name than the cards you control.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent controls more monsters than you do: Special Summon 1 \"Artmage\" monster from your Deck in Defense Position, with a different name than the cards you control.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "controlCompare",
-        who: "opponent",
-        filter: {
-          kind: "monster",
-          where: "monster",
-        },
-        op: ">",
-      });
+      return (len(g.monsters(g.opponent)) > len(g.monsters(g.player)));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -31,11 +24,8 @@ export default defineCard(21720439, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["artmage"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -44,6 +34,22 @@ export default defineCard(21720439, (c) => {
         },
         pos: "defense",
       });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY to activate the effect of \"Artmage Academic Arcane Arts Acropolis\": You can add 1 \"Artmage\" Trap from your GY or banishment to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Artmage Movement -Pedigree-" });

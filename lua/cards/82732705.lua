@@ -1,12 +1,11 @@
--- GENERATED from src/game/scripts/gen/82732705.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(82732705, "Skill Drain", function(c)
   c:activate{
-    speed = 3,
+    range = { "set" },
+    speed = 2,
     description = "Activate by paying 1000 LP. Negate the effects of all face-up monsters while they are face-up on the field (but their effects can still be activated).",
-    condition = function(g) return (not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = false })
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
     end,
   }
 end)

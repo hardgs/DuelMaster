@@ -3,9 +3,13 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(63442604, (c) => {
-  c.quick({
-    range: ["monster"],
-    description: "Special Summon 1 \"Mirage Token\" with the same Level, Type, Attribute, ATK, and DEF as that target.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "During your opponent's turn: Target 1 face-up monster your opponent controls; Special Summon 1 \"Mirage Token\" with the same Level, Type, Attribute, ATK, and DEF as that target. Destroy this Token during the End Phase.",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,11 +17,9 @@ export default defineCard(63442604, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -25,24 +27,12 @@ export default defineCard(63442604, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-            names: ["mirage token"],
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Mirage",
+        atk: 0,
+        def: 0,
+        level: 1,
       });
     },
   });

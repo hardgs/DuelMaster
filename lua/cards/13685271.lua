@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(13685271, "Treaty on Uniform Nomenclature", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Destroy all Spell/Trap Cards your opponent controls.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", faceUp = true, exclude = "tokens", isToken = true }, n = { min = 2, max = 99, minOnly = true } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "spelltrap", filter = { where = "spelltrap", who = "opponent", kind = "spelltrap" }, n = { min = 1, max = 99, all = true } } }) end }
+  c:trigger{
+    range = { "set" },
+    speed = 2,
+    event = "activated",
+    description = "If you control 2 or more face-up monsters with the same name, except Tokens: Apply this effect, depending on how many you control.\n\u{25cf} Exactly 2: Destroy 1 Spell/Trap Card your opponent controls.\n\u{25cf} Exactly 3: Destroy all Spell/Trap Cards your opponent controls.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "spelltrap" }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "spelltrap" }, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

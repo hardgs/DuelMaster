@@ -1,51 +1,59 @@
 // GENERATED from 21364070.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(21364070, (c) => {
+  c.ignition({
+    range: ["spell", "field"],
+    description: "You can target 1 \"Yosenju\" card in your Pendulum Zone; for the rest of this turn, its Pendulum Scale becomes 11, also you cannot Special Summon monsters, except \"Yosenju\" monsters (even if this card leaves the field).",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "field",
+        who: "me",
+        filter: {
+          names: ["yosenju"],
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
   c.trigger({
-    range: ["spell"],
-    description: "Return this card to the hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
+    range: ["spell", "field"],
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    description: "During your End Phase: Return this card to the hand.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "return it to the hand.",
+    speed: 1,
+    event: "summoned",
+    description: "If this card is Normal or Special Summoned: You can target 1 card your opponent controls; return it to the hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -55,11 +63,7 @@ export default defineCard(21364070, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -67,39 +71,26 @@ export default defineCard(21364070, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "Return it to the hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
+    description: "Each time a card(s) on the field is returned to the hand or Main Deck by your card effect, while this card is on the field: All \"Yosenju\" monsters you currently control gain 500 ATK.",
+    stat: {
+      atk: 500,
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        names: ["yosenju"],
+        kind: "monster",
+      }, t, g));
     },
   });
 }, { name: "Mayosenju Hitot" });

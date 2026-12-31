@@ -4,21 +4,30 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(61398234, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can negate that effect.",
+    range: ["banished"],
     limit: {
-      count: 2,
+      count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this face-up Special Summoned card in its owner's control leaves the field because of an opponent's card: You can Special Summon 1 of your banished \"Kazejin\" or \"Suijin\".",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "summon",
         sel: {
-          t: "target",
+          t: "search",
+          who: "me",
+          where: "banished",
+          filter: {
+            names: ["kazejin", "suijin"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        prop: "negated_effects",
-        dur: "end_turn",
+        pos: "attack",
       });
     },
   });

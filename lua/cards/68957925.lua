@@ -1,8 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(68957925, "Link Party", function(c)
-  c:continuous{ stat = { atk = 500, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any" } } }) end, description = "All Link Monsters you control gain 500 ATK." }
-  c:ignition{ range = { "monster" }, description = "Gain 1500 LP.", operation = function(g) kit.op(g, { op = "heal", n = 1500, who = "me" }) end }
-  c:ignition{ range = { "monster" }, description = "Inflict 2000 damage to your opponent.", operation = function(g) kit.op(g, { op = "damage", n = 2000, who = "opponent" }) end }
-  c:ignition{ range = { "monster" }, description = "Special Summon 1 monster with 2500 or more ATK from your Deck.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", atkMin = 2500 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "Destroy all monsters your opponent controls with 3000 or less ATK.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { where = "field", who = "opponent", kind = "monster", atkMax = 3000 }, n = { min = 1, max = 99, all = true } } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Apply this effect depending on the number of different original Attributes of the Link Monsters on the field.\n\u{25cf} 1: All Link Monsters you control gain 500 ATK.\n\u{25cf} 2: All Link Monsters your opponent controls lose 1000 ATK.\n\u{25cf} 3: Gain 1500 LP.\n\u{25cf} 4: Inflict 2000 damage to your opponent.\n\u{25cf} 5: Special Summo",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", isLink = true }, n = { min = 1, max = 99, all = true } }, atk = 500, dur = "end_turn" })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", isLink = true }, n = { min = 1, max = 99, all = true } }, atk = -1000, dur = "end_turn" })
+      kit.op(g, { op = "damage", n = 2000, who = "opponent" })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster", atkMin = 2500 }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", atkMax = 3000 }, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

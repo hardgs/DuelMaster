@@ -1,28 +1,17 @@
 // GENERATED from 74920585.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(74920585, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "negate its effects",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["tearlaments"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "If you control a \"Tearlaments\" monster or \"Visas Starfrost\": You can target 1 Effect Monster your opponent controls; negate its effects, then send 1 monster you control to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,11 +19,9 @@ export default defineCard(74920585, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -45,18 +32,44 @@ export default defineCard(74920585, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });
-  c.activate({
-    description: "You can add 1 \"Tearlaments\" monster from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 2,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent to the GY by card effect: You can add 1 \"Tearlaments\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -66,10 +79,8 @@ export default defineCard(74920585, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["tearlaments"],
+            kind: "monster",
           },
           n: {
             min: 1,

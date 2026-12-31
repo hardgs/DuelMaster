@@ -1,20 +1,16 @@
 // GENERATED from 17217034.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(17217034, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "negate its effects until the end of this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned: You can target 1 monster on the field with 2500 or more ATK; negate its effects until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +18,9 @@ export default defineCard(17217034, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           atkMin: 2500,
         },
@@ -37,6 +31,11 @@ export default defineCard(17217034, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",
@@ -44,8 +43,8 @@ export default defineCard(17217034, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can destroy all monsters your opponent controls.",
+    range: ["grave"],
+    description: "At the start of the Damage Step, if this card attacks, while you have \"Sky Striker Ace - Raye\" and \"Sky Striker Ace - Roze\" in your GY: You can destroy all monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -54,8 +53,6 @@ export default defineCard(17217034, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

@@ -6,7 +6,7 @@ export default defineCard(68663748, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
+    description: "Target 1 of your banished \"Fortune Lady\" monsters; return it to the GY, then draw 2 cards.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(68663748, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["fortune lady"],
+          kind: "monster",
         },
       });
     },

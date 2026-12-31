@@ -5,8 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(54529134, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Salamangreat\" Link Monster with the same name from your Extra Deck, using that monster you control as the entire material.",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 \"Salamangreat\" Link Monster you control; Special Summon 1 \"Salamangreat\" Link Monster with the same name from your Extra Deck, using that monster you control as the entire material. (This is treated as a Link Summon.) You can only activate 1 \"Salamangreat Transcendence\" per turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +19,11 @@ export default defineCard(54529134, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["salamangreat"],
+          kind: "monster",
           isLink: true,
         },
       });
@@ -31,18 +34,15 @@ export default defineCard(54529134, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["salamangreat"],
+            kind: "monster",
             isLink: true,
           },
           n: {
             min: 1,
-            max: 99,
-            all: true,
+            max: 1,
           },
         },
         pos: "attack",

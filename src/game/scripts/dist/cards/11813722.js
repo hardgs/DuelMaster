@@ -6,7 +6,7 @@ export default defineCard(11813722, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Your opponent cannot activate Trap Cards this turn.",
+    description: "Activate only if you control a face-up \"Naturia\" monster. Your opponent cannot activate Trap Cards this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "lock",

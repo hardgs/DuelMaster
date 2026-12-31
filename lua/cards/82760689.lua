@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(82760689, "Lucky Cloud", function(c)
-  c:trigger{ description = "draw 2 cards.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "draw", n = 2, who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "During the End Phase, if you Summoned 2 or more \"Cloudian\" monsters with the same name this turn, draw 2 cards.",
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 2, who = "me" })
+    end,
+  }
 end)

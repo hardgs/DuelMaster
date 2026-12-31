@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(68815132, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "return it to the hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 WIND monster you control; return it to the hand, then you can Normal Summon 1 WIND monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +18,11 @@ export default defineCard(68815132, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           attribute: "WIND",
+          kind: "monster",
         },
       });
     },
@@ -33,6 +31,11 @@ export default defineCard(68815132, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

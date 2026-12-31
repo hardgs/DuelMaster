@@ -3,22 +3,25 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(54149433, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+  c.trigger({
+    range: ["monster", "spell", "field", "hand"],
+    speed: 1,
+    event: "destroyed",
+    description: "If a face-up \"Fire King\" monster you control is destroyed by a card effect (except during the Damage Step): You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Fire King Avatar\" monster from your Deck.",
+    description: "If this card in your possession is destroyed by your opponent's card (either by battle or by card effect) and sent to your Graveyard: You can Special Summon 1 \"Fire King Avatar\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -27,11 +30,8 @@ export default defineCard(54149433, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "FIRE",
             names: ["fire king avatar"],
+            kind: "monster",
           },
           n: {
             min: 1,

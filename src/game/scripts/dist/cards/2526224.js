@@ -1,15 +1,58 @@
 // GENERATED from 2526224.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(2526224, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Fire King\" monster from your hand or GY, except \"Fire King High Avatar Kirin\"",
+  c.quick({
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "During the Main Phase, if this card is in your hand (Quick Effect): You can destroy 1 other FIRE monster in your hand or face-up field, and if you do, Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            attribute: "FIRE",
+            kind: "monster",
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed and sent to the GY: You can Special Summon 1 \"Fire King\" monster from your hand or GY, except \"Fire King High Avatar Kirin\", then you can destroy 1 card on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -17,14 +60,10 @@ export default defineCard(2526224, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "FIRE",
             names: ["fire king"],
-            exclude: "fire king high avatar kirin",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,6 +71,19 @@ export default defineCard(2526224, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

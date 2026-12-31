@@ -1,41 +1,43 @@
 // GENERATED from 1122030.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(1122030, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Medius the Pure\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
+    description: "When this card is activated: You can add 1 \"Medius the Pure\" from your Deck to your hand. You can target 1 face-up monster you control; if that face-up monster would be used as Fusion Material this turn, it can be treated as an \"Artmage\" monster. If \"Artmage Academic Arcane Arts Acropolis\" you contr",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toGrave",
         sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["medius the pure"],
-          },
+          t: "self",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
       });
     },
   });

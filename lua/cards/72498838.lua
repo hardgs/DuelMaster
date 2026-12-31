@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(72498838, "Rilliona, the Magistus of Verre", function(c)
-  c:trigger{ range = { "monster" }, description = "Add 1 \"Magistus\" Spell/Trap from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "magistus" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can activate 1 of these effects; \u{25cf} Add 1 \"Magistus\" Spell/Trap from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Return 1 of your banished Level 4 or lower Spellcaster monsters to your GY. You " }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

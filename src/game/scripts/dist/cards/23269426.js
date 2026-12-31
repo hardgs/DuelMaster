@@ -6,7 +6,7 @@ export default defineCard(23269426, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster with the same name as that monster from your hand or Graveyard.",
+    description: "Target 1 face-up Level 3 monster you control; Special Summon 1 monster with the same name as that monster from your hand or Graveyard. Its effects are negated.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(23269426, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          faceUp: true,
           level: 3,
+          faceUp: true,
         },
       });
     },
@@ -31,10 +29,8 @@ export default defineCard(23269426, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -44,13 +40,28 @@ export default defineCard(23269426, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "During the End Phase of this turn, destroy the face-up monster that was targeted by this card.",
+    operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        prop: "negated_effects",
-        dur: "permanent",
       });
     },
   });

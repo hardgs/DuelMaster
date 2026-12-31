@@ -1,30 +1,31 @@
 // GENERATED from 72328962.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_pay } from '../kit.js';
 
 export default defineCard(72328962, (c) => {
   c.ignition({
-    range: ["grave"],
-    description: "You can send 2 cards from your hand to the GY, except \"Fabled Soulkius\";",
+    range: ["hand", "grave"],
+    description: "If this card is in your GY: You can send 2 cards from your hand to the GY, except \"Fabled Soulkius\"; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
         n: 2,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Fabled Soulkius" });

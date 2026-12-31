@@ -1,20 +1,17 @@
 // GENERATED from 56839613.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(56839613, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon 1 Level 4 or lower \"Batteryman\" monster from your Deck, except \"Batteryman Micro-Cell\".",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: Special Summon 1 Level 4 or lower \"Batteryman\" monster from your Deck, except \"Batteryman Micro-Cell\".",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -23,11 +20,8 @@ export default defineCard(56839613, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["batteryman"],
-            exclude: "batteryman micro-cell",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -37,6 +31,12 @@ export default defineCard(56839613, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "After this card has been flipped face-up, when it is destroyed by battle and sent to the Graveyard, draw 1 card.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

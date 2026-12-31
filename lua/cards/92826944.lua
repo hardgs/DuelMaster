@@ -1,22 +1,17 @@
--- GENERATED from src/game/scripts/gen/92826944.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(92826944, "Mezuki", function(c)
   c:ignition{
     range = { "grave" },
-    description = "Banish this card from your GY: Special Summon 1 zombie monster from your GY.",
-    condition = function(g) return (g:grave(g.player).some(function(h) return ((h.isMonster() and (h.uid ~= g.card.uid)) and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "zombie")) end) and (g:freeMonsterZones(g.player) > 0)) end,
+    description = "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target.",
     cost = function(g)
-      g:banish(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { race = "Zombie", kind = "monster" } })
     end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return ((h.isMonster() and (h.uid ~= g.card.uid)) and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "zombie")) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your GY" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1])
-      end
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
 end)

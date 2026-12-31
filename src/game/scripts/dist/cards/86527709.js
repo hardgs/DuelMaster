@@ -6,21 +6,19 @@ export default defineCard(86527709, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "shuffle them into the Deck",
+    description: "Face-up monsters your opponent controls that were not Summoned this turn become Insect. You can target 3 of your banished Insect monsters; shuffle them into the Deck, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(86527709, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

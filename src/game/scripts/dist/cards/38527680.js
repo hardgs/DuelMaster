@@ -4,18 +4,17 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(38527680, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "You can banish this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 LIGHT Machine Normal or Union monster from your hand or Deck to the GY and add 1 LIGHT Machine monster with the same ATK but a different original name from your Deck to your hand. If you Special Summon 3 LIGHT Machine monsters at the same time, while this card is in your GY: You can banish th",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -29,11 +28,8 @@ export default defineCard(38527680, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             atkMin: 3000,
-            exclude: "deck",
           },
           n: {
             min: 1,

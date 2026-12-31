@@ -1,31 +1,14 @@
--- GENERATED from src/game/scripts/gen/67775894.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(67775894, "Wonder Wand", function(c)
   c:activate{
-    description = "Equip to 1 face-up monster (spellcaster). It gains 500 ATK.",
-    condition = function(g) return g:cards({ player = "both", location = "monster", faceUp = true }).some(function(h) return (true and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "spellcaster")) end) end,
-    operation = function(g)
-      local ts = g:selectCards({ from = g:cards({ player = "both", location = "monster", faceUp = true, filter = function(h) return (true and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "spellcaster")) end }), min = 1, max = 1, title = "Select 1 monster to equip" })
-      if truthy(#ts) then
-        g:setFlag(g.card, "equip", ts[1].uid)
-      else
-        g:destroy(g.card)
-      end
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Equip only to a Spellcaster monster. It gains 500 ATK. If you control the equipped monster and this card: You can send both to the GY; draw 2 cards.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { race = "Spellcaster", kind = "monster" } })
     end,
-  }
-  c:continuous{
-    range = { "spell" },
-    stat = { atk = 500, def = 0 },
-    appliesTo = function(g, t) return (t.uid == g:flag(g.card, "equip")) end,
-    description = "It gains 500 ATK.",
-  }
-  c:trigger{
-    event = "left_field",
-    range = { "spell" },
-    mandatory = true,
-    condition = function(g) return (truthy(g.event.card) and ((g.event.card.uid == g:flag(g.card, "equip")))) end,
     operation = function(g)
-      g:destroy(g.card)
+      kit.op(g, { op = "draw", n = 2, who = "me" })
     end,
   }
 end)

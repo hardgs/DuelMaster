@@ -1,22 +1,16 @@
 // GENERATED from 61587183.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(61587183, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "return that target to the hand.",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts Battle Damage to your opponent, you can activate 1 of these effects: ● Target 1 card on the field; return that target to the hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "damage_dealt",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -26,11 +20,7 @@ export default defineCard(61587183, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -38,6 +28,11 @@ export default defineCard(61587183, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

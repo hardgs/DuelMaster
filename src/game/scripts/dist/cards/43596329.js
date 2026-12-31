@@ -1,51 +1,39 @@
 // GENERATED from 43596329.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(43596329, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
+    description: "If you control a \"Winter Raven\" card, you can Special Summon this card (from your hand).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["winter raven"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Winter Raven\" Spell/Trap or 1 \"Sinful Spoils\" card from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Winter Raven\" Spell/Trap or 1 \"Sinful Spoils\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -55,11 +43,8 @@ export default defineCard(43596329, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["winter raven"],
-            exclude: "deck",
+            names: ["winter raven", "sinful spoils"],
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -72,7 +57,12 @@ export default defineCard(43596329, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "Special Summon it to your field.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Winter Raven\" Monster Card or 1 Level 7 or 8 Monster Card in the Spell & Trap Zone; Special Summon it to your field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -83,10 +73,8 @@ export default defineCard(43596329, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spelltrap",
           names: ["winter raven"],
+          kind: "spelltrap",
           level: 7,
         },
       });
@@ -96,6 +84,11 @@ export default defineCard(43596329, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

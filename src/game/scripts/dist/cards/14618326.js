@@ -1,20 +1,17 @@
 // GENERATED from 14618326.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(14618326, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy that target.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: Target 1 Trap Card on the field; destroy that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,8 +22,6 @@ export default defineCard(14618326, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "trap",
         },
       });
@@ -36,6 +31,28 @@ export default defineCard(14618326, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "(If the target is Set, reveal it, and destroy it if it is a Trap Card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

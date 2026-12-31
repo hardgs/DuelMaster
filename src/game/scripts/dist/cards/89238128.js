@@ -1,29 +1,17 @@
 // GENERATED from 89238128.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(89238128, (c) => {
   c.quick({
     range: ["monster"],
-    description: "It gains 2000 ATK until the end of this turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Battle Phase (Quick Effect): You can target 1 Cyberse monster this card points to and activate 1 of these effects; ● It gains 2000 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -31,34 +19,31 @@ export default defineCard(89238128, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 2000,
-        def: 0,
-        dur: "end_turn",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
-      });
+      let opt = await g.selectOption(g.player, ["It can make up to 2 attacks on monsters during each Battle Phase this turn. This"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "cannot_attack",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Cyberse Accelerator" });

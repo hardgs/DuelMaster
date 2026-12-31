@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(60764581, "Stray Lambs", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 2 \"Lamb Tokens\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", pos = "defense", attribute = "EARTH", names = { "lamb tokens" }, level = 1, atk = 0, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Special Summon 2 \"Lamb Tokens\" (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position. You cannot Summon other monsters the turn you activate this card (but you can Set).",
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Lamb Tokens", atk = 0, def = 0, level = 1, attribute = "EARTH", pos = "defense" })
+    end,
+  }
 end)

@@ -1,16 +1,29 @@
 // GENERATED from 89176044.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(89176044, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "add 1 \"Polymerization\" Spell or \"Fusion\" Spell from your Deck to your hand, also you cannot Special Summon for the rest of this turn after this card resolves, except Plant or Dragon monsters.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Send 1 \"Predap\" card from your Deck to the GY, except \"Predaprimitive\"; add 1 \"Polymerization\" Spell or \"Fusion\" Spell from your Deck to your hand, also you cannot Special Summon for the rest of this turn after this card resolves, except Plant or Dragon monsters. If a monster(s) is Special Summoned ",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["predap"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -20,12 +33,9 @@ export default defineCard(89176044, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Plant",
-            names: ["polymerization"],
-            exclude: "deck",
+            names: ["polymerization", "fusion"],
+            kind: "spell",
+            isFusion: true,
           },
           n: {
             min: 1,
@@ -34,42 +44,26 @@ export default defineCard(89176044, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          isFusion: true,
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

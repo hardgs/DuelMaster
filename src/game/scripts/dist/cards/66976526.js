@@ -1,11 +1,16 @@
 // GENERATED from 66976526.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(66976526, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Karakuri\" monster from your Deck.",
+    speed: 1,
+    event: "synchro_summoned",
+    description: "When this card is Synchro Summoned: You can Special Summon 1 \"Karakuri\" monster from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(66976526, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["karakuri"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -26,6 +29,17 @@ export default defineCard(66976526, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when the battle position of a face-up \"Karakuri\" monster you control is changed (and remains face-up): Draw 1 card.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

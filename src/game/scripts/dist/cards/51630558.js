@@ -6,17 +6,15 @@ export default defineCard(51630558, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 face-up Level 8 or higher monster you control;",
+    description: "Tribute 1 face-up Level 8 or higher monster you control; draw 2 cards.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          faceUp: true,
           levelMin: 8,
+          faceUp: true,
         },
       }) === false)) {
         return false;

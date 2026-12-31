@@ -1,21 +1,16 @@
 // GENERATED from 43583400.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(43583400, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "left_field",
+    description: "If this face-up card you control leaves the field because of an opponent's card effect: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

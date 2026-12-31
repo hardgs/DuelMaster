@@ -1,20 +1,43 @@
 // GENERATED from 56120475.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(56120475, (c) => {
   c.trigger({
-    event: "attack_declared",
+    range: ["set"],
     speed: 2,
-    description: "When an opponent monster declares an attack: target the attacking monster; destroy it.",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack: Target the attacking monster; destroy that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.controller !== g.player) : $0);
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    operation: (g) => {
-      if (T(truthy(g.eventCard))) {
-        g.destroy(g.eventCard);
-      }
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Sakuretsu Armor" });

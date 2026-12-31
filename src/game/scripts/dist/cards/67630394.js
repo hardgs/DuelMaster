@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(67630394, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 \"Xyz\" card in your GY; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(67630394, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["xyz"],
+          isXyz: true,
         },
       });
     },
@@ -33,6 +31,11 @@ export default defineCard(67630394, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

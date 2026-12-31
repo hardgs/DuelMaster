@@ -1,11 +1,21 @@
 // GENERATED from 6821579.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(6821579, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"R.B.\" Spell from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can add 1 \"R.B.\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +24,8 @@ export default defineCard(6821579, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["r.b."],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -29,26 +37,22 @@ export default defineCard(6821579, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"R.B.\" monster from your hand or GY in Defense Position",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in the Extra Monster Zone: You can Special Summon 1 \"R.B.\" monster from your hand or GY in Defense Position, then you can move this card you control to another of your Main Monster Zones, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Machine mon",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "defense",
-            names: ["r.b."],
           },
           n: {
             min: 1,

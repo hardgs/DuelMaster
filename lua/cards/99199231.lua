@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(99199231, "S-Force Origin", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Special Summon 1 \"S-Force\" monster from your hand, GY, or banishment, but banish it when it leaves the field.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "s-force" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:trigger{ range = { "spell" }, description = "You can banish this card;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "banished" } }) end, event = "banished", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "any" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "s-force" }, exclude = "s-force origin" }, n = { min = 2, max = 2 } }, reveal = true }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Special Summon 1 \"S-Force\" monster from your hand, GY, or banishment, but banish it when it leaves the field. If another card is banished, while this card is in your GY (except during the Damage Step): You can banish this card; take 2 \"S-Force\" cards from your Deck, except \"S-Force Origin\", banish 1",
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "both", where = "field", filter = {}, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "both", where = "field", filter = { excludeSelf = true }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

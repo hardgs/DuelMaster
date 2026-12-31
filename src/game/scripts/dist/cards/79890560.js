@@ -1,34 +1,26 @@
 // GENERATED from 79890560.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(79890560, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "You can reveal it;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "drawn",
-        who: "me",
-      }) : $0);
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "drawn",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "When you draw this card: You can reveal it; Special Summon it from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -36,20 +28,17 @@ export default defineCard(79890560, (c) => {
   });
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Special Summoned from the hand: You can target 1 of your banished Spellcaster monsters; add it to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -60,10 +49,8 @@ export default defineCard(79890560, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
         },
       });
     },
@@ -72,6 +59,11 @@ export default defineCard(79890560, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

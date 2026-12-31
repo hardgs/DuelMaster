@@ -1,28 +1,21 @@
 // GENERATED from 98477480.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(98477480, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Voiceless Voice\" card or 1 \"Skull Guardian\" Ritual Monster from your Deck to your hand, except \"Barrier of the Voiceless Voice\".",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase: You can add 1 \"Voiceless Voice\" card or 1 \"Skull Guardian\" Ritual Monster from your Deck to your hand, except \"Barrier of the Voiceless Voice\".",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -32,11 +25,8 @@ export default defineCard(98477480, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["voiceless voice", "skull guardian"],
             kind: "monster",
-            names: ["voiceless voice"],
-            exclude: "deck",
             isRitual: true,
           },
           n: {

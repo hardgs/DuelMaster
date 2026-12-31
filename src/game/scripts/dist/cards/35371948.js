@@ -1,17 +1,12 @@
 // GENERATED from 35371948.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(35371948, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Trickstar\" monster from your Deck to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Trickstar\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +15,8 @@ export default defineCard(35371948, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["trickstar"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -34,14 +27,15 @@ export default defineCard(35371948, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "inflict 200 damage to them.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Set card in your opponent's Spell & Trap Zone; while this card is in the Field Zone, that Set card cannot be activated until the End Phase, and your opponent must activate it during the End Phase or else send it to the GY. Each time a \"Trickstar\" monster you control i",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -52,17 +46,22 @@ export default defineCard(35371948, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
+          faceUp: false,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "damage",
-        n: 200,
-        who: "opponent",
+        op: "toGrave",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

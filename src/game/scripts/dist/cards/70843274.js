@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(70843274, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card you control;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card you control; Special Summon up to 2 Machine, Psychic, and/or Cyberse monsters from your hand, and they can attack directly this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "field",
       }) === false)) {
         return false;
       }
@@ -28,13 +27,11 @@ export default defineCard(70843274, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            race: "Machine",
             kind: "monster",
-            race: "Cyberse",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

@@ -6,8 +6,23 @@ export default defineCard(96965364, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 Insect-Type monster from your Deck whose Level is 1 higher than the Tributed monster's.",
+    description: "Tribute 1 monster. Special Summon 1 Insect-Type monster from your Deck whose Level is 1 higher than the Tributed monster's.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -15,10 +30,8 @@ export default defineCard(96965364, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Insect",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,19 +1,13 @@
--- GENERATED from src/game/scripts/gen/83326048.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(83326048, "Dimensional Barrier", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "Special Summon 1 matching monster from your GY.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:grave(g.player, function(h) return h.isMonster() end)[1]))) end,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Declare 1 monster card type (Ritual, Fusion, Synchro, Xyz, or Pendulum); for the rest of this turn, neither player can Special Summon monsters of the declared type, also negate the effects of all monsters of that type while they are on the field.",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "grave", filter = function(h) return h.isMonster() end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
     end,
   }
 end)

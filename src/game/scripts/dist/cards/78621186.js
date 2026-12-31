@@ -6,7 +6,7 @@ export default defineCard(78621186, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "and if you do, return it to the hand.",
+    description: "When a Warrior monster you control is targeted for an attack, or by an opponent's monster effect: Target 1 face-up monster your opponent controls; inflict damage to your opponent equal to the original ATK of the face-up monster you targeted with this card, and if you do, return it to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(78621186, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -26,10 +24,18 @@ export default defineCard(78621186, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toHand",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

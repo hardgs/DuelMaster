@@ -1,20 +1,16 @@
 // GENERATED from 3792766.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(3792766, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add them to your hand, and if you do, this card gains 1000 ATK for each card added, until the end of this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    speed: 1,
     event: "attack_declared",
+    description: "When this card declares an attack while pointing to a \"Trickstar\" monster: You can target your banished \"Trickstar\" cards, up to the number of Link Monsters your opponent controls; add them to your hand, and if you do, this card gains 1000 ATK for each card added, until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -23,22 +19,27 @@ export default defineCard(3792766, (c) => {
           max: 1,
         },
         where: "banished",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["trickstar"],
+          kind: "monster",
           isLink: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toHand",
+        op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
   });

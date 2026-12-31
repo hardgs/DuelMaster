@@ -6,7 +6,7 @@ export default defineCard(60930169, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon up to 2 monsters with the same name as that monster from your Deck in face-up Defense Position.",
+    description: "Activate only when a Defense Position monster you control, whose DEF is higher than its ATK, is destroyed by battle. Special Summon up to 2 monsters with the same name as that monster from your Deck in face-up Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,14 +15,10 @@ export default defineCard(60930169, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            faceUp: true,
-            pos: "defense",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

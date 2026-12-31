@@ -1,28 +1,39 @@
 // GENERATED from 17264592.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(17264592, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A. Rival Rebounder\".",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"U.A.\" monster from your hand or Graveyard, except \"U.A. Rival Rebounder\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned during your opponent's turn, or Normal Summoned: You can Special Summon 1 \"U.A.\" monster from your hand or Graveyard, except \"U.A.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -30,13 +41,9 @@ export default defineCard(17264592, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            names: ["u.a."],
-            exclude: "u.a. rival rebounder",
           },
           n: {
             min: 1,

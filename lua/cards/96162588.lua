@@ -1,4 +1,24 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(96162588, "Rikka Flurries", function(c)
-  c:trigger{ description = "Destroy this card.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "opponent" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a \"Rikka\" monster you control is Tributed (except during the Damage Step): You can make your opponent Tribute 1 monster they control (their choice).",
+    operation = function(g)
+      kit.op(g, { op = "tribute", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your opponent's End Phase, if you control a face-up non-Plant monster: Destroy this card.",
+    condition = function(g) return g.phase == "end" and (not g.isMyTurn) end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

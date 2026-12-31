@@ -5,7 +5,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(8728498, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy them.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "2 monsters with different Types\nYou can target 1 monster \"Fur Hire\" you control and 1 monster your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,13 +19,11 @@ export default defineCard(8728498, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["fur hire"],
+          kind: "monster",
         },
       });
     },
@@ -28,25 +32,29 @@ export default defineCard(8728498, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can Tribute 1 monster; Special Summon 1 monster \"Fur Hire\" from your hand or GY with a different original name than the Tributed monster, then, if you Tributed a Link Monster to activate this effect, you can Special Summon 1 more such monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -60,13 +68,26 @@ export default defineCard(8728498, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["fur hire"],
-            isLink: true,
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
           },
           n: {
             min: 1,

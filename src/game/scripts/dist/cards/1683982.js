@@ -1,18 +1,12 @@
 // GENERATED from 1683982.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(1683982, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can Special Summon 1 Level 4 or lower Reptile monster from your Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      });
-    },
+    description: "Non-Reptile monsters you control cannot attack, also you cannot activate their effects. If a face-up Reptile monster(s) you control is destroyed by battle or sent to the GY: You can Special Summon 1 Level 4 or lower Reptile monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -21,10 +15,8 @@ export default defineCard(1683982, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Reptile",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -34,6 +26,17 @@ export default defineCard(1683982, (c) => {
         },
         pos: "attack",
       });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 2,
+    event: "destroyed",
+    description: "If this card is destroyed in the Spell & Trap Zone: You can return all your banished Reptile monsters to your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Viper's Grudge" });

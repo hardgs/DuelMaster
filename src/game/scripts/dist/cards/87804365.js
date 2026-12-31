@@ -6,44 +6,74 @@ export default defineCard(87804365, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them, but their effects are negated, then, immediately after this effect resolves, Synchro Summon 1 \"Mathmech\" Synchro Monster using only those monsters, and shuffle the materials into the Deck instead of sending them to the GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target up to 3 \"Mathmech\" monsters in your GY with different names, then activate 1 of these effects; ● Special Summon them, but their effects are negated, then, immediately after this effect resolves, Synchro Summon 1 \"Mathmech\" Synchro Monster using only those monsters, and shuffle the materials i",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["mathmech"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["Special Summon them, but their effects are negated, then, immediately after this"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "attack",
+        });
+        await kit_op(g, {
+          op: "extraSummon",
+          kind: "xyz",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "extra",
+            filter: {
+              names: ["mathmech"],
+              kind: "monster",
+              isXyz: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          mats: {
+            t: "cards",
+            who: "me",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Mathmech Superfactorial" });

@@ -1,43 +1,20 @@
 // GENERATED from 21744288.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(21744288, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can Tribute this card",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can Tribute this card, then discard 1 Spell; Special Summon 1 \"Witchcrafter\" monster from your Deck, except \"Witchcrafter Schmietta\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
-        op: "discard",
-        n: 1,
-        filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
-        },
       }) === false)) {
         return false;
       }
@@ -51,11 +28,8 @@ export default defineCard(21744288, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["witchcrafter"],
-            exclude: "witchcrafter schmietta",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -63,6 +37,40 @@ export default defineCard(21744288, (c) => {
           },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY; send 1 \"Witchcrafter\" card from your Deck to the GY, except \"Witchcrafter Schmietta\".",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["witchcrafter"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

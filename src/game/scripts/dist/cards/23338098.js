@@ -1,42 +1,46 @@
 // GENERATED from 23338098.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(23338098, (c) => {
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
+    description: "If this card is Synchro Summoned using a \"Blackwing\" monster as Material, it is treated as a Tuner monster while face-up on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
+  });
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 300 ATK for each \"Blackwing\" monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (300 * kit_count_per(g, {
-          text: "\"blackwing\" monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"blackwing\" monster in your graveyard",
-        }));
+        return (300 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["blackwing"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 300 ATK for each \"Blackwing\" monster in your Graveyard.",
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "destroyed",
+    description: "When this card is destroyed and sent to the Graveyard: You can target 1 Winged Beast-Type Synchro Monster in your Graveyard, except \"Assault Blackwing - Chidori the Rain Sprinkling\"; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["destroyed", "battle_destroyed"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,12 +51,9 @@ export default defineCard(23338098, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Beast",
           names: ["assault blackwing - chidori the rain sprinkling"],
-          exclude: "assault blackwing - chidori the rain sprinkling",
+          race: "Winged Beast",
+          kind: "monster",
           isSynchro: true,
         },
       });
@@ -62,6 +63,11 @@ export default defineCard(23338098, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

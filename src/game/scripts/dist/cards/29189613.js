@@ -6,23 +6,12 @@ export default defineCard(29189613, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can gain 1000 LP.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Aroma\" monster from your Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you Normal or Special Summon an \"Aroma\" monster(s) (except during the Damage Step): You can gain 1000 LP. When an opponent's monster declares an attack, while your LP are lower than your opponent's: You can Special Summon 1 \"Aroma\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -31,10 +20,8 @@ export default defineCard(29189613, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["aroma"],
+            kind: "monster",
           },
           n: {
             min: 1,

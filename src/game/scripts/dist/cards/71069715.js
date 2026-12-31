@@ -4,13 +4,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(71069715, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "You can banish this card from your Graveyard",
+    description: "You can banish this card from your Graveyard, then target up to 3 of your other banished \"D/D\" cards; shuffle them into the Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -20,16 +19,14 @@ export default defineCard(71069715, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["d/d"],
+          excludeSelf: true,
         },
       });
     },
@@ -38,6 +35,11 @@ export default defineCard(71069715, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

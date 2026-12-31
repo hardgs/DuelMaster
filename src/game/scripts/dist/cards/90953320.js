@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(90953320, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Draw 1 card.",
+    description: "If a monster is Synchro Summoned: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

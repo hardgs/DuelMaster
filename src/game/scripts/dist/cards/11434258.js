@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(11434258, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "place 2 cards from your hand on the bottom of your Deck in any order.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Link Monster your opponent controls or is in their GY; draw cards equal to its Link Rating, then, if you have 2 or more cards in your hand, place 2 cards from your hand on the bottom of your Deck in any order.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(11434258, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
           kind: "monster",
           isLink: true,
         },
@@ -34,11 +32,9 @@ export default defineCard(11434258, (c) => {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 2,
             max: 2,

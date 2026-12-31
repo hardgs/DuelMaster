@@ -1,45 +1,31 @@
 // GENERATED from 99315585.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(99315585, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "If a \"Phantom Knights\" card(s) is sent to your GY: This card gains 500 ATK.",
     stat: {
       atk: 500,
-      def: 0,
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 500 ATK.",
   });
-  c.trigger({
-    range: ["monster"],
-    description: "add 1 \"Phantom Knights\" card from your GY to your hand.",
+  c.ignition({
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+    description: "You can banish this card from your GY; during the End Phase of this turn, add 1 \"Phantom Knights\" card from your GY to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -48,9 +34,6 @@ export default defineCard(99315585, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["phantom knights"],
           },
           n: {

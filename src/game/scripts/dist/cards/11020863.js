@@ -1,24 +1,24 @@
 // GENERATED from 11020863.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(11020863, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "and if you do, destroy all cards your opponent controls.",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you have all of \"Queen's Knight\", \"King's Knight\", and \"Jack's Knight\" in your GY: You can send 5 monsters, with different Levels of 1, 2, 3, 4, and 5, from your hand and/or Deck to the GY, and if you do, destroy all cards your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,
@@ -30,36 +30,30 @@ export default defineCard(11020863, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon them.",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is destroyed by battle: You can target up to 3 LIGHT Warrior monsters in your GY; Special Summon them.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "battle_destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 3,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -68,6 +62,11 @@ export default defineCard(11020863, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -3,83 +3,69 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(42421606, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
     description: "This card cannot attack.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
-      });
-    },
+    props: ["cannot_attack"],
   });
   c.ignition({
     range: ["monster"],
-    description: "Draw 1 card.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can detach 1 Xyz Material from this card; roll a six-sided die and apply the result.\n1: Halve your Life Points. 2: Draw 1 card.\n3: Your opponent discards 1 card.\n4: Negate the effects of 1 face-up card on the field until the end of this turn.\n5: Destroy 1 card on the field. 6: Des",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Your opponent discards 1 card.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "discardRandom",
-        n: 1,
         who: "opponent",
+        n: 1,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Negate the effects of 1 face-up card on the field until the end of this turn.",
-    operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Destroy 1 card on the field.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
+        op: "addProp",
         sel: {
           t: "cards",
           who: "both",
           where: "field",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
+            faceUp: true,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Destroy this card.",
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

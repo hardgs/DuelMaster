@@ -6,7 +6,7 @@ export default defineCard(27827272, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy all monsters your opponent controls with DEF less than or equal to the ATK of that monster.",
+    description: "Target 1 \"Summoned Skull\", or 1 Thunder monster, in your Monster Zone; destroy all monsters your opponent controls with DEF less than or equal to the ATK of that monster. You cannot conduct your Battle Phase the turn you activate this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(27827272, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          race: "Thunder",
           names: ["summoned skull"],
+          race: "Thunder",
+          kind: "monster",
         },
       });
     },
@@ -33,8 +31,6 @@ export default defineCard(27827272, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

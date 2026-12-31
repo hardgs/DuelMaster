@@ -1,35 +1,20 @@
 // GENERATED from 79636594.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(79636594, (c) => {
-  c.continuous({
-    props: ["cannot_be_attack_target"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            race: "Insect",
-            exclude: "this one",
-          },
-        },
-      });
-    },
-    description: "Your opponent cannot target Insect-Type monsters for attacks, except this one.",
-  });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Block Spider\" from your Deck.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned: You can Special Summon 1 \"Block Spider\" from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -39,10 +24,8 @@ export default defineCard(79636594, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["block spider"],
+            kind: "monster",
           },
           n: {
             min: 1,

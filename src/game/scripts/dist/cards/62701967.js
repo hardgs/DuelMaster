@@ -1,34 +1,45 @@
 // GENERATED from 62701967.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(62701967, (c) => {
-  c.continuous({
-    stat: {
-      atk: 500,
-      def: 0,
+  c.ignition({
+    range: ["monster"],
+    description: "You can Tribute 1 Dinosaur monster; this card gains 500 ATK.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          race: "Dinosaur",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 500,
+        dur: "end_turn",
       });
     },
-    description: "this card gains 500 ATK.",
   });
   c.continuous({
+    range: ["monster"],
+    description: "If this card destroys an opponent's monster by battle and sends it to the GY: This card gains 300 ATK.",
     stat: {
       atk: 300,
-      def: 0,
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 300 ATK.",
   });
 }, { name: "Jurrac Tyrannus" });

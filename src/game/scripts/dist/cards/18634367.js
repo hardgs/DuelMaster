@@ -6,7 +6,7 @@ export default defineCard(18634367, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy this card, and if you do, Special Summon that target.",
+    description: "Your opponent's monsters cannot declare attacks. During each of your End Phases, you must pay 1000 LP (this is not optional), or this card is destroyed. You can target 1 Level 1 Tuner monster in your Graveyard; destroy this card, and if you do, Special Summon that target. \"Red Dragon Archfiend\" must",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +17,9 @@ export default defineCard(18634367, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           level: 1,
-          typeInc: "Tuner",
+          isTuner: true,
         },
       });
     },
@@ -30,7 +28,24 @@ export default defineCard(18634367, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

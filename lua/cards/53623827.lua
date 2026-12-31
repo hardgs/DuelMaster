@@ -1,4 +1,9 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(53623827, "Top Runner", function(c)
-  c:continuous{ stat = { atk = 600, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", faceUp = true } } }) end, description = "All face-up Synchro Monsters you control gain 600 ATK." }
+  c:continuous{
+    range = { "monster" },
+    description = "All face-up Synchro Monsters you control gain 600 ATK.",
+    stat = { atk = 600 },
+    appliesTo = function(g, t) return t.controller == g.player and kit.matches({ kind = "monster", isSynchro = true, faceUp = true }, t, g) end,
+  }
 end)

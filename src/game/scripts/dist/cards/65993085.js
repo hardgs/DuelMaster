@@ -6,12 +6,12 @@ export default defineCard(65993085, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it and equip it with this card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate this card by discarding 1 monster, then target 1 monster in your GY whose Level is lower than the discarded monster's original Level; Special Summon it and equip it with this card. The equipped monster has its effects negated.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(65993085, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -33,6 +31,11 @@ export default defineCard(65993085, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,6 +1,31 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(52768390, "Lord of Darkness", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card (from your hand) by Tributing 2 Fiend and/or Fairy monsters.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:continuous{ props = { "indestructible_battle" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by battle." }
-  c:trigger{ range = { "grave" }, description = "Inflict 700 damage to your opponent.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "destroyed" }) end, mandatory = true, event = "destroyed", operation = function(g) kit.op(g, { op = "damage", n = 700, who = "opponent" }) end }
+  c:ignition{
+    range = { "hand" },
+    description = "You can Special Summon this card (from your hand) by Tributing 2 Fiend and/or Fairy monsters.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle.",
+    props = { "indestructible_battle" },
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can activate this effect; Special Summon as many \"Lord of Darkness Tokens\" (Fiend/DARK/Level 10/ATK 3000/DEF 1000) as possible to your field, but they cannot attack directly or be destroyed by battle, and are destroyed when this card is destroyed, also you cannot Special Summon ot",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "lord of darkness tokens" }, race = "Fiend", attribute = "DARK", kind = "monster", level = 10, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "If a monster is destroyed by battle: Inflict 700 damage to your opponent.",
+    operation = function(g)
+      kit.op(g, { op = "damage", n = 700, who = "opponent" })
+    end,
+  }
 end)

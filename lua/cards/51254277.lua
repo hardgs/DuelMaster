@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(51254277, "Big Jaws", function(c)
-  c:trigger{ range = { "monster" }, description = "Banish it.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "battle", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" }, faceDown = false }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    description = "At the end of the Battle Phase, if this card attacked: Banish it.",
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

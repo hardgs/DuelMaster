@@ -5,12 +5,31 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(98555327, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can increase this card's Level by 4 until the end of this turn.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 4,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can Tribute this card; add 1 \"Galaxy\" card from your Deck to your hand, except \"Galaxy Wizard\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -27,11 +46,7 @@ export default defineCard(98555327, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["galaxy"],
-            exclude: "galaxy wizard",
           },
           n: {
             min: 1,

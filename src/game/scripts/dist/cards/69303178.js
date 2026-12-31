@@ -5,12 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(69303178, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Send it to the Graveyard.",
+    speed: 1,
+    description: "You can Normal Summon this card without Tributing. If you do, during the End Phase: Send it to the Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toGrave",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

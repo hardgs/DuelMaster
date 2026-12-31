@@ -5,12 +5,24 @@ import { kit_op } from '../kit.js';
 export default defineCard(33184167, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Discard 1 card from your hand and declare 1 Type of monster.",
+    description: "Destroy all face-up monsters of the declared Type on the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

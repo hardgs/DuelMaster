@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(72228247, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Crusadia\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If an Effect Monster is Special Summoned to the zone this card points to (except during the Damage Step): You can add 1 \"Crusadia\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,10 +19,8 @@ export default defineCard(72228247, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["crusadia"],
+            kind: "monster",
           },
           n: {
             min: 1,

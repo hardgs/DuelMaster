@@ -6,7 +6,7 @@ export default defineCard(4446672, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it",
+    description: "Target 1 \"Ancient Gear\" monster you control; destroy it, and if you do, inflict damage to your opponent equal to half its original ATK.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(4446672, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["ancient gear"],
+          kind: "monster",
         },
       });
     },
@@ -29,7 +27,26 @@ export default defineCard(4446672, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

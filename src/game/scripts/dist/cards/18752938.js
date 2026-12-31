@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(18752938, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
+    speed: 2,
     description: "Special Summon 1 Level 2 or lower Plant-Type monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
@@ -15,10 +15,8 @@ export default defineCard(18752938, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Plant",
+            kind: "monster",
             levelMax: 2,
           },
           n: {

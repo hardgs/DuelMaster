@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35989913, "Endless Bond", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can Special Summon 1 \"Number 39: Utopia\" from your GY, and if you do, it gains ATK equal to the total ATK of all LIGHT \"Utopia\" and \"Utopic\" Xyz Monsters in your GY.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", attribute = "LIGHT", names = { "number 39: utopia" }, isXyz = true }, n = { min = 1, max = 99, all = true } }, pos = "attack" }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "(This card is always treated as an \"Xyz\" card.)\nWhen this card is activated: You can Special Summon 1 \"Number 39: Utopia\" from your GY, and if you do, it gains ATK equal to the total ATK of all LIGHT \"Utopia\" and \"Utopic\" Xyz Monsters in your GY. When your attacking \"Utopia\" or \"Utopic\" Xyz Monster ",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { names = { "number 39: utopia" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "statPer", sel = { t = "self", n = { min = 1, max = 99, all = true } }, source = { t = "cards", who = "me", where = "grave", filter = { names = { "utopia", "utopic" }, attribute = "LIGHT", kind = "monster", isXyz = true } }, key = "atk", dur = "permanent" })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, atk = -1000, dur = "end_turn" })
+    end,
+  }
 end)

@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(15083304, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Draw 3 cards",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Draw 3 cards, then discard 2 cards including at least 1 \"Danger!\" card, or, if you have no \"Danger!\" cards in your hand, show your entire hand and shuffle it into the Deck. Zone\" per turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -21,7 +21,21 @@ export default defineCard(15083304, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 2,
-        who: "me",
+        filter: {
+          names: ["danger!"],
+        },
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

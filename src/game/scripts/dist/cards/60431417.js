@@ -1,29 +1,12 @@
 // GENERATED from 60431417.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(60431417, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add it to your hand",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["punishment dragon"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control \"Punishment Dragon\": Target 1 \"Judgment Dragon\" in your GY; add it to your hand, then send the top 4 cards of your Deck to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,10 +17,8 @@ export default defineCard(60431417, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["judgment dragon"],
+          race: "Dragon",
         },
       });
     },
@@ -46,26 +27,24 @@ export default defineCard(60431417, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
         op: "mill",
-        n: 4,
         who: "me",
+        n: 4,
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "add it to your hand",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "If this card is sent from the Deck to the GY by a \"Lightsworn\" monster's effect: You can target 1 \"Punishment Dragon\" in your GY; add it to your hand, then banish the top 4 cards of your Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -76,10 +55,8 @@ export default defineCard(60431417, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["punishment dragon"],
+          race: "Dragon",
         },
       });
     },
@@ -88,6 +65,24 @@ export default defineCard(60431417, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

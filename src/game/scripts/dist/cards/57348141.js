@@ -1,43 +1,36 @@
 // GENERATED from 57348141.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(57348141, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
+    description: "If you control 2 or more \"Lightsworn\" monsters with the same Type but different names: Banish 2 \"Lightsworn\" monsters from your GY, then target 2 cards on the field; banish them.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["lightsworn"],
+          kind: "monster",
         },
-        n: {
-          min: 2,
-          max: 99,
-          minOnly: true,
-        },
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -45,13 +38,19 @@ export default defineCard(57348141, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.activate({
-    description: "You can Special Summon 1 \"Lightsworn\" monster from your hand.",
+    range: ["hand", "set"],
+    speed: 2,
+    description: "If this card is sent from the Deck to the GY by a \"Lightsworn\" monster's effect: You can Special Summon 1 \"Lightsworn\" monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -60,10 +59,8 @@ export default defineCard(57348141, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["lightsworn"],
+            kind: "monster",
           },
           n: {
             min: 1,

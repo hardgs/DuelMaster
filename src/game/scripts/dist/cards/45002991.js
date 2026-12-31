@@ -5,21 +5,20 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(45002991, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 \"Crusadia\" or \"World Legacy\" monster this card points to",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can Tribute 1 \"Crusadia\" or \"World Legacy\" monster this card points to, then target 1 face-up card your opponent controls; negate its effects until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
+          names: ["crusadia", "world legacy"],
           kind: "monster",
-          names: ["crusadia"],
         },
       }) === false)) {
         return false;
@@ -36,9 +35,6 @@ export default defineCard(45002991, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -48,6 +44,11 @@ export default defineCard(45002991, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

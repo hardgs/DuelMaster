@@ -5,15 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(7180418, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "This card cannot attack in the same turn it is Normal Summoned, Flip Summoned, or Special Summoned.",
+    description: "If you do not, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });

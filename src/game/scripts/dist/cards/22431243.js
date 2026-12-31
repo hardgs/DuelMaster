@@ -6,16 +6,14 @@ export default defineCard(22431243, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 Reptile monster;",
+    description: "Tribute 1 Reptile monster; Special Summon 1 Dinosaur monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Reptile",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,10 +28,8 @@ export default defineCard(22431243, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dinosaur",
+            kind: "monster",
           },
           n: {
             min: 1,

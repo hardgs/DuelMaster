@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(72634965, "Vanity's Ruler", function(c)
-  c:continuous{ appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Your opponent cannot Special Summon monsters." }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "Cannot be Special Summoned. Your opponent cannot Special Summon monsters.",
+    operation = function(g)
+      kit.op(g, { op = "lock", who = "opponent", kind = "summon" })
+    end,
+  }
 end)

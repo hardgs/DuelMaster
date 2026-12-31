@@ -6,7 +6,7 @@ export default defineCard(27196937, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it.",
+    description: "Target 1 \"Stardust\" monster in your Graveyard; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(27196937, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["stardust"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(27196937, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

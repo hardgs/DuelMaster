@@ -1,9 +1,8 @@
--- GENERATED from src/game/scripts/gen/83104731.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(83104731, "Ancient Gear Golem", function(c)
   c:continuous{
-    props = { "piercing" },
-    appliesTo = function(g, t) return (t.uid == g.card.uid) end,
+    range = { "monster" },
     description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
   }
 end)

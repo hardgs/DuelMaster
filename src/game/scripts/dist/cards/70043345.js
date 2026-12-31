@@ -6,27 +6,42 @@ export default defineCard(70043345, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish that opponent's monster until your opponent's 2nd End Phase.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "At the start of the Damage Step, if your \"U.A.\" monster battles an opponent's monster: You can banish that opponent's monster until your opponent's 2nd End Phase. Penalty Box\" once per turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your Graveyard;",
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your Graveyard; add 1 \"U.A.\" Spell Card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -40,11 +55,8 @@ export default defineCard(70043345, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["u.a."],
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

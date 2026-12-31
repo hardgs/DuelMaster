@@ -1,12 +1,26 @@
 // GENERATED from 78811937.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(78811937, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 Level 4 DARK monster from your Deck to your hand.",
+    description: "Banish 2 DARK monsters from your GY; add 1 Level 4 DARK monster from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 2,
+        filter: {
+          attribute: "DARK",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,12 +29,9 @@ export default defineCard(78811937, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "DARK",
+            kind: "monster",
             level: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

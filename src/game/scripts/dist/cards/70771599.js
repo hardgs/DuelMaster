@@ -1,11 +1,16 @@
 // GENERATED from 70771599.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(70771599, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can destroy all face-up monsters your opponent controls.",
+    speed: 1,
+    event: "synchro_summoned",
+    description: "If this card is Synchro Summoned: You can destroy all face-up monsters your opponent controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -14,8 +19,6 @@ export default defineCard(70771599, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
             faceUp: true,
           },
@@ -30,48 +33,66 @@ export default defineCard(70771599, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can destroy that monster",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn, before damage calculation, if this card battles an opponent's monster: You can destroy that monster, and if you do, inflict damage to your opponent equal to the destroyed monster's original ATK.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
       });
     },
   });
   c.ignition({
     range: ["grave"],
-    description: "You can Tribute 2 \"Supreme King Dragon\" monsters;",
+    description: "If this card is in your GY: You can Tribute 2 \"Supreme King Dragon\" monsters; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["supreme king dragon"],
+          race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Supreme King Dragon Clear Wing" });

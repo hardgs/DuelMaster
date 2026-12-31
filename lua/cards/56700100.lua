@@ -1,22 +1,12 @@
--- GENERATED from src/game/scripts/gen/56700100.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56700100, "My Friend Purrely", function(c)
   c:activate{
-    description = "Pay 500 LP: add 1 \"purrely\" card from your Deck to your hand (reveal-3 approximation).",
-    condition = function(g) return ((g:lp(g.player) > 500) and g:deck(g.player).some(function(h) return h.name.toLowerCase().includes("purrely") end)) end,
-    cost = function(g)
-      g:damage(g.player, 500, { reason = "cost" })
-    end,
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can pay 500 LP; reveal 3 \"Purrely\" cards from your Deck, except \"My Friend Purrely\", and your opponent randomly picks 1 for you to add to your hand, also shuffle the rest into your Deck. If a face-up \"Purrely\" Xyz Monster(s) you control leaves the field because of an opponent's card, even during",
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return h.name.toLowerCase().includes("purrely") end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { names = { "purrely" }, kind = "monster", isXyz = true, isQuickPlay = true, faceUp = true }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
 end)

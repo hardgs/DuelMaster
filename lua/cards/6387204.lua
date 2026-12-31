@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(6387204, "Number C6: Chronomaly Chaos Atlandis", function(c)
-  c:ignition{ range = { "monster" }, description = "equip that target to this card as an Equip Spell Card whose effect makes this monster gain 1000 ATK.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "equip", sel = { t = "target" } }) end }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can target 1 monster your opponent controls; equip that target to this card as an Equip Spell Card whose effect makes this monster gain 1000 ATK.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "You can detach 3 Xyz Materials from this card and send all \"Number\" monsters equ" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "toGrave", sel = { t = "cards", who = "both", where = "monster", filter = { names = { "number" }, kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

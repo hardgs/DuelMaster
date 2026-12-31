@@ -6,19 +6,15 @@ export default defineCard(44883830, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Destroy all cards your opponent controls.",
+    description: "Activate only while you control 3 face-up \"Des Frogs\". Destroy all cards your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

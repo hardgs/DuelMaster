@@ -15,17 +15,14 @@ export default defineCard(55465441, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

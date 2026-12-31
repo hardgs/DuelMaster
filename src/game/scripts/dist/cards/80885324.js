@@ -5,12 +5,17 @@ import { kit_op } from '../kit.js';
 export default defineCard(80885324, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can destroy the monster immediately with this card's effect without flipping it face-up or applying damage calculation.",
+    description: "If this card attacks a face-down Defense Position monster, you can destroy the monster immediately with this card's effect without flipping it face-up or applying damage calculation.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

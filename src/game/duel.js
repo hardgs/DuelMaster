@@ -350,10 +350,15 @@ export class DuelEngine {
       const acted = this.findCardAnywhere(playerState, action.cardInstanceId);
       if (acted) {
         const ev = { cards: [acted], card: acted, player: playerId };
-        if (action.type === ActionType.SUMMON) { this.script.emit('normal_summoned', ev); }
-        else if (action.type === ActionType.FLIP_SUMMON) { this.script.emit('flip_summoned', ev); this.script.emit('flipped', ev); }
+        if (action.type === ActionType.SUMMON) { ev.summonType = (action.tributeIds && action.tributeIds.length) ? 'tribute' : 'normal'; this.script.emit(action.tributeIds && action.tributeIds.length ? 'tribute_summoned' : 'normal_summoned', ev); if (action.tributeIds && action.tributeIds.length) this.script.emit('normal_summoned', ev); }
+        else if (action.type === ActionType.FLIP_SUMMON) { ev.summonType = 'flip'; this.script.emit('flip_summoned', ev); this.script.emit('flipped', ev); }
         else if (action.type === ActionType.SET || action.type === ActionType.PENDULUM_SET) { acted.setTurn = this.turnNumber; this.script.emit('set', ev); }
-        else if ([ActionType.SPECIAL_SUMMON, ActionType.XYZ_SUMMON, ActionType.SYNCHRO_SUMMON, ActionType.LINK_SUMMON, ActionType.FUSION_SUMMON, ActionType.RITUAL_SUMMON, ActionType.PENDULUM_SUMMON].includes(action.type)) { this.script.emit('special_summoned', ev); }
+        else if ([ActionType.SPECIAL_SUMMON, ActionType.XYZ_SUMMON, ActionType.SYNCHRO_SUMMON, ActionType.LINK_SUMMON, ActionType.FUSION_SUMMON, ActionType.RITUAL_SUMMON, ActionType.PENDULUM_SUMMON].includes(action.type)) {
+          const kindMap = { [ActionType.XYZ_SUMMON]: 'xyz', [ActionType.SYNCHRO_SUMMON]: 'synchro', [ActionType.LINK_SUMMON]: 'link', [ActionType.FUSION_SUMMON]: 'fusion', [ActionType.RITUAL_SUMMON]: 'ritual', [ActionType.PENDULUM_SUMMON]: 'pendulum' };
+          ev.summonType = kindMap[action.type] || 'special';
+          this.script.emit('special_summoned', ev);
+          if (kindMap[action.type]) this.script.emit(kindMap[action.type] + '_summoned', ev);
+        }
         // visual events for the duel animation layer
         const pid = typeof playerId === 'number' ? playerId : 0;
         const base = { instanceId: acted.instanceId, cardId: acted.cardId, name: acted.name, playerId: pid };
@@ -541,8 +546,10 @@ export class DuelEngine {
     }
     
     // Remove materials from field and attach as overlay units
+    this.materialRefs = this.materialRefs || {};
     for (const mat of materials) {
       this.removeFromField(playerState, mat);
+      this.materialRefs[mat.instanceId] = mat;
       card.materials.push(mat.instanceId);
       card.overlayCount++;
     }
@@ -1348,6 +1355,14 @@ export class DuelEngine {
     if (!target.faceUp) {
       target.faceUp = true; // attacked face-down monsters are flipped
       this.script.emit('flipped', { cards: [target], card: target, player: target.owner, by: attacker });
+    }
+    const bdata = { cards: [attacker], card: attacker, attacker, target, player: playerState.userId };
+    this.script.emit('battle_started', bdata);
+    this.script.emit('damage_step', bdata);
+    await this.script.flush();
+    if (this.ended) return { success: true, details: 'Attack interrupted' };
+    if (attacker.location !== CardLocation.MONSTER_ZONE || (target && target.location !== CardLocation.MONSTER_ZONE)) {
+      return { success: true, details: `${attacker.name}'s attack was stopped` };
     }
     this.resolveBattle(playerState, opponentState, attacker, target);
     this.script.emit('battle_end', { cards: [attacker], card: attacker, attacker, target, player: playerState.userId });

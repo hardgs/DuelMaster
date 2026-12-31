@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(52838896, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target Level 4 or lower \"Battlewasp\" monsters in your GY, up to the number of monsters your opponent controls; Special Summon them. You cannot Special Summon monsters from the Extra Deck the turn you activate this card, except Insect monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,12 +20,10 @@ export default defineCard(52838896, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["battlewasp"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(52838896, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

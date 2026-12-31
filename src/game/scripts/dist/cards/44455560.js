@@ -1,38 +1,40 @@
 // GENERATED from 44455560.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(44455560, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can destroy 1 other FIRE monster in your hand or face-up field",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroyFrom",
-        n: 1,
-        from: "hand",
-        filter: {
-          where: "hand",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          attribute: "FIRE",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
+    description: "If this card is Normal or Special Summoned: You can destroy 1 other FIRE monster in your hand or face-up field, and if you do, add 1 FIRE Beast, Beast-Warrior, or Winged Beast monster from your Deck to your hand, except \"Fire King Courtier Ulcanix\", then you can make this card's Level become that ad",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            attribute: "FIRE",
+            kind: "monster",
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -40,13 +42,9 @@ export default defineCard(44455560, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
+            race: "Winged Beast",
             attribute: "FIRE",
-            names: ["fire king courtier ulcanix"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -57,13 +55,18 @@ export default defineCard(44455560, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Fire King High Avatar Garunix\" from your Deck in Defense Position.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is destroyed and sent to the GY: You can Special Summon 1 \"Fire King High Avatar Garunix\" from your Deck in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -73,12 +76,8 @@ export default defineCard(44455560, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
-            attribute: "FIRE",
             names: ["fire king high avatar garunix"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -5,8 +5,8 @@ import { kit_op } from '../kit.js';
 export default defineCard(3972721, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Draw 2 cards.",
+    speed: 2,
+    description: "Activate only if you destroyed a face-up Synchro Monster controlled by your opponent this turn, either by battle or by a card effect. Draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

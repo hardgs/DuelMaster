@@ -4,21 +4,19 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(85551711, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 DARK Spellcaster-Type monster from your hand or Deck",
+    range: ["hand"],
+    description: "If this Xyz Summoned card is destroyed by battle and sent to the Graveyard, or if this Xyz Summoned card you control is sent to your Graveyard by an opponent's card effect: You can Special Summon 1 DARK Spellcaster-Type monster from your hand or Deck, then you can destroy 1 card on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "DARK",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -26,6 +24,19 @@ export default defineCard(85551711, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

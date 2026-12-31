@@ -1,11 +1,11 @@
 // GENERATED from 90098000.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(90098000, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    description: "You can discard this card; add 1 Spell/Trap that mentions \"Atlantis, City of the Sea Dragon\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -22,11 +22,9 @@ export default defineCard(90098000, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["atlantis, city of the sea dragon"],
-            exclude: "deck",
+            race: "Dragon",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -38,32 +36,17 @@ export default defineCard(90098000, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
+    range: ["grave"],
+    description: "If you control \"Umi\" and this card is in your GY: You can Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["umi"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Warchief of Atlantis" });

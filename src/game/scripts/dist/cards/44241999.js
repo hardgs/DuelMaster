@@ -1,34 +1,16 @@
 // GENERATED from 44241999.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(44241999, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from a monster on either field",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
-    },
-    event: ["normal_summoned", "special_summoned"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "if a monster(s) is Normal or Special Summoned, while this card is in the Monster Zone (except during the Damage Step): You can target 1 of those monsters; detach 1 material from a monster on either field, and if you do, change the targeted monster's battle position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -36,19 +18,30 @@ export default defineCard(44241999, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when an opponent's monster declares an attack: You can detach 1 material from a monster on either field, and if you do, negate that attack.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Goblin Biker Troika Griare" });

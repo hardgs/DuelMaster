@@ -5,12 +5,32 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(28423537, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
+    description: "You can Normal Summon this card without Tributing, but its original ATK/DEF become halved.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "def",
+        factor: 2,
+        dur: "permanent",
+      });
+    },
+  });
+  c.ignition({
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can banish 1 \"Archfiend\" card from your hand or GY, then target 1 card on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,11 +40,7 @@ export default defineCard(28423537, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -32,6 +48,11 @@ export default defineCard(28423537, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

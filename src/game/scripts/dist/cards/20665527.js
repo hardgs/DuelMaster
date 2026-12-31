@@ -1,78 +1,56 @@
 // GENERATED from 20665527.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(20665527, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
-      });
-    },
+  c.ignition({
+    range: ["monster"],
+    speed: 1,
+    description: "Gains 200 ATK for each Link Monster in the GYs. You can only use each of the following effects of \"Amphibious Swarmship Amblowhale\" once per turn.\n● If this card is destroyed: You can target 1 Link-3 or lower monster in either GY; Special Summon it.\n● If a Link-3 or lower monster(s) on the field is ",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 200,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "You can banish this card from your GY;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    event: "battle_destroyed",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,

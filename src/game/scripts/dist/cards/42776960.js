@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(42776960, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 monster from your hand.",
+    description: "Special Summon 1 monster from your hand. While it is face-up on your side of the field, you take no damage. When it leaves the field, your opponent wins the Duel.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,8 +15,6 @@ export default defineCard(42776960, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {

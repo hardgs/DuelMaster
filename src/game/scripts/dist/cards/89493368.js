@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(89493368, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "inflict 800 damage to your opponent.",
+    description: "The first time a monster(s) is Summoned to your opponent's side of the field each turn, inflict 800 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -15,11 +15,26 @@ export default defineCard(89493368, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "you can negate the attack of 1 monster your opponent controls.",
+    range: ["hand"],
+    description: "You can send 1 face-up \"Trap Reactor・Y FI\", 1 face-up \"Spell Reactor・RE\" and this face-up card you control to the Graveyard to Special Summon 1 \"Flying Fortress SKY FIRE\" from your hand, Deck, or Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            names: ["flying fortress sky fire"],
+            attribute: "FIRE",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

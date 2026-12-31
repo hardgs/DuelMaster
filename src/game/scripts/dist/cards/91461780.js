@@ -1,40 +1,22 @@
 // GENERATED from 91461780.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(91461780, (c) => {
   c.continuous({
-    props: ["indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by card effects, also unaffected by your opponent's activated effects during your opponent's turn.",
+    props: ["indestructible_effect"],
   });
   c.quick({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
-    },
+    description: "Once per Chain, during the Battle Phase (Quick Effect): You can target 1 monster that was Special Summoned this turn, or 1 face-down card, that your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,11 +24,9 @@ export default defineCard(91461780, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: false,
         },
@@ -57,6 +37,11 @@ export default defineCard(91461780, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

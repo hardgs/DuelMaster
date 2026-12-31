@@ -6,7 +6,7 @@ export default defineCard(68334074, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon that target.",
+    description: "Remove 2 Spell Counters from your side of the field, then target 1 \"Dark Magician\" or \"Buster Blader\" in your Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +17,7 @@ export default defineCard(68334074, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          attribute: "DARK",
-          names: ["dark magician"],
+          names: ["dark magician", "buster blader"],
         },
       });
     },
@@ -30,6 +26,11 @@ export default defineCard(68334074, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

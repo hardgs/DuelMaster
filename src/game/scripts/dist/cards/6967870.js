@@ -1,22 +1,16 @@
 // GENERATED from 6967870.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(6967870, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy that target.",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts Battle Damage to your opponent, you can activate 1 of these effects: ● Target 1 Spell/Trap Card on the field; destroy that target.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "damage_dealt",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,19 +21,27 @@ export default defineCard(6967870, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["Send the top 2 cards of their Deck to the Graveyard."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "cards",
+            who: "both",
+            where: "deck",
+            filter: [],
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Dark Scorpion - Cliff the Trap Remover" });

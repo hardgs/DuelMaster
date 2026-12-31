@@ -6,31 +6,17 @@ export default defineCard(29843091, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 3 \"Ojama Tokens\" (Beast-Type/LIGHT/Level 2/ATK 0/DEF 1000) to your opponent's field in Defense Position.",
+    description: "Special Summon 3 \"Ojama Tokens\" (Beast-Type/LIGHT/Level 2/ATK 0/DEF 1000) to your opponent's field in Defense Position. They cannot be Tributed for a Tribute Summon, and each time 1 is destroyed, its controller takes 300 damage.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "opponent",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            pos: "defense",
-            attribute: "LIGHT",
-            names: ["ojama tokens"],
-            level: 2,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 3,
-            max: 3,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 3,
+        name: "Ojama Tokens",
+        atk: 0,
+        def: 0,
+        level: 2,
+        attribute: "LIGHT",
+        pos: "defense",
       });
     },
   });

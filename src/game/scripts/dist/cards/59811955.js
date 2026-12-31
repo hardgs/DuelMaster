@@ -6,7 +6,7 @@ export default defineCard(59811955, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add that target to your hand.",
+    description: "Target 1 \"Ancient Gear\" monster in your Graveyard; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(59811955, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ancient gear"],
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(59811955, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

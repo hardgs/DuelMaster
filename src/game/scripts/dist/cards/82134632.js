@@ -6,7 +6,7 @@ export default defineCard(82134632, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "return them to the hand, also all Beast Xyz Monsters you control gain 500 ATK for each material detached to activate this card, until the end of this turn.",
+    description: "Detach any number of materials from Beast Xyz Monsters you control, then target up to that many cards your opponent controls; return them to the hand, also all Beast Xyz Monsters you control gain 500 ATK for each material detached to activate this card, until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(82134632, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,7 +24,32 @@ export default defineCard(82134632, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            race: "Beast",
+            kind: "monster",
+            isXyz: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
       });
     },
   });

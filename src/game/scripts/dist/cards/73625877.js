@@ -4,8 +4,9 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(73625877, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can discard this card",
+    range: ["hand"],
+    speed: 2,
+    description: "You can discard this card, then target 1 Psychic-Type monster you control; banish it until your next Standby Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -21,13 +22,11 @@ export default defineCard(73625877, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Psychic",
+          kind: "monster",
         },
       });
     },
@@ -36,8 +35,12 @@ export default defineCard(73625877, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

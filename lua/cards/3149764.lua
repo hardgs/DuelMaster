@@ -1,12 +1,13 @@
--- GENERATED from src/game/scripts/gen/3149764.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3149764, "Tutan Mask", function(c)
   c:activate{
+    range = { "set" },
     speed = 3,
     description = "When a Spell/Trap Card is activated that targets exactly 1 Zombie monster on the field (and no other cards): Negate the activation, and if you do, destroy it.",
-    condition = function(g) return ((not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) and g.chainLink.card.isTrap()) end,
+    condition = function(g) return (g.chainLink ~= nil) end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = true })
+      kit.op(g, { op = "negate", destroy = true })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

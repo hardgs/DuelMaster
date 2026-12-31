@@ -6,20 +6,19 @@ export default defineCard(90814668, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 Effect Monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 Effect Monster; Special Summon 1 non-Effect Monster with the same original Type/Attribute from your GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          isEffect: true,
         },
       }) === false)) {
         return false;
@@ -34,8 +33,6 @@ export default defineCard(90814668, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
             isEffect: true,
           },

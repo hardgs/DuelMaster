@@ -1,26 +1,16 @@
 // GENERATED from 78161960.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(78161960, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "End the Battle Phase",
+    event: "attack_declared",
+    description: "When an opponent's monster declares a direct attack: End the Battle Phase, then you can Special Summon 1 Tuner and 1 Synchro Monster from your Graveyard, but they have their effects negated.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
-    },
-  });
-  c.activate({
-    description: "you can Special Summon 1 Tuner and 1 Synchro Monster from your Graveyard, but they have their effects negated.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -29,11 +19,9 @@ export default defineCard(78161960, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
-            typeInc: "Tuner",
             isSynchro: true,
+            isTuner: true,
           },
           n: {
             min: 1,

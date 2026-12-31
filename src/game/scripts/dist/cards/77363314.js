@@ -5,7 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(77363314, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 8 Dragon-Type monster from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your Battle Step, if this card battled this turn: You can add 1 Level 8 Dragon-Type monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +19,9 @@ export default defineCard(77363314, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             level: 8,
-            exclude: "deck",
           },
           n: {
             min: 1,

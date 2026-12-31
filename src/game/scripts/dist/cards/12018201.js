@@ -1,24 +1,27 @@
 // GENERATED from 12018201.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(12018201, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can destroy that monster",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "When your opponent activates an effect of a monster on the field or in their hand (Quick Effect): You can destroy that monster, and if you do, inflict 1000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -29,13 +32,13 @@ export default defineCard(12018201, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 3 non-Synchro FIRE monsters with 200 DEF from your GY in Defense Position, but negate their effects.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Synchro Summoned card in its owner's control is destroyed by an opponent's card: You can Special Summon up to 3 non-Synchro FIRE monsters with 200 DEF from your GY in Defense Position, but negate their effects.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -44,18 +47,17 @@ export default defineCard(12018201, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             attribute: "FIRE",
+            kind: "monster",
+            def: 200,
+            notSynchro: true,
           },
           n: {
-            min: 0,
+            min: 3,
             max: 3,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

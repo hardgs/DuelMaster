@@ -4,17 +4,16 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(21441617, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 \"Orcust\" monster in your GY, except \"Orcust Cymbal Skeleton\"; Special Summon it, also you cannot Special Summon monsters for the rest of this turn, except DARK monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -30,11 +29,8 @@ export default defineCard(21441617, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["orcust", "orcust cymbal skeleton"],
           kind: "monster",
-          names: ["orcust"],
-          exclude: "orcust cymbal skeleton",
         },
       });
     },
@@ -43,6 +39,11 @@ export default defineCard(21441617, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

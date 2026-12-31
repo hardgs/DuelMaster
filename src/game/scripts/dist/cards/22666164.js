@@ -4,20 +4,18 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(22666164, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Machina Force\" from your hand or Deck.",
+    range: ["hand"],
+    description: "You can send 1 face-up \"Machina Soldier\", \"Machina Sniper\", and \"Machina Defender\" you control to the GY; Special Summon 1 \"Machina Force\" from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["machina force"],
+            kind: "monster",
           },
           n: {
             min: 1,

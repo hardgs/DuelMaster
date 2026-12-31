@@ -1,20 +1,16 @@
 // GENERATED from 39890958.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(39890958, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "If this card is Normal Summoned: You can target 1 Union monster in your GY; Special Summon it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,8 +21,6 @@ export default defineCard(39890958, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -36,6 +30,11 @@ export default defineCard(39890958, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -43,12 +42,12 @@ export default defineCard(39890958, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 Machine monster you control; equip this card to that target, OR: Unequip this card and Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -56,13 +55,11 @@ export default defineCard(39890958, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
         },
       });
     },
@@ -70,15 +67,30 @@ export default defineCard(39890958, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-        unequip: true,
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Your opponent cannot target a monster equipped with this card with card effects, also if the equipped monster would be destroyed by battle or card effect, destroy this card instead.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,30 +1,35 @@
 // GENERATED from 100462004.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(100462004, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If this card is in your hand and a \"Magistus\" monster is on the field: You can Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "negate its effects until the end of this turn.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-up monster your opponent controls; negate its effects until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -32,11 +37,9 @@ export default defineCard(100462004, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -47,32 +50,29 @@ export default defineCard(100462004, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish it",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "target",
-        },
-        faceDown: false,
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent to the GY: You can banish it, then target 1 \"Magistus\" or \"Witchcrafter\" monster in your GY; Special Summon it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -84,10 +84,8 @@ export default defineCard(100462004, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["magistus", "witchcrafter"],
           kind: "monster",
-          names: ["magistus"],
         },
       });
     },
@@ -96,6 +94,11 @@ export default defineCard(100462004, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

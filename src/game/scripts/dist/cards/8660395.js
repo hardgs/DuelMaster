@@ -1,11 +1,11 @@
 // GENERATED from 8660395.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(8660395, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
+    description: "You can detach 1 material from this card, then target 1 Level 4 or higher Spellcaster monster in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -25,10 +25,8 @@ export default defineCard(8660395, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
           levelMin: 4,
         },
       });
@@ -38,17 +36,20 @@ export default defineCard(8660395, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "destroy them.",
+    range: ["spell", "field"],
+    description: "While this card is equipped to a monster: You can target 1 \"Magistus\" card in your Spell & Trap Zone and 1 Spell/Trap your opponent controls; destroy them.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+      return (g.flag(g.card, "equip") != null);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -58,12 +59,10 @@ export default defineCard(8660395, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spelltrap",
           names: ["magistus"],
+          kind: "spelltrap",
         },
       });
     },
@@ -72,6 +71,11 @@ export default defineCard(8660395, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

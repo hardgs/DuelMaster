@@ -1,15 +1,15 @@
--- GENERATED from src/game/scripts/gen/14878871.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(14878871, "Rescue Cat", function(c)
-  c:quick{
-    range = { "hand" },
-    description = "You can send this card to the GY; Special Summon 2 Level 3 or lower Beast monsters from your Deck, but their effects are negated, also they are destroyed during the End Phase. You can only use this effect of \"Rescue Cat\" once per turn.",
-    condition = function(g) return (not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) end,
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can send this card to the GY; Special Summon 2 Level 3 or lower Beast monsters from your Deck, but their effects are negated, also they are destroyed during the End Phase.",
     cost = function(g)
-      g:sendToGrave(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "sendSelfGrave" }) == false then return false end
+      return true
     end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = false })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { race = "Beast", kind = "monster", levelMax = 3 }, n = { min = 2, max = 2 } }, pos = "attack" })
     end,
   }
 end)

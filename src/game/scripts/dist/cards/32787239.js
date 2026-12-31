@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(32787239, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can negate the attack.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your Pendulum Monster is targeted for an attack: You can negate the attack.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negateAttack",

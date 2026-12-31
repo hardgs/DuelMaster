@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(42175079, "Volcanic Eruption", function(c)
-  c:trigger{ description = "Destroy all cards on the field.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "field", filter = { where = "field", who = "both", kind = "any" }, n = { min = 1, max = 99, all = true } } }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 2,
+    event = "phase_start",
+    mandatory = true,
+    description = "During your End Phase, if you control \"Jurassic World\": Destroy all cards on the field.",
+    condition = function(g) return g.phase == "end" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = {}, n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

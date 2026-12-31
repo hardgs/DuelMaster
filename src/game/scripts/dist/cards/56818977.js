@@ -1,11 +1,16 @@
 // GENERATED from 56818977.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(56818977, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card, then target 1 \"Springans\" monster in your GY, except \"Springans Pedor\"; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -24,11 +29,8 @@ export default defineCard(56818977, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["springans", "springans pedor"],
           kind: "monster",
-          names: ["springans"],
-          exclude: "springans pedor",
         },
       });
     },
@@ -37,6 +39,11 @@ export default defineCard(56818977, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -44,18 +51,12 @@ export default defineCard(56818977, (c) => {
   });
   c.ignition({
     range: ["hand"],
-    description: "attach this card to it as material.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
-    },
+    description: "If this card is in your hand, field, or GY: You can target 1 \"Springans\" Xyz Monster you control; attach this card to it as material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -63,24 +64,16 @@ export default defineCard(56818977, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["springans"],
+          kind: "monster",
           isXyz: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Springans Pedor" });

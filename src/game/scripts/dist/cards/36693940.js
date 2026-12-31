@@ -6,7 +6,7 @@ export default defineCard(36693940, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it, and if you do, it can be treated as a \"Frightfur\" monster for a Fusion Summon.",
+    description: "Target 1 \"Edge Imp\" or \"Fluffal\" monster in your Graveyard; Special Summon it, and if you do, it can be treated as a \"Frightfur\" monster for a Fusion Summon.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(36693940, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["edge imp", "fluffal"],
           kind: "monster",
-          names: ["edge imp"],
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(36693940, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

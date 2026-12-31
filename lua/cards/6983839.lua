@@ -1,31 +1,19 @@
--- GENERATED from src/game/scripts/gen/6983839.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(6983839, "Tornado Dragon", function(c)
   c:quick{
-    description = "Detach 1 material (Quick Effect): target 1 Spell/Trap on the field; destroy it.",
-    condition = function(g) return ((#(truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })) >= 1) and (#g:spellTraps("both") > 0)) end,
-    limit = { count = 1 },
+    range = { "monster" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn (Quick Effect): You can detach 1 material from this card, then target 1 Spell/Trap on the field; destroy it.",
+    cost = function(g)
+      if kit.pay(g, { op = "detach", n = 1 }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "spelltrap", who = "both", filter = { kind = "spelltrap" } })
+    end,
     operation = function(g)
-      local mats = (truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })).map(function(id) return g:find(id) end).filter(function(el_1) return truthy(el_1) end)
-      if (#mats < 1) then
-        return
-      end
-      for i = 1, 1 do
-        local mat = mats[i]
-        if not truthy(mat) then
-          break
-        end
-        g.card.raw.materials = (truthy(g.card.raw.materials) and g.card.raw.materials or ({  })).filter(function(id) return (id ~= mat.raw.instanceId) end)
-        g:sendToGrave(mat)
-      end
-      local pool = g:spellTraps("both")
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Destroy 1 Spell/Trap" })
-      if truthy(#ts) then
-        g:destroy(ts)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

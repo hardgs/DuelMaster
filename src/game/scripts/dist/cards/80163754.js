@@ -6,16 +6,14 @@ export default defineCard(80163754, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 Dragon-Type monster;",
+    description: "Tribute 1 Dragon-Type monster; destroy all face-up monsters on the field whose DEF is less than or equal to the ATK the Tributed monster had on the field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,8 +28,6 @@ export default defineCard(80163754, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
             faceUp: true,
           },

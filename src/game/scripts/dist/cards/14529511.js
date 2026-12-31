@@ -1,15 +1,19 @@
 // GENERATED from 14529511.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(14529511, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY; add 1 \"Mementomictlan\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -23,9 +27,6 @@ export default defineCard(14529511, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["mementomictlan"],
           },
           n: {
@@ -37,15 +38,57 @@ export default defineCard(14529511, (c) => {
       });
     },
   });
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    speed: 2,
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You cannot activate the following effects of \"Mementomictlan Tecuhtlica - Creation King\" in the same Chain.",
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "fusion_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Fusion Summoned: You can send 3 \"Memento\" cards from your Deck and/or Extra Deck to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            names: ["memento"],
+          },
+          n: {
+            min: 3,
+            max: 3,
+          },
+        },
+      });
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target an equal number of \"Memento\" monsters you control and cards your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -53,13 +96,11 @@ export default defineCard(14529511, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["memento"],
+          kind: "monster",
         },
       });
     },
@@ -68,6 +109,11 @@ export default defineCard(14529511, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

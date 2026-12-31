@@ -1,4 +1,9 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(8198620, "Dragonecro Nethersoul Dragon", function(c)
-  c:trigger{ range = { "monster" }, description = "That monster's ATK becomes 0, also, if that monster is still face-up on the field, Special Summon 1 \"Dark Soul Token\" (Zombie/DARK/Level ?/ATK ?/DEF 0).", condition = function(g) return kit.self_ok(g, "attacker") and kit.check_cond(g, { t = "event", event = "battle_end" }) end, mandatory = true, event = "battle_end", operation = function(g) kit.op(g, { op = "setStat", sel = { t = "target" }, key = "atk", value = 0 }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "Monsters cannot be destroyed by battle with this card.",
+    props = { "indestructible_battle" },
+    appliesTo = function(g, t) return kit.matches({ kind = "monster" }, t, g) end,
+  }
 end)

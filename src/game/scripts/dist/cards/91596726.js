@@ -1,20 +1,39 @@
 // GENERATED from 91596726.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(91596726, (c) => {
-  c.continuous({
-    stat: {
-      atk: 400,
-      def: 0,
+  c.ignition({
+    range: ["hand"],
+    description: "You can send 1 DARK monster from your hand to the Graveyard; this card gains 400 ATK.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          attribute: "DARK",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 400,
+        dur: "end_turn",
       });
     },
-    description: "this card gains 400 ATK.",
   });
 }, { name: "Dark Crusader" });

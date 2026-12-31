@@ -1,15 +1,19 @@
 // GENERATED from 36270527.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(36270527, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your hand;",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your hand; add 1 non-Warrior \"Ars Magna\" monster from your Deck to your hand, also for the rest of this turn, the original ATK of all \"Power Patron\" Link Monsters you control become tripled.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "hand",
       }) === false)) {
         return false;
       }
@@ -23,17 +27,13 @@ export default defineCard(36270527, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ars magna"],
-            isLink: true,
-            exclude: "deck",
+            race: "Warrior",
+            kind: "monster",
           },
           n: {
             min: 1,
-            max: 99,
-            all: true,
+            max: 1,
           },
         },
         reveal: true,
@@ -41,43 +41,32 @@ export default defineCard(36270527, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "banish it.",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a Fusion or Link Monster(s) is Special Summoned, while this card is banished (except during the Damage Step): You can Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["power patron"],
-          isLink: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you control a \"Power Patron\" Link Monster: You can target 1 monster on the field; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -85,11 +74,9 @@ export default defineCard(36270527, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -99,8 +86,12 @@ export default defineCard(36270527, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

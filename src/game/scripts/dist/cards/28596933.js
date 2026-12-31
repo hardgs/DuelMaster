@@ -6,17 +6,32 @@ export default defineCard(28596933, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "and if you do, destroy all Spell and Trap Cards on the field.",
+    description: "Return 1 Level 5 or higher Dragon-Type monster you control to the hand, and if you do, destroy all Spell and Trap Cards on the field.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            race: "Dragon",
+            kind: "monster",
+            levelMin: 5,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "both",
             kind: "spelltrap",
           },
           n: {

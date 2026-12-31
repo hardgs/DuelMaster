@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(26669055, "Sage of Silence", function(c)
-  c:continuous{ range = { "monster", "spell", "field" }, props = { "lock_spell" }, description = "your opponent cannot activate Spell Cards during the next turn." }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    description = "If this card destroys an opponent's monster by battle, your opponent cannot activate Spell Cards during the next turn.",
+    operation = function(g)
+      kit.op(g, { op = "lock", who = "opponent", kind = "spell", dur = "end_turn" })
+    end,
+  }
 end)

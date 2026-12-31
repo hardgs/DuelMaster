@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38625110, "Let's Go Together", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Banish 7 cards from the top of your Deck, face-down;", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "grave", who = "me", kind = "monster", faceUp = true, names = { "let's go together" } }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "millBanish", n = 7, faceDown = true }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    description = "If you have no \"Let's Go Together\" in your face-up field, GY, nor banishment: Banish 7 cards from the top of your Deck, face-down; make your opponent banish 7 cards from their Extra Deck and/or top of their Deck, face-down, and they must declare how many are banished from each beforehand.",
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "both", where = { "extra", "deck" }, filter = {}, n = { min = 7, max = 7 } } })
+    end,
+  }
 end)

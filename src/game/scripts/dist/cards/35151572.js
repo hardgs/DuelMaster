@@ -4,22 +4,44 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(35151572, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "shuffle them into the Deck, then if you shuffled an \"Ashened\" monster",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If \"Obsidim, the Ashened City\" is in the Field Zone, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave", "banished"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 3 of your Pyro monsters that are banished and/or in your GY; shuffle them into the Deck, then if you shuffled an \"Ashened\" monster, you can add 1 \"Obsidim, the Ashened City\" from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Pyro",
+          kind: "monster",
         },
       });
     },
@@ -28,20 +50,14 @@ export default defineCard(35151572, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 \"Obsidim, the Ashened City\" from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -49,9 +65,6 @@ export default defineCard(35151572, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["obsidim, the ashened city"],
           },
           n: {

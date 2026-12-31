@@ -1,20 +1,22 @@
 // GENERATED from 88316955.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(88316955, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy that monster.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["flipped", "flip_summoned"],
+    description: "FLIP: You can target 1 monster on the field; destroy that monster.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +24,9 @@ export default defineCard(88316955, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -36,18 +36,23 @@ export default defineCard(88316955, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 2 \"Krawler\" monsters with different names from your Deck in face-down Defense Position, except \"Krawler Spine\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon 2 \"Krawler\" monsters with different names from your Deck in face-down Defense Position, except \"Krawler Spine\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -56,13 +61,9 @@ export default defineCard(88316955, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["krawler", "krawler spine"],
             kind: "monster",
             faceUp: false,
-            pos: "defense",
-            names: ["krawler"],
-            exclude: "krawler spine",
           },
           n: {
             min: 2,

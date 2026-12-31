@@ -1,4 +1,22 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89974735, "Burgundy the Magic Elf", function(c)
-  c:ignition{ range = { "monster" }, description = "You can inflict 400 damage to your opponent for each card discarded.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "damage", n = 400, who = "opponent" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If a card(s) is discarded from your opponent's hand by card effect (except during the Damage Step): You can inflict 400 damage to your opponent for each card discarded.",
+    operation = function(g)
+      kit.op(g, { op = "damage", n = 400, who = "opponent" })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is destroyed by battle and sent to the GY: You can discard 1 random card from your opponent's hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+    end,
+  }
 end)

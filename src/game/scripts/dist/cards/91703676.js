@@ -4,14 +4,15 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(91703676, (c) => {
   c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "destroy them.",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "Target an equal number of \"Fire King\" monsters you control and cards your opponent controls; destroy them. If a \"Fire King\" card(s) you control would be destroyed by card effect, you can banish this card from your GY instead.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,14 +20,11 @@ export default defineCard(91703676, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          attribute: "FIRE",
           names: ["fire king"],
+          kind: "monster",
         },
       });
     },
@@ -35,6 +33,22 @@ export default defineCard(91703676, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

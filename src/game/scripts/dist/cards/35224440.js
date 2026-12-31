@@ -15,12 +15,10 @@ export default defineCard(35224440, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gladiator beast"],
+            race: "Beast",
+            kind: "monster",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

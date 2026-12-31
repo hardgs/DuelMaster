@@ -3,9 +3,10 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(41139112, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 monster from your GY.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Pay 1000 LP; roll a six-sided die and apply the result.\n● 1 or 2: Immediately after this effect resolves, you can Normal Summon 1 monster.\n● 3 or 4: You can Special Summon 1 monster from your GY.\n● 5 or 6: You can Special Summon 1 Level 5 or higher monster from your hand.\nYou can only activate 1 \"Su",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,8 +15,6 @@ export default defineCard(41139112, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -25,12 +24,6 @@ export default defineCard(41139112, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 5 or higher monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -38,8 +31,6 @@ export default defineCard(41139112, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             levelMin: 5,
           },

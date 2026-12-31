@@ -1,30 +1,41 @@
 // GENERATED from 42851643.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(42851643, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can increase the Levels of all Machine-Type monsters you currently control by 1.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    mandatory: true,
-    event: "attack_declared",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "level",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            race: "Machine",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        delta: 1,
+        dur: "end_turn",
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Jumbo Drill" });

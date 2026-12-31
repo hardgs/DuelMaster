@@ -5,12 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(24838456, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Negate the activation and effects of all other cards in the same Chain, and destroy them.",
+    speed: 3,
+    description: "Activate only as Chain Link 4 or higher. Pay half your Life Points. Negate the activation and effects of all other cards in the same Chain, and destroy them.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

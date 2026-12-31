@@ -1,23 +1,24 @@
 // GENERATED from 84433295.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(84433295, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can destroy all cards your opponent controls.",
+    speed: 1,
+    event: "fusion_summoned",
+    description: "If this card is Fusion Summoned using 5 Spellcaster monsters with different names: You can destroy all cards your opponent controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

@@ -6,12 +6,12 @@ export default defineCard(50692511, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster with the same name as that monster on the field from your hand or Deck in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Raidraptor\" monster you control; Special Summon 1 monster with the same name as that monster on the field from your hand or Deck in Defense Position. You cannot Special Summon monsters during the turn you activate this card, except \"Raidraptor\" monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(50692511, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["raidraptor"],
+          kind: "monster",
         },
       });
     },
@@ -35,19 +33,16 @@ export default defineCard(50692511, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

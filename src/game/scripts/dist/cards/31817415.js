@@ -1,53 +1,65 @@
 // GENERATED from 31817415.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(31817415, (c) => {
-  c.quick({
+  c.trigger({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 1,
+    event: "special_summoned",
+    description: "If this card is Special Summoned: You can choose 1 Dragon monster in your GY and destroy all monsters your opponent controls with an equal or lower Level than it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "tributeSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "destroy",
         sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
-            names: ["elemental hero"],
-            isFusion: true,
           },
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        pos: "attack",
       });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When this card destroys a monster by battle: You can make this card gain the following effect.",
+    condition: (g) => {
+      return kit_self_ok(g, "by");
+    },
+    operation: async (g) => {
+      let opt = await g.selectOption(g.player, ["During the Main Phase (Quick Effect): You can Tribute this card; Special Summon "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
+            who: "me",
+            where: ["extra", "deck"],
+            filter: {
+              names: ["elemental hero"],
+              kind: "monster",
+              isFusion: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Armed Neos" });

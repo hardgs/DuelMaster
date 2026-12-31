@@ -6,16 +6,17 @@ export default defineCard(78748366, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can discard 1 card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; add 1 \"Void\" Spell/Trap Card from your Deck to your hand, except \"Void Vanishment\" or \"Null and Void\", also you cannot Normal or Special Summon monsters for the rest of this turn, except \"Infernoid\" monsters. If an \"Infernoid\" monster you control battles an opponent's monster",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -29,11 +30,8 @@ export default defineCard(78748366, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["void"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -42,26 +40,44 @@ export default defineCard(78748366, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can send this card to the Graveyard;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["infernoid"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

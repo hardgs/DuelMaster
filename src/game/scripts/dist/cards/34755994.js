@@ -1,21 +1,16 @@
 // GENERATED from 34755994.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(34755994, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Magistus\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
-    },
+    description: "If another \"Magistus\" monster(s) is Normal or Special Summoned while you control this monster (except during the Damage Step): You can target 1 of those monsters; equip this card you control to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -23,14 +18,26 @@ export default defineCard(34755994, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "While this card is equipped to a monster: You can add 1 \"Magistus\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return (g.flag(g.card, "equip") != null);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -40,10 +47,8 @@ export default defineCard(34755994, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["magistus"],
+            kind: "monster",
           },
           n: {
             min: 1,

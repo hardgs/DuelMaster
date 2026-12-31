@@ -6,12 +6,12 @@ export default defineCard(37931734, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "your opponent draws 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 \"Generaider\" Field Spell directly from your Deck or GY, then your opponent draws 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

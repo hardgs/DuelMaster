@@ -26,6 +26,9 @@ The SQLite database auto-creates and auto-imports the card pool on first start (
 npm run build:cards       # compile Lua scripts + shared kit -> JS modules and the UI effect manifest
 npm run check:cards       # compile-check every Lua script, write nothing
 npm run script:coverage   # cards with a Lua script vs cards still missing one
+npm run cards:audit       # compare every Lua script with its printed card text
+npm run cards:generate    # re-parse card texts into Lua (keeps hand-written scripts)
+npm run cards:missing     # generate Lua for cards that still have no script
 npm run pool:all          # rebuild the pool (all cards) + card-data.json
 npm run translate:cards   # translate the pool to fa/ar with the LLM (resumable; stops at the daily API quota), then build the client files
 npm run translate:check   # how many cards still need a translation
@@ -39,7 +42,7 @@ See **DEPLOY-CPANEL.md** (also in docs/). Short version: cPanel → Setup Node.j
 
 ## Card logic and translations: how complete is it?
 Every card of the pool can be put into a deck right away (no ownership grind); *Validate deck* still enforces deck sizes, the 3-copy rule and the official TCG banlist.
-- The 9,371 generated Lua scripts were written from the printed sentences of the old text compiler. Cards whose wording it did not understand (long tail of card-specific phrasing: counters, control changes, damage-step timing, Xyz material attachments…) keep their printed text and have no scripted effect. Edit or add a script in `lua/cards/<id>.lua`, then run `npm run build:cards`.
+- `scripts/generate-lua-effects.mjs` reads every printed card text and writes real Lua logic for it: trigger/ignition/quick/activation/continuous effects with conditions, costs, targets and resolution steps. It has generated or upgraded scripts for most effect cards (12,196 Lua scripts: 60 hand-written + 10,261 generated/upgraded + 1,875 that kept an older script). The remaining ~1,560 cards use wording the parser does not understand yet (counters, control changes, damage-step timing, Xyz material attachments, …) and still need a script. `npm run script:coverage` lists them, and `npm run cards:audit` compares every script with its card text (operations, protections, targets, costs, limits). Edit or add a script in `lua/cards/<id>.lua`, then run `npm run build:cards`.
 - Persian/Arabic translations are produced by an LLM in batches; `npm run translate:check` tells how many cards are done. 2,239 cards are translated in this package (plus the 60 hand-translated special cards); the rest fall back to their English name and text. The translation API allows 300 requests per day (≈ 15,000 cards), so `npm run translate:cards` finishes the pool in about one more run after the quota resets.
 
 Full technical change log: `CHANGES.md`. Card scripting: `docs/SCRIPTING.md`.

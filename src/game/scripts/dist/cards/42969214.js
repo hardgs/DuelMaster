@@ -5,20 +5,25 @@ import { kit_op } from '../kit.js';
 export default defineCard(42969214, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "This card cannot attack the turn you activate this effect.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can have this card gain 400 ATK.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "cannot_attack",
-        dur: "permanent",
+        atk: 400,
+        dur: "end_turn",
       });
     },
   });

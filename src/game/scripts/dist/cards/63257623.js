@@ -1,46 +1,43 @@
 // GENERATED from 63257623.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(63257623, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "send it to the Graveyard.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
-    },
-    event: ["normal_summoned", "special_summoned"],
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon that target.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is Normal or Special Summoned: You can excavate the top card of your Deck, and if it is a Plant-Type monster, send it to the Graveyard.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "effect",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "sent_to_grave",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is excavated from the Deck and sent to the Graveyard by a card effect: You can target 1 Level 4 or lower Plant-Type monster in your Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -51,10 +48,8 @@ export default defineCard(63257623, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Plant",
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -64,6 +59,11 @@ export default defineCard(63257623, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

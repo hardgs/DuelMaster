@@ -1,28 +1,30 @@
 // GENERATED from 96227613.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(96227613, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "and if you do, add 1 \"Polymerization\" Spell Card or \"Fusion\" Spell Card from your Deck to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you have \"Supreme King Gate Infinity\" in your other Pendulum Zone: You can destroy both cards in your Pendulum Zones, and if you do, add 1 \"Polymerization\" Spell Card or \"Fusion\" Spell Card from your Deck to your hand.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
           who: "me",
-          kind: "any",
-          names: ["supreme king z-arc"],
-        },
-        n: {
-          min: 1,
-          max: 1,
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -30,11 +32,9 @@ export default defineCard(96227613, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["polymerization"],
-            exclude: "deck",
+            names: ["polymerization", "fusion"],
+            kind: "spell",
+            isFusion: true,
           },
           n: {
             min: 1,
@@ -47,13 +47,59 @@ export default defineCard(96227613, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can target 1 other face-up card you control; destroy both it and this card, and if you do, Special Summon 1 Dragon-Type Fusion or Synchro Monster from your Extra Deck, but its ATK and DEF become 0, it has its effects negated, also it cannot be used as a Material for a Synchro or X",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "field",
+        who: "me",
+        filter: {
+          faceUp: true,
+          excludeSelf: true,
+        },
+      });
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "pendulumSet",
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            race: "Dragon",
+            kind: "monster",
+            isFusion: true,
+            isSynchro: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

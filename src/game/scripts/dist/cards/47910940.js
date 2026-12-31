@@ -1,28 +1,29 @@
 // GENERATED from 47910940.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(47910940, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "draw 1 card.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "both",
-      }) : $0);
+    description: "during each Standby Phase: You can banish 1 WATER monster from your GY or face-up field; draw 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -32,32 +33,45 @@ export default defineCard(47910940, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["banished"],
-    description: "This card gains 600 ATK for each, until the end of this turn.",
+  c.ignition({
+    range: ["hand", "banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "banished",
-      }) : $0);
+    description: "You can send 1 WATER monster from your hand to the GY; Special Summon 1 of your banished \"Marincess\" monsters.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
-    event: "banished",
     operation: async (g) => {
       await kit_op(g, {
-        op: "stat",
+        op: "summon",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "banished",
+          filter: {
+            names: ["marincess"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        atk: 600,
-        def: 0,
-        dur: "permanent",
+        pos: "attack",
       });
     },
   });

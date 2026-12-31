@@ -1,17 +1,17 @@
 // GENERATED from 99801464.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(99801464, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["hand"],
     speed: 2,
-    description: "It gains 100 ATK/DEF.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 face-up monster on the field; equip this card from your hand or field to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,26 +19,23 @@ export default defineCard(99801464, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 100,
-        def: 100,
-        dur: "permanent",
-      });
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "It gains 100 ATK/DEF.",
+    stat: {
+      atk: 100,
+      def: 100,
     },
   });
 }, { name: "Sari of the Silverwing Axe" });

@@ -1,22 +1,16 @@
 // GENERATED from 3084730.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(3084730, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "equip this card to it, but banish it when it leaves the field",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
-    },
+    description: "If this card is in your hand or GY and you do not control \"Bio-Insect Armor\": You can target 1 Insect monster you control; equip this card to it, but banish it when it leaves the field, also banish this Equip Card when it leaves the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,36 +18,47 @@ export default defineCard(3084730, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
   });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+  c.continuous({
+    range: ["monster"],
+    description: "The equipped monster gains 1500 ATK/2000 DEF during the Battle Phase and Main Phase 2, only.",
+    stat: {
+      atk: 1500,
+      def: 2000,
     },
   });
 }, { name: "Bio-Insect Armor" });

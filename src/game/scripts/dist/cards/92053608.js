@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(92053608, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Aquaactress\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can add 1 \"Aquaactress\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,10 +19,8 @@ export default defineCard(92053608, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["aquaactress"],
+            kind: "monster",
           },
           n: {
             min: 1,

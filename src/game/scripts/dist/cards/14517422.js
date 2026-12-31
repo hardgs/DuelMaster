@@ -6,12 +6,12 @@ export default defineCard(14517422, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Darklord\" monster from your GY in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Darklord\" monster from your GY in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,11 +20,8 @@ export default defineCard(14517422, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["darklord"],
+            kind: "monster",
           },
           n: {
             min: 1,

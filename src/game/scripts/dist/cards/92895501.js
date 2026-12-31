@@ -1,23 +1,19 @@
 // GENERATED from 92895501.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(92895501, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "return it to the hand, and if you do, Special Summon this card from your hand.",
+    range: ["hand"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During the Main Phase (Quick Effect): You can target 1 non-Machine \"Vanquish Soul\" monster you control; return it to the hand, and if you do, Special Summon this card from your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -26,13 +22,12 @@ export default defineCard(92895501, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["vanquish soul"],
+          race: "Machine",
+          kind: "monster",
         },
       });
     },
@@ -41,29 +36,38 @@ export default defineCard(92895501, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "Draw 1 card.",
+  c.quick({
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can activate 1 of these effects, by revealing monster(s) in your hand with the listed Attribute(s); ● DARK: Draw 1 card.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "damage",
-        n: 1500,
-        who: "opponent",
-      });
+      let opt = await g.selectOption(g.player, ["EARTH & FIRE: Inflict 1500 damage to your opponent."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "damage",
+          n: 1500,
+          who: "opponent",
+        });
+      }
     },
   });
 }, { name: "Vanquish Soul Heavy Borger" });

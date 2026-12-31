@@ -1,21 +1,21 @@
 // GENERATED from 70717628.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(70717628, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 2 cards, including this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 2 cards, including this card; add 2 cards from your Deck to your hand, that are \"Clear World\" or Spells/Traps that mention it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 2,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -28,12 +28,7 @@ export default defineCard(70717628, (c) => {
           t: "search",
           who: "me",
           where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["clear world"],
-          },
+          filter: [],
           n: {
             min: 2,
             max: 2,
@@ -45,15 +40,17 @@ export default defineCard(70717628, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "destroy it",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+    speed: 1,
+    event: "destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card is destroyed: You can target 1 monster your opponent controls; destroy it, and if you do, send the top 3 cards of their Deck to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -61,11 +58,9 @@ export default defineCard(70717628, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -75,6 +70,24 @@ export default defineCard(70717628, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

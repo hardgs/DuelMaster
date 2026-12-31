@@ -1,20 +1,16 @@
 // GENERATED from 22850702.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(22850702, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned: You can target 1 card on the field; banish it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +20,7 @@ export default defineCard(22850702, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,9 +28,41 @@ export default defineCard(22850702, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "This card gains these effects based on the original Attributes of materials used for its Synchro Summon.",
+    operation: async (g) => {
+      let opt = await g.selectOption(g.player, ["LIGHT: Synchro Monsters you control are unaffected by monster effects activated ", "DARK: Monsters you control cannot be destroyed by battle."], "Choose an effect");
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "cards",
+            who: "me",
+            where: "monster",
+            filter: {
+              attribute: "DARK",
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "indestructible_battle",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Chaos Angel" });

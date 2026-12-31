@@ -1,27 +1,13 @@
 // GENERATED from 71703785.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(71703785, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "You can reveal this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "drawn",
-        who: "me",
-      }) : $0);
-    },
-    event: "drawn",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+  c.ignition({
+    range: ["hand"],
+    description: "When you draw this card: You can reveal this card; Special Summon it from your hand.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -29,14 +15,36 @@ export default defineCard(71703785, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Dark Magician\" from your hand, Deck, or Graveyard.",
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles a DARK monster, its ATK is doubled during the Damage Step only.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "If this card is destroyed by battle or card effect: You can Special Summon 1 \"Dark Magician\" from your hand, Deck, or Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -45,11 +53,8 @@ export default defineCard(71703785, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark magician"],
+            kind: "monster",
           },
           n: {
             min: 1,

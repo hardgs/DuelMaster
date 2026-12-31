@@ -6,7 +6,7 @@ export default defineCard(70391588, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Siphon Token\" (Spellcaster-Type/DARK/Level 1/ATK 0/DEF 0).",
+    description: "When a Synchro Monster(s) is Special Summoned: Target 1 of them; Special Summon 1 \"Siphon Token\" (Spellcaster-Type/DARK/Level 1/ATK 0/DEF 0). Its Level becomes that monster's current Level and that monster's Level becomes 1.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,36 +16,31 @@ export default defineCard(70391588, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Siphon",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "DARK",
+      });
+      await kit_op(g, {
+        op: "level",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "DARK",
-            names: ["siphon token"],
-            level: 1,
-            atk: 0,
-            isToken: true,
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        pos: "attack",
+        value: 1,
+        dur: "permanent",
       });
     },
   });

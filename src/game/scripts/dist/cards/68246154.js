@@ -1,22 +1,19 @@
 // GENERATED from 68246154.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(68246154, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can add 1 \"Magical Musket\" card from your GY to your hand, but not a card with the same name as that activated card.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a Spell/Trap Card is activated in this card's column: You can add 1 \"Magical Musket\" card from your GY to your hand, but not a card with the same name as that activated card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
-      });
+      return (g.chainLink != null);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -26,9 +23,6 @@ export default defineCard(68246154, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["magical musket"],
           },
           n: {

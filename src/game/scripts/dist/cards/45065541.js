@@ -6,7 +6,12 @@ export default defineCard(45065541, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 monster you control; destroy it, and if you do, add 1 \"Peaceful Planet Calarium\" from your Deck to your hand, or, if you control \"Peaceful Planet Calarium\", you can add 1 \"Mannadium\" Spell/Trap instead, except \"Mannadium Abscission\".",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +19,9 @@ export default defineCard(45065541, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +31,11 @@ export default defineCard(45065541, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -37,11 +45,7 @@ export default defineCard(45065541, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["peaceful planet calarium"],
-            exclude: "mannadium abscission",
           },
           n: {
             min: 1,
@@ -53,17 +57,17 @@ export default defineCard(45065541, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Visas Starfrost\" or 1 monster with 1500 ATK/2100 DEF from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -77,10 +81,8 @@ export default defineCard(45065541, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["visas starfrost"],
+            kind: "monster",
             atk: 1500,
           },
           n: {

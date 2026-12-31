@@ -1,11 +1,21 @@
 // GENERATED from 66023650.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(66023650, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 monster \"Fur Hire\" with a different Type from the 3 monsters used for the Link Summon, from your Deck in Defense Position.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can Special Summon 1 monster \"Fur Hire\" with a different Type from the 3 monsters used for the Link Summon, from your Deck in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,29 +24,26 @@ export default defineCard(66023650, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["fur hire"],
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can draw 1 card, then if you control 3 or more monsters \"Fur Hire\" with different names",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a card(s) your opponent controls is destroyed by battle or card effect: You can draw 1 card, then if you control 3 or more monsters \"Fur Hire\" with different names, draw 2 additional cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

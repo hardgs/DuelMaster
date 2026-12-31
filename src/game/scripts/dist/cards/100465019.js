@@ -1,12 +1,21 @@
 // GENERATED from 100465019.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(100465019, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 card that mentions \"Spell Counter\" in its effect or 1 \"Endymion\" card from your Deck to your hand, except \"Rogue, the Dagger of Endymion\".",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 card that mentions \"Spell Counter\" in its effect or 1 \"Endymion\" card from your Deck to your hand, except \"Rogue, the Dagger of Endymion\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +24,8 @@ export default defineCard(100465019, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["spell counter"],
-            exclude: "deck",
+            names: ["spell counter", "endymion"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -32,24 +38,13 @@ export default defineCard(100465019, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "and if you do, destroy that card.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase, if you have \"Regulus, the Prince of Endymion\" in your field or GY (Quick Effect): You can target 1 card your opponent controls; give control of this card to your opponent, and if you do, destroy that card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,18 +54,31 @@ export default defineCard(100465019, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "opponent",
+      });
+      await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

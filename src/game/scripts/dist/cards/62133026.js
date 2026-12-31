@@ -1,11 +1,24 @@
 // GENERATED from 62133026.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(62133026, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add 1 EARTH monster from your GY to your hand, except \"Vernusylph of the Flowering Fields\"",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card, and 1 monster or \"Vernusylph\" card; add 1 EARTH monster from your GY to your hand, except \"Vernusylph of the Flowering Fields\", then you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +27,8 @@ export default defineCard(62133026, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
-            names: ["vernusylph of the flowering fields"],
-            exclude: "gy",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -28,17 +37,6 @@ export default defineCard(62133026, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -46,10 +44,8 @@ export default defineCard(62133026, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
+            kind: "monster",
           },
           n: {
             min: 1,

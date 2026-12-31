@@ -1,32 +1,34 @@
 // GENERATED from 20281581.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(20281581, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy this card.",
+    range: ["spell", "field"],
+    description: "Unless you have a card in your other Pendulum Zone, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    description: "FLIP: You can target 1 Set card on the field; destroy it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["flipped", "flip_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,9 +39,7 @@ export default defineCard(20281581, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
+          faceUp: false,
         },
       });
     },
@@ -48,18 +48,33 @@ export default defineCard(20281581, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can change it to face-down Defense Position.",
+    speed: 1,
+    event: "special_summoned",
+    description: "If this card is Special Summoned: You can change it to face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

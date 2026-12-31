@@ -1,40 +1,43 @@
 // GENERATED from 27204311.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(27204311, (c) => {
   c.quick({
     range: ["hand"],
-    description: "If the opponent Normal/Special Summoned 5+ monsters this turn (approximated: they control 5+ face-up monsters): Tribute all face-up monsters, Special Summon this card to their field and inflict 100 damage per Tribute.",
-    condition: (g) => {
-      return ((len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) >= 5) && (g.freeMonsterZones(g.opponentOf(g.player)) > 0));
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    cost: (g) => {
-    },
-    operation: (g) => {
-      let $0;
-      let all = g.monsters("both").filter((h) => {
-        return (!(T(truthy(h.raw.faceDown))) && (h.uid !== g.card.uid));
+    description: "During the Main Phase, if your opponent Normal or Special Summoned 5 or more monsters this turn (Quick Effect): You can Tribute as many face-up monsters on the field as possible, and if you do, Special Summon this card from your hand, then Special Summon 1 \"Primal Being Token\" (Rock/LIGHT/Level 11/A",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
-      let cnt = len(all);
-      $0 = all;
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const m = $0[$i3];
-        g.sendToGrave(m, {
-          reason: "tribute",
-        });
-      }
-      if ((g.freeMonsterZones(g.opponentOf(g.player)) > 0)) {
-        g.specialSummon(g.card, {
-          player: g.opponentOf(g.player),
-          position: "attack",
-        });
-      }
-      if (T(truthy(cnt))) {
-        g.damage(g.opponentOf(g.player), (cnt * 100));
-      }
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "this card from your hand, then Special Summon 1 \"Primal Being",
+        atk: 0,
+        def: 0,
+        level: 11,
+        attribute: "LIGHT",
+      });
     },
   });
 }, { name: "Nibiru, the Primal Being" });

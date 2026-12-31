@@ -1,53 +1,63 @@
 // GENERATED from 12877076.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(12877076, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Crystal Beast\" Monster Card from your hand, Deck, GY, or Spell & Trap Zone.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["ultimate crystal"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "Reveal 1 \"Ultimate Crystal\" monster in your hand, then activate 1 of these effects. If you control an \"Ultimate Crystal\" monster, you can activate 1 or 2 of these effects in sequence, instead (and do not have to reveal a monster).",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
+      let opt = await g.selectOption(g.player, ["Take 1 \"Rainbow Bridge\" card or 1 \"Rainbow Refraction\" from your Deck, and eithe", "Special Summon 1 \"Crystal Beast\" Monster Card from your hand, Deck, GY, or Spell"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toHand",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["crystal beast"],
+            where: "hand",
+            filter: {
+              names: ["crystal beast"],
+              race: "Beast",
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Awakening of the Crystal Ultimates" });

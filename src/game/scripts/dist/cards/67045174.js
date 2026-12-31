@@ -6,7 +6,7 @@ export default defineCard(67045174, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all monsters your opponent controls.",
+    description: "Activate only when a Gemini monster that is treated as an Effect Monster is destroyed by battle. Destroy all monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,8 +15,6 @@ export default defineCard(67045174, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

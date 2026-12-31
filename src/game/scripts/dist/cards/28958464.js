@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(28958464, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon it to your field, but for the rest of this turn, it cannot attack and neither player can activate its effects.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 monster in either GY; Special Summon it to your field, but for the rest of this turn, it cannot attack and neither player can activate its effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(28958464, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
           kind: "monster",
         },
       });
@@ -33,6 +31,11 @@ export default defineCard(28958464, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

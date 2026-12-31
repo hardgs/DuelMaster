@@ -1,28 +1,12 @@
 // GENERATED from 17655904.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(17655904, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Destroy all monsters your opponent controls.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["blue-eyes white dragon"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control \"Blue-Eyes White Dragon\": Destroy all monsters your opponent controls. \"Blue-Eyes White Dragon\" you control cannot attack the turn you activate this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -31,8 +15,6 @@ export default defineCard(17655904, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

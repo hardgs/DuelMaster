@@ -1,21 +1,11 @@
--- GENERATED from src/game/scripts/gen/91351370.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(91351370, "Black Whirlwind", function(c)
   c:activate{
-    description = "Add 1 blackwing card from your Deck to your hand.",
-    condition = function(g) return not (not truthy(g:deck(g.player, function(h) return (({ { "blackwing" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and h.isMonster()) end)[1])) end,
+    range = { "hand", "set" },
+    speed = 1,
+    description = "When a \"Blackwing\" monster is Normal Summoned to your field: You can add 1 \"Blackwing\" monster from your Deck to your hand with less ATK than that monster.",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "deck", filter = function(h) return (({ { "blackwing" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and h.isMonster()) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        if true then
-          g:shuffle(g.player)
-        end
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "blackwing" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
 end)

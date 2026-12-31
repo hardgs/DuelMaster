@@ -1,11 +1,21 @@
 // GENERATED from 7084129.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(7084129, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card \"Dark Magician\" in its text.",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card \"Dark Magician\" in its text.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +24,7 @@ export default defineCard(7084129, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
-            names: ["dark magician"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -30,23 +35,24 @@ export default defineCard(7084129, (c) => {
       });
     },
   });
-  c.quick({
-    range: ["monster"],
-    description: "You can Tribute 1 Spellcaster monster;",
+  c.ignition({
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "During your opponent's turn, if you activate a Spell/Trap Card or effect while this card is in your GY (except during the Damage Step): You can Tribute 1 Spellcaster monster; add this card to your hand.",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -58,6 +64,11 @@ export default defineCard(7084129, (c) => {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

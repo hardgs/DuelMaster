@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(33883834, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the Graveyard;",
+    range: ["hand"],
+    description: "During damage calculation, in either player's turn, if a \"Six Samurai\" monster you control battles: You can send this card from your hand to the Graveyard; that monster cannot be destroyed by battle this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -18,11 +18,15 @@ export default defineCard(33883834, (c) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_battle",
         dur: "end_turn",
-        both: false,
       });
     },
   });

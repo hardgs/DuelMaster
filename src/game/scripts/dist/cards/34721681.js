@@ -1,22 +1,17 @@
 // GENERATED from 34721681.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(34721681, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Infinitrack\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Infinitrack\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,10 +20,8 @@ export default defineCard(34721681, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["infinitrack"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -39,14 +32,15 @@ export default defineCard(34721681, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "Change its battle position.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Machine Xyz Monster you control, then activate 1 of these effects; ● Change its battle position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -54,31 +48,16 @@ export default defineCard(34721681, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
           isXyz: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Heavy Forward" });

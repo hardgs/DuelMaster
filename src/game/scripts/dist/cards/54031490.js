@@ -15,12 +15,9 @@ export default defineCard(54031490, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["six samurai"],
+            kind: "monster",
             levelMax: 3,
-            exclude: "deck",
           },
           n: {
             min: 1,

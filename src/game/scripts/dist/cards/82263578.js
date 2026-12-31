@@ -1,27 +1,12 @@
 // GENERATED from 82263578.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(82263578, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add that target to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If there are no other cards on the field: Target 1 WATER or WIND monster in your Graveyard; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -32,10 +17,8 @@ export default defineCard(82263578, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          attribute: "WATER",
           kind: "monster",
-          attribute: "WIND",
         },
       });
     },
@@ -44,6 +27,11 @@ export default defineCard(82263578, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

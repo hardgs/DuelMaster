@@ -1,18 +1,17 @@
--- GENERATED from src/game/scripts/gen/28933734.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28933734, "Mask of Darkness", function(c)
   c:trigger{
+    range = { "monster" },
+    speed = 1,
     event = "flipped",
-    description = "FLIP: Add 1 matching card from your GY to your hand.",
+    mandatory = true,
+    description = "FLIP: Target 1 Trap in your GY; add that target to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { kind = "trap" } })
+    end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return h.isTrap() end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 card from your GY to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-      end
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

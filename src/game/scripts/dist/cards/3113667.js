@@ -6,7 +6,12 @@ export default defineCard(3113667, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 DARK Machine monster from your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if a monster you control that was originally a DARK Machine destroys a card(s) on the field by battle or card effect: You can Special Summon 1 DARK Machine monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +20,9 @@ export default defineCard(3113667, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Machine",
             attribute: "DARK",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,7 +6,7 @@ export default defineCard(20188127, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add that target to your hand.",
+    description: "Target 1 Equip Spell Card in your Graveyard; add that target to your hand. That Equip Spell Card cannot be activated this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,7 @@ export default defineCard(20188127, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          kind: "spell",
         },
       });
     },
@@ -28,6 +26,11 @@ export default defineCard(20188127, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

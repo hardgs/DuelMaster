@@ -1,29 +1,54 @@
 // GENERATED from 98127546.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(98127546, (c) => {
-  c.ignition({
-    description: "Negate the effects of all face-up opponent monsters (end of turn approximation).",
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "link_summoned",
+    description: "If this card is Link Summoned: You can negate the effects of all face-up monsters your opponent currently controls.",
     condition: (g) => {
-      return (len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) > 0);
+      return kit_self_ok(g, "card");
     },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
+      });
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 3,
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      let $0;
-      $0 = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+    description: "when your opponent activates a card or effect that Special Summons a monster(s) from the GY (Quick Effect): You can negate the activation.",
+    condition: (g) => {
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
       });
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const m = $0[$i3];
-        g.addProp(m, "negated_effects", {
-          duration: "end_turn",
-        });
-      }
     },
   });
 }, { name: "Underworld Goddess of the Closed World" });

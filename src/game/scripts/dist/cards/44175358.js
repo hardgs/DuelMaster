@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(44175358, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card you control;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card you control; Special Summon 2 Level 3 Insect monsters from your Deck with the same name from each other, but their effects are negated, also banish them during the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "field",
       }) === false)) {
         return false;
       }
@@ -28,15 +27,15 @@ export default defineCard(44175358, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Insect",
+            kind: "monster",
             level: 3,
+            excludeSelf: true,
           },
           n: {
-            min: 2,
-            max: 2,
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",
@@ -45,8 +44,12 @@ export default defineCard(44175358, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

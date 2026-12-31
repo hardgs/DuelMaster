@@ -1,54 +1,37 @@
 // GENERATED from 67378935.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67378935, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster with the same Level from your hand or GY in Defense Position, but its effects are negated.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-        },
-      });
-    },
+    description: "You can activate 1 of these effects.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
+      let opt = await g.selectOption(g.player, ["Target 1 face-up monster you control that has a Level; Special Summon 1 monster ", "Target 1 Xyz Monster you control; add 1 card attached to it to the hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            pos: "defense",
+            where: ["grave", "hand"],
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "defense",
+        });
+      }
     },
   });
 }, { name: "Overlay Network" });

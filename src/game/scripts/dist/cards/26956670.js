@@ -1,45 +1,52 @@
 // GENERATED from 26956670.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(26956670, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy that monster.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "left_field",
+    description: "Select 1 of your removed from play Rock-Type monsters, and Special Summon it.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "When this card is removed from the field, destroy that monster. When that monster is destroyed, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "destroy this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "destroyed",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

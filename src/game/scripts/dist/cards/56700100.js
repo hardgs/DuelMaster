@@ -1,37 +1,38 @@
 // GENERATED from 56700100.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(56700100, (c) => {
   c.activate({
-    description: "Pay 500 LP: add 1 \"purrely\" card from your Deck to your hand (reveal-3 approximation).",
-    condition: (g) => {
-      return ((g.lp(g.player) > 500) && g.deck(g.player).some((h) => {
-        return h.name.toLowerCase().includes("purrely");
-      }));
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    cost: (g) => {
-      g.damage(g.player, 500, {
-        reason: "cost",
-      });
-    },
+    description: "You can pay 500 LP; reveal 3 \"Purrely\" cards from your Deck, except \"My Friend Purrely\", and your opponent randomly picks 1 for you to add to your hand, also shuffle the rest into your Deck. If a face-up \"Purrely\" Xyz Monster(s) you control leaves the field because of an opponent's card, even during",
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        return h.name.toLowerCase().includes("purrely");
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["purrely"],
+            kind: "monster",
+            isXyz: true,
+            isQuickPlay: true,
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 card to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        g.shuffle(g.player);
-      }
     },
   });
 }, { name: "My Friend Purrely" });

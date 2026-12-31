@@ -4,8 +4,22 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(42280216, (c) => {
   c.ignition({
+    range: ["hand"],
+    description: "If only your opponent controls a monster, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Fire Ant Ascator\" or \"Supay\" from your Deck to your hand.",
+    description: "When this card on the field is destroyed and sent to the GY: You can add 1 \"Fire Ant Ascator\" or \"Supay\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +28,7 @@ export default defineCard(42280216, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "FIRE",
-            names: ["fire ant ascator"],
-            exclude: "deck",
+            names: ["fire ant ascator", "supay"],
           },
           n: {
             min: 1,

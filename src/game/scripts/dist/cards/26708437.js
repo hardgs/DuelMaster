@@ -6,7 +6,7 @@ export default defineCard(26708437, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it, and if you do, attach this card to it as an Xyz Material.",
+    description: "Target 1 Xyz Monster in your Graveyard; Special Summon it, and if you do, attach this card to it as an Xyz Material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,8 +17,6 @@ export default defineCard(26708437, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           isXyz: true,
         },
@@ -29,6 +27,11 @@ export default defineCard(26708437, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

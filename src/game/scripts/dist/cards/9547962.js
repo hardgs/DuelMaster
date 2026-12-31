@@ -1,53 +1,28 @@
 // GENERATED from 9547962.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(9547962, (c) => {
-  c.activate({
-    range: ["hand", "set"],
-    speed: 1,
+  c.continuous({
+    range: ["spell", "field"],
     description: "Your opponent's monsters cannot attack if you control 3 or more \"Tindangle\" monsters.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-        prop: "cannot_attack",
-        dur: "end_turn",
-      });
+    props: ["cannot_attack"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.opponent) && t.isMonster());
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "add 1 \"Euler's Circuit\" from your Deck to your hand.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Standby Phase: You can target 1 \"Tindangle\" monster you control; give control of it to your opponent.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $0);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -56,15 +31,54 @@ export default defineCard(9547962, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["tindangle"],
+          kind: "monster",
         },
       });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "opponent",
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY and discard 1 \"Tindangle\" card; add 1 \"Euler's Circuit\" from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["tindangle"],
+        },
+      }) === false)) {
+        return false;
+      }
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -74,9 +88,6 @@ export default defineCard(9547962, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["euler's circuit"],
           },
           n: {

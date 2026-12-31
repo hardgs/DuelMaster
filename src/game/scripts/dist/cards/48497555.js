@@ -1,45 +1,55 @@
 // GENERATED from 48497555.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(48497555, (c) => {
   c.activate({
     range: ["set"],
-    speed: 3,
-    description: "Destroy that card, also, after that, Set this card face-down instead of sending it to the GY.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "Special Summon it in Defense Position.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+    description: "When a Spell/Trap Card that is already face-up on your opponent's field activates its effect: Destroy that card, also, after that, Set this card face-down instead of sending it to the GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 2,
     event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY: You can target 1 \"Junk\" monster in your GY; Special Summon it in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -50,10 +60,8 @@ export default defineCard(48497555, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["junk"],
+          kind: "monster",
         },
       });
     },
@@ -62,6 +70,11 @@ export default defineCard(48497555, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

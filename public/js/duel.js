@@ -529,7 +529,6 @@ class Duel {
         monsterZones: (p.field?.monsterZones || []).map(card),
         spellTrapZones: (p.field?.spellTrapZones || []).map(card),
         extraMonsterZones: (p.field?.extraMonsterZones || []).map(card),
-        extraMonsterZones: (p.field?.extraMonsterZones || []).map(card),
         fieldZone: card(p.field?.fieldZone),
       },
     });

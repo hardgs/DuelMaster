@@ -1,40 +1,34 @@
 // GENERATED from 2250266.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(2250266, (c) => {
-  c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card cannot be destroyed by battle.",
-  });
   c.trigger({
-    range: ["monster"],
-    description: "Change it to Defense Position and this card to Attack Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
     mandatory: true,
-    event: "attack_declared",
+    description: "If this card is destroyed by battle, the monster that destroyed this card loses 300 ATK.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
-      });
+      let opt = await g.selectOption(g.player, ["While in Defense Position: This card cannot be destroyed by battle."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "indestructible_battle",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Morphtronic Staplen" });

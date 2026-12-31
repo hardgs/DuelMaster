@@ -6,7 +6,7 @@ export default defineCard(34351849, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all Attack Position monsters your opponent controls.",
+    description: "Activate only when a face-up \"Frog\" monster you control, except \"Frog the Jam\", is selected as an attack target. Destroy all Attack Position monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,10 +15,7 @@ export default defineCard(34351849, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "attack",
           },
           n: {
             min: 1,

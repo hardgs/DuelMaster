@@ -5,12 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(92327802, (c) => {
   c.quick({
     range: ["monster"],
-    description: "it gains 800 ATK until the end of this turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can remove 1 Defect Counter from this card, then target 1 Cyberse monster you control; it gains 800 ATK until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +19,11 @@ export default defineCard(92327802, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       });
     },
@@ -33,9 +32,13 @@ export default defineCard(92327802, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 800,
-        def: 0,
         dur: "end_turn",
       });
     },

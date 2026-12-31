@@ -5,7 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(43573231, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "it loses 1000 ATK and DEF.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when the battle position of an opponent's monster(s) is changed (except during the Damage Step): You can target one of those monsters; it loses 1000 ATK and DEF.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,11 +18,9 @@ export default defineCard(43573231, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -27,9 +30,13 @@ export default defineCard(43573231, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -1000,
-        def: 0,
         dur: "end_turn",
       });
     },

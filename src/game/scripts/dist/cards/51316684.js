@@ -1,21 +1,11 @@
 // GENERATED from 51316684.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(51316684, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Banish 1 card on the field.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
+    description: "If this card attacks an opponent's monster, this effect can be activated at the end of the Battle Phase: Banish 1 card on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -23,11 +13,7 @@ export default defineCard(51316684, (c) => {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -38,19 +24,18 @@ export default defineCard(51316684, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 monster",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster, then target 1 card in your opponent's Graveyard; banish it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -67,11 +52,7 @@ export default defineCard(51316684, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -79,8 +60,12 @@ export default defineCard(51316684, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

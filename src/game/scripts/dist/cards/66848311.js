@@ -1,43 +1,44 @@
 // GENERATED from 66848311.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(66848311, (c) => {
   c.activate({
-    range: ["set"],
-    speed: 3,
-    description: "You can add 1 \"Veidos the Eruption Dragon of Extinction\" or 1 \"Ashened\" monster from your GY to your hand.",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
+    description: "When this card is activated: You can add 1 \"Veidos the Eruption Dragon of Extinction\" or 1 \"Ashened\" monster from your GY to your hand. You can target 1 face-up monster your opponent controls that you own; take control of that monster, then you can make all face-up monsters your opponent currently c",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "control",
         sel: {
-          t: "search",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
-            names: ["veidos the eruption dragon of extinction"],
-            exclude: "gy",
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+        who: "me",
       });
     },
   });

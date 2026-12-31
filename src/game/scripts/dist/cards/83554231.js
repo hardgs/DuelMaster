@@ -6,41 +6,39 @@ export default defineCard(83554231, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add them to your hand.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 2,
-          max: 2,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["salamangreat"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Salamangreat\" Spell/Trap from your Deck to your hand, except \"Salamangreat Recureance\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 2 \"Salamangreat\" monsters in your GY with different names; add them to your hand.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["salamangreat"],
+          kind: "monster",
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Set card is destroyed by card effect and sent to the GY: You can add 1 \"Salamangreat\" Spell/Trap from your Deck to your hand, except \"Salamangreat Recureance\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -49,11 +47,8 @@ export default defineCard(83554231, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["salamangreat"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

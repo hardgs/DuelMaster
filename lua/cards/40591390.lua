@@ -1,5 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(40591390, "Destiny HERO - Dreadmaster", function(c)
-  c:trigger{ range = { "monster" }, description = "Destroy all monsters you control, except \"Destiny HERO\" monsters, also, after that", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", who = "me", kind = "monster", names = { "destiny hero" }, exclude = "destiny hero" }, n = { min = 1, max = 99, all = true } } }) end }
-  c:ignition{ range = { "monster" }, description = "you can Special Summon up to 2 \"Destiny HERO\" monsters from your GY.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { where = "grave", who = "me", kind = "monster", names = { "destiny hero" } }, n = { min = 0, max = 2 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    description = "If this card is Special Summoned by \"Clock Tower Prison\": Destroy all monsters you control, except \"Destiny HERO\" monsters, also, after that, you can Special Summon up to 2 \"Destiny HERO\" monsters from your GY.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { names = { "destiny hero" }, kind = "monster" }, n = { min = 2, max = 2 } }, pos = "attack" })
+    end,
+  }
 end)

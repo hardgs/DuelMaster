@@ -1,4 +1,18 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(71583486, "Outstanding Dog Mary", function(c)
-  c:trigger{ range = { "grave" }, description = "Add 1 \"Outstanding Dog Marron\" from your Deck to your hand", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "sent_to_grave" } }) end, event = "sent_to_grave", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "outstanding dog marron" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is sent to the GY: You can activate 1 of these effects; \u{25cf} Place this card on the bottom of your Deck.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Add 1 \"Outstanding Dog Marron\" from your Deck to your hand, and if you do, place" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "outstanding dog marron" } }, n = { min = 1, max = 1 } }, reveal = true })
+        kit.op(g, { op = "toDeck", sel = { t = "self", n = { min = 1, max = 99, all = true } }, pos = "top" })
+      end
+    end,
+  }
 end)

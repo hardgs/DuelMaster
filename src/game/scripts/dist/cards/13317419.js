@@ -6,7 +6,13 @@ export default defineCard(13317419, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 Attack Position monster you control with 800 or more ATK; equip this card to that target. It gains 800 ATK. You can send this equipped card to the Graveyard, then target 1 face-up card on the field; destroy it, then change the ATK of the monster this card was equipped to, to 0, also its bat",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,79 +20,52 @@ export default defineCard(13317419, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          pos: "attack",
           atkMin: 800,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 800,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
-    },
-  });
-  c.activate({
-    description: "destroy it",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "both",
-        filter: {
-          where: "field",
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
           who: "both",
-          kind: "any",
-          faceUp: true,
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Rocket Hand" });

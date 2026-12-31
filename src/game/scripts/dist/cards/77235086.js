@@ -1,57 +1,62 @@
 // GENERATED from 77235086.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(77235086, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "Ritual Summon this card (approximation): tribute monsters from your hand/field with total Level >= its Level.",
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_destroyed",
+    mandatory: true,
+    description: "If this card destroys a monster by battle and sends it to the GY: Inflict damage to your opponent equal to that monster's original DEF in the GY.",
     condition: (g) => {
-      return (g.freeMonsterZones(g.player) > 0);
-    },
-    limit: {
-      count: 1,
-      per: "duel",
+      return kit_self_ok(g, "by");
     },
     operation: async (g) => {
-      let $0, $1, $2, $3, $4;
-      let pool = aconcat(g.hand(g.player).filter((h) => {
-        let $0;
-        return (T($0 = h.isMonster()) ? (h.uid !== g.card.uid) : $0);
-      }), g.monsters(g.player).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      }));
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: len(pool),
-        title: "Tribute monsters for the Ritual Summon",
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "def",
+        mult: 1,
       });
-      if (!(T(truthy(len(ts))))) {
-        return;
-      }
-      let total = 0;
-      $0 = ts;
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const t = $0[$i3];
-        total = (total + tonum((T($2 = (T($1 = truthy(t.level)) ? t.level : $1)) ? $2 : 0)));
-      }
-      if (T(truthy((T($3 = truthy(0)) ? (total < 0) : $3)))) {
-        g.log(("Total Level too low (" + total + " < 0)"));
-        return;
-      }
-      $4 = ts;
-      for (let $i3 = 0; $i3 < $4.length; $i3++) {
-        const _ = $i3 + 1; const t = $4[$i3];
-        g.sendToGrave(t, {
-          reason: "tribute",
-        });
-      }
-      g.specialSummon(g.card, {
-        position: "attack",
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is Tributed: You can add 1 LIGHT Fairy monster from your Deck to your hand.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            race: "Fairy",
+            attribute: "LIGHT",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
     },
   });

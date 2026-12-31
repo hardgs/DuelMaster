@@ -1,35 +1,39 @@
 // GENERATED from 77590412.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(77590412, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can change this card to Defense Position",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can change this card to Defense Position, and if you do, send 1 EARTH Warrior monster from your Deck to your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });
     },
   });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "send this card from the field to the GY, and if you do, Special Summon that monster",
+  c.ignition({
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "when this card is targeted for an attack: You can target 1 Level 6 or higher EARTH Warrior monster in your GY; send this card from the field to the GY, and if you do, Special Summon that monster, then change the attack target to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -40,11 +44,9 @@ export default defineCard(77590412, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
           attribute: "EARTH",
+          kind: "monster",
           levelMin: 6,
         },
       });
@@ -54,7 +56,24 @@ export default defineCard(77590412, (c) => {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

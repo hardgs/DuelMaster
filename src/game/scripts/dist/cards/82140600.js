@@ -6,21 +6,19 @@ export default defineCard(82140600, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish those targets",
+    description: "Target 5 \"Noble Knight\" monsters in your Graveyard, including at least 1 \"Artorigus\" monster and at least 1 \"Laundsallyn\" monster; banish those targets, and if you do, destroy all cards on the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 5,
-          max: 5,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["noble knight", "artorigus", "laundsallyn"],
           kind: "monster",
-          names: ["noble knight"],
         },
       });
     },
@@ -29,20 +27,20 @@ export default defineCard(82140600, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,

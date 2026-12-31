@@ -4,17 +4,18 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(24096499, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card, then target 1 Level 2 or lower Beast monster in your GY, except \"Valerifawn, Mystical Beast of the Forest\"; Special Summon it in Attack Position or face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -30,12 +31,9 @@ export default defineCard(24096499, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Beast",
           names: ["valerifawn, mystical beast of the forest"],
-          exclude: "valerifawn, mystical beast of the forest",
+          race: "Beast",
+          kind: "monster",
           levelMax: 2,
         },
       });
@@ -45,6 +43,11 @@ export default defineCard(24096499, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

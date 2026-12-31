@@ -5,17 +5,16 @@ import { kit_op } from '../kit.js';
 export default defineCard(39711336, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "negate the activation and effects of all Spell and Trap Cards that target this card and destroy them.",
+    description: "As long as this monster remains face-up on the field, negate the activation and effects of all Spell and Trap Cards that target this card and destroy them.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Zombie-Type monster from your Graveyard.",
+    range: ["grave"],
+    description: "When this card is flipped face-up, you can Special Summon 1 Zombie-Type monster from your Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -24,10 +23,8 @@ export default defineCard(39711336, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Zombie",
+            kind: "monster",
           },
           n: {
             min: 1,

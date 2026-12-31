@@ -1,11 +1,21 @@
 // GENERATED from 22411609.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(22411609, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Volcanic\" card from your Deck to your hand, except \"Volcanic Trooper\".",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Volcanic\" card from your Deck to your hand, except \"Volcanic Trooper\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,7 @@ export default defineCard(22411609, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["volcanic"],
-            exclude: "volcanic trooper",
           },
           n: {
             min: 1,
@@ -31,16 +37,17 @@ export default defineCard(22411609, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard 1 card; Special Summon 1 \"Bomb Token\" (Pyro/FIRE/Level 1/ATK 1000/DEF 1000) to your opponent's field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -48,27 +55,13 @@ export default defineCard(22411609, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "opponent",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            attribute: "FIRE",
-            names: ["bomb token"],
-            level: 1,
-            atk: 1000,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Bomb",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "FIRE",
       });
     },
   });

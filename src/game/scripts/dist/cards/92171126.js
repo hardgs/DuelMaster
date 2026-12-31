@@ -1,17 +1,76 @@
 // GENERATED from 92171126.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(92171126, (c) => {
+  c.ignition({
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can pay 900 LP; reveal 3 \"Enneacraft\" cards from your Deck, your opponent randomly picks 1 for you to add to your hand, shuffle the rest into the Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "shuffle",
+      });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "FLIP: Banish (face-up) 1 random card from your opponent's hand, until the End Phase.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "hand",
+          filter: {
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "add 1 \"Enneacraft\" card from your Deck to your hand.",
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When your opponent activates a card or effect that includes an effect that adds a card(s) from the Deck to the hand (Quick Effect): You can change this face-down card to face-up Defense Position; add 1 \"Enneacraft\" card from your Deck to your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,9 +80,6 @@ export default defineCard(92171126, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["enneacraft"],
           },
           n: {
@@ -36,14 +92,15 @@ export default defineCard(92171126, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can reveal this card in your hand; Special Summon 1 monster from your hand in face-down Defense Position.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -54,11 +111,7 @@ export default defineCard(92171126, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
           },
           n: {
             min: 1,

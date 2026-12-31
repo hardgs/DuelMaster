@@ -1,23 +1,26 @@
 // GENERATED from 41705642.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(41705642, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Tuner monster from your hand or Graveyard.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "tribute_summoned",
+    description: "When this card is Tribute Summoned, you can Special Summon 1 Tuner monster from your hand or Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            typeInc: "Tuner",
+            isTuner: true,
           },
           n: {
             min: 1,

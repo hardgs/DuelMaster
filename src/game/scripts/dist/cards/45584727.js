@@ -6,12 +6,12 @@ export default defineCard(45584727, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "and if you do, banish that opponent's monster.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If all monsters you control are \"Valkyrie\" monsters: Target 1 Attack Position \"Valkyrie\" monster you control and 1 face-up monster your opponent controls; change your monster to Defense Position, and if you do, banish that opponent's monster. You cannot Special Summon monsters the turn you activate ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,23 +19,45 @@ export default defineCard(45584727, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["valkyrie"],
           kind: "monster",
           faceUp: true,
-          pos: "attack",
-          names: ["valkyrie"],
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "defense",
+      });
+      await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

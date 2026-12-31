@@ -8,8 +8,22 @@ export default defineCard(42868711, (c) => {
     description: "Negate the effect of Spell and Trap Cards controlled by your opponent that target this face-up card on the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "addProp",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "spelltrap",
+          filter: {
+            kind: "spelltrap",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });

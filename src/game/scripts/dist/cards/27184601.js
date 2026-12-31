@@ -1,11 +1,16 @@
 // GENERATED from 27184601.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(27184601, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "change its battle position.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 monster on the field; change its battle position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,57 +18,54 @@ export default defineCard(27184601, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
+    operation: (g) => {
     },
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can negate the activation",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Medius the Pure\" from your hand, Deck, or banishment.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a card or effect on the field, if you have 3 or more different Monster Types on your field (Quick Effect): You can negate the activation, and if you do, destroy that card.",
+    condition: (g) => {
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Fusion Summoned card is destroyed: You can Special Summon 1 \"Medius the Pure\" from your hand, Deck, or banishment.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -72,10 +74,8 @@ export default defineCard(27184601, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["medius the pure"],
+            kind: "monster",
           },
           n: {
             min: 1,

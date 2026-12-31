@@ -1,76 +1,61 @@
 // GENERATED from 53389254.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(53389254, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          names: ["assault blackwing"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card.",
+    speed: 1,
+    event: "synchro_summoned",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
+    description: "If this card is Synchro Summoned using a \"Blackwing\" monster as Material, it is treated as a Tuner while face-up on the field.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["When this card is Synchro Summoned: You can target 1 \"Assault Blackwing\" monster", "During your Main Phase, if this card is in the Graveyard because it was sent the"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "attack",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "cards",
+            who: "me",
+            where: "grave",
+            filter: {
+              names: ["assault blackwing - sohaya the rain storm"],
+              excludeSelf: true,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+        if ((g.freeMonsterZones(g.player) > 0)) {
+          g.specialSummon(g.card, {
+            position: "attack",
+          });
+        }
+      }
     },
   });
 }, { name: "Assault Blackwing - Sohaya the Rain Storm" });

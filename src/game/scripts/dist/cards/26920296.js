@@ -1,54 +1,54 @@
 // GENERATED from 26920296.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(26920296, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "This card can activate these effects depending on the monster card types on the field.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "me",
-      });
-    },
-  });
-  c.trigger({
-    description: "Destroy the monster(s) on the field with the highest Level.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["Fusion: Once per turn, if a monster(s) is sent from your hand or field to the GY", "Synchro: When a monster(s) is Normal or Special Summoned (except during the Dama", "Xyz: Once per turn, during your End Phase: Destroy the monster(s) on the field w"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "draw",
+          n: 1,
+          who: "me",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "level",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          delta: 1,
+          dur: "end_turn",
+        });
+      }
+      if ((opt === 3)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Dreamland" });

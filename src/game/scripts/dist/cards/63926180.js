@@ -6,52 +6,53 @@ export default defineCard(63926180, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Aiwass, Divine Spirit of the Law\" from your Deck or GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 of these effects, but you cannot declare attacks for the rest of this turn, except with Fusion Monsters; ● Special Summon 1 \"Aiwass, Divine Spirit of the Law\" from your Deck or GY.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "DIVINE",
-            names: ["aiwass, divine spirit of the law"],
+      let opt = await g.selectOption(g.player, ["Take 1 \"Aleister\" monster from your Deck, and either send it to the GY or banish", "Look at 3 random face-down cards in your opponent's Extra Deck, and if you do, b"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+        });
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "cards",
             who: "both",
-            kind: "monster",
-            names: ["aleister"],
+            where: "field",
+            filter: [],
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+        });
+      }
     },
   });
 }, { name: "Sacred Spirit Sword Aiwass" });

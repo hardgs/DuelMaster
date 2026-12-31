@@ -1,47 +1,29 @@
 // GENERATED from 37444964.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(37444964, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "shuffle them into the Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["dream mirror"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control a \"Dream Mirror\" monster: Target 1 each of your banished \"Dream Mirror of Joy\" and \"Dream Mirror of Terror\"; shuffle them into the Deck, and if you do, banish 1 card on the field. If a \"Dream Mirror\" card(s) you control would be destroyed by battle or card effect, you can banish this ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
-          max: 1,
+          max: 99,
+          all: true,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
-          names: ["dream mirror of joy"],
+          names: ["dream mirror of joy", "dream mirror of terror"],
         },
       });
     },
@@ -50,6 +32,11 @@ export default defineCard(37444964, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
@@ -59,14 +46,21 @@ export default defineCard(37444964, (c) => {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
       });

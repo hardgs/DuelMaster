@@ -1,18 +1,11 @@
 // GENERATED from 29436665.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(29436665, (c) => {
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    speed: 2,
-    description: "inflict 1000 damage to your opponent immediately after it resolves.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
-      });
-    },
+    description: "Each time a Normal Spell Card is activated, inflict 1000 damage to your opponent immediately after it resolves.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

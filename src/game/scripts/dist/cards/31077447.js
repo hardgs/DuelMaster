@@ -3,10 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(31077447, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "negate that attack",
+    event: "attack_declared",
+    mandatory: true,
+    description: "When your opponent's monster declares an attack while they control 2 or more monsters: Target the attacking monster; negate that attack, and if you do, send 1 other monster they control to the Graveyard, then the targeted monster loses ATK equal to the original ATK or DEF (whichever is higher, your ",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,18 +19,29 @@ export default defineCard(31077447, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

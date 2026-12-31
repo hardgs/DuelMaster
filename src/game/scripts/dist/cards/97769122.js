@@ -1,44 +1,32 @@
 // GENERATED from 97769122.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(97769122, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon up to 2 monsters from your Deck, but negate their effects, then immediately after this effect resolves, Xyz Summon 1 \"Number\" monster using materials you control, including both those monsters.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "To activate this card, you must draw it for your normal draw in your Draw Phase, reveal it, and keep it revealed until Main Phase 1. During that Main Phase: You can activate 1 of these effects; ● Send 1 \"Seventh\" Normal Spell from your Deck to the GY; this effect becomes that Spell's effect when tha",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["Special Summon up to 2 monsters from your Deck, but negate their effects, then i"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["number"],
+            where: "deck",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 2,
+              max: 2,
+            },
           },
-          n: {
-            min: 0,
-            max: 2,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Barian's Chaos Draw" });

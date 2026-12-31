@@ -1,41 +1,46 @@
 // GENERATED from 41424250.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(41424250, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can pay 1000 LP;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
+    description: "Neither player can activate cards or effects when this card is Special Summoned.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "lock",
+        who: "both",
+        dur: "end_turn",
       });
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
+  });
+  c.ignition({
+    range: ["banished"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "If you control this card that was Summoned this way: You can pay 1000 LP; banish as many cards from your opponent's field and GY as possible, then inflict 500 damage to your opponent for each card banished.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "grave",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "damage",
         n: 500,

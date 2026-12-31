@@ -1,31 +1,29 @@
 // GENERATED from 73240432.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(73240432, (c) => {
   c.continuous({
+    range: ["spell", "field"],
+    description: "All Fusion Monsters you control gain 300 ATK.",
     stat: {
       atk: 300,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        kind: "monster",
+        isFusion: true,
+      }, t, g));
     },
-    description: "All Fusion Monsters you control gain 300 ATK.",
   });
   c.ignition({
-    range: ["spell"],
-    description: "You can draw 1 card.",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if a \"Frightfur\" Fusion Monster(s) is Fusion Summoned to your field (except during the Damage Step): You can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -34,13 +32,18 @@ export default defineCard(73240432, (c) => {
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can inflict 200 damage to your opponent for each \"Frightfur\" monster in your GY.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned: You can inflict 200 damage to your opponent for each \"Frightfur\" monster in your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {

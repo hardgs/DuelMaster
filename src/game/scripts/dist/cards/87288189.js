@@ -1,33 +1,38 @@
 // GENERATED from 87288189.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(87288189, (c) => {
   c.ignition({
-    range: ["hand"],
+    range: ["monster"],
     description: "You can Tribute Summon this card by Tributing 1 Tribute Summoned monster.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "tribute",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "banish it",
+    speed: 1,
+    event: "tribute_summoned",
+    mandatory: true,
+    description: "If this card is Tribute Summoned: Target 1 card on the field; banish it, and if you do, inflict 1000 damage to your opponent, then, if it is a DARK Monster Card, banish all cards with that name from the hand, Main Deck, Extra Deck, and GY of the player who controlled it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "normal_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,11 +42,7 @@ export default defineCard(87288189, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -49,13 +50,31 @@ export default defineCard(87288189, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
       await kit_op(g, {
         op: "damage",
         n: 1000,
         who: "opponent",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

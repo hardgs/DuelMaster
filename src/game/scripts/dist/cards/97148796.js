@@ -4,17 +4,23 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(97148796, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 other \"Drytron\" monster, or 1 Ritual Monster, from your hand or field;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 other \"Drytron\" monster, or 1 Ritual Monster, from your hand or field; Special Summon this card from your hand or GY in Defense Position, then you can add 1 Ritual Monster from your Deck to your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["drytron"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -22,24 +28,11 @@ export default defineCard(97148796, (c) => {
       return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 Ritual Monster from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
       await kit_op(g, {
         op: "add",
         sel: {
@@ -47,11 +40,8 @@ export default defineCard(97148796, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             isRitual: true,
-            exclude: "deck",
           },
           n: {
             min: 1,

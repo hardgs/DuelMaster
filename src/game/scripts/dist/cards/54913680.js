@@ -5,9 +5,26 @@ import { kit_op } from '../kit.js';
 export default defineCard(54913680, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Great Shogun Shien\" from your Deck.",
+    speed: 2,
+    description: "Tribute 2 face-up \"Six Samurai\" monsters. Special Summon 1 \"Great Shogun Shien\" from your Deck.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["six samurai"],
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 2,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -15,10 +32,8 @@ export default defineCard(54913680, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["great shogun shien"],
+            kind: "monster",
           },
           n: {
             min: 1,

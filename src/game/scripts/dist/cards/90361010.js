@@ -1,12 +1,12 @@
 // GENERATED from 90361010.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(90361010, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or your side of the field to that target.",
+    range: ["hand"],
+    description: "You can target 1 \"Superheavy Samurai\" monster you control; equip this monster from your hand or your side of the field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,51 +14,31 @@ export default defineCard(90361010, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["superheavy samurai"],
+          kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
   c.trigger({
-    range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent from the field to the Graveyard: You can add 1 \"Superheavy Samurai\" monster from your Deck to your hand, except \"Superheavy Samurai Soulpiercer\".",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
     },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Superheavy Samurai\" monster from your Deck to your hand, except \"Superheavy Samurai Soulpiercer\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -67,11 +47,8 @@ export default defineCard(90361010, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["superheavy samurai"],
-            exclude: "superheavy samurai soulpiercer",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -80,19 +57,6 @@ export default defineCard(90361010, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Superheavy Samurai Soulpiercer" });

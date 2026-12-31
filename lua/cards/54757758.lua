@@ -1,9 +1,8 @@
--- GENERATED from src/game/scripts/gen/54757758.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54757758, "Mudragon of the Swamp", function(c)
   c:continuous{
+    range = { "monster" },
+    description = "2 monsters with the same Attribute but different Types\nYour opponent cannot target this card, or monsters on the field with the same Attribute as this card, with card effects.",
     props = { "cannot_be_targeted" },
-    appliesTo = function(g, t) return (t.uid == g.card.uid) end,
-    description = "Your opponent cannot target this card with card effects.",
   }
 end)

@@ -1,42 +1,28 @@
 // GENERATED from 95506252.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(95506252, (c) => {
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
   });
   c.ignition({
     range: ["monster"],
-    description: "equip it to this card as an Equip Spell, also place the rest on the bottom of the Deck in any order.",
+    description: "If the total Levels of the monsters equipped to this card is greater than 21, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "destroy",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Black Jack the Shadow-Armored Knight" });

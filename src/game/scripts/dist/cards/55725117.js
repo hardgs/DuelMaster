@@ -1,18 +1,39 @@
 // GENERATED from 55725117.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(55725117, (c) => {
   c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
     event: "sent_to_grave",
-    range: ["grave"],
-    description: "If sent to the GY as material: gain 1000 LP.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = truthy((T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0))) ? (g.event.from === "monster") : $1);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      g.heal(g.player, 1000);
+    description: "If this card is sent to the GY as material for the Fusion or Link Summon of a \"Prank-Kids\" monster: You can gain 1000 LP, then you can Special Summon 1 \"Prank-Kids\" monster from your hand or Deck in Defense Position, except \"Prank-Kids Dropsies\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            names: ["prank-kids"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "defense",
+      });
     },
   });
 }, { name: "Prank-Kids Dropsies" });

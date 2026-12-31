@@ -5,7 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(85360035, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Dual Avatar\" monster you control; destroy it, and if you do, add 1 \"Dual Avatar\" Spell from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,13 +18,11 @@ export default defineCard(85360035, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["dual avatar"],
+          kind: "monster",
         },
       });
     },
@@ -28,6 +31,11 @@ export default defineCard(85360035, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -37,10 +45,8 @@ export default defineCard(85360035, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dual avatar"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -52,18 +58,23 @@ export default defineCard(85360035, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can add this card to your hand.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a face-up \"Dual Avatar\" Fusion Monster(s) you control, that was Fusion Summoned using an Effect Monster as material, is destroyed by battle or an opponent's card effect, while this card is in your GY: You can add this card to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

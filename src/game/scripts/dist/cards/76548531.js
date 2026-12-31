@@ -1,35 +1,21 @@
 // GENERATED from 76548531.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(76548531, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
+    description: "If you control no monsters, or all monsters you control are \"Umbral Horror\" monsters: You can Special Summon this card from your hand, and if you do, add 1 non-Rock \"Umbral Horror\" monster from your Deck to your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          names: ["umbral horror"],
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "add",
         sel: {
@@ -37,11 +23,9 @@ export default defineCard(76548531, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["umbral horror"],
-            exclude: "deck",
+            race: "Rock",
+            kind: "monster",
           },
           n: {
             min: 1,

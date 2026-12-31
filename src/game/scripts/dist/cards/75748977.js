@@ -5,11 +5,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(75748977, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can discard 1 card",
+    speed: 2,
+    description: "Once per opponent's turn (Quick Effect): You can discard 1 card, then target 1 card your opponent controls; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -24,11 +26,7 @@ export default defineCard(75748977, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,21 +34,39 @@ export default defineCard(75748977, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "You can banish this card from your field or GY and reveal 1 Level 8 LIGHT Machine Fusion Monster in your Extra Deck; Special Summon up to 3 of the Fusion Materials mentioned on it from your GY and/or banishment.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "grave",
+          where: ["grave", "banished"],
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
+            isFusion: true,
           },
           n: {
-            min: 0,
+            min: 3,
             max: 3,
           },
         },

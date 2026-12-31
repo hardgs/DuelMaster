@@ -1,26 +1,16 @@
 // GENERATED from 78422252.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(78422252, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "negate that attack.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-        who: "opponent",
-      }) : $0);
-    },
+    speed: 1,
     event: "attack_declared",
+    description: "When an opponent's monster declares an attack: You can target the attacking monster; negate that attack.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -28,32 +18,19 @@ export default defineCard(78422252, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    event: "battle_destroyed",
+    description: "If this card destroys an opponent's Defense Position monster by battle: You can target 1 Level 4 or lower \"X-Saber\" monster in your Graveyard; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -64,10 +41,8 @@ export default defineCard(78422252, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["x-saber"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -77,6 +52,11 @@ export default defineCard(78422252, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

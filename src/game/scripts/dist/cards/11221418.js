@@ -6,7 +6,7 @@ export default defineCard(11221418, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish it",
+    description: "Target 1 \"Bujin\" Xyz Monster you control; banish it, and if you do, return all monsters on the field to the hand. Until your 2nd End Phase after activation, neither player can Summon monsters nor take damage (but can Normal Set). During your 2nd End Phase after activation: Target 1 \"Bujin\" monster i",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(11221418, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["bujin"],
+          kind: "monster",
           isXyz: true,
         },
       });
@@ -30,8 +28,12 @@ export default defineCard(11221418, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
       await kit_op(g, {
         op: "toHand",
@@ -40,8 +42,6 @@ export default defineCard(11221418, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {
@@ -50,6 +50,18 @@ export default defineCard(11221418, (c) => {
             all: true,
           },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

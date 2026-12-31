@@ -1,56 +1,80 @@
 // GENERATED from 57312333.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(57312333, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Take 1 \"Amazoness\" card from your Deck, except \"Amazoness Call\", and either add it to your hand or send it to the GY.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Take 1 \"Amazoness\" card from your Deck, except \"Amazoness Call\", and either add it to your hand or send it to the GY.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["amazoness"],
-            exclude: "amazoness call",
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
-  c.continuous({
-    props: ["cannot_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-          },
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your Main Phase: You can banish this card from your GY, then target 1 \"Amazoness\" monster you control; this turn, that monster can attack all monsters your opponent controls, once each, also other monsters you control cannot attack.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["amazoness"],
+          kind: "monster",
         },
       });
     },
-    description: "this turn, that monster can attack all monsters your opponent controls, once each, also other monsters you control cannot attack.",
+    operation: (g) => {
+    },
   });
 }, { name: "Amazoness Call" });

@@ -1,5 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(80088625, "Binary Blader", function(c)
-  c:trigger{ range = { "monster" }, description = "this card can make a second attack during each Battle Phase this turn, also if this card battles an opponent's monster this turn, that opponent's monster cannot be destroyed by that battle.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "attack_twice", dur = "permanent" }) end }
-  c:ignition{ range = { "monster" }, description = "You can banish that opponent's monster.", operation = function(g) kit.op(g, { op = "banish", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "This card gains these effects based on the number of monsters co-linked to this card.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "1+: When this card declares an attack on an opponent's monster: You can activate", "2: After damage calculation, if this card battled an opponent's monster: You can" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "self", n = { min = 1, max = 99, all = true } }, prop = "attack_twice", dur = "end_turn" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

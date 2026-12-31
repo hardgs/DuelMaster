@@ -1,24 +1,24 @@
 // GENERATED from 56421754.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(56421754, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A. Mighty Slugger\".",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-  });
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "your opponent cannot activate cards or effects until the end of the Damage Step.",
+    description: "You can Special Summon this card (from your hand) by returning 1 \"U.A.\" monster you control to the hand, except \"U.A.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
   });
 }, { name: "U.A. Mighty Slugger" });

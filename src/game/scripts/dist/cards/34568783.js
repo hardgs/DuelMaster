@@ -1,57 +1,52 @@
 // GENERATED from 34568783.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(34568783, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add them to your hand, also for the rest of this turn, any card sent to your GY is banished instead.",
+    range: ["grave", "banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
+    description: "Once per turn: You can banish 1 \"Genex\" monster from your GY; this card gains that monster's Attribute, then if you banished a Tuner to activate this effect, you can treat this card as a Tuner until the end of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["genex"],
-          isSynchro: true,
+          kind: "monster",
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave", "banished"],
+    description: "If you control a \"Genex\" Synchro Monster: You can target 2 \"Genex\" monsters in your GY, including this card; add them to your hand, also for the rest of this turn, any card sent to your GY is banished instead.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["genex"],
+          kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "R-Genex Undine" });

@@ -1,29 +1,21 @@
 // GENERATED from 48712195.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(48712195, (c) => {
   c.trigger({
-    description: "draw 1 card.",
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Standby Phase: You can shuffle 1 card from your hand into the Deck; draw 1 card.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

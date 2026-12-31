@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(4252828, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "equip that target to this card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up Level 3 or lower monster you control; equip that target to this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,49 +18,52 @@ export default defineCard(4252828, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
-          faceUp: true,
           levelMax: 3,
+          faceUp: true,
         },
       });
     },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    description: "(You can only equip 1 monster at a time to this card with this effect.) While equipped with a monster by this effect, this card gains 800 ATK.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "stat",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 800,
+        dur: "end_turn",
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "you can destroy the monster equipped to it with this effect, instead.",
+    description: "If this card would be destroyed, you can destroy the monster equipped to it with this effect, instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Mermaid Archer" });

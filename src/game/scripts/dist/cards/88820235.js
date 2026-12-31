@@ -1,39 +1,28 @@
 // GENERATED from 88820235.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates } from '../kit.js';
 
 export default defineCard(88820235, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 300 ATK for each \"Elemental HERO\" card in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (300 * kit_count_per(g, {
-          text: "\"elemental hero\" card in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"elemental hero\" card in your graveyard",
-        }));
+        return (300 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["elemental hero"],
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 300 ATK for each \"Elemental HERO\" card in your Graveyard.",
   });
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
   });
 }, { name: "Elemental HERO Shining Phoenix Enforcer" });

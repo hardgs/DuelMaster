@@ -4,26 +4,25 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(54447022, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon them, and if you do, you lose 1000 LP for each monster Special Summoned by this effect.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target any number of monsters in your GY; Special Summon them, and if you do, you lose 1000 LP for each monster Special Summoned by this effect. You cannot conduct your Battle Phase the turn you activate this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -33,6 +32,11 @@ export default defineCard(54447022, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

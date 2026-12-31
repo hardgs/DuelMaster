@@ -1,28 +1,23 @@
 // GENERATED from 76552147.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(76552147, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish it.",
+    description: "If you control a face-up monster that was Ritual Summoned using a Normal Monster, or was Fusion, Synchro, Xyz, or Link Summoned using a Normal Monster as material: You can target 1 card on the field; banish it.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
+      return (len(kit_candidates({
+        t: "cards",
         who: "me",
+        where: "field",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          faceUp: true,
           isNormal: true,
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }, g)) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -33,11 +28,7 @@ export default defineCard(76552147, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -45,8 +36,12 @@ export default defineCard(76552147, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

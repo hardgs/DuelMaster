@@ -1,17 +1,17 @@
 // GENERATED from 20989253.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(20989253, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 monster your opponent controls equipped with your \"Attraction\" Trap(s); equip this card to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,35 +20,21 @@ export default defineCard(20989253, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "trap",
           names: ["attraction"],
+          kind: "trap",
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
+    },
+  });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "While this card is equipped to a monster, take control of the equipped monster. While you control the equipped monster, it gains 500 ATK, you cannot activate its effects, also it is treated as an \"Amazement\" monster.",
+    stat: {
+      atk: 500,
     },
   });
 }, { name: "Amazement Family Faces" });

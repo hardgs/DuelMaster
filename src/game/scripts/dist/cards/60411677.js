@@ -1,12 +1,16 @@
 // GENERATED from 60411677.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(60411677, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the GY;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send this card from your hand to the GY; add 1 \"The Man with the Mark\" from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -23,9 +27,6 @@ export default defineCard(60411677, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["the man with the mark"],
           },
           n: {
@@ -37,22 +38,14 @@ export default defineCard(60411677, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy it.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
-    },
-    event: "destroyed",
+    description: "If a Spell/Trap(s) you control is destroyed by card effect: You can target 1 card your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -62,11 +55,7 @@ export default defineCard(60411677, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -74,6 +63,11 @@ export default defineCard(60411677, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

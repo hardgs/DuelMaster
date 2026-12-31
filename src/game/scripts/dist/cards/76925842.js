@@ -1,20 +1,26 @@
 // GENERATED from 76925842.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(76925842, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
+    description: "If this card destroys an opponent's monster by battle: You can banish 1 DARK monster from your Graveyard; draw 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          attribute: "DARK",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    event: "battle_destroyed",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -24,25 +30,20 @@ export default defineCard(76925842, (c) => {
     },
   });
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 100 ATK for each DARK monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (100 * kit_count_per(g, {
-          text: "dark monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "dark monster in your graveyard",
-        }));
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            attribute: "DARK",
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 100 ATK for each DARK monster in your Graveyard.",
   });
 }, { name: "Darknight Parshath" });

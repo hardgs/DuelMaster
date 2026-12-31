@@ -1,11 +1,21 @@
 // GENERATED from 8200556.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(8200556, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Myutant\" Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Myutant\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,8 @@ export default defineCard(8200556, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["myutant"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -30,29 +37,16 @@ export default defineCard(8200556, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["hand", "banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card, then banish 1 card from your hand or face-up field; Special Summon 1 monster from your hand or Deck, based on the banished card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
-        op: "banishFrom",
-        n: 1,
-        from: "hand",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          faceUp: true,
-        },
       }) === false)) {
         return false;
       }
@@ -64,10 +58,8 @@ export default defineCard(8200556, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {

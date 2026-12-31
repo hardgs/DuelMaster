@@ -6,31 +6,42 @@ export default defineCard(98954106, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 5 cards in your GY, except \"Jar of Avarice\"; shuffle all 5 into the Deck, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 5,
-          max: 5,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["jar of avarice"],
-          exclude: "jar of avarice",
         },
       });
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "draw",
         n: 1,

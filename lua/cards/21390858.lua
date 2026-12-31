@@ -1,6 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(21390858, "Familiar-Possessed - Dharc", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon this card (from your hand or Deck) by sending 1 face-up \"Dharc the Dark Charmer\" you control and 1 face-up DARK monster you control to the Graveyard.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:ignition{ range = { "monster" }, description = "You can add 1 Level 3 or 4 LIGHT Spellcaster-Type monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Spellcaster", attribute = "LIGHT", level = 3, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:trigger{ range = { "monster" }, description = "inflict piercing Battle Damage to your opponent.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:ignition{
+    range = { "hand" },
+    description = "You can Special Summon this card (from your hand or Deck) by sending 1 face-up \"Dharc the Dark Charmer\" you control and 1 face-up DARK monster you control to the Graveyard.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "When you do: You can add 1 Level 3 or 4 LIGHT Spellcaster-Type monster from your Deck to your hand.",
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Spellcaster", attribute = "LIGHT", kind = "monster", level = 3 }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card was Special Summoned by this effect and attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props = { "piercing" },
+  }
 end)

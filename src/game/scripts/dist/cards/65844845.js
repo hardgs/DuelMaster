@@ -1,56 +1,47 @@
 // GENERATED from 65844845.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(65844845, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "equip this card from the Graveyard to that target.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+    description: "If this card is in your Graveyard: You can banish 1 Insect-Type monster from your Graveyard to target 1 face-up \"Inzektor\" monster you control; equip this card from the Graveyard to that target.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Insect",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["inzektor"],
+          kind: "monster",
+          faceUp: true,
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While this card is equipped to a monster, that monster's original ATK becomes 2000, and if it attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Inzektor Giga-Cricket" });

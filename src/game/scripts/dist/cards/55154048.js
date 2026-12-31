@@ -3,25 +3,20 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(55154048, (c) => {
-  c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "It gains 800 ATK.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 800,
-        def: 0,
-        dur: "permanent",
-      });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Equip only to an \"Aesir\" or \"Nordic\" monster. It gains 800 ATK.",
+    stat: {
+      atk: 800,
+    },
+    appliesTo: (g, t) => {
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Nordic Relic\" card from your Deck to your hand.",
+    range: ["hand", "set"],
+    speed: 1,
+    description: "If this face-up card on the field is destroyed by a card effect: You can add 1 \"Nordic Relic\" card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -30,9 +25,6 @@ export default defineCard(55154048, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["nordic relic"],
           },
           n: {

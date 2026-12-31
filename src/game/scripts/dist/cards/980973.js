@@ -1,23 +1,15 @@
 // GENERATED from 980973.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(980973, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can send this card to the GY;",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "phase_start",
+    description: "During your Standby Phase: You can send this card to the GY; Special Summon 1 \"Armed Dragon LV5\" from your hand or Deck.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $0);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -33,13 +25,11 @@ export default defineCard(980973, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["armed dragon lv5"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

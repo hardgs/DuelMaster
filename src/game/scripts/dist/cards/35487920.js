@@ -1,54 +1,46 @@
 // GENERATED from 35487920.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(35487920, (c) => {
-  c.activate({
+  c.trigger({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Tribute 1 \"Ki-sikil\" monster or 1 \"Lil-la\" monster;",
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When a monster declares an attack: You can Tribute 1 \"Ki-sikil\" monster or 1 \"Lil-la\" monster; negate that attack.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-      });
+      return (g.attack != null);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
+          names: ["ki-sikil", "lil-la"],
           kind: "monster",
-          names: ["ki-sikil"],
         },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    operation: (g) => {
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "shuffle it into the Deck, or, if you control no monsters",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the End Phase: You can target 1 \"Ki-sikil\" monster or 1 \"Lil-la\" monster in your GY; shuffle it into the Deck, or, if you control no monsters, you can add it to your hand instead.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,10 +51,8 @@ export default defineCard(35487920, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["ki-sikil", "lil-la"],
           kind: "monster",
-          names: ["ki-sikil"],
         },
       });
     },
@@ -71,24 +61,23 @@ export default defineCard(35487920, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can add it to your hand instead.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

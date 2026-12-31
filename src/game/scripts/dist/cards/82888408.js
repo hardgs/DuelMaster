@@ -1,27 +1,23 @@
 // GENERATED from 82888408.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(82888408, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "discard",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "sent_to_grave",
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "If this card is discarded to the GY: Special Summon it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

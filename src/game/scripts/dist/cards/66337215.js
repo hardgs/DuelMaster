@@ -4,17 +4,18 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(66337215, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -30,8 +31,6 @@ export default defineCard(66337215, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           levelMin: 7,
         },
@@ -42,6 +41,11 @@ export default defineCard(66337215, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

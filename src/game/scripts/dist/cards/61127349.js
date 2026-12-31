@@ -1,61 +1,39 @@
 // GENERATED from 61127349.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(61127349, (c) => {
-  c.activate({
-    description: "Equip to 1 face-up monster. It gains 400 ATK.",
-    condition: (g) => {
-      return g.cards({
-        player: "both",
-        location: "monster",
-        faceUp: true,
-      }).some((h) => {
-        return true;
-      });
-    },
-    operation: async (g) => {
-      let ts = await g.selectCards({
-        from: g.cards({
-          player: "both",
-          location: "monster",
-          faceUp: true,
-          filter: (h) => {
-            return true;
-          },
-        }),
-        min: 1,
-        max: 1,
-        title: "Select 1 monster to equip",
-      });
-      if (T(truthy(len(ts)))) {
-        g.setFlag(g.card, "equip", ts[0].uid);
-      } else {
-        g.destroy(g.card);
-      }
-    },
-  });
   c.continuous({
-    range: ["spell"],
+    range: ["spell", "field"],
+    description: "The equipped monster gains 400 ATK.",
     stat: {
       atk: 400,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return (t.uid === g.flag(g.card, "equip"));
+      return (g.flag(g.card, "equip") === t.uid);
     },
-    description: "It gains 400 ATK.",
   });
   c.trigger({
+    range: ["grave", "banished", "hand", "deck", "extra"],
+    speed: 1,
     event: "left_field",
-    range: ["spell"],
     mandatory: true,
+    description: "When this card leaves the field, banish the equipped monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.event.card)) ? (g.event.card.uid === g.flag(g.card, "equip")) : $0);
+      return kit_self_ok(g, "card");
     },
-    operation: (g) => {
-      g.destroy(g.card);
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Big Bang Shot" });

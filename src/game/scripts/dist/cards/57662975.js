@@ -5,22 +5,32 @@ import { kit_op } from '../kit.js';
 export default defineCard(57662975, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy all Spell and Trap Cards on the field.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    speed: 1,
+    description: "This card is treated as a Normal Monster while face-up on the field or in the Graveyard. While this card is a Normal Monster on the field, you can Normal Summon it to have it become an Effect Monster with this effect.\n● Once per turn: You can send 1 face-up Spell/Trap Card you control to the Graveya",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "spelltrap",
+          filter: {
+            kind: "spelltrap",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "both",
             kind: "spelltrap",
           },
           n: {

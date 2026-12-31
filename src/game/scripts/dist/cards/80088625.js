@@ -1,41 +1,45 @@
 // GENERATED from 80088625.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(80088625, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "this card can make a second attack during each Battle Phase this turn, also if this card battles an opponent's monster this turn, that opponent's monster cannot be destroyed by that battle.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "attack_twice",
-        dur: "permanent",
-      });
-    },
-  });
   c.ignition({
     range: ["monster"],
-    description: "You can banish that opponent's monster.",
+    description: "This card gains these effects based on the number of monsters co-linked to this card.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["1+: When this card declares an attack on an opponent's monster: You can activate", "2: After damage calculation, if this card battled an opponent's monster: You can"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "attack_twice",
+          dur: "end_turn",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "banish",
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+      }
     },
   });
 }, { name: "Binary Blader" });

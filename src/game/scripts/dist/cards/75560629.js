@@ -1,33 +1,42 @@
 // GENERATED from 75560629.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(75560629, (c) => {
   c.continuous({
+    range: ["spell", "field"],
+    description: "The equipped monster loses 300 ATK and cannot change its battle position or declare an attack.",
     stat: {
       atk: -300,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "equipped",
+      return (g.flag(g.card, "equip") === t.uid);
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    mandatory: true,
+    description: "If this card is destroyed because the equipped monster is destroyed: Target 1 monster on the field; equip this card to that monster.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
         },
       });
     },
-    description: "The equipped monster loses 300 ATK and cannot change its battle position or declare an attack.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Flint" });

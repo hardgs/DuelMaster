@@ -1,59 +1,62 @@
 // GENERATED from 65170459.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(65170459, (c) => {
-  const isFaceUpMonster = (g, t) => {
-    return g.monsters("both").some((h) => {
-      return (h.uid === t.uid);
-    });
-  };
-  let delta = (g, t) => {
-    let $0, $1, $2;
-    return (T($2 = ((tostr((T($1 = (T($0 = truthy(t.attribute)) ? t.attribute : $0)) ? $1 : "")).toLowerCase() === "water") && 500)) ? $2 : -400);
-  };
   c.continuous({
+    range: ["monster"],
+    description: "All WATER monsters on the field gain 500 ATK and DEF, also all FIRE monsters on the field lose 400 ATK and DEF.",
     stat: {
-      atk: delta,
-      def: delta,
+      atk: 500,
+      def: 500,
     },
     appliesTo: (g, t) => {
-      let $0, $1, $2;
-      return (T($2 = truthy(isFaceUpMonster(g, t))) ? ["water", "fire"].includes(tostr((T($1 = (T($0 = truthy(t.attribute)) ? t.attribute : $0)) ? $1 : "")).toLowerCase()) : $2);
+      return kit_matches({
+        attribute: "WATER",
+        kind: "monster",
+      }, t, g);
     },
-    description: "All WATER monsters on the field gain 500 ATK and DEF, also all FIRE monsters on the field lose 400 ATK and DEF.",
   });
   c.trigger({
-    event: "destroyed",
     range: ["grave"],
-    description: "If this card is destroyed by battle or card effect: add 1 WATER monster from your GY to your hand.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = truthy((T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0))) ? g.grave(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "water") : $2);
-      }) : $1);
-    },
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed by battle or card effect: You can target 1 WATER monster in your GY; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.attribute)) ? h.attribute : $0)) ? $1 : "")).toLowerCase() === "water") : $2);
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 WATER monster to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Mistar Boy" });

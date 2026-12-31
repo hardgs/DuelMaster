@@ -1,4 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(49158617, "Dual Avatar Defeating Evil", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "destroy them, then if you destroyed a \"Dual Avatar\" Fusion Monster you control by this effect", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", names = { "dual avatar" } } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) kit.op(g, { op = "draw", n = 1, who = "me" }) kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "grave", filter = { where = "grave", who = "opponent", kind = "monster" }, n = { min = 1, max = 1 } } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 \"Dual Avatar\" monster you control and 1 card your opponent controls; destroy them, then if you destroyed a \"Dual Avatar\" Fusion Monster you control by this effect, you can apply 1 of these effects.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { names = { "dual avatar" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Draw 1 card.", "Banish 1 card from your opponent's GY." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "draw", n = 1, who = "me" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "grave", filter = {}, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

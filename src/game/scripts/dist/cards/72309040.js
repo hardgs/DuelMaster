@@ -1,11 +1,16 @@
 // GENERATED from 72309040.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(72309040, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can banish all cards on the field.",
+    speed: 1,
+    event: "synchro_summoned",
+    description: "If this card is Synchro Summoned during your opponent's turn: You can banish all cards on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -13,11 +18,7 @@ export default defineCard(72309040, (c) => {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 99,
@@ -29,12 +30,21 @@ export default defineCard(72309040, (c) => {
   });
   c.ignition({
     range: ["banished"],
-    description: "You can Special Summon this banished card.",
+    description: "During the Standby Phase of the next turn after this card was banished from the Monster Zone: You can Special Summon this banished card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "banished",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
         pos: "attack",
       });

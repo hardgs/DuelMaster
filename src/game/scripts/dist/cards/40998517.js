@@ -1,16 +1,30 @@
 // GENERATED from 40998517.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(40998517, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "destroy them",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can Tribute any number of \"Generaider\" monsters and/or Warrior monsters, then target that many monsters on the field; destroy them, then your opponent can draw cards equal to the number of monsters destroyed on their field.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          names: ["generaider"],
+          race: "Warrior",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -19,11 +33,9 @@ export default defineCard(40998517, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -33,6 +45,11 @@ export default defineCard(40998517, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

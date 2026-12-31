@@ -1,4 +1,24 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(58494728, "Steelswarm Girastag", function(c)
-  c:trigger{ range = { "monster" }, description = "send that target to the Graveyard and gain 1000 Life Points.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned" } }) end, event = "normal_summoned", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "target" } }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "You can Tribute Summon this card in face-up Attack Position by Tributing 1 \"Steelswarm\" monster.",
+    operation = function(g)
+      kit.op(g, { op = "tribute", sel = { t = "cards", who = "both", where = "monster", filter = { names = { "steelswarm" }, kind = "monster", faceUp = true }, n = { min = 1, max = 1 } } })
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "tribute_summoned",
+    description = "When this card is Tribute Summoned by Tributing a \"Steelswarm\" monster(s): You can target 1 card your opponent controls; send that target to the Graveyard and gain 1000 Life Points.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "heal", n = 1000, who = "me" })
+    end,
+  }
 end)

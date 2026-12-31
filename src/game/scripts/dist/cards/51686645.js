@@ -1,13 +1,17 @@
 // GENERATED from 51686645.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(51686645, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to that target.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 face-up monster your opponent controls; equip this card to that target. It gains 500 ATK/DEF.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,11 +19,9 @@ export default defineCard(51686645, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -27,39 +29,34 @@ export default defineCard(51686645, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 500,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
   c.trigger({
-    range: ["spell"],
-    description: "Draw 1 card, or if you activated this card this turn",
+    range: ["grave"],
+    speed: 2,
+    event: "sent_to_grave",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent to the GY because the equipped monster has left the field: Draw 1 card, or if you activated this card this turn, draw 2 cards then discard 1 card, instead.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    mandatory: true,
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -71,19 +68,11 @@ export default defineCard(51686645, (c) => {
         n: 2,
         who: "me",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      await kit_op(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      });
     },
   });
 }, { name: "Revenge Rally" });

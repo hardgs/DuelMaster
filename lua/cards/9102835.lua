@@ -1,5 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9102835, "Salamandra Fusion", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "It gains 700 ATK.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 700, def = 0, dur = "permanent" }) end }
-  c:activate{ range = { "hand" }, description = "you can destroy this card instead.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "Equip only to a FIRE Warrior monster. It gains 700 ATK.",
+    stat = { atk = 700 },
+    appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "While this card is equipped to a Fusion Monster you control: You can send this card and the equipped monster to the GY, and if you do, Special Summon 1 \"Flame Swordsman\" or 1 Fusion Monster that mentions it from your Extra Deck. (This is treated as a Fusion Summon.) You can only use this effect of \"",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "flame swordsman" }, kind = "monster", isFusion = true }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

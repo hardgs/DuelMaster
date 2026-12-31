@@ -1,4 +1,20 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54351224, "Ritual Weapon", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "It gains 1500 ATK and DEF.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 1500, def = 0, dur = "permanent" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Ritual Weapon",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster", levelMax = 6, isRitual = true } })
+    end,
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "Equip only to a Level 6 or lower Ritual Monster. It gains 1500 ATK and DEF.",
+    stat = { atk = 1500, def = 1500 },
+    appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
+  }
 end)

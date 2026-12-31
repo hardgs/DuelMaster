@@ -5,7 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(33250142, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Ursarctic\" or \"Drytron\" monster from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if another Effect Monster is Special Summoned to your field (except during the Damage Step): You can add 1 \"Ursarctic\" or \"Drytron\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +19,8 @@ export default defineCard(33250142, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["ursarctic", "drytron"],
             kind: "monster",
-            names: ["ursarctic"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -30,13 +32,13 @@ export default defineCard(33250142, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 of your banished \"Ursarctic\" or \"Drytron\" monsters; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,10 +49,8 @@ export default defineCard(33250142, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
+          names: ["ursarctic", "drytron"],
           kind: "monster",
-          names: ["ursarctic"],
         },
       });
     },
@@ -59,6 +59,11 @@ export default defineCard(33250142, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

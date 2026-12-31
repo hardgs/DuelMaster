@@ -6,7 +6,7 @@ export default defineCard(15286412, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it, also during your 2nd End Phase after activation",
+    description: "Banish 1 \"Aesir\" or \"Nordic\" monster you control, then target 1 card on the field; destroy it, also during your 2nd End Phase after activation, return the monster you banished to activate this card to the field in face-up Attack Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(15286412, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +24,11 @@ export default defineCard(15286412, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

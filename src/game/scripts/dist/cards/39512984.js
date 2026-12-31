@@ -1,20 +1,51 @@
 // GENERATED from 39512984.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len } from '../../../scripting/lua-rt.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_pay } from '../kit.js';
 
 export default defineCard(39512984, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 100 ATK for each \"Gem-\" monster in your Graveyard.",
     stat: {
-      atk: (g) => {
-        return (len(g.grave(g.player).filter((h) => {
-          let $0;
-          return (T($0 = h.name.toLowerCase().includes("gem-")) ? $0 : h.name.toLowerCase().includes("gem-"));
-        })) * 100);
+      atk: (g, t) => {
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["gem-"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return (t.uid === g.card.uid);
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    description: "Gains 100 ATK for each \"gem-\" monster in your GY.",
+    description: "Once per turn: You can banish 1 Level 7 or lower \"Gem-Knight\" Fusion Monster from your Graveyard; until the End Phase, this card's name becomes that monster's, and replace this effect with that monster's original effects.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["gem-knight"],
+          kind: "monster",
+          levelMax: 7,
+          isFusion: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+    },
   });
 }, { name: "Gem-Knight Master Diamond" });

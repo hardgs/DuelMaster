@@ -1,47 +1,29 @@
 // GENERATED from 6494106.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(6494106, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["evil eye"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control an \"Evil Eye\" monster: Target 1 monster on the field, or up to 2 instead if \"Evil Eye of Selene\" is in your Spell & Trap Zone; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "spelltrap",
-        who: "me",
+        who: "both",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spelltrap",
           names: ["evil eye of selene"],
+          kind: "spelltrap",
         },
       });
     },
@@ -50,6 +32,11 @@ export default defineCard(6494106, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

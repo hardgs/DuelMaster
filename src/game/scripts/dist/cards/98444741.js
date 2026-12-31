@@ -6,7 +6,7 @@ export default defineCard(98444741, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Draw 2 cards.",
+    description: "Activate only as Chain Link 4 or higher. Draw 2 cards. You cannot activate this card if multiple cards/effects with the same name are in that Chain.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

@@ -1,12 +1,16 @@
 // GENERATED from 18616294.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(18616294, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card, then reveal 1 Machine monster in your hand; add 1 Machine monster with a different Attribute from your Deck to your hand, then if you added a monster with 1200 or less ATK, you can Special Summon 1 Machine monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -23,12 +27,8 @@ export default defineCard(18616294, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Machine",
-            atkMax: 1200,
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -37,12 +37,6 @@ export default defineCard(18616294, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Machine monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -50,10 +44,8 @@ export default defineCard(18616294, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Machine",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -64,27 +56,17 @@ export default defineCard(18616294, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "You can banish this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
-        reason: "effect",
-      }) : $0);
-    },
-    event: "destroyed",
+    description: "If a monster(s) in your possession is destroyed by card effect, while this card is in your GY (except during the Damage Step): You can banish this card; destroy 1 card on the field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -96,12 +78,8 @@ export default defineCard(18616294, (c) => {
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,

@@ -1,12 +1,25 @@
 // GENERATED from 53404966.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(53404966, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 Level 4 or lower FIRE Warrior monster from your hand as a Tuner.",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your hand or GY; Special Summon 1 Level 4 or lower FIRE Warrior monster from your hand as a Tuner.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,13 +28,10 @@ export default defineCard(53404966, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
             attribute: "FIRE",
+            kind: "monster",
             levelMax: 4,
-            typeInc: "Tuner",
           },
           n: {
             min: 1,
@@ -34,20 +44,18 @@ export default defineCard(53404966, (c) => {
   });
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it, also you cannot Special Summon monsters for the rest of this turn, except Warrior monsters.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is Normal or Special Summoned: You can target 1 Level 4 or lower FIRE Warrior monster in your GY, except \"Infernoble Knight Ricciardetto\"; Special Summon it, also you cannot Special Summon monsters for the rest of this turn, except Warrior monsters.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -58,13 +66,10 @@ export default defineCard(53404966, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          names: ["infernoble knight ricciardetto"],
           race: "Warrior",
           attribute: "FIRE",
-          names: ["infernoble knight ricciardetto"],
-          exclude: "infernoble knight ricciardetto",
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -74,6 +79,11 @@ export default defineCard(53404966, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

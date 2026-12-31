@@ -1,26 +1,27 @@
 // GENERATED from 45025640.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(45025640, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Return this card to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
+    range: ["monster"],
+    speed: 1,
+    event: "battle_started",
     mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card battles, is not destroyed, and you took damage from that battle: Return this card to the hand.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

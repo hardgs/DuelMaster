@@ -3,14 +3,15 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(24449083, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Fairy-Type monster from your hand.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Special Summon 1 Fairy-Type monster from your hand. You must control a face-up Level 1 Fairy-Type monster to activate and to resolve this effect.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,10 +20,8 @@ export default defineCard(24449083, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Fairy",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,6 +1,32 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(27198001, "Nine-Tailed Fox", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Tribute 2 monsters;", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "selfLocation", where = "hand" }) end, cost = function(g) if kit.pay(g, { op = "tribute", n = 2, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
-  c:trigger{ range = { "monster" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 2 \"Fox Tokens\" (Zombie/FIRE/Level 2/ATK 500/DEF 500).", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "FIRE", names = { "fox tokens" }, level = 2, atk = 500, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:ignition{
+    range = { "hand" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is in your hand or GY: You can Tribute 2 monsters; Special Summon this card.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 2, filter = { kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "If this card that was Special Summoned from the GY attacks a Defense Position monster, inflict piercing battle damage.",
+    props = { "piercing" },
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed by battle or card effect and sent to the GY: You can Special Summon 2 \"Fox Tokens\" (Zombie/FIRE/Level 2/ATK 500/DEF 500).",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Fox Tokens", atk = 0, def = 0, level = 2, attribute = "FIRE" })
+    end,
+  }
 end)

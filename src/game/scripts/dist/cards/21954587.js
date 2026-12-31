@@ -4,21 +4,35 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(21954587, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    range: ["hand"],
+    description: "You can discard 2 other WATER monsters to the GY; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 2,
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Abyss-\" Spell/Trap from your Deck to your hand.",
+    description: "When Summoned this way: You can add 1 \"Abyss-\" Spell/Trap from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -27,11 +41,8 @@ export default defineCard(21954587, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["abyss-"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -44,17 +55,14 @@ export default defineCard(21954587, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other Attack Position WATER monster;",
+    description: "You can Tribute 1 other Attack Position WATER monster; this card can make a second attack during each Battle Phase this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          pos: "attack",
           attribute: "WATER",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -66,9 +74,14 @@ export default defineCard(21954587, (c) => {
         op: "addProp",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

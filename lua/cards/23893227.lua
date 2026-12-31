@@ -1,21 +1,27 @@
--- GENERATED from src/game/scripts/gen/23893227.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(23893227, "Cyber Dragon Core", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: add 1 cyber card from your Deck to your hand.",
-    condition = function(g) return g:deck(g.player).some(function(h) return (({ { "cyber" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and (h.isSpell() or h.isTrap())) end) end,
+    range = { "monster" },
+    speed = 1,
+    event = "normal_summoned",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "When this card is Normal Summoned: Add 1 \"Cyber\" Spell/Trap from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return (({ { "cyber" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and (h.isSpell() or h.isTrap())) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 cyber card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "cyber" }, kind = "spelltrap" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If only your opponent controls a monster: You can banish this card from your GY; Special Summon 1 \"Cyber Dragon\" monster from your Deck.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishSelf" }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "cyber dragon" }, race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

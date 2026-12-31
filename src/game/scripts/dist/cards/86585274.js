@@ -4,26 +4,27 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(86585274, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    range: ["hand"],
+    description: "You can reveal 3 \"Spellbook\" Spells in your hand; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can banish 1 \"Spellbook\" Spell from your hand or GY, then target 1 card on the field; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -33,11 +34,7 @@ export default defineCard(86585274, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -45,6 +42,11 @@ export default defineCard(86585274, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

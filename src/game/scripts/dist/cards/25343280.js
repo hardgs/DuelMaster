@@ -1,11 +1,16 @@
 // GENERATED from 25343280.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(25343280, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "you can Special Summon up to 4 Level 2 or lower Zombie-Type Normal Monsters from your Graveyard.",
+    speed: 1,
+    event: "special_summoned",
+    description: "When this card is Special Summoned, you can Special Summon up to 4 Level 2 or lower Zombie-Type Normal Monsters from your Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,15 +19,12 @@ export default defineCard(25343280, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Zombie",
+            kind: "monster",
             levelMax: 2,
-            isNormal: true,
           },
           n: {
-            min: 0,
+            min: 4,
             max: 4,
           },
         },

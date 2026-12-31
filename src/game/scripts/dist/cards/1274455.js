@@ -4,17 +4,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(1274455, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card; Special Summon 1 Level 4 or higher \"Kozmo\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -28,10 +28,8 @@ export default defineCard(1274455, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMin: 4,
           },
           n: {
@@ -44,22 +42,13 @@ export default defineCard(1274455, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can pay 1000 LP",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 1000 LP, then target 1 Psychic-Type \"Kozmo\" monster in your Graveyard; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -70,11 +59,9 @@ export default defineCard(1274455, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Psychic",
           names: ["kozmo"],
+          race: "Psychic",
+          kind: "monster",
         },
       });
     },
@@ -83,6 +70,11 @@ export default defineCard(1274455, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

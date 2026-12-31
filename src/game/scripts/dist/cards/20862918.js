@@ -6,12 +6,12 @@ export default defineCard(20862918, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 monster with the same original Type and Attribute as those monsters, but a different name, from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Banish 2 monsters from your hand and/or face-up field with the same original Type and Attribute, but different names; add 1 monster with the same original Type and Attribute as those monsters, but a different name, from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,7 @@ export default defineCard(20862918, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            exclude: "deck",
           },
           n: {
             min: 1,

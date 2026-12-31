@@ -6,12 +6,12 @@ export default defineCard(97234686, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Your opponent discards 1 card of their choice.",
+    description: "Activate only when you Special Summon a \"Gladiator Beast\" monster. Your opponent discards 1 card of their choice.",
     operation: async (g) => {
       await kit_op(g, {
         op: "discardRandom",
-        n: 1,
         who: "opponent",
+        n: 1,
       });
     },
   });

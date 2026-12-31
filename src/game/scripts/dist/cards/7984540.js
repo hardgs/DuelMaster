@@ -3,21 +3,24 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(7984540, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can Tribute 1 monster",
+    description: "This card cannot be targeted for attacks, but does not prevent your opponent from attacking you directly.",
+    props: ["cannot_be_targeted"],
+  });
+  c.ignition({
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster, then target 2 Plant Link Monsters in your GY, except \"Sunavalon Daphne\"; return them to the Extra Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -29,28 +32,31 @@ export default defineCard(7984540, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Plant",
           names: ["sunavalon daphne"],
-          exclude: "sunavalon daphne",
+          race: "Plant",
+          kind: "monster",
           isLink: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
     },
   });

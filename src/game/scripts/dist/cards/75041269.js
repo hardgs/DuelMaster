@@ -1,55 +1,53 @@
 // GENERATED from 75041269.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(75041269, (c) => {
   c.trigger({
-    description: "Special Summon 1 \"Destiny HERO - Dreadmaster\" from your hand or Deck.",
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your opponent's Standby Phase: Place 1 Clock Counter on this card. While there are 4 or more Clock Counters on this card, you do not take any battle damage.",
     condition: (g) => {
-      let $0, $1, $2;
-      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "opponent",
-      }) : $1)) ? kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
-        n: {
-          min: 4,
-          max: 99,
-          minOnly: true,
-        },
-      }) : $2);
+      return ((g.phase === "standby") && !((g.isMyTurn != null && g.isMyTurn !== false)));
     },
-    mandatory: true,
-    event: "phase_start",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "counter",
+        mode: "add",
+        kind: "Clock",
+        n: 1,
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "If this card with 4 or more Clock Counters is destroyed and sent to the GY: Special Summon 1 \"Destiny HERO - Dreadmaster\" from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["destiny hero - dreadmaster"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -4,18 +4,18 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(9861795, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon it from your Graveyard in face-up Defense Position.",
-    limit: {
-      count: 1,
-      per: "duel",
-      scope: "name",
-    },
+    range: ["grave"],
+    description: "When this card on the field is destroyed and sent to the Graveyard: You can Special Summon it from your Graveyard in face-up Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

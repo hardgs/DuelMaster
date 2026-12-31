@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(20057949, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon up to 2 \"Fortune Lady\" monsters from your hand during your next Standby Phase.",
+    description: "Activate during the turn a face-up \"Fortune Lady\" monster you control was destroyed. Special Summon up to 2 \"Fortune Lady\" monsters from your hand during your next Standby Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,13 +15,11 @@ export default defineCard(20057949, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["fortune lady"],
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

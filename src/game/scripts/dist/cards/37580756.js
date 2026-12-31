@@ -6,7 +6,7 @@ export default defineCard(37580756, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it.",
+    description: "When a monster is sent from the field to your GY, even during the Damage Step: Target 1 monster on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(37580756, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(37580756, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

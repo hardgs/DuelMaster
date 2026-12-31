@@ -4,10 +4,24 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(72648577, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "you can add 2 \"D/D\" monsters from your Deck to your hand.",
+    description: "Shuffle 3 cards into the Deck (any combination of \"D/D\" monsters in your hand, field, or Graveyard, and/or \"D/D\" cards in your Pendulum Zone), then you can add 2 \"D/D\" monsters from your Deck to your hand.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 3,
+            max: 3,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -15,10 +29,8 @@ export default defineCard(72648577, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["d/d"],
+            kind: "monster",
           },
           n: {
             min: 2,

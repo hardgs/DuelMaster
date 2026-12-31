@@ -1,25 +1,25 @@
 // GENERATED from 40542825.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(40542825, (c) => {
   c.ignition({
-    range: ["monster"],
+    range: ["hand"],
     description: "You can Special Summon this card (from your hand or Deck) by sending 1 face-up \"Lyna the Light Charmer\" you control and 1 face-up LIGHT monster you control to the GY.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Spellcaster monster with 1500 DEF from your Deck to your hand, except \"Familiar-Possessed - Lyna\".",
+    description: "When Summoned this way: You can add 1 Spellcaster monster with 1500 DEF from your Deck to your hand, except \"Familiar-Possessed - Lyna\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -28,12 +28,9 @@ export default defineCard(40542825, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
-            names: ["familiar-possessed - lyna"],
-            exclude: "deck",
+            kind: "monster",
+            def: 1500,
           },
           n: {
             min: 1,
@@ -44,27 +41,9 @@ export default defineCard(40542825, (c) => {
       });
     },
   });
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
+    description: "If this card Special Summoned by its own effect attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
   });
 }, { name: "Familiar-Possessed - Lyna" });

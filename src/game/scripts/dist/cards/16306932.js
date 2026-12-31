@@ -4,8 +4,8 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(16306932, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "destroy this card, and if you do, Special Summon that target.",
+    range: ["spell", "field"],
+    description: "You can target 1 Dragon Fusion, Synchro, or Xyz Monster in your GY; destroy this card, and if you do, Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +16,10 @@ export default defineCard(16306932, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
+          isFusion: true,
+          isSynchro: true,
           isXyz: true,
         },
       });
@@ -29,13 +29,30 @@ export default defineCard(16306932, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Add 1 Level 8 or lower Dragon Pendulum Monster from your Deck to your hand.",
+    range: ["hand"],
+    description: "You can discard this card and pay 500 LP: Add 1 Level 8 or lower Dragon Pendulum Monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -44,13 +61,9 @@ export default defineCard(16306932, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             levelMax: 8,
-            typeInc: "Pendulum",
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -58,6 +71,34 @@ export default defineCard(16306932, (c) => {
           },
         },
         reveal: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can pay half your LP; shuffle all other cards from the field and the GYs into the Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

@@ -1,58 +1,47 @@
 // GENERATED from 84941194.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(84941194, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "you can Special Summon this card (from your GY).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
+    description: "If you control \"King's Sarcophagus\", you can Special Summon this card (from your GY).",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-          names: ["king's sarcophagus"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can send 2 cards from your hand to the GY, including this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
+    },
+    description: "You can send 2 cards from your hand to the GY, including this card; add 1 \"King's Sarcophagus\" from your Deck to your hand, then you can draw 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 2,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
-        n: 2,
-        who: "me",
-      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -60,9 +49,6 @@ export default defineCard(84941194, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["king's sarcophagus"],
           },
           n: {
@@ -72,22 +58,34 @@ export default defineCard(84941194, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can draw 1 card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If another card(s) you control leaves the field by an opponent's card effect, while this card is in your Monster Zone (except during the Damage Step): You can send 1 card on the field to the GY.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

@@ -3,14 +3,38 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(54261783, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can change all monsters your opponent controls to face-down Defense Position.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can shuffle up to 5 \"Ghostrick\" cards from your GY and/or banishment into the Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "banished",
+          filter: {
+            names: ["ghostrick"],
+          },
+          n: {
+            min: 1,
+            max: 5,
+          },
+        },
+        pos: "shuffle",
+      });
+    },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "If this card in your possession is sent to your GY by an opponent's card: You can change all monsters your opponent controls to face-down Defense Position. The monsters that were, cannot change their battle positions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
@@ -19,11 +43,7 @@ export default defineCard(54261783, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
           },
           n: {
             min: 1,

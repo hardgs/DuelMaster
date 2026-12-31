@@ -1,23 +1,22 @@
 // GENERATED from 79759861.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(79759861, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Discard 1 card",
-    operation: async (g) => {
-      await kit_op(g, {
+    description: "Discard 1 card, then target 1 monster on the field; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
         op: "discard",
         n: 1,
-        who: "me",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +24,9 @@ export default defineCard(79759861, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -39,6 +36,11 @@ export default defineCard(79759861, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

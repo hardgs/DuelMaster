@@ -1,27 +1,29 @@
 // GENERATED from 36709484.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(36709484, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 \"Medius the Pure\" from your hand or Deck.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If you control an \"Artmage\", \"DoomZ\", or \"Elfnote\" card: You can Special Summon 1 \"Medius the Pure\" from your hand or Deck. Your opponent cannot activate cards or effects when that monster is Special Summoned.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
+      return (len(kit_candidates({
+        t: "cards",
         who: "me",
+        where: "field",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           names: ["artmage"],
+          kind: "monster",
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }, g)) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -29,12 +31,10 @@ export default defineCard(36709484, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["medius the pure"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -46,23 +46,23 @@ export default defineCard(36709484, (c) => {
       await kit_op(g, {
         op: "lock",
         who: "opponent",
-        kind: "all",
         dur: "end_turn",
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY, then target 1 Fusion, Synchro, or Xyz Monster in your GY; Special Summon it to your zone a Link Monster points to.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -78,9 +78,9 @@ export default defineCard(36709484, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
+          isFusion: true,
+          isSynchro: true,
           isXyz: true,
         },
       });
@@ -90,6 +90,11 @@ export default defineCard(36709484, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

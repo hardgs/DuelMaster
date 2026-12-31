@@ -1,29 +1,35 @@
 // GENERATED from 15552258.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15552258, (c) => {
-  c.trigger({
-    description: "End the Battle Phase.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "opponent",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "During your opponent's Battle Phase (except during the Damage Step): Your opponent chooses 1 of these effects.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+      let opt = await g.selectOption(g.player, ["Halve the ATK of all monsters they currently control, until the end of the Battl", "End the Battle Phase."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "scaleStat",
+          sel: {
+            t: "cards",
+            who: "both",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          key: "atk",
+          factor: 0.5,
+          dur: "permanent",
+        });
+      }
     },
   });
 }, { name: "Half or Nothing" });

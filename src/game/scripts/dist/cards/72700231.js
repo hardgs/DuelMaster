@@ -1,39 +1,49 @@
 // GENERATED from 72700231.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(72700231, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control a \"Mayakashi\" card, other than \"Yuki-Musume, the Ice Mayakashi\" while this card is in your hand or GY: You can Special Summon this card, then send 1 Zombie monster from your Deck to the GY.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
+      return ((len(kit_candidates({
+        t: "cards",
         who: "me",
+        where: "field",
         filter: {
-          where: "hand",
-          who: "me",
-          kind: "monster",
           names: ["mayakashi"],
+          kind: "monster",
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }, g)) > 0) && (g.freeMonsterZones(g.player) > 0));
     },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "toGrave",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: {
+            race: "Zombie",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
     },
   });

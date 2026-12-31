@@ -1,41 +1,24 @@
 // GENERATED from 93187568.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
 
 export default defineCard(93187568, (c) => {
   c.ignition({
-    range: ["hand"],
+    range: ["hand", "grave"],
     description: "You can Special Summon this card (from your hand) by banishing 1 Spell Card from your Graveyard.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack directly.",
-  });
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "You take no battle damage from attacks involving this card.",
+    props: ["direct_attack"],
   });
 }, { name: "Spell Striker" });

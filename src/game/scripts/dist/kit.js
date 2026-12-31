@@ -138,6 +138,54 @@ const kit_matches = (f, h, g) => {
   if (((f.isToken != null && f.isToken !== false) && !(h.typeIncludes("Token")))) {
     return false;
   }
+  if (((f.isContinuous != null && f.isContinuous !== false) && !(h.isContinuous()))) {
+    return false;
+  }
+  if (((f.isQuickPlay != null && f.isQuickPlay !== false) && !(h.isQuickPlay()))) {
+    return false;
+  }
+  if (((f.isFieldSpell != null && f.isFieldSpell !== false) && !(h.isFieldSpell()))) {
+    return false;
+  }
+  if (((f.isTuner != null && f.isTuner !== false) && !(h.isTuner()))) {
+    return false;
+  }
+  if (((f.nonTuner != null && f.nonTuner !== false) && h.isTuner())) {
+    return false;
+  }
+  if (((f.isExtra != null && f.isExtra !== false) && !(h.isExtraDeckMonster()))) {
+    return false;
+  }
+  if (((f.isPendulum != null && f.isPendulum !== false) && !(h.typeIncludes("Pendulum")))) {
+    return false;
+  }
+  if (((f.def != null) && (h.baseDef !== f.def))) {
+    return false;
+  }
+  if (((f.defMax != null) && (h.baseDef > f.defMax))) {
+    return false;
+  }
+  if (((f.defMin != null) && (h.baseDef < f.defMin))) {
+    return false;
+  }
+  if (((f.notFusion != null && f.notFusion !== false) && h.isFusion())) {
+    return false;
+  }
+  if (((f.notSynchro != null && f.notSynchro !== false) && h.isSynchro())) {
+    return false;
+  }
+  if (((f.notXyz != null && f.notXyz !== false) && h.isXyz())) {
+    return false;
+  }
+  if (((f.notLink != null && f.notLink !== false) && h.isLink())) {
+    return false;
+  }
+  if (((f.notRitual != null && f.notRitual !== false) && h.isRitual())) {
+    return false;
+  }
+  if (((f.notToken != null && f.notToken !== false) && h.typeIncludes("Token"))) {
+    return false;
+  }
   if ((((f.excludeSelf != null && f.excludeSelf !== false) && (g.card != null)) && (h.uid === g.card.uid))) {
     return false;
   }
@@ -198,7 +246,7 @@ const kit_where = (where, g, p, f) => {
   return out;
 };
 const kit_candidates = (sel, g) => {
-  let $0, $1;
+  let $0, $1, $2, $3;
   if ((sel == null)) {
     sel = {
       t: "self",
@@ -250,10 +298,22 @@ const kit_candidates = (sel, g) => {
   $0 = kit_players(g, who);
   for (let $i1 = 0; $i1 < $0.length; $i1++) {
     const i = $i1 + 1; const p = $0[$i1];
-    $1 = kit_where(where, g, p, f);
-    for (let $i2 = 0; $i2 < $1.length; $i2++) {
-      const j = $i2 + 1; const h = $1[$i2];
-      out.push(h);
+    if ((typeOf(where) === "table")) {
+      $1 = where;
+      for (let $i3 = 0; $i3 < $1.length; $i3++) {
+        const k = $i3 + 1; const w = $1[$i3];
+        $2 = kit_where(w, g, p, f);
+        for (let $i4 = 0; $i4 < $2.length; $i4++) {
+          const j = $i4 + 1; const h = $2[$i4];
+          out.push(h);
+        }
+      }
+    } else {
+      $3 = kit_where(where, g, p, f);
+      for (let $i3 = 0; $i3 < $3.length; $i3++) {
+        const j = $i3 + 1; const h = $3[$i3];
+        out.push(h);
+      }
     }
   }
   return out;
@@ -328,7 +388,7 @@ const kit_event_name_ok = (evname, allowed) => {
   return (allowed === evname);
 };
 const kit_check_cond = (g, cond, ev) => {
-  let $0, $1;
+  let $0, $1, $2, $3, $4;
   if ((cond == null)) {
     return true;
   }
@@ -500,7 +560,95 @@ const kit_check_cond = (g, cond, ev) => {
     if ((((cond.who === "me") && (ev.player != null)) && (ev.player !== g.player))) {
       return false;
     }
+    if ((cond.summonType != null)) {
+      let st = ev.summonType;
+      if ((st == null)) {
+        st = "special";
+      }
+      if ((typeOf(cond.summonType) === "table")) {
+        if (!(T(kit_is_in(st, cond.summonType)))) {
+          return false;
+        }
+      } else if ((st !== cond.summonType)) {
+        return false;
+      }
+    }
+    if (((cond.kind != null) && (ev.card != null))) {
+      if (((cond.kind === "monster") && !(ev.card.isMonster()))) {
+        return false;
+      }
+      if (((cond.kind === "spell") && !(ev.card.isSpell()))) {
+        return false;
+      }
+      if (((cond.kind === "trap") && !(ev.card.isTrap()))) {
+        return false;
+      }
+    }
+    if (((cond.controller != null) && (ev.card != null))) {
+      if (((cond.controller === "me") && (ev.card.controller !== g.player))) {
+        return false;
+      }
+      if (((cond.controller === "opponent") && (ev.card.controller !== g.opponent))) {
+        return false;
+      }
+    }
     return true;
+  }
+  if ((t === "hasCounter")) {
+    let f = kit_clone(cond.filter);
+    f.hasCounter = null;
+    let who = ((cond.who != null && cond.who !== false) ? cond.who : "both");
+    let where = ((cond.where != null && cond.where !== false) ? cond.where : "field");
+    let list = kit_candidates({
+      t: "cards",
+      who: who,
+      where: where,
+      filter: f,
+    }, g);
+    let total = 0;
+    $2 = list;
+    for (let $i2 = 0; $i2 < $2.length; $i2++) {
+      const i = $i2 + 1; const h = $2[$i2];
+      if (((cond.kind == null) || (h.raw.counterMap != null))) {
+        if ((cond.kind != null)) {
+          total = (total + (T($3 = idx(((h.raw.counterMap != null && h.raw.counterMap !== false) ? h.raw.counterMap : []), cond.kind)) ? $3 : 0));
+        }
+      }
+    }
+    if ((cond.kind == null)) {
+      $4 = list;
+      for (let $i3 = 0; $i3 < $4.length; $i3++) {
+        const i = $i3 + 1; const h = $4[$i3];
+        for (const [k, v] of pairsOf(((h.raw.counterMap != null && h.raw.counterMap !== false) ? h.raw.counterMap : []))) {
+          total = (total + v);
+        }
+      }
+    }
+    let op = ((cond.op != null && cond.op !== false) ? cond.op : ">=");
+    let need = ((cond.n != null && cond.n !== false) ? cond.n : 1);
+    if ((op === ">=")) {
+      return (total >= need);
+    }
+    if ((op === "<=")) {
+      return (total <= need);
+    }
+    if ((op === ">")) {
+      return (total > need);
+    }
+    if ((op === "<")) {
+      return (total < need);
+    }
+    return (total === need);
+  }
+  if ((t === "hasCard")) {
+    let f = kit_clone(cond.filter);
+    let list = kit_candidates({
+      t: "cards",
+      who: ((cond.who != null && cond.who !== false) ? cond.who : "both"),
+      where: ((cond.where != null && cond.where !== false) ? cond.where : "field"),
+      filter: f,
+    }, g);
+    return (len(list) > 0);
   }
   return true;
 };
@@ -741,7 +889,7 @@ const kit_pay = async (g, cost) => {
   return true;
 };
 const kit_op = async (g, op) => {
-  let $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17;
+  let $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33;
   if (((op == null) || (op.op === "noop"))) {
     return;
   }
@@ -783,11 +931,21 @@ const kit_op = async (g, op) => {
     return;
   }
   if ((kind === "damage")) {
-    g.damage(kit_player(g, op.who), op.n);
+    if ((op.who === "both")) {
+      g.damage(g.player, op.n);
+      g.damage(g.opponent, op.n);
+    } else {
+      g.damage(kit_player(g, op.who), op.n);
+    }
     return;
   }
   if ((kind === "heal")) {
-    g.heal(kit_player(g, op.who), op.n);
+    if ((op.who === "both")) {
+      g.heal(g.player, op.n);
+      g.heal(g.opponent, op.n);
+    } else {
+      g.heal(kit_player(g, op.who), op.n);
+    }
     return;
   }
   if ((kind === "halveLp")) {
@@ -823,6 +981,15 @@ const kit_op = async (g, op) => {
     g.sendToGrave(await kit_pick(g, sel, "Choose cards to send to the GY"));
     return;
   }
+  if ((kind === "tribute")) {
+    let picked = await kit_pick(g, sel, "Choose monsters to Tribute");
+    if ((len(picked) > 0)) {
+      g.sendToGrave(picked, {
+        reason: "tribute",
+      });
+    }
+    return;
+  }
   if ((kind === "toExtra")) {
     g.toExtraDeck(await kit_pick(g, sel));
     return;
@@ -844,35 +1011,103 @@ const kit_op = async (g, op) => {
     return;
   }
   if ((kind === "discardRandom")) {
-    let p = kit_player(g, op.who);
-    if ((op.who === "me")) {
-      let pool = g.hand(me);
-      let picked = await g.selectCards({
-        from: pool,
-        min: op.n,
-        max: op.n,
-        title: fmt("Discard %d card(s)", op.n),
-      });
-      g.discard(picked, {
-        reason: "discard",
-      });
-      return;
+    let players = [kit_player(g, op.who)];
+    if ((op.who === "both")) {
+      players = [me, opp];
     }
-    let hand = [];
-    $1 = g.hand(p);
+    $1 = players;
     for (let $i2 = 0; $i2 < $1.length; $i2++) {
-      const i = $i2 + 1; const h = $1[$i2];
-      hand.push(h);
+      const pi = $i2 + 1; const p = $1[$i2];
+      if ((((op.who === "me") && !((op.random != null && op.random !== false))) && !((op.all != null && op.all !== false)))) {
+        let pool = g.hand(me);
+        let picked = await g.selectCards({
+          from: pool,
+          min: op.n,
+          max: op.n,
+          title: fmt("Discard %d card(s)", op.n),
+        });
+        g.discard(picked, {
+          reason: "discard",
+        });
+      } else {
+        let hand = [];
+        $2 = g.hand(p);
+        for (let $i4 = 0; $i4 < $2.length; $i4++) {
+          const i = $i4 + 1; const h = $2[$i4];
+          hand.push(h);
+        }
+        let i = 1;
+        let limit = op.n;
+        if ((op.all != null && op.all !== false)) {
+          limit = len(hand);
+        }
+        while (((i <= limit) && (len(hand) > 0))) {
+          let k = (g.random(len(hand)) + 1);
+          let h = idx(hand, k);
+          hand.splice(k - 1, 1)[0];
+          g.discard([h], {
+            reason: "discard",
+          });
+          i = (i + 1);
+        }
+      }
     }
-    let i = 1;
-    while (((i <= op.n) && (len(hand) > 0))) {
-      let k = (g.random(len(hand)) + 1);
-      let h = idx(hand, k);
-      hand.splice(k - 1, 1)[0];
-      g.discard([h], {
-        reason: "discard",
+    return;
+  }
+  if ((kind === "addExtraDeck")) {
+    let cards = await kit_pick(g, sel, "Choose a card to add to the Extra Deck");
+    $3 = cards;
+    for (let $i2 = 0; $i2 < $3.length; $i2++) {
+      const i = $i2 + 1; const h = $3[$i2];
+      g.duel.moveCard(h.raw, "extra", {
+        reason: "effect",
+        by: me,
       });
-      i = (i + 1);
+      h.raw.faceUp = true;
+    }
+    return;
+  }
+  if ((kind === "statPer")) {
+    let targets = await kit_pick(g, sel, "Choose a monster");
+    let sources = kit_candidates(op.source, g);
+    let total = 0;
+    $4 = sources;
+    for (let $i2 = 0; $i2 < $4.length; $i2++) {
+      const i = $i2 + 1; const h = $4[$i2];
+      if ((op.key === "def")) {
+        total = (total + h.baseDef);
+      } else {
+        total = (total + h.baseAtk);
+      }
+    }
+    $5 = targets;
+    for (let $i2 = 0; $i2 < $5.length; $i2++) {
+      const i = $i2 + 1; const h = $5[$i2];
+      if ((op.key === "def")) {
+        g.modifyStat(h, {
+          def: total,
+        }, {
+          duration: ((op.dur != null && op.dur !== false) ? op.dur : "end_turn"),
+        });
+      } else {
+        g.modifyStat(h, {
+          atk: total,
+        }, {
+          duration: ((op.dur != null && op.dur !== false) ? op.dur : "end_turn"),
+        });
+      }
+    }
+    return;
+  }
+  if ((kind === "placeSpell")) {
+    let cards = await kit_pick(g, sel, "Choose a card to place");
+    $6 = cards;
+    for (let $i2 = 0; $i2 < $6.length; $i2++) {
+      const i = $i2 + 1; const h = $6[$i2];
+      g.setCard(h, {
+        zone: "spell",
+        faceUp: true,
+      });
     }
     return;
   }
@@ -901,9 +1136,9 @@ const kit_op = async (g, op) => {
     }
     let pool = kit_candidates(sel, g);
     let pickable = [];
-    $2 = pool;
-    for (let $i2 = 0; $i2 < $2.length; $i2++) {
-      const i = $i2 + 1; const h = $2[$i2];
+    $7 = pool;
+    for (let $i2 = 0; $i2 < $7.length; $i2++) {
+      const i = $i2 + 1; const h = $7[$i2];
       if ((h.location !== "monster")) {
         pickable.push(h);
       }
@@ -932,9 +1167,9 @@ const kit_op = async (g, op) => {
       max: maxv,
       title: "Choose a monster to Special Summon",
     });
-    $3 = chosen;
-    for (let $i2 = 0; $i2 < $3.length; $i2++) {
-      const i = $i2 + 1; const h = $3[$i2];
+    $8 = chosen;
+    for (let $i2 = 0; $i2 < $8.length; $i2++) {
+      const i = $i2 + 1; const h = $8[$i2];
       if ((g.freeMonsterZones(me) > 0)) {
         g.specialSummon(h, {
           position: ((op.pos != null && op.pos !== false) ? op.pos : "attack"),
@@ -945,9 +1180,9 @@ const kit_op = async (g, op) => {
   }
   if ((kind === "stat")) {
     let cards = await kit_pick(g, sel);
-    $4 = cards;
-    for (let $i2 = 0; $i2 < $4.length; $i2++) {
-      const i = $i2 + 1; const h = $4[$i2];
+    $9 = cards;
+    for (let $i2 = 0; $i2 < $9.length; $i2++) {
+      const i = $i2 + 1; const h = $9[$i2];
       g.modifyStat(h, {
         atk: ((op.atk != null && op.atk !== false) ? op.atk : 0),
         def: ((op.def != null && op.def !== false) ? op.def : 0),
@@ -959,9 +1194,9 @@ const kit_op = async (g, op) => {
   }
   if ((kind === "setStat")) {
     let cards = await kit_pick(g, sel);
-    $5 = cards;
-    for (let $i2 = 0; $i2 < $5.length; $i2++) {
-      const i = $i2 + 1; const h = $5[$i2];
+    $10 = cards;
+    for (let $i2 = 0; $i2 < $10.length; $i2++) {
+      const i = $i2 + 1; const h = $10[$i2];
       if ((op.key === "def")) {
         g.modifyStat(h, {
           setDef: op.value,
@@ -981,9 +1216,9 @@ const kit_op = async (g, op) => {
   if ((kind === "addProp")) {
     let cards = await kit_pick(g, sel);
     let dur = ((op.dur != null && op.dur !== false) ? op.dur : "end_turn");
-    $6 = cards;
-    for (let $i2 = 0; $i2 < $6.length; $i2++) {
-      const i = $i2 + 1; const h = $6[$i2];
+    $11 = cards;
+    for (let $i2 = 0; $i2 < $11.length; $i2++) {
+      const i = $i2 + 1; const h = $11[$i2];
       g.addProp(h, op.prop, {
         duration: dur,
       });
@@ -1002,9 +1237,9 @@ const kit_op = async (g, op) => {
     let nextOp = op["then"];
     if ((nextOp != null)) {
       if (((typeOf(nextOp) === "table") && (nextOp.op == null))) {
-        $7 = nextOp;
-        for (let $i4 = 0; $i4 < $7.length; $i4++) {
-          const i = $i4 + 1; const sub = $7[$i4];
+        $12 = nextOp;
+        for (let $i4 = 0; $i4 < $12.length; $i4++) {
+          const i = $i4 + 1; const sub = $12[$i4];
           await kit_op(g, sub);
         }
       } else {
@@ -1019,9 +1254,9 @@ const kit_op = async (g, op) => {
   }
   if ((kind === "changePos")) {
     let cards = await kit_pick(g, sel);
-    $8 = cards;
-    for (let $i2 = 0; $i2 < $8.length; $i2++) {
-      const i = $i2 + 1; const h = $8[$i2];
+    $13 = cards;
+    for (let $i2 = 0; $i2 < $13.length; $i2++) {
+      const i = $i2 + 1; const h = $13[$i2];
       if ((op.pos === "facedown")) {
         if (h.isMonster()) {
           g.changePosition(h, "facedown");
@@ -1043,9 +1278,9 @@ const kit_op = async (g, op) => {
     if ((op.who === "both")) {
       targets = [me, opp];
     }
-    $9 = targets;
-    for (let $i2 = 0; $i2 < $9.length; $i2++) {
-      const i = $i2 + 1; const p = $9[$i2];
+    $14 = targets;
+    for (let $i2 = 0; $i2 < $14.length; $i2++) {
+      const i = $i2 + 1; const p = $14[$i2];
       if ((op.kind === "summon")) {
         if ((g.duel.summonLock == null)) {
           g.duel.summonLock = [];
@@ -1053,24 +1288,24 @@ const kit_op = async (g, op) => {
         setIdx(g.duel.summonLock, p, g.duel.turnNumber);
       } else {
         let all = [];
-        $10 = g.hand(p);
-        for (let $i4 = 0; $i4 < $10.length; $i4++) {
-          const j = $i4 + 1; const h = $10[$i4];
+        $15 = g.hand(p);
+        for (let $i4 = 0; $i4 < $15.length; $i4++) {
+          const j = $i4 + 1; const h = $15[$i4];
           all.push(h);
         }
-        $11 = g.spellTraps(p);
-        for (let $i4 = 0; $i4 < $11.length; $i4++) {
-          const j = $i4 + 1; const h = $11[$i4];
+        $16 = g.spellTraps(p);
+        for (let $i4 = 0; $i4 < $16.length; $i4++) {
+          const j = $i4 + 1; const h = $16[$i4];
           all.push(h);
         }
-        $12 = g.monsters(p);
-        for (let $i4 = 0; $i4 < $12.length; $i4++) {
-          const j = $i4 + 1; const h = $12[$i4];
+        $17 = g.monsters(p);
+        for (let $i4 = 0; $i4 < $17.length; $i4++) {
+          const j = $i4 + 1; const h = $17[$i4];
           all.push(h);
         }
-        $13 = all;
-        for (let $i4 = 0; $i4 < $13.length; $i4++) {
-          const j = $i4 + 1; const h = $13[$i4];
+        $18 = all;
+        for (let $i4 = 0; $i4 < $18.length; $i4++) {
+          const j = $i4 + 1; const h = $18[$i4];
           let skip = false;
           if (((op.kind === "spell") && !(h.isSpell()))) {
             skip = true;
@@ -1103,9 +1338,9 @@ const kit_op = async (g, op) => {
     let pool = top;
     if ((op.filter != null)) {
       let filtered = [];
-      $14 = top;
-      for (let $i3 = 0; $i3 < $14.length; $i3++) {
-        const i = $i3 + 1; const h = $14[$i3];
+      $19 = top;
+      for (let $i3 = 0; $i3 < $19.length; $i3++) {
+        const i = $i3 + 1; const h = $19[$i3];
         if (T(kit_matches(op.filter, h, g))) {
           filtered.push(h);
         }
@@ -1127,13 +1362,13 @@ const kit_op = async (g, op) => {
     }
     g.reveal(top);
     g.toHand(chosen);
-    $15 = top;
-    for (let $i2 = 0; $i2 < $15.length; $i2++) {
-      const i = $i2 + 1; const h = $15[$i2];
+    $20 = top;
+    for (let $i2 = 0; $i2 < $20.length; $i2++) {
+      const i = $i2 + 1; const h = $20[$i2];
       let keep = false;
-      $16 = chosen;
-      for (let $i3 = 0; $i3 < $16.length; $i3++) {
-        const j = $i3 + 1; const c = $16[$i3];
+      $21 = chosen;
+      for (let $i3 = 0; $i3 < $21.length; $i3++) {
+        const j = $i3 + 1; const c = $21[$i3];
         if ((c.uid === h.uid)) {
           keep = true;
         }
@@ -1177,22 +1412,304 @@ const kit_op = async (g, op) => {
   if ((kind === "attach")) {
     let target = g.targets[0];
     if ((target != null)) {
-      let mats = [];
-      if ((target.raw.materials != null)) {
-        $17 = target.raw.materials;
-        for (let $i4 = 0; $i4 < $17.length; $i4++) {
-          const i = $i4 + 1; const id = $17[$i4];
-          mats.push(id);
-        }
-      }
-      mats.push(g.card.raw.instanceId);
-      target.raw.materials = mats;
-      g.duel.detach(g.card.raw);
+      g.attachMaterial(target, [g.card]);
+    }
+    return;
+  }
+  if ((kind === "attachCards")) {
+    let card = await kit_pick(g, sel, "Choose cards to attach");
+    if (((len(card) === 0) && (g.card != null))) {
+      card = [g.card];
+    }
+    g.attachMaterial(g.card, card);
+    return;
+  }
+  if ((kind === "detach")) {
+    let cards = await kit_pick(g, sel, "Choose an Xyz Monster");
+    $22 = cards;
+    for (let $i2 = 0; $i2 < $22.length; $i2++) {
+      const i = $i2 + 1; const h = $22[$i2];
+      g.detachMaterial(h, ((op.n != null && op.n !== false) ? op.n : 1));
     }
     return;
   }
   if ((kind === "pendulumSet")) {
     return g.duel.placeInPendulumZone(g.card.raw, me);
+  }
+  if ((kind === "counter")) {
+    let cards = await kit_pick(g, sel, "Choose cards for counters");
+    let cnt = ((op.n != null && op.n !== false) ? op.n : 1);
+    $23 = cards;
+    for (let $i2 = 0; $i2 < $23.length; $i2++) {
+      const i = $i2 + 1; const h = $23[$i2];
+      if ((op.mode === "remove")) {
+        g.removeCounter(h, ((op.kind != null && op.kind !== false) ? op.kind : "counter"), cnt);
+      } else if ((op.mode === "removeAll")) {
+        g.removeCounter(h, ((op.kind != null && op.kind !== false) ? op.kind : "counter"), 99);
+      } else {
+        g.addCounter(h, ((op.kind != null && op.kind !== false) ? op.kind : "counter"), cnt);
+      }
+    }
+    return;
+  }
+  if ((kind === "distributeCounter")) {
+    let srcs = await kit_pick(g, sel, "Choose a card with counters");
+    let total = 0;
+    $24 = srcs;
+    for (let $i2 = 0; $i2 < $24.length; $i2++) {
+      const i = $i2 + 1; const h = $24[$i2];
+      let cnt = g.counterCount(h, op.kind);
+      total = (total + cnt);
+      if ((cnt > 0)) {
+        g.removeCounter(h, op.kind, cnt);
+      }
+    }
+    let dsts = await kit_pick(g, op.target, "Choose cards to place counters on");
+    if (((total > 0) && (len(dsts) > 0))) {
+      let each = Math.floor((total / len(dsts)));
+      let rem = (total - (each * len(dsts)));
+      $25 = dsts;
+      for (let $i3 = 0; $i3 < $25.length; $i3++) {
+        const i = $i3 + 1; const h = $25[$i3];
+        let n = each;
+        if ((i <= rem)) {
+          n = (n + 1);
+        }
+        if ((n > 0)) {
+          g.addCounter(h, op.kind, n);
+        }
+      }
+    }
+    return;
+  }
+  if ((kind === "control")) {
+    let cards = await kit_pick(g, sel, "Choose a monster");
+    let to = me;
+    if ((op.who === "opponent")) {
+      to = opp;
+    }
+    $26 = cards;
+    for (let $i2 = 0; $i2 < $26.length; $i2++) {
+      const i = $i2 + 1; const h = $26[$i2];
+      g.changeControl(h, to);
+    }
+    return;
+  }
+  if ((kind === "level")) {
+    let cards = await kit_pick(g, sel, "Choose a monster");
+    $27 = cards;
+    for (let $i2 = 0; $i2 < $27.length; $i2++) {
+      const i = $i2 + 1; const h = $27[$i2];
+      if ((op.value != null)) {
+        g.setLevel(h, op.value, {
+          duration: ((op.dur != null && op.dur !== false) ? op.dur : "permanent"),
+        });
+      } else {
+        g.modifyLevel(h, ((op.delta != null && op.delta !== false) ? op.delta : 0), {
+          duration: ((op.dur != null && op.dur !== false) ? op.dur : "end_turn"),
+        });
+      }
+    }
+    return;
+  }
+  if ((kind === "setCard")) {
+    let cards = await kit_pick(g, sel, "Choose a card to Set");
+    $28 = cards;
+    for (let $i2 = 0; $i2 < $28.length; $i2++) {
+      const i = $i2 + 1; const h = $28[$i2];
+      g.setCard(h, {
+        zone: op.zone,
+        faceUp: op.faceUp,
+      });
+    }
+    return;
+  }
+  if ((kind === "token")) {
+    let cnt = ((op.count != null && op.count !== false) ? op.count : 1);
+    $29 = cnt;
+    for (let i = 1; i <= $29; i += 1) {
+      g.createToken({
+        name: ((op.name != null && op.name !== false) ? op.name : "Token"),
+        atk: ((op.atk != null && op.atk !== false) ? op.atk : 0),
+        def: ((op.def != null && op.def !== false) ? op.def : 0),
+        level: ((op.level != null && op.level !== false) ? op.level : 1),
+        attribute: op.attribute,
+        race: op.race,
+        position: op.pos,
+      }, kit_player(g, ((op.who != null && op.who !== false) ? op.who : "me")));
+    }
+    return;
+  }
+  if (((((((kind === "extraSummon") || (kind === "fusionSummon")) || (kind === "synchroSummon")) || (kind === "xyzSummon")) || (kind === "linkSummon")) || (kind === "ritualSummon"))) {
+    let k = op.kind;
+    if ((kind === "fusionSummon")) {
+      k = "fusion";
+    }
+    if ((kind === "synchroSummon")) {
+      k = "synchro";
+    }
+    if ((kind === "xyzSummon")) {
+      k = "xyz";
+    }
+    if ((kind === "linkSummon")) {
+      k = "link";
+    }
+    if ((kind === "ritualSummon")) {
+      k = "ritual";
+    }
+    if ((k == null)) {
+      k = "fusion";
+    }
+    let targets = kit_candidates(sel, g);
+    let avail = [];
+    $30 = targets;
+    for (let $i2 = 0; $i2 < $30.length; $i2++) {
+      const i = $i2 + 1; const h = $30[$i2];
+      if ((h.location !== "monster")) {
+        avail.push(h);
+      }
+    }
+    if ((len(avail) === 0)) {
+      return;
+    }
+    let picked = await g.selectCards({
+      from: avail,
+      min: 1,
+      max: 1,
+      title: "Choose a monster to Summon",
+    });
+    let target = picked[0];
+    if ((target == null)) {
+      return;
+    }
+    let mats = [];
+    let msel = op.mats;
+    if ((msel != null)) {
+      let pool = kit_candidates(msel, g);
+      let mn = ((msel.n != null && msel.n !== false) ? msel.n : {
+        min: 1,
+        max: 99,
+        all: true,
+      });
+      if ((mn.all != null && mn.all !== false)) {
+        mats = pool;
+      } else {
+        let minv = ((mn.min != null && mn.min !== false) ? mn.min : 1);
+        let maxv = ((mn.max != null && mn.max !== false) ? mn.max : minv);
+        if (((k === "xyz") && (maxv < 2))) {
+          maxv = 2;
+        }
+        if (((k === "xyz") && (minv < 2))) {
+          minv = 2;
+        }
+        if ((maxv > len(pool))) {
+          maxv = len(pool);
+        }
+        if ((minv > maxv)) {
+          minv = maxv;
+        }
+        if ((len(pool) > 0)) {
+          mats = await g.selectCards({
+            from: pool,
+            min: minv,
+            max: maxv,
+            title: "Choose materials",
+          });
+        }
+      }
+    }
+    g.extraSummon(k, target, mats, {
+      position: op.pos,
+    });
+    return;
+  }
+  if ((kind === "pendulumSummon")) {
+    g.pendulumSummon([], []);
+    return;
+  }
+  if ((kind === "tributeSummon")) {
+    let targets = kit_candidates(sel, g);
+    if ((len(targets) === 0)) {
+      return;
+    }
+    let picked = await g.selectCards({
+      from: targets,
+      min: 1,
+      max: 1,
+      title: "Choose a monster to Tribute Summon",
+    });
+    let target = picked[0];
+    if ((target == null)) {
+      return;
+    }
+    let tribs = [];
+    if ((op.tributes != null)) {
+      tribs = await kit_pick(g, op.tributes, "Choose monsters to Tribute");
+    }
+    g.tributeSummon(target, tribs);
+    return;
+  }
+  if ((kind === "scaleStat")) {
+    let cards = await kit_pick(g, sel, "Choose a monster");
+    $31 = cards;
+    for (let $i2 = 0; $i2 < $31.length; $i2++) {
+      const i = $i2 + 1; const h = $31[$i2];
+      let f = ((op.factor != null && op.factor !== false) ? op.factor : 0.5);
+      let change = {};
+      if ((op.key === "atk")) {
+        change.setAtk = Math.floor((h.atk * f));
+      } else if ((op.key === "def")) {
+        change.setDef = Math.floor((h.def * f));
+      } else {
+        change.setAtk = Math.floor((h.atk * f));
+        change.setDef = Math.floor((h.def * f));
+      }
+      g.modifyStat(h, change, {
+        duration: ((op.dur != null && op.dur !== false) ? op.dur : "end_turn"),
+      });
+    }
+    return;
+  }
+  if ((kind === "damagePer")) {
+    let p = kit_player(g, ((op.who != null && op.who !== false) ? op.who : "opponent"));
+    let cards = kit_candidates(sel, g);
+    let total = 0;
+    $32 = cards;
+    for (let $i2 = 0; $i2 < $32.length; $i2++) {
+      const i = $i2 + 1; const h = $32[$i2];
+      let v = h.baseAtk;
+      if ((op.stat === "def")) {
+        v = h.baseDef;
+      }
+      if ((op.stat === "level")) {
+        v = h.level;
+      }
+      total = (total + (v * ((op.mult != null && op.mult !== false) ? op.mult : 1)));
+    }
+    if ((total > 0)) {
+      g.damage(p, total);
+    }
+    return;
+  }
+  if ((kind === "healPer")) {
+    let cards = kit_candidates(sel, g);
+    let total = 0;
+    $33 = cards;
+    for (let $i2 = 0; $i2 < $33.length; $i2++) {
+      const i = $i2 + 1; const h = $33[$i2];
+      let v = h.baseAtk;
+      if ((op.stat === "def")) {
+        v = h.baseDef;
+      }
+      if ((op.stat === "level")) {
+        v = h.level;
+      }
+      total = (total + (v * ((op.mult != null && op.mult !== false) ? op.mult : 1)));
+    }
+    if ((total > 0)) {
+      g.heal(kit_player(g, ((op.who != null && op.who !== false) ? op.who : "me")), total);
+    }
+    return;
   }
   return;
 };

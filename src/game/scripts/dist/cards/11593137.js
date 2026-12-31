@@ -1,35 +1,23 @@
 // GENERATED from 11593137.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(11593137, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Pay 2000 LP;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 2000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    speed: 3,
+    description: "When a LIGHT or DARK monster(s) would be Summoned: Pay 2000 LP; negate the Summon of the LIGHT and DARK monster(s), and if you do, banish it.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "event",
-        },
-        approx: true,
-      });
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

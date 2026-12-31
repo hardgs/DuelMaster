@@ -1,28 +1,21 @@
 // GENERATED from 74659582.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(74659582, (c) => {
-  c.quick({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Runick Token\" (Fairy/LIGHT/Level 4/ATK 1500/DEF 1500) in Attack Position.",
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase or your opponent's Battle Phase (Quick Effect): You can target 1 face-up monster your opponent controls; banish both that monster and this card until the End Phase.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -31,11 +24,9 @@ export default defineCard(74659582, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -43,28 +34,39 @@ export default defineCard(74659582, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "banish",
         sel: {
-          t: "search",
+          t: "cards",
           who: "both",
-          where: "deck",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            pos: "attack",
-            attribute: "LIGHT",
-            names: ["runick token"],
-            level: 4,
-            atk: 1500,
-            isToken: true,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a card(s) is added from the Main Deck to your opponent's hand (except during the Damage Step): You can Special Summon 1 \"Runick Token\" (Fairy/LIGHT/Level 4/ATK 1500/DEF 1500) in Attack Position.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Runick",
+        atk: 0,
+        def: 0,
+        level: 4,
+        attribute: "LIGHT",
       });
     },
   });

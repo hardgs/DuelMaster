@@ -1,22 +1,19 @@
 // GENERATED from 63261835.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(63261835, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "return it to the hand.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a Spell/Trap Card or effect is activated (except during the Damage Step) (Quick Effect): You can target 1 monster your opponent controls or 1 \"Harpie\" monster you control; return it to the hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
-      });
+      return (g.chainLink != null);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -25,13 +22,11 @@ export default defineCard(63261835, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["harpie"],
+          kind: "monster",
         },
       });
     },
@@ -40,6 +35,11 @@ export default defineCard(63261835, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

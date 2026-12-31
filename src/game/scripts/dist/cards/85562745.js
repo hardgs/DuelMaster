@@ -6,7 +6,7 @@ export default defineCard(85562745, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "inflict 300 damage to your opponent.",
+    description: "Each time your opponent takes damage from a card effect, except \"Dark Room of Nightmare\", inflict 300 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

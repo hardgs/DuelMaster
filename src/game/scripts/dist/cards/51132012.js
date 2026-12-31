@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(51132012, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "destroy that monster on the field, and if you do, Special Summon that other monster from your GY.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can target 1 monster on the field and 1 non-Effect Monster in your GY; destroy that monster on the field, and if you do, Special Summon that other monster from your GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,10 +19,8 @@ export default defineCard(51132012, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           isEffect: true,
         },
@@ -33,7 +31,29 @@ export default defineCard(51132012, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "monster",
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

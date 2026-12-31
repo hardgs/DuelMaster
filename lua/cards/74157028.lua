@@ -1,8 +1,8 @@
--- GENERATED from src/game/scripts/gen/74157028.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(74157028, "Cyber Twin Dragon", function(c)
   c:continuous{
-    props = {  },
-    description = "\"Cyber Dragon\" + \"Cyber Dragon\"\r\nA Fusion Summon of this card can only be done with the above Fusion Materials. This card can make a second attack during each Battle Phase.",
+    range = { "monster" },
+    description = "This card can make a second attack during each Battle Phase.",
+    props = { "attack_twice" },
   }
 end)

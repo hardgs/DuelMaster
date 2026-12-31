@@ -4,8 +4,8 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(71786742, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["grave"],
+    description: "You can Tribute this card, then target 1 Level 4 Machine-Type monster in your Graveyard; Special Summon it, but its effects are negated.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -24,10 +24,8 @@ export default defineCard(71786742, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
           level: 4,
         },
       });
@@ -37,6 +35,11 @@ export default defineCard(71786742, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

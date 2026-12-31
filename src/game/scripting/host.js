@@ -10,7 +10,7 @@ import { compile } from './builder.js';
 import { GameApi, CardHandle, LOC } from './api.js';
 
 const EVENT_ALIASES = {
-  summoned: ['normal_summoned', 'special_summoned', 'flip_summoned'],
+  summoned: ['normal_summoned', 'special_summoned', 'flip_summoned', 'fusion_summoned', 'synchro_summoned', 'xyz_summoned', 'link_summoned', 'ritual_summoned', 'pendulum_summoned', 'tribute_summoned'],
   moved_to_hand: ['added_to_hand', 'returned_to_hand', 'drawn'],
 };
 const MAX_FLUSH_DEPTH = 25;
@@ -420,6 +420,13 @@ export class ScriptHost {
         if (effect.kind === 'continuous' && this.inRange(effect, raw)) yield { effect, raw };
       }
     }
+  }
+
+  level(raw) {
+    let value = raw.level || 0;
+    for (const m of raw.mods || []) if (m.setLevel !== undefined) value = m.setLevel;
+    for (const m of raw.mods || []) value += m.level || 0;
+    return Math.max(0, value);
   }
 
   stat(raw, key) {

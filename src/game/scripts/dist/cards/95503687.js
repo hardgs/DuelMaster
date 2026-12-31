@@ -1,21 +1,21 @@
 // GENERATED from 95503687.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(95503687, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 Level 4 or lower \"Lightsworn\" monster in your GY; Special Summon that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -31,10 +31,8 @@ export default defineCard(95503687, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["lightsworn"],
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -44,6 +42,11 @@ export default defineCard(95503687, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -51,31 +54,23 @@ export default defineCard(95503687, (c) => {
   });
   c.trigger({
     range: ["monster"],
-    description: "Send the top 3 cards of your Deck to the GY.",
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your End Phase: Send the top 3 cards of your Deck to the GY.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "end") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "mill",
-        n: 3,
         who: "me",
+        n: 3,
       });
     },
   });

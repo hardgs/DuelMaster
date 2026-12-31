@@ -4,8 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(78144171, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card, then target 1 card your opponent controls; destroy it, then banish 1 card from your GY, also, this card cannot attack for the rest of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -24,11 +29,7 @@ export default defineCard(78144171, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,6 +37,11 @@ export default defineCard(78144171, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -44,16 +50,25 @@ export default defineCard(78144171, (c) => {
           t: "cards",
           who: "me",
           where: "grave",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
           },
         },
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "cannot_attack",
+        dur: "end_turn",
       });
     },
   });

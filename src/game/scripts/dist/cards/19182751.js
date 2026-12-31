@@ -5,7 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(19182751, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Machine-Type Tuner monster from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this card was Normal Summoned this turn: You can add 1 Machine-Type Tuner monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +19,9 @@ export default defineCard(19182751, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Machine",
-            typeInc: "Tuner",
-            exclude: "deck",
+            kind: "monster",
+            isTuner: true,
           },
           n: {
             min: 1,

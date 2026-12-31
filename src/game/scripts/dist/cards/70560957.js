@@ -6,7 +6,7 @@ export default defineCard(70560957, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "it can make a second attack during each Battle Phase this turn.",
+    description: "Target 1 Toon monster you control; it can make a second attack during each Battle Phase this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(70560957, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(70560957, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",

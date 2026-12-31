@@ -2,9 +2,11 @@
 import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(58921041, (c) => {
-  c.continuous({
-    range: ["spell"],
-    props: [],
+  c.activate({
+    range: ["set"],
+    speed: 2,
     description: "Both players must Set Spell Cards before activating them, and cannot activate them until their next turn after Setting them.",
+    operation: (g) => {
+    },
   });
 }, { name: "Anti-Spell Fragrance" });

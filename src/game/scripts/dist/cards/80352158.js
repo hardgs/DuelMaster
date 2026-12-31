@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(80352158, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon it.",
+    speed: 2,
+    description: "Target 1 of your Machine or Rock monsters, that is banished or is in your GY, that cannot be Normal Summoned/Set; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(80352158, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Machine",
           kind: "monster",
-          race: "Rock",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(80352158, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

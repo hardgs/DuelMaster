@@ -4,8 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(25592142, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 LIGHT Spellcaster Tuner from your Deck.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send 1 Spell/Trap from your hand or field to the GY; Special Summon 1 LIGHT Spellcaster Tuner from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +19,10 @@ export default defineCard(25592142, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "LIGHT",
-            typeInc: "Tuner",
+            kind: "monster",
+            isTuner: true,
           },
           n: {
             min: 1,
@@ -31,21 +34,22 @@ export default defineCard(25592142, (c) => {
     },
   });
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If a Spell/Trap(s) is sent to your GY to activate a monster's effect, while this card is in your GY (except during the Damage Step): You can Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Astellar of the White Forest" });

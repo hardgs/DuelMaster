@@ -5,13 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(15443125, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Spright\" monster from your Deck, but lose LP equal to its original ATK, also for the rest of this turn after this card resolves, you cannot Special Summon, except Level/Rank/Link 2 monsters.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Spright\" monster from your Deck, but lose LP equal to its original ATK, also for the rest of this turn after this card resolves, you cannot Special Summon, except Level/Rank/Link 2 monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,11 +20,8 @@ export default defineCard(15443125, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["spright"],
-            exclude: "level",
+            kind: "monster",
           },
           n: {
             min: 1,

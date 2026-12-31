@@ -5,7 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(73405179, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Iron Hans\" from your Deck to your hand, or, if \"Golden Castle of Stromberg\" is in a Field Zone",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card on the field is destroyed by battle or sent to the GY by a card effect: You can add 1 \"Iron Hans\" from your Deck to your hand, or, if \"Golden Castle of Stromberg\" is in a Field Zone, you can add 1 Warrior monster from your Deck to your hand, instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +19,6 @@ export default defineCard(73405179, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["iron hans"],
           },
           n: {
@@ -26,17 +28,6 @@ export default defineCard(73405179, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can add 1 Warrior monster from your Deck to your hand, instead.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -44,11 +35,8 @@ export default defineCard(73405179, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

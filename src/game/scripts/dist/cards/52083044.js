@@ -1,11 +1,16 @@
 // GENERATED from 52083044.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(52083044, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card, then target 1 monster your opponent controls; banish it until the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -21,11 +26,9 @@ export default defineCard(52083044, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -35,24 +38,25 @@ export default defineCard(52083044, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.ignition({
     range: ["grave"],
-    description: "return that monster to the hand, and if you do, Special Summon this card, but banish it when it leaves the field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY: You can target 1 \"Time Thief\" monster you control, except \"Time Thief Temporwhal\"; return that monster to the hand, and if you do, Special Summon this card, but banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -61,14 +65,11 @@ export default defineCard(52083044, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["time thief", "time thief temporwhal"],
           kind: "monster",
-          names: ["time thief"],
-          exclude: "time thief temporwhal",
         },
       });
     },
@@ -77,8 +78,18 @@ export default defineCard(52083044, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Time Thief Temporwhal" });

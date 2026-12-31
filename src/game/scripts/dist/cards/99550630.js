@@ -1,26 +1,15 @@
 // GENERATED from 99550630.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(99550630, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "destroy it, then, if you have 3 or more Spells in your GY",
+    description: "If you control no monsters in your Main Monster Zone: Target 1 face-up monster on the field; destroy it, then, if you have 3 or more Spells in your GY, you can destroy 1 Spell/Trap on the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return (len(g.monsters(g.player)) === 0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -29,11 +18,9 @@ export default defineCard(99550630, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -44,23 +31,20 @@ export default defineCard(99550630, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can destroy 1 Spell/Trap on the field.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "both",
             kind: "spelltrap",
           },
           n: {

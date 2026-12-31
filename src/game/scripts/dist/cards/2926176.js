@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(2926176, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
+    speed: 3,
     description: "Negate the activation and the effect of a Spell or Trap Card that includes the effect of destroying 1 Spell or Trap Card and destroy it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
     },
   });

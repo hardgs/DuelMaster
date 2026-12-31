@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(75252099, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can Special Summon 2 Plant-Type Tuner monsters from your Deck in face-up Defense Position.",
+    description: "When this face-up Attack Position card is destroyed by battle with an opponent's attacking monster and sent to the Graveyard, you can Special Summon 2 Plant-Type Tuner monsters from your Deck in face-up Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,13 +14,9 @@ export default defineCard(75252099, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "defense",
             race: "Plant",
-            typeInc: "Tuner",
+            kind: "monster",
+            isTuner: true,
           },
           n: {
             min: 2,

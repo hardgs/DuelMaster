@@ -5,12 +5,7 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(42410161, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "banish it.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    description: "You can target 1 monster your opponent controls; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +13,9 @@ export default defineCard(42410161, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -32,8 +25,35 @@ export default defineCard(42410161, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card is placed in the Spell & Trap Zone as a Continuous Spell: You can add 1 \"Angelechy\" Trap from your Deck or GY to your hand.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "grave"],
+          filter: {
+            names: ["angelechy"],
+            kind: "trap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
     },
   });

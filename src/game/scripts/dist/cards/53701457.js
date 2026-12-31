@@ -1,30 +1,20 @@
 // GENERATED from 53701457.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(53701457, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "If you control no other monsters, this card can attack directly, but when it does so using this effect, the battle damage inflicted to your opponent is halved.",
+    props: ["direct_attack"],
+  });
   c.trigger({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card;",
+    speed: 1,
+    event: "battle_end",
+    description: "When this card inflicts battle damage to your opponent: You can detach 1 Xyz Material from this card; inflict 500 damage to your opponent for each card in their hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
-    },
-    event: "damage_dealt",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
     operation: async (g) => {
       await kit_op(g, {

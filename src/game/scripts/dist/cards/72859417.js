@@ -6,26 +6,24 @@ export default defineCard(72859417, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 2 Winged Beast Xyz Monsters you control; attach 1 of those monsters to the other as material. (Transfer its materials to that monster.) If you control an Xyz Monster with 3 or more materials: You can draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          race: "Winged Beast",
           kind: "monster",
-          race: "Beast",
           isXyz: true,
         },
       });

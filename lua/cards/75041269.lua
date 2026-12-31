@@ -1,4 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(75041269, "Clock Tower Prison", function(c)
-  c:trigger{ description = "Special Summon 1 \"Destiny HERO - Dreadmaster\" from your hand or Deck.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "opponent" }) and kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "me", kind = "any" }, n = { min = 4, max = 99, minOnly = true } }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "destiny hero - dreadmaster" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during your opponent's Standby Phase: Place 1 Clock Counter on this card. While there are 4 or more Clock Counters on this card, you do not take any battle damage.",
+    condition = function(g) return g.phase == "standby" and (not g.isMyTurn) end,
+    operation = function(g)
+      kit.op(g, { op = "counter", mode = "add", kind = "Clock", n = 1, sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "If this card with 4 or more Clock Counters is destroyed and sent to the GY: Special Summon 1 \"Destiny HERO - Dreadmaster\" from your hand or Deck.",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { names = { "destiny hero - dreadmaster" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
 end)

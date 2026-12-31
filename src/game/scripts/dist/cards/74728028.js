@@ -6,7 +6,7 @@ export default defineCard(74728028, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 monster with the same Level as that monster from your hand.",
+    description: "Target 1 face-up monster you control that has a Level; Special Summon 1 monster with the same Level as that monster from your hand. Its effects are negated, also its ATK and DEF become 0.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(74728028, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -32,8 +30,6 @@ export default defineCard(74728028, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -44,12 +40,17 @@ export default defineCard(74728028, (c) => {
         pos: "attack",
       });
       await kit_op(g, {
-        op: "addProp",
+        op: "setStat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "negated_effects",
-        dur: "permanent",
+        key: "def",
+        value: 0,
       });
     },
   });

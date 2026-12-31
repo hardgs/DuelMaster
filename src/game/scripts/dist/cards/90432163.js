@@ -1,17 +1,16 @@
 // GENERATED from 90432163.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(90432163, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "change this card to Defense Position, and if you do, that monster gains 800 ATK/DEF until the end of your opponent's turn.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfPos",
-        pos: "attack",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "If this card is in Attack Position: You can target 1 DARK monster on the field; change this card to Defense Position, and if you do, that monster gains 800 ATK/DEF until the end of your opponent's turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +18,11 @@ export default defineCard(90432163, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "DARK",
+          kind: "monster",
         },
       });
     },
@@ -34,23 +31,40 @@ export default defineCard(90432163, (c) => {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 800,
+        dur: "end_turn",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; add 1 \"The Phantom Knights\" card from your Deck to your hand, except \"The Phantom Knights of Ancient Cloak\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -64,11 +78,7 @@ export default defineCard(90432163, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["the phantom knights"],
-            exclude: "the phantom knights of ancient cloak",
           },
           n: {
             min: 1,

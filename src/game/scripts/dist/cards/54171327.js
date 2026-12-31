@@ -6,16 +6,44 @@ export default defineCard(54171327, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish this card from your GY;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Give control of 1 \"Angelechy\" monster you control to your opponent (until the End Phase), then if your opponent controls a face-up card(s) in its adjacent Monster Zones and/or Spell & Trap Zones, their effects are negated.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["angelechy"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        who: "opponent",
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY; add 1 \"Angelechy\" Spell/Trap from your Deck to your hand, except \"Angelechy Disturbance\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -29,11 +57,8 @@ export default defineCard(54171327, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["angelechy"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

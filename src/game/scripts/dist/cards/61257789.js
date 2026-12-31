@@ -1,17 +1,14 @@
 // GENERATED from 61257789.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(61257789, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Tribute this card;",
+    speed: 3,
+    description: "When a card or effect is activated (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy it.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+      return (g.chainLink != null);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -24,40 +21,43 @@ export default defineCard(61257789, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["grave"],
-    description: "You can Special Summon this card from your GY.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this effect was activated this turn (and was not negated): You can Special Summon this card from your GY.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    event: ["destroyed", "battle_destroyed"],
+    description: "When this card on the field is destroyed: You can target 1 \"Stardust Dragon\" in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -68,10 +68,8 @@ export default defineCard(61257789, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["stardust dragon"],
+          race: "Dragon",
         },
       });
     },
@@ -80,6 +78,11 @@ export default defineCard(61257789, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

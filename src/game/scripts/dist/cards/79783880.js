@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(79783880, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card, then target 2 of your banished Zombie monsters, except \"Shiranui Spectralsword Shade\", including a \"Shiranui\" monster; Special Summon them in Defense Position, but negate their effects, also, you cannot Special Summon monsters for the rest of this turn, except Zombie monst",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -23,18 +23,15 @@ export default defineCard(79783880, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
+          names: ["shiranui spectralsword shade", "shiranui"],
           race: "Zombie",
-          names: ["shiranui spectralsword shade"],
-          exclude: "shiranui spectralsword shade",
+          kind: "monster",
         },
       });
     },
@@ -43,8 +40,26 @@ export default defineCard(79783880, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "end_turn",
       });
     },
   });

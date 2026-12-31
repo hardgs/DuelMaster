@@ -1,11 +1,17 @@
 // GENERATED from 25935625.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(25935625, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Yang Zing\" monster from your Deck in Attack Position, except \"Jiaotu, Darkness of the Yang Zing\".",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "When this card you control is destroyed by battle or card effect and sent to your Graveyard: You can Special Summon 1 \"Yang Zing\" monster from your Deck in Attack Position, except \"Jiaotu, Darkness of the Yang Zing\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +20,8 @@ export default defineCard(25935625, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "attack",
             names: ["yang zing"],
-            exclude: "jiaotu, darkness of the yang zing",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,27 +33,26 @@ export default defineCard(25935625, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Yang Zing\" monster with 0 ATK and 1 \"Yang Zing\" monster with 0 DEF from your Deck, but banish them during the End Phase.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
+    description: "If you control no other monsters: You can send 2 \"Yang Zing\" cards from your hand to the Graveyard; Special Summon 1 \"Yang Zing\" monster with 0 ATK and 1 \"Yang Zing\" monster with 0 DEF from your Deck, but banish them during the End Phase.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
+          names: ["yang zing"],
         },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -61,11 +62,10 @@ export default defineCard(25935625, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["yang zing"],
+            kind: "monster",
             atk: 0,
+            def: 0,
           },
           n: {
             min: 1,

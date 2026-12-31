@@ -6,7 +6,7 @@ export default defineCard(62633180, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it",
+    description: "Target 1 monster you control; destroy it, then send 2 cards from the top of your opponent's Deck to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(62633180, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -28,6 +26,24 @@ export default defineCard(62633180, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 2,
+            max: 2,
+          },
         },
       });
     },

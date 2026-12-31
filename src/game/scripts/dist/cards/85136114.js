@@ -1,20 +1,21 @@
 // GENERATED from 85136114.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(85136114, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Defense Position, but it cannot activate its effects this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["normal_summoned", "special_summoned"],
+    description: "If this card is Normal or Special Summoned: You can target 1 \"Machina\" monster in your GY, except \"Machina Possesstorage\"; Special Summon it in Defense Position, but it cannot activate its effects this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +26,8 @@ export default defineCard(85136114, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["machina", "machina possesstorage"],
           kind: "monster",
-          names: ["machina"],
-          exclude: "machina possesstorage",
         },
       });
     },
@@ -38,6 +36,11 @@ export default defineCard(85136114, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });
@@ -45,12 +48,12 @@ export default defineCard(85136114, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 other \"Machina\" monster you control and 1 Spell/Trap your opponent controls; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,12 +62,11 @@ export default defineCard(85136114, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spelltrap",
           names: ["machina"],
+          kind: "spelltrap",
+          excludeSelf: true,
         },
       });
     },
@@ -73,6 +75,11 @@ export default defineCard(85136114, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

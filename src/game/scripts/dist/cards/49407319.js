@@ -1,27 +1,12 @@
 // GENERATED from 49407319.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(49407319, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Take 2000 damage",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+  c.ignition({
+    range: ["monster"],
+    description: "If this card in its owner's possession is destroyed by an opponent's attack or card effect: Take 2000 damage, then inflict 2000 damage to your opponent.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "damage",
-        n: 2000,
-        who: "me",
-      });
       await kit_op(g, {
         op: "damage",
         n: 2000,
@@ -29,29 +14,25 @@ export default defineCard(49407319, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Destroy this card",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+  c.ignition({
+    range: ["monster"],
+    description: "If a monster in this card's adjacent zone is destroyed by your opponent's attack or card effect: Destroy this card, and if you do, take 2000 damage, then inflict 2000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
         op: "damage",
         n: 2000,
-        who: "me",
+        who: "opponent",
       });
     },
   });

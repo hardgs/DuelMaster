@@ -6,12 +6,12 @@ export default defineCard(79402185, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Water Dragon\" or \"Water Dragon Cluster\" from your hand, Deck, or GY.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 2 \"Duoterion\" and 1 \"Oxygeddon\" in your hand and/or field; Special Summon 1 \"Water Dragon\" or \"Water Dragon Cluster\" from your hand, Deck, or GY. (This is treated as a Special Summon with the effect of \"Bonding - H2O\".) If \"Water Dragon\" or \"Water Dragon Cluster\" is sent from the field to yo",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,12 +20,26 @@ export default defineCard(79402185, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
+            names: ["water dragon", "water dragon cluster"],
             race: "Dragon",
-            attribute: "WATER",
-            names: ["water dragon"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["bonding - h2o"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -38,6 +52,11 @@ export default defineCard(79402185, (c) => {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

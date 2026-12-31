@@ -1,29 +1,30 @@
 // GENERATED from 11954712.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(11954712, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    description: "If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props: ["piercing"],
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
     mandatory: true,
-    event: "attack_declared",
+    description: "At the end of the Battle Phase, if this card inflicted Battle Damage to your opponent: Banish this card until your next Standby Phase.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "banish",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
       });
     },
   });

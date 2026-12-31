@@ -1,13 +1,17 @@
 // GENERATED from 94553671.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(94553671, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "shuffle it into the Deck",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 of your Spellcaster monsters that is banished or in your GY; shuffle it into the Deck, and if you do, add 1 \"Witchcrafter\" Spell from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,13 +19,11 @@ export default defineCard(94553671, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
         },
       });
     },
@@ -30,6 +32,11 @@ export default defineCard(94553671, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
@@ -40,10 +47,8 @@ export default defineCard(94553671, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["witchcrafter"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -54,26 +59,18 @@ export default defineCard(94553671, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "You can banish this card",
+  c.activate({
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
-    event: "sent_to_grave",
+    description: "If this card is in your GY, except the turn it was sent there: You can banish this card, then target any number of your banished \"Witchcrafter\" Spells with different names; add them to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -85,24 +82,16 @@ export default defineCard(94553671, (c) => {
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["witchcrafter"],
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Witchcrafter Patronus" });

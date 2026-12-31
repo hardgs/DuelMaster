@@ -1,19 +1,27 @@
 // GENERATED from 295517.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_matches } from '../kit.js';
 
 export default defineCard(295517, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "A Legendary Ocean",
+    operation: (g) => {
+    },
+  });
   c.continuous({
-    range: ["field"],
+    range: ["spell", "field"],
+    description: "All WATER monsters on the field gain 200 ATK/DEF. Reduce the Level of all WATER monsters in both players' hands and on the field by 1.",
     stat: {
       atk: 200,
+      def: 200,
     },
     appliesTo: (g, t) => {
-      let $0, $1, $2;
-      return (T($2 = g.monsters("both").some((h) => {
-        return (h.uid === t.uid);
-      })) ? (tostr((T($1 = (T($0 = truthy(t.attribute)) ? t.attribute : $0)) ? $1 : "")).toLowerCase() === "water") : $2);
+      return kit_matches({
+        attribute: "WATER",
+        kind: "monster",
+      }, t, g);
     },
-    description: "All water monsters gain 200 ATK.",
   });
 }, { name: "A Legendary Ocean" });

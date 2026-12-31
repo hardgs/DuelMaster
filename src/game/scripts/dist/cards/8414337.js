@@ -11,7 +11,6 @@ export default defineCard(8414337, (c) => {
       await kit_op(g, {
         op: "lock",
         who: "opponent",
-        kind: "all",
         dur: "end_turn",
       });
     },

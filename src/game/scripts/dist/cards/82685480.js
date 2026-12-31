@@ -5,27 +5,25 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(82685480, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "destroy them, and if you do, the zones they were in cannot be used until the end of the next turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If \"Umi\" is on the field: Target monsters your opponent controls, up to the number of WATER monsters you control whose original Levels are 5 or higher; destroy them, and if you do, the zones they were in cannot be used until the end of the next turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 5,
-          max: 5,
+          min: 1,
+          max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           attribute: "WATER",
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(82685480, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,28 +1,23 @@
 // GENERATED from 30888983.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(30888983, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Pay 1000 Life Points.",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    speed: 3,
+    description: "Pay 1000 Life Points. Negate the Summon of a monster that has the same Type as a monster on the field, and destroy it.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "toGrave",
+        op: "destroy",
         sel: {
-          t: "event",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        approx: true,
       });
     },
   });

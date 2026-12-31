@@ -6,19 +6,18 @@ export default defineCard(91152455, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 face-up monster that mentions \"Max Metalmorph\";",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 face-up monster that mentions \"Max Metalmorph\"; Special Summon 1 monster that cannot be Normal Summoned/Set and mentions \"Max Metalmorph\" from your Deck, ignoring its Summoning conditions, then you can equip this card to it with the following effect.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
+          names: ["max metalmorph"],
           kind: "monster",
           faceUp: true,
         },
@@ -28,60 +27,20 @@ export default defineCard(91152455, (c) => {
       return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["max metalmorph"],
+      let opt = await g.selectOption(g.player, ["If the equipped monster would be destroyed by battle or card effect, you can sen"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "self",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.activate({
-    description: "you can equip this card to it with the following effect.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    description: "you can send this card to the GY instead.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "self",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+        });
+      }
     },
   });
 }, { name: "Flame Coating Metalmorph" });

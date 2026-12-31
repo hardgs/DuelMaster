@@ -1,28 +1,25 @@
 // GENERATED from 16255173.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(16255173, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon it to your field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
+    description: "Once per turn: You can discard 2 cards, then target 1 face-up monster your opponent controls; equip that face-up monster to this card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 2,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -31,11 +28,35 @@ export default defineCard(16255173, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase: You can target 1 Monster Card equipped to this card by this card's effect; Special Summon it to your field.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -45,6 +66,11 @@ export default defineCard(16255173, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

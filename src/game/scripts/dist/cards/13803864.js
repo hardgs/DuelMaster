@@ -4,8 +4,8 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(13803864, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon as many \"Mokey Mokey\" as possible from your Graveyard.",
+    range: ["grave"],
+    description: "When this card is removed from the field, you can Special Summon as many \"Mokey Mokey\" as possible from your Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,14 +14,12 @@ export default defineCard(13803864, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["mokey mokey"],
+            kind: "monster",
           },
           n: {
             min: 1,
-            max: 99,
+            max: 1,
           },
         },
         pos: "attack",

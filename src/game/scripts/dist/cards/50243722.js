@@ -6,7 +6,7 @@ export default defineCard(50243722, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Pay 2000 Life Points",
+    description: "Pay 2000 Life Points, then target 1 monster in your Graveyard; Special Summon that target in face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "payLp",
@@ -26,8 +26,6 @@ export default defineCard(50243722, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -37,6 +35,11 @@ export default defineCard(50243722, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

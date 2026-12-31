@@ -4,13 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(86331741, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can detach 1 material from this card, then target 1 Xyz Monster in your GY, except \"Gagagaga Magician\"; Special Summon it, but negate its effects.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -30,23 +30,29 @@ export default defineCard(86331741, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["gagagaga magician"],
-          exclude: "gagagaga magician",
+          kind: "monster",
           isXyz: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
+      let opt = await g.selectOption(g.player, ["During your Main Phase: You can detach 2 materials from this card, then target 1"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "addProp",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          prop: "negated_effects",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Gagagaga Magician" });

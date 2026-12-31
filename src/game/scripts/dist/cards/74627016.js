@@ -1,33 +1,30 @@
 // GENERATED from 74627016.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(74627016, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"T.G. Token\" (Machine/EARTH/Level 1/ATK 0/DEF 0) in Attack Position.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is sent to the GY as Synchro Material for a \"T.G.\" monster: You can Special Summon 1 \"T.G.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
-          who: "both",
+          who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
-            pos: "attack",
-            attribute: "EARTH",
-            names: ["t.g. token"],
-            level: 1,
-            atk: 0,
-            isToken: true,
           },
           n: {
             min: 1,

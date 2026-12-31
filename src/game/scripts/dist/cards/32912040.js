@@ -1,15 +1,29 @@
 // GENERATED from 32912040.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(32912040, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "Once per turn: You can send 1 face-up \"Triamid\" card you control to the Graveyard, then target 1 Set Card on the field; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["triamid"],
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -21,9 +35,7 @@ export default defineCard(32912040, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
+          faceUp: false,
         },
       });
     },
@@ -32,17 +44,25 @@ export default defineCard(32912040, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    description: "send it to the Graveyard",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "during your opponent's turn: You can target 1 \"Triamid\" Field Spell Card in your Field Zone; send it to the Graveyard, and if you do, activate 1 \"Triamid\" Field Spell Card from your Deck with a different name (this is a Quick Effect).",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -54,10 +74,9 @@ export default defineCard(32912040, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spell",
           names: ["triamid"],
+          kind: "spell",
+          isFieldSpell: true,
         },
       });
     },
@@ -66,6 +85,11 @@ export default defineCard(32912040, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

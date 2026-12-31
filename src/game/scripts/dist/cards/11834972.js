@@ -1,28 +1,30 @@
 // GENERATED from 11834972.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(11834972, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (200 * kit_count_per(g, {
-          text: "\"laval\" monster sent to the graveyard to activate this effect",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"laval\" monster sent to the graveyard to activate this effect",
-        }));
-      },
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned, if you have a \"Laval\" monster in your Graveyard other than \"Laval Blaster\": You can choose a number from 1 to 5, then send that many cards from the top of your Deck to the Graveyard; this card gains 200 ATK for each \"Laval\" monster sent to the Graveyard to activate",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 200,
+        dur: "end_turn",
       });
     },
-    description: "this card gains 200 ATK for each \"Laval\" monster sent to the Graveyard to activate this effect.",
   });
 }, { name: "Laval Blaster" });

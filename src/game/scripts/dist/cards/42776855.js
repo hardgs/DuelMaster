@@ -1,53 +1,50 @@
 // GENERATED from 42776855.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(42776855, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "it cannot be destroyed by battle or your opponent's card effects.",
+    description: "Activate this card by targeting 1 Synchro Monster you control; it cannot be destroyed by battle or your opponent's card effects. At the start of the Damage Step, if it battles an opponent's Level 5 or higher monster: You can destroy that opponent's monster, and if you do, the targeted Synchro Monste",
     operation: async (g) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "indestructible_effect",
+        prop: "indestructible_battle",
         dur: "end_turn",
-        both: false,
       });
-    },
-  });
-  c.activate({
-    description: "You can destroy that opponent's monster, and if you do, the targeted Synchro Monster gains ATK equal to the original ATK of the destroyed monster, until the end of this turn.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "destroy this card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "left_field",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "left_field",
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

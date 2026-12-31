@@ -4,12 +4,11 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(69764158, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from the GY",
+    range: ["grave"],
+    description: "If you take damage by battle or an opponent's card effect while this card is in the GY: You can banish this card from the GY, then target 1 card on the field; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -24,11 +23,7 @@ export default defineCard(69764158, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,6 +31,11 @@ export default defineCard(69764158, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

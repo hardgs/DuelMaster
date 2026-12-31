@@ -1,15 +1,20 @@
 // GENERATED from 15778492.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(15778492, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can change all monsters your opponent controls to Attack Position.",
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned: You can change all monsters your opponent controls to Attack Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,10 +24,7 @@ export default defineCard(15778492, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "attack",
           },
           n: {
             min: 1,
@@ -31,6 +33,42 @@ export default defineCard(15778492, (c) => {
           },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If your opponent has a monster in their field or GY: You can detach 1 material from this card; send 1 Machine monster from your Deck/Extra Deck to the GY, then you can apply this effect.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 1,
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            race: "Machine",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

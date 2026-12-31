@@ -3,18 +3,29 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(37780349, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+  c.quick({
+    range: ["hand"],
+    speed: 2,
+    description: "During damage calculation, when you would take battle damage (Quick Effect): You can discard this card; make yourself take no battle damage from that battle, and if you do, each player takes 1000 damage.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
       }) === false)) {
         return false;
       }
+      return true;
+    },
+    operation: (g) => {
+      g.damage(g.player, 1000);
+      g.damage(g.opponent, 1000);
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "You can banish this card from your GY, then target 1 \"Destiny HERO\" monster you control; it gains 1000 ATK until the end of your opponent's next turn.",
+    cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -27,13 +38,11 @@ export default defineCard(37780349, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["destiny hero"],
+          kind: "monster",
         },
       });
     },
@@ -42,10 +51,14 @@ export default defineCard(37780349, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

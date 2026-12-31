@@ -1,11 +1,12 @@
 // GENERATED from 93969023.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(93969023, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or field to that target.",
+    range: ["hand"],
+    description: "You can target 1 \"Red-Eyes\" monster you control; equip this monster from your hand or field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,37 +14,33 @@ export default defineCard(93969023, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["red-eyes"],
+          kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 600,
-        def: 0,
-        dur: "permanent",
-      });
+    operation: (g) => {
     },
   });
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can add 1 \"Red-Eyes\" card from your Deck to your hand.",
+    description: "It gains 600 ATK.",
+    stat: {
+      atk: 600,
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent from the field to the GY: You can add 1 \"Red-Eyes\" card from your Deck to your hand.",
+    condition: (g) => {
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -52,9 +49,6 @@ export default defineCard(93969023, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["red-eyes"],
           },
           n: {
@@ -64,19 +58,6 @@ export default defineCard(93969023, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Black Metal Dragon" });

@@ -6,7 +6,7 @@ export default defineCard(33767325, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Inflict 1000 damage to your opponent.",
+    description: "If your opponent's Life Points are higher than 3000: Inflict 1000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

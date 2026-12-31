@@ -1,5 +1,23 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(75560629, "Flint", function(c)
-  c:continuous{ stat = { atk = -300, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "equipped" } }) end, description = "The equipped monster loses 300 ATK and cannot change its battle position or declare an attack." }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "The equipped monster loses 300 ATK and cannot change its battle position or declare an attack.",
+    stat = { atk = -300 },
+    appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "destroyed",
+    mandatory = true,
+    description = "If this card is destroyed because the equipped monster is destroyed: Target 1 monster on the field; equip this card to that monster.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

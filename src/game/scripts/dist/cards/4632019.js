@@ -1,29 +1,25 @@
 // GENERATED from 4632019.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(4632019, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
+    speed: 1,
+    description: "This card on the field can be treated as a Level 8 monster when used for a Synchro Summon. A Synchro Monster that used this card as material gains this effect based on its original Level.\n● 8 or lower: Gains 800 ATK/DEF.\n● 9 or higher: If this card attacks a Defense Position monster, inflict piercin",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        atk: 800,
+        dur: "end_turn",
       });
     },
   });

@@ -1,28 +1,50 @@
 // GENERATED from 27705190.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(27705190, (c) => {
   c.activate({
     range: ["set"],
-    speed: 3,
-    description: "You can banish this card from your GY",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
+    description: "When an opponent's monster activates its effect while you control a \"Krawler\" monster: The activated effect becomes \"return 1 face-up monster your opponent controls to the hand\".",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your GY, then target 1 Link Monster on the field; Special Summon 1 \"Krawler\" monster from your hand, Deck, or GY to your zone the target points to, in face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -35,11 +57,9 @@ export default defineCard(27705190, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           isLink: true,
         },
@@ -53,12 +73,8 @@ export default defineCard(27705190, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["krawler"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,18 +1,17 @@
 // GENERATED from 15854426.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15854426, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 Level 4 or lower WIND monster from your Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "returned_to_hand",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "if a WIND monster you control returns to the hand (except during the Damage Step): You can Special Summon 1 Level 4 or lower WIND monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -21,10 +20,8 @@ export default defineCard(15854426, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "WIND",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

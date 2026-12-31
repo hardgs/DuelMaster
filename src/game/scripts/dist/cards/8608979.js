@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(8608979, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 monster from your hand or GY, with the same original Type as that monster's, but with a different original name.",
+    description: "Target 1 face-up monster on the field; Special Summon 1 monster from your hand or GY, with the same original Type as that monster's, but with a different original name.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(8608979, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -30,10 +28,8 @@ export default defineCard(8608979, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -42,6 +38,28 @@ export default defineCard(8608979, (c) => {
           },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "If this card in its owner's Spell & Trap Zone is destroyed by an opponent's card effect: You can Set 1 \"Super Team Buddy Force Unite!\" directly from your Deck to your Spell & Trap Zone.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["super team buddy force unite!"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

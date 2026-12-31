@@ -1,55 +1,35 @@
 // GENERATED from 6855503.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates } from '../kit.js';
 
 export default defineCard(6855503, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card, but banish it when it leaves the field.",
+  c.quick({
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent controls a Ritual, Fusion, Synchro, Xyz, or Link Monster, while this card is in your GY (Quick Effect): You can Special Summon this card, but banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
-          who: "me",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }, {
-          t: "control",
-          who: "opponent",
-          filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            isLink: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        }],
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+      return ((len(kit_candidates({
+        t: "cards",
+        who: "opponent",
+        where: "field",
+        filter: {
+          kind: "monster",
+          isRitual: true,
         },
-        pos: "attack",
-      });
+      }, g)) > 0) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Masquerade the Blazing Dragon" });

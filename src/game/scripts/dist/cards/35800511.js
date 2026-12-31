@@ -1,11 +1,11 @@
 // GENERATED from 35800511.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(35800511, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this monster from your hand or field to that target.",
+    range: ["hand"],
+    description: "You can target 1 \"Superheavy Samurai\" monster you control; equip this monster from your hand or field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,36 +13,43 @@ export default defineCard(35800511, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["superheavy samurai"],
+          kind: "monster",
         },
       });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["hand", "grave"],
+    description: "During either player's Damage Step, when a Defense Position \"Superheavy Samurai\" monster you control battles an opponent's monster, and you have no Spell/Trap Cards in your Graveyard: You can send this card from your hand to the Graveyard; your battling monster's DEF becomes double its original DEF ",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendSelfGrave",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "scaleStat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        key: "def",
+        factor: 2,
+        dur: "end_turn",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Superheavy Samurai Soulbuster Gauntlet" });

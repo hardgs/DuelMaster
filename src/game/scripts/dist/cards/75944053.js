@@ -1,11 +1,16 @@
 // GENERATED from 75944053.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(75944053, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Deskbot\" monster from your Deck, except \"Deskbot 003\".",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 \"Deskbot\" monster from your Deck, except \"Deskbot 003\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +19,8 @@ export default defineCard(75944053, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["deskbot"],
-            exclude: "deskbot 003",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -31,12 +33,13 @@ export default defineCard(75944053, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "it gains 500 ATK/DEF for each \"Deskbot\" card you currently control, until the end of this turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can target 1 \"Deskbot\" monster you control; it gains 500 ATK/DEF for each \"Deskbot\" card you currently control, until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -44,13 +47,11 @@ export default defineCard(75944053, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["deskbot"],
+          kind: "monster",
         },
       });
     },
@@ -59,10 +60,14 @@ export default defineCard(75944053, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 500,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

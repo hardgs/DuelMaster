@@ -1,5 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(83048208, "Digital Bug LEDybug", function(c)
-  c:ignition{ range = { "monster" }, description = "You can add 1 Level 3 Insect monster from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Insect", level = 3, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:trigger{ range = { "grave" }, description = "draw 1 card.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, mandatory = true, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when this face-up card is changed from Attack Position to Defense Position: You can add 1 Level 3 Insect monster from your Deck to your hand.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "When this card destroys a monster by battle, draw 1 card." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "draw", n = 1, who = "me" })
+      end
+    end,
+  }
 end)

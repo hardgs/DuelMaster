@@ -1,18 +1,17 @@
 // GENERATED from 87259933.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(87259933, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can Special Summon 1 \"Crystal Beast\" monster from your Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "if a face-up \"Crystal Beast\" monster(s) you control is destroyed by battle or card effect: You can Special Summon 1 \"Crystal Beast\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -21,10 +20,9 @@ export default defineCard(87259933, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -36,15 +34,9 @@ export default defineCard(87259933, (c) => {
     },
   });
   c.activate({
-    description: "You can send this face-up card from the field to the GY",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    range: ["set"],
+    speed: 2,
+    description: "You can send this face-up card from the field to the GY, then target 1 \"Crystal Beast\" card you control and 1 card on the field; return them to the hand. You cannot activate these effects in the same Chain.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -53,12 +45,10 @@ export default defineCard(87259933, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["crystal beast"],
+          race: "Beast",
         },
       });
     },
@@ -67,6 +57,11 @@ export default defineCard(87259933, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,25 +1,40 @@
 // GENERATED from 78084378.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(78084378, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "add them to your hand.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
+    description: "Once per turn: You can Tribute 1 Cyberse monster; Spell/Trap Cards, and their effects, cannot be activated during the Battle Phase of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          race: "Cyberse",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    event: "sent_to_grave",
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Fusion Summoned card is sent to your GY: You can target 1 \"Cynet Fusion\" and 1 Cyberse monster in your GY, except this card; add them to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,22 +45,15 @@ export default defineCard(78084378, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Cyberse",
           names: ["cynet fusion"],
-          exclude: "this card",
+          race: "Cyberse",
+          kind: "monster",
+          isFusion: true,
+          excludeSelf: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Diplexer Chimera" });

@@ -1,18 +1,21 @@
 // GENERATED from 85692042.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(85692042, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 monster; Special Summon 1 Level 4 \"Mathmech\" monster from your hand or GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -26,12 +29,10 @@ export default defineCard(85692042, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["mathmech"],
+            kind: "monster",
             level: 4,
           },
           n: {
@@ -43,85 +44,58 @@ export default defineCard(85692042, (c) => {
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Add 1 \"Mathmech\" card from your Deck to your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["mathmech"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Add 1 Level 4 monster from your Deck to your hand.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            level: 4,
-            exclude: "deck",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Add 1 Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "xyz_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Xyz Summoned: You can detach 2 to 4 materials from this card, then activate the appropriate effect; ● 2: Add 1 \"Mathmech\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+      let opt = await g.selectOption(g.player, ["3: Add 1 Level 4 monster from your Deck to your hand.", "4: Add 1 Spell/Trap from your Deck to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            exclude: "deck",
+            where: "deck",
+            filter: {
+              kind: "monster",
+              level: 4,
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
+          reveal: true,
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
+            who: "me",
+            where: "deck",
+            filter: {
+              kind: "spelltrap",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Primathmech Alembertian" });

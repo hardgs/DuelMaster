@@ -4,17 +4,17 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(12408276, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card; Special Summon 1 Level 6 or higher \"Kozmo\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -28,10 +28,8 @@ export default defineCard(12408276, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMin: 6,
           },
           n: {
@@ -45,30 +43,27 @@ export default defineCard(12408276, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "You can pay 1000 LP;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "when another monster's effect is activated: You can pay 1000 LP; negate the activation, and if you do, destroy that monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

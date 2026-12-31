@@ -1,42 +1,28 @@
 // GENERATED from 62480168.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(62480168, (c) => {
   c.activate({
     range: ["set"],
-    speed: 3,
-    description: "You can take 1 \"Amazoness\" monster from your Deck, and either add it to your hand or (if it is a Pendulum Monster) place it in your Pendulum Zone.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can take 1 \"Amazoness\" monster from your Deck, and either add it to your hand or (if it is a Pendulum Monster) place it in your Pendulum Zone. When you take battle damage while you control an \"Amazoness\" Monster Card: You can gain LP equal to the damage you took.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["amazoness"],
-            typeInc: "Pendulum",
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
       });
     },
   });

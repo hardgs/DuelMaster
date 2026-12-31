@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(23297235, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 FIRE monster with 200 or less DEF from your Deck, except \"Flamvell Firedog\".",
+    description: "When this card destroys an opponent's monster by battle and sends it to the GY: You can Special Summon 1 FIRE monster with 200 or less DEF from your Deck, except \"Flamvell Firedog\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,12 +14,9 @@ export default defineCard(23297235, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "FIRE",
-            names: ["flamvell firedog"],
-            exclude: "flamvell firedog",
+            kind: "monster",
+            defMax: 200,
           },
           n: {
             min: 1,

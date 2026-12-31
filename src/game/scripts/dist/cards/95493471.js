@@ -1,21 +1,16 @@
 // GENERATED from 95493471.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(95493471, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "special_summoned",
+    description: "Each time a \"Super Quant\" Xyz Monster(s) with a different name from the cards you control is Special Summoned from the Extra Deck to a zone(s) this card points to: Draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -26,12 +21,12 @@ export default defineCard(95493471, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Super Quant\" monster from your Deck with the same original Attribute as 1 of those destroyed Xyz Monsters.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a face-up Xyz Monster(s) this card points to is destroyed by battle or an opponent's card effect: You can Special Summon 1 \"Super Quant\" monster from your Deck with the same original Attribute as 1 of those destroyed Xyz Monsters.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -40,11 +35,8 @@ export default defineCard(95493471, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["super quant"],
-            isXyz: true,
+            kind: "monster",
           },
           n: {
             min: 1,

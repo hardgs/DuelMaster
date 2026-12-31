@@ -1,21 +1,16 @@
 // GENERATED from 52639377.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(52639377, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Special Summon that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
-        reason: "effect",
-      }) : $0);
-    },
+    speed: 1,
     event: "destroyed",
+    description: "When this card is destroyed by a card effect and sent to the Graveyard: You can target 1 Level 4 or lower monster in your Graveyard, except this card; Special Summon that target.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -26,11 +21,9 @@ export default defineCard(52639377, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
-          exclude: "this card",
           levelMax: 4,
+          excludeSelf: true,
         },
       });
     },
@@ -39,6 +32,11 @@ export default defineCard(52639377, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

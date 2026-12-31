@@ -1,29 +1,26 @@
 // GENERATED from 9852718.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_pay } from '../kit.js';
 
 export default defineCard(9852718, (c) => {
-  c.trigger({
-    description: "end the Battle Phase, then face-up monsters currently on the field have their effects negated until the end of this turn.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "opponent",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "opponent",
-      }) : $1);
+  c.activate({
+    range: ["hand", "set"],
+    speed: 2,
+    description: "During your opponent's Battle Phase: Send 1 Spell from your hand to the GY; end the Battle Phase, then face-up monsters currently on the field have their effects negated until the end of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          kind: "spell",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
-    event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Break Away" });

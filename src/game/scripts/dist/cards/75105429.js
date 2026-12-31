@@ -6,7 +6,7 @@ export default defineCard(75105429, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "your opponent draws 1 card.",
+    description: "Select 1 face-up Synchro Monster your opponent controls and remove it from play. Then, your opponent draws 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

@@ -1,12 +1,16 @@
 // GENERATED from 30439101.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(30439101, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card; add 1 \"Melffy\" card from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -24,9 +28,6 @@ export default defineCard(30439101, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["melffy"],
           },
           n: {
@@ -38,22 +39,14 @@ export default defineCard(30439101, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["hand"],
-    description: "it cannot attack, also its effects are negated while it is face-up on the field.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "returned_to_hand",
-      }) : $0);
-    },
-    event: "returned_to_hand",
+    description: "If another face-up \"Melffy\" monster you control returns to your hand (except during the Damage Step): You can target 1 face-up monster your opponent controls; it cannot attack, also its effects are negated while it is face-up on the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -61,11 +54,9 @@ export default defineCard(30439101, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -76,6 +67,11 @@ export default defineCard(30439101, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "cannot_attack",
         dur: "end_turn",

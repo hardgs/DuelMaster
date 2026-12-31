@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(36868108, "Armored Glass", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Negate the effects of all Equip Cards on the field during the turn this card is activated.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Negate the effects of all Equip Cards on the field during the turn this card is activated.",
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "both", where = "field", filter = {}, n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
+    end,
+  }
 end)

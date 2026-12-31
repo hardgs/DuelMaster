@@ -1,22 +1,17 @@
 // GENERATED from 76321376.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(76321376, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "inflict 500 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "battle_destroyed",
+    mandatory: true,
+    description: "When this card is destroyed by battle and sent to the Graveyard, inflict 500 damage to your opponent.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

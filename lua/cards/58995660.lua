@@ -1,5 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(58995660, "Early Palm Gets the Win", function(c)
-  c:ignition{ range = { "monster" }, description = "It loses 500 ATK, also it is unaffected by activated Spell/Trap effects, except \"Early Palm Gets the Win\".", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = -500, def = 0, dur = "end_turn" }) end }
-  c:ignition{ range = { "monster" }, description = "It gains 1000 ATK, also it can make up to 2 attacks on monsters during each Battle Phase.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 1000, def = 0, dur = "permanent" }) end }
+  c:quick{
+    range = { "hand", "set" },
+    speed = 3,
+    description = "Once per turn, when an attack is declared involving your monster: You can roll a six-sided die and apply this effect to that monster you control based on the result until the end of this turn. If you activated this effect when an attack was declared involving 2 monsters in the same column, you choos",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = -500, dur = "end_turn" })
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = 1000, dur = "end_turn" })
+    end,
+  }
 end)

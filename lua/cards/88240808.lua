@@ -1,15 +1,23 @@
--- GENERATED from src/game/scripts/gen/88240808.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(88240808, "Kycoo the Ghost Destroyer", function(c)
   c:trigger{
-    event = "damage_dealt",
-    description = "If this card inflicts battle damage to your opponent: apply its bonus.",
-    condition = function(g) return (truthy(((g.event.by == g.card.uid) or (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))))) and ((g.event.by == g.card.uid) or (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) or ((truthy((truthy(g.attack) and (g.attack.attacker))) and ((g.attack.attacker.uid == g.card.uid))))) end,
+    range = { "monster" },
+    speed = 1,
+    event = "battle_end",
+    description = "When this card inflicts battle damage to your opponent: You can target up to 2 monsters in their Graveyard; banish those targets.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "grave", who = "both", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local gs = g:grave(g:opponentOf(g.player)).filter(function(h) return h.isMonster() end).slice(0, 2)
-      if truthy(#gs) then
-        g:banish(gs)
-      end
+      kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "Your opponent cannot banish cards from either player's Graveyard.",
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "both", where = "grave", filter = {}, n = { min = 1, max = 1 } } })
     end,
   }
 end)

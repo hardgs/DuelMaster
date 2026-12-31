@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(80887714, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "destroy that target.",
+    speed: 2,
+    description: "Target 1 face-up Xyz Monster on the field that has no Xyz Material; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(80887714, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          faceUp: true,
           isXyz: true,
+          faceUp: true,
         },
       });
     },
@@ -30,6 +28,11 @@ export default defineCard(80887714, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

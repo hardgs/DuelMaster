@@ -6,12 +6,12 @@ export default defineCard(70070211, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Set card your opponent controls, or, if you control a \"P.U.N.K.\" monster, you can target 1 face-up card your opponent controls instead; destroy it. Nashiwari Surprise\" per turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,12 @@ export default defineCard(70070211, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-          faceUp: true,
+          names: ["p.u.n.k."],
+          kind: "monster",
+          faceUp: false,
         },
       });
     },
@@ -34,6 +33,11 @@ export default defineCard(70070211, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

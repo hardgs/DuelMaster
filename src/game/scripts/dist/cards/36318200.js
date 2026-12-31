@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(36318200, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand", "grave"],
+    description: "If all the monsters in your Graveyard are Beast-Type: You can Tribute this card; Special Summon 1 Beast-Type monster from your hand or Graveyard, except \"Uniflora, Mystical Beast of the Forest\", but it cannot attack this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -20,14 +20,10 @@ export default defineCard(36318200, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Beast",
-            names: ["uniflora, mystical beast of the forest"],
-            exclude: "uniflora, mystical beast of the forest",
+            kind: "monster",
           },
           n: {
             min: 1,

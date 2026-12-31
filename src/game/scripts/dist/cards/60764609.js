@@ -1,11 +1,16 @@
 // GENERATED from 60764609.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(60764609, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card; add 1 \"Fiendsmith\" Spell/Trap from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -22,11 +27,8 @@ export default defineCard(60764609, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["fiendsmith"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -39,7 +41,12 @@ export default defineCard(60764609, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "send them to the GY.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 \"Fiendsmith\" Equip Card you control and 1 monster on the field; send them to the GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,13 +54,11 @@ export default defineCard(60764609, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["fiendsmith"],
+          kind: "monster",
         },
       });
     },
@@ -62,32 +67,32 @@ export default defineCard(60764609, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["grave"],
-    description: "Special Summon this card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY: You can shuffle 1 other LIGHT Fiend monster from your GY into the Deck/Extra Deck; Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Fiendsmith Engraver" });

@@ -3,8 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(22512237, (c) => {
   c.continuous({
-    range: ["monster", "spell", "field"],
+    range: ["monster"],
+    description: "While you have no cards in your hand, your opponent cannot activate Spell Cards.",
     props: ["lock_spell"],
-    description: "your opponent cannot activate Spell Cards.",
   });
 }, { name: "Mechanical Hound" });

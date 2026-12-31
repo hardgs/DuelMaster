@@ -5,12 +5,21 @@ import { kit_op } from '../kit.js';
 export default defineCard(97240499, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can banish that opponent's monster.",
+    description: "If this card destroys an opponent's monster by battle, after damage calculation: You can banish that opponent's monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

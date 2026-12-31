@@ -1,21 +1,19 @@
 // GENERATED from 11958188.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(11958188, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "You can send this card from your hand to the Graveyard;",
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When a \"Bujin\" monster you control is destroyed by battle with an opponent's monster and sent to your Graveyard: You can send this card from your hand to the Graveyard; destroy that opponent's monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-        who: "opponent",
-      }) : $0);
+      return (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        names: ["bujin"],
+        kind: "monster",
+      }, g.event.card, g));
     },
-    event: "destroyed",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -28,7 +26,16 @@ export default defineCard(11958188, (c) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

@@ -5,7 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(71039903, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Blue-Eyes\" monster from your Deck.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this card is in the GY because it was sent there this turn: You can Special Summon 1 \"Blue-Eyes\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(71039903, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["blue-eyes"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -29,17 +32,16 @@ export default defineCard(71039903, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 \"Blue-Eyes\" monster in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -55,10 +57,8 @@ export default defineCard(71039903, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["blue-eyes"],
+          kind: "monster",
         },
       });
     },
@@ -67,6 +67,11 @@ export default defineCard(71039903, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

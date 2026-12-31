@@ -1,15 +1,20 @@
 // GENERATED from 5506791.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(5506791, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Majespecter\" card from your Deck to your hand during the End Phase of this turn.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When this card is Normal or Special Summoned: You can add 1 \"Majespecter\" card from your Deck to your hand during the End Phase of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,9 +24,6 @@ export default defineCard(5506791, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["majespecter"],
           },
           n: {
@@ -32,5 +34,10 @@ export default defineCard(5506791, (c) => {
         reveal: true,
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Cannot be targeted or destroyed by your opponent's card effects.",
+    props: ["cannot_be_targeted"],
   });
 }, { name: "Majespecter Cat - Nekomata" });

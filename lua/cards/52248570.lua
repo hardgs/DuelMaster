@@ -1,4 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(52248570, "Imprisoned Queen Archfiend", function(c)
-  c:trigger{ range = { "monster" }, description = "that target gains 1000 ATK until the End Phase.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, mandatory = true, event = "phase_start", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster", race = "Fiend", levelMax = 4 } }) end, operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = 1000, def = 0, dur = "permanent" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    description = "During each of your Standby Phases, you must pay 1000 Life Points (this is not optional), or this card is destroyed.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    description = "During your Standby Phase: Target 1 Level 4 or lower Fiend-Type monster on the field; that target gains 1000 ATK until the End Phase.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { race = "Fiend", kind = "monster", levelMax = 4 } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 1000, dur = "end_turn" })
+    end,
+  }
 end)

@@ -1,19 +1,11 @@
--- GENERATED from src/game/scripts/gen/84749824.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(84749824, "Solemn Warning", function(c)
   c:activate{
-    speed = 2,
-    description = "Special Summon 1 matching monster from your GY.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:grave(g.player, function(h) return h.isMonster() end)[1]))) end,
+    range = { "set" },
+    speed = 3,
+    description = "When a monster(s) would be Summoned, OR when a Spell/Trap Card, or monster effect, is activated that includes an effect that Special Summons a monster(s): Pay 2000 LP; negate the Summon or activation, and if you do, destroy it.",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "grave", filter = function(h) return h.isMonster() end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

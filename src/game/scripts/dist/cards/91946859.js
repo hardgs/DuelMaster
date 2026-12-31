@@ -6,16 +6,20 @@ export default defineCard(91946859, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Tribute 1 \"Cyber Angel\" Ritual Monster from your hand or field;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Your \"Cyber Angel\" Ritual Monsters cannot be destroyed by battle. When you take damage by battle or an opponent's card effect: You can Tribute 1 \"Cyber Angel\" Ritual Monster from your hand or field; Special Summon 1 \"Cyber Angel\" Ritual Monster from your hand. (This is treated as a Ritual Summon.) Y",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["cyber angel"],
+          kind: "monster",
+          isRitual: true,
         },
       }) === false)) {
         return false;
@@ -30,10 +34,8 @@ export default defineCard(91946859, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["cyber angel"],
+            kind: "monster",
             isRitual: true,
           },
           n: {

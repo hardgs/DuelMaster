@@ -1,31 +1,59 @@
 // GENERATED from 88264978.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(88264978, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card (from your hand) by banishing 1 face-up Dragon monster you control. You can only Special Summon \"Red-Eyes Darkness Metal Dragon\" once per turn this way. During your Main Phase: You can Special Summon 1 Dragon monster from your hand or GY, except \"Red-Eyes Darkness Metal Dragon\". You can only use this effect of \"Red-Eyes Darkness Metal Dragon\" once per turn.",
-    condition: (g) => {
-      return ((g.freeMonsterZones(g.player) > 0) && g.monsters(g.player).some((h) => {
-        let $0, $1;
-        return (!(T(truthy(h.raw.faceDown))) && (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon"));
-      }));
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    cost: (g) => {
-      let pool = g.monsters(g.player).filter((h) => {
-        let $0, $1;
-        return ((!(T(truthy(h.raw.faceDown))) && (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon")) && (h.uid !== g.card.uid));
-      });
-      if (!(T(truthy(len(pool))))) {
-        return false;
-      }
-      g.banish(pool[0], {
-        reason: "cost",
-      });
+    description: "You can Special Summon this card (from your hand) by banishing 1 face-up Dragon monster you control.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     operation: (g) => {
-      g.specialSummon(g.card);
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your Main Phase: You can Special Summon 1 Dragon monster from your hand or GY, except \"Red-Eyes Darkness Metal Dragon\".",
+    condition: (g) => {
+      let $0;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["grave", "hand"],
+          filter: {
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
     },
   });
 }, { name: "Red-Eyes Darkness Metal Dragon" });

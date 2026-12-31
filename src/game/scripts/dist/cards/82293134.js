@@ -1,52 +1,44 @@
 // GENERATED from 82293134.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(82293134, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Destroy this card.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "phase_start",
+    description: "During the End Phase of the turn this card was Normal Summoned: Destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "Add 1 \"Heraldic Beast\" monster from your Deck to your hand, except \"Heraldic Beast Leo\".",
+    speed: 1,
+    event: "sent_to_grave",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card is sent to the Graveyard: Add 1 \"Heraldic Beast\" monster from your Deck to your hand, except \"Heraldic Beast Leo\".",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    mandatory: true,
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -55,12 +47,9 @@ export default defineCard(82293134, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
             names: ["heraldic beast"],
-            exclude: "heraldic beast leo",
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

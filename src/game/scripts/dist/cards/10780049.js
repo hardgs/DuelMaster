@@ -6,7 +6,7 @@ export default defineCard(10780049, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 Level 1 \"Purrely\" monster from your Deck, but negate its effects, then Special Summon from your Extra Deck, 1 \"Purrely\" Xyz Monster with the same Rank but a different Attribute than the targeted monster, by using that Special Summoned monster as material.",
+    description: "Target 1 \"Purrely\" Xyz Monster you control; Special Summon 1 Level 1 \"Purrely\" monster from your Deck, but negate its effects, then Special Summon from your Extra Deck, 1 \"Purrely\" Xyz Monster with the same Rank but a different Attribute than the targeted monster, by using that Special Summoned mons",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(10780049, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["purrely"],
+          kind: "monster",
           isXyz: true,
         },
       });
@@ -31,14 +29,27 @@ export default defineCard(10780049, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["purrely"],
+            kind: "monster",
             level: 1,
-            isXyz: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["extra", "deck"],
+          filter: {
+            kind: "monster",
           },
           n: {
             min: 1,

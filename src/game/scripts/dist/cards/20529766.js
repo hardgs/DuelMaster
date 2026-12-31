@@ -1,30 +1,45 @@
 // GENERATED from 20529766.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(20529766, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Negate the effect of a Spell or Trap Card that targets this 1 card.",
+    speed: 1,
+    event: "summoned",
+    description: "If you Tribute Summon this card by Tributing 1 of the following monsters, it gains the appropriate effect:\n● Batteryman D: Negate the effect of a Spell or Trap Card that targets this 1 card.\n● Batteryman C: During battle between this attacking card and a Defense Position monster whose DEF is lower t",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-    },
-  });
-  c.continuous({
-    stat: {
-      atk: 1000,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+        op: "tributeSummon",
         sel: {
           t: "self",
         },
+        tributes: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "spell",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 1000,
+        dur: "end_turn",
       });
     },
-    description: "This card gains 1000 ATK.",
   });
 }, { name: "Super-Electromagnetic Voltech Dragon" });

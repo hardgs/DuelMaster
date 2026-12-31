@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(40279770, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 Level 4 or lower \"Blackwing\" monster from your hand.",
+    description: "Activate only when you take damage from a card effect. Special Summon 1 Level 4 or lower \"Blackwing\" monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(40279770, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["blackwing"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

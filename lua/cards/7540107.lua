@@ -1,5 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(7540107, "Gouki Guts", function(c)
-  c:continuous{ stat = { atk = 200, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "any", names = { "gouki" } } } }) end, description = "You can make all \"Gouki\" monsters you control gain 200 ATK." }
-  c:ignition{ range = { "monster" }, description = "You can add 1 \"Gouki\" card from your Deck to your hand, except \"Gouki Guts\".", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "gouki" }, exclude = "gouki guts" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "This Defense Position card cannot be destroyed by battle. You can only use each of the following effects of \"Gouki Guts\" once per turn.\n\u{25cf} During your Main Phase: You can make all \"Gouki\" monsters you control gain 200 ATK.\n\u{25cf} If this card is sent from the field to the GY: You can add 1 \"Gouki\" card fr",
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, prop = "indestructible_battle", dur = "end_turn" })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "monster", filter = { names = { "gouki" }, kind = "monster" }, n = { min = 1, max = 99, all = true } }, atk = 200, dur = "end_turn" })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "gouki" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

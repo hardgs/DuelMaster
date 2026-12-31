@@ -6,7 +6,7 @@ export default defineCard(55985014, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "that target loses 400 ATK for each \"Hero Kid\" in your Graveyard, until the End Phase.",
+    description: "Target 1 monster your opponent controls; that target loses 400 ATK for each \"Hero Kid\" in your Graveyard, until the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(55985014, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -28,9 +26,13 @@ export default defineCard(55985014, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -400,
-        def: 0,
         dur: "end_turn",
       });
     },

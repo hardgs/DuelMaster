@@ -5,8 +5,8 @@ import { kit_op } from '../kit.js';
 export default defineCard(28890974, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 Fairy monster from your hand.",
+    speed: 2,
+    description: "Special Summon 1 Fairy monster from your hand. That monster's ATK is halved, also it is destroyed during the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(28890974, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Fairy",
+            kind: "monster",
           },
           n: {
             min: 1,

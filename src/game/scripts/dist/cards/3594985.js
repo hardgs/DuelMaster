@@ -1,17 +1,16 @@
 // GENERATED from 3594985.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(3594985, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can add 1 \"Majespecter\" card from your Deck to your hand",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you have a \"Majespecter\" or \"Dracoslayer\" card in your other Pendulum Zone: You can add 1 \"Majespecter\" card from your Deck to your hand, then you can destroy 1 card in your Pendulum Zone.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,9 +19,6 @@ export default defineCard(3594985, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["majespecter"],
           },
           n: {
@@ -32,25 +28,46 @@ export default defineCard(3594985, (c) => {
         },
         reveal: true,
       });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "You can detach 1 material from this card;",
+  c.ignition({
+    range: ["monster"],
     limit: {
-      count: 2,
+      count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "tribute",
-      }) : $0);
+    description: "2 Level 4 monsters\nIf you can Pendulum Summon Level 4, you can Pendulum Summon this face-up card from your Extra Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "pendulumSummon",
+      });
+      await kit_op(g, {
+        op: "pendulumSummon",
+      });
     },
-    event: "sent_to_grave",
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster(s) is Tributed while this card is on the field (except during the Damage Step): You can detach 1 material from this card; Special Summon 1 Level 6 or lower WIND Spellcaster monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -68,11 +85,9 @@ export default defineCard(3594985, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
             attribute: "WIND",
+            kind: "monster",
             levelMax: 6,
           },
           n: {
@@ -81,18 +96,6 @@ export default defineCard(3594985, (c) => {
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
       });
     },
   });

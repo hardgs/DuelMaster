@@ -1,11 +1,16 @@
 // GENERATED from 91449532.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(91449532, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Performapal\" monster from your hand, but it has its effects negated until the end of this turn.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can Special Summon 1 \"Performapal\" monster from your hand, but it has its effects negated until the end of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(91449532, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["performapal"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,12 +33,12 @@ export default defineCard(91449532, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can change all monsters you control to Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can change all monsters you control to Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
@@ -44,10 +47,7 @@ export default defineCard(91449532, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,

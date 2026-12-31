@@ -5,16 +5,14 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(76203291, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other Fish-Type monster",
+    description: "You can Tribute 1 other Fish-Type monster, then target 1 card on the field; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Fish",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,11 +28,7 @@ export default defineCard(76203291, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -42,6 +36,11 @@ export default defineCard(76203291, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

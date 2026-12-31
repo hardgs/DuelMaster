@@ -1,17 +1,19 @@
 // GENERATED from 76636978.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(76636978, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Tribute this card;",
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When your opponent activates a card or effect in response to your card or effect activation (Quick Effect): You can Tribute this card; negate the activation of your opponent's card or effect, and if you do, destroy that card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -24,28 +26,33 @@ export default defineCard(76636978, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY;",
+  c.quick({
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) in your possession was Tributed this turn (Quick Effect): You can banish this card from your GY; Special Summon 1 \"Stardust\" Synchro Monster from your Extra Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -57,12 +64,10 @@ export default defineCard(76636978, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["stardust"],
+            kind: "monster",
             isSynchro: true,
           },
           n: {

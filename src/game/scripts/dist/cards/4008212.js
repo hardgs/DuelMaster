@@ -6,7 +6,13 @@ export default defineCard(4008212, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 Level 8 or higher \"Destiny HERO\" monster, or 1 \"Destiny End Dragoon\", you control; destroy it, and if you do, your opponent skips their next Main Phase 1.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +20,11 @@ export default defineCard(4008212, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["destiny hero", "destiny end dragoon"],
           kind: "monster",
-          names: ["destiny hero"],
           levelMin: 8,
         },
       });
@@ -30,21 +34,28 @@ export default defineCard(4008212, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY; add 1 Spell/Trap from your Deck to your hand that specifically lists a \"Destiny HERO\" monster's card name or \"Destiny End Dragoon\" in its text, except \"Break the Destiny\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -58,11 +69,7 @@ export default defineCard(4008212, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["destiny hero"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

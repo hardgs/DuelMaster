@@ -1,11 +1,16 @@
 // GENERATED from 95091919.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(95091919, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card; Special Summon 1 Level 4 or lower Psychic monster from your hand or banishment.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -20,12 +25,10 @@ export default defineCard(95091919, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["banished", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Psychic",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -39,35 +42,35 @@ export default defineCard(95091919, (c) => {
   });
   c.ignition({
     range: ["grave"],
-    description: "You can pay 1000 LP, and banish 1 other Psychic monster from your GY;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY: You can pay 1000 LP, and banish 1 other Psychic monster from your GY; Special Summon this card, but banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Psychic",
+          kind: "monster",
+        },
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Prototype Psychic Blaster" });

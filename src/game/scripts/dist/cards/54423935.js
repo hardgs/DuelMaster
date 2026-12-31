@@ -6,7 +6,7 @@ export default defineCard(54423935, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 monster with the same name from your Deck, and if you do, as long as you control the face-up Special Summoned monster, monsters your opponent controls cannot target the targeted monster for attacks",
+    description: "Target 1 \"Raidraptor\" monster you control; Special Summon 1 monster with the same name from your Deck, and if you do, as long as you control the face-up Special Summoned monster, monsters your opponent controls cannot target the targeted monster for attacks, also your opponent cannot target the targ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(54423935, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["raidraptor"],
+          kind: "monster",
         },
       });
     },
@@ -32,10 +30,7 @@ export default defineCard(54423935, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            faceUp: true,
           },
           n: {
             min: 1,

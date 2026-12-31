@@ -5,16 +5,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(76763417, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can discard 1 card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can discard 1 card, then target 1 face-up Attack Position monster your opponent controls; destroy that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -27,14 +28,11 @@ export default defineCard(76763417, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
-          pos: "attack",
         },
       });
     },
@@ -43,6 +41,11 @@ export default defineCard(76763417, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

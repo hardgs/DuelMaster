@@ -4,22 +4,20 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(25629622, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can Tribute 1 \"Abyss Actor\" monster",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 \"Abyss Actor\" monster, then target 1 \"Abyss Script\" Spell in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["abyss actor"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,10 +34,8 @@ export default defineCard(25629622, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["abyss script"],
+          kind: "spell",
         },
       });
     },
@@ -48,6 +44,38 @@ export default defineCard(25629622, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can Set 1 \"Abyss Script\" Spell directly from your Deck, but it is sent to the GY during the End Phase.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["abyss script"],
+            kind: "spell",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

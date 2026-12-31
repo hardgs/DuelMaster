@@ -1,11 +1,16 @@
 // GENERATED from 61283655.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(61283655, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Trickstar\" card from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can add 1 \"Trickstar\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +19,6 @@ export default defineCard(61283655, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["trickstar"],
           },
           n: {
@@ -25,25 +27,6 @@ export default defineCard(61283655, (c) => {
           },
         },
         reveal: true,
-      });
-    },
-  });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "inflict 200 damage to them immediately after it resolves.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "damage",
-        n: 200,
-        who: "opponent",
       });
     },
   });

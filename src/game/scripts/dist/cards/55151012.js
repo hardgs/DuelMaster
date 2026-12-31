@@ -1,12 +1,16 @@
 // GENERATED from 55151012.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(55151012, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the GY;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send this card from your hand to the GY; Special Summon 1 WATER monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -23,10 +27,8 @@ export default defineCard(55151012, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -37,26 +39,17 @@ export default defineCard(55151012, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "You can banish this card;",
+  c.ignition({
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    event: "battle_destroyed",
+    description: "If a face-up WATER monster(s) you control is destroyed by battle or card effect, while this card is in your GY: You can banish this card; Special Summon 1 \"Icejade\" monster from your hand or GY, except \"Icejade Tremora\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -68,13 +61,10 @@ export default defineCard(55151012, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["icejade"],
-            exclude: "icejade tremora",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(49752795, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon it, then if its original Level is 4 or lower",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Dual Avatar\" monster in your GY; Special Summon it, then if its original Level is 4 or lower, you can Special Summon 1 \"Dual Avatar Spirit Token\" (Warrior/LIGHT/Level 2/ATK 0/DEF 0).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,48 +22,20 @@ export default defineCard(49752795, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["dual avatar"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.activate({
-    description: "you can Special Summon 1 \"Dual Avatar Spirit Token\" (Warrior/LIGHT/Level 2/ATK 0/DEF 0).",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "LIGHT",
-            names: ["dual avatar spirit token"],
-            level: 2,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "it, then if its original Level is 4 or lower, you can Special Summon 1 \"Dual Avatar Spirit",
+        atk: 0,
+        def: 0,
+        level: 2,
+        attribute: "LIGHT",
       });
     },
   });

@@ -1,4 +1,25 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(74213995, "Battleguard Echoes", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can add 1 Level 5 EARTH Warrior monster from your Deck to your hand", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Warrior", attribute = "EARTH", level = 5, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) kit.op(g, { op = "discard", n = 1, who = "me" }) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "battleguard rage" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: You can add 1 Level 5 EARTH Warrior monster from your Deck to your hand, then discard 1 card.",
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Warrior", attribute = "EARTH", kind = "monster", level = 5 }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+    end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "if a monster(s) is returned from the field to the hand, even during the Damage Step: You can activate 1 of these effects; \u{25cf} Add 1 \"Battleguard Rage\" or \"Battleguard Howling\" from your Deck to your hand.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Change 1 face-up monster on the field to face-down Defense Position." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "changePos", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, pos = "facedown" })
+      end
+    end,
+  }
 end)

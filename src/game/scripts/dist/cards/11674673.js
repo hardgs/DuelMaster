@@ -1,20 +1,35 @@
 // GENERATED from 11674673.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(11674673, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "add 1 Cyberse Ritual Monster and 1 \"Cynet Ritual\" from your Deck to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    range: ["monster", "spell", "field"],
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a monster is Special Summoned to a zone this card points to (except during the Damage Step): You can banish 1 Spell from your GY; add 1 Cyberse Ritual Monster and 1 \"Cynet Ritual\" from your Deck to your hand.",
+    condition: (g) => {
+      return true;
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          kind: "spell",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -23,13 +38,10 @@ export default defineCard(11674673, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Cyberse",
             names: ["cynet ritual"],
+            race: "Cyberse",
+            kind: "monster",
             isRitual: true,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -40,25 +52,18 @@ export default defineCard(11674673, (c) => {
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase, if this effect was activated this turn: You can target 1 Level 4 or lower Cyberse monster in your GY; Special Summon it.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -70,10 +75,8 @@ export default defineCard(11674673, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -83,6 +86,11 @@ export default defineCard(11674673, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

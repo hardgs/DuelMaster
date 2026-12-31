@@ -1,39 +1,42 @@
 // GENERATED from 25661743.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(25661743, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "you can add 1 DARK Fairy monster from your Deck to your hand, also you cannot declare attacks for the rest of this turn, except with \"Power Patron\" monsters.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Power Patron\" monster from your Deck/Extra Deck to the GY, then you can add 1 DARK Fairy monster from your Deck to your hand, also you cannot declare attacks for the rest of this turn, except with \"Power Patron\" monsters. At the start of the Damage Step, if your \"Power Patron\" monster battle",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "banish",
         sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            race: "Fairy",
-            attribute: "DARK",
-            names: ["power patron"],
-            exclude: "deck",
+            faceUp: false,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        reveal: true,
+        faceDown: true,
       });
     },
   });

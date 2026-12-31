@@ -1,28 +1,62 @@
 // GENERATED from 54082269.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(54082269, (c) => {
+  c.continuous({
+    range: ["monster"],
+    description: "Unaffected by other cards' effects.",
+    props: ["indestructible_effect"],
+  });
   c.ignition({
     range: ["monster"],
-    description: "You can destroy all monsters on the field that have a Wedge Counter.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 monster your opponent controls with a Wedge Counter; take control of it.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "me",
+      });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your End Phase: You can destroy all monsters on the field that have a Wedge Counter.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
+      return ((g.phase === "end") && g.isMyTurn);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -32,8 +66,6 @@ export default defineCard(54082269, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

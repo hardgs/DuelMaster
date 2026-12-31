@@ -6,7 +6,7 @@ export default defineCard(99075257, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Add 1 \"Destiny HERO\" monster from your Deck to your hand whose Level is less than or equal to that \"Elemental HERO\" monster's original Level.",
+    description: "When a face-up \"Elemental HERO\" monster you control leaves the field: Add 1 \"Destiny HERO\" monster from your Deck to your hand whose Level is less than or equal to that \"Elemental HERO\" monster's original Level.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,10 +15,8 @@ export default defineCard(99075257, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["destiny hero"],
+            kind: "monster",
           },
           n: {
             min: 1,

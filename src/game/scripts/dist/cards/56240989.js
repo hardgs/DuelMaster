@@ -1,29 +1,13 @@
 // GENERATED from 56240989.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(56240989, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "phase",
-          phase: "battle",
-          who: "opponent",
-        }, {
-          t: "phaseEnd",
-        }],
-      }) : $0);
-    },
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if this card destroyed an opponent's monster by battle: You can Tribute this card; Special Summon 2 Level 6 or lower FIRE Dinosaur-Type monsters with the same name from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -40,11 +24,9 @@ export default defineCard(56240989, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dinosaur",
             attribute: "FIRE",
+            kind: "monster",
             levelMax: 6,
           },
           n: {

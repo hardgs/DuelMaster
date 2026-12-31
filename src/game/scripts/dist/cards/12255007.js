@@ -3,18 +3,26 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(12255007, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can Tribute 1 \"Performapal\" monster;",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "attack_declared",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when an opponent's monster declares an attack: You can Tribute 1 \"Performapal\" monster; negate the attack, then end the Battle Phase.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["performapal"],
+          kind: "monster",
         },
       }) === false)) {
         return false;

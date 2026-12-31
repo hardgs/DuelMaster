@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(53286626, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon 1 \"Sunseed\" monster from your Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Sunseed\" monster from your Deck, and if you do, take 1000 damage. If you control no \"Sunavalon\" Link Monsters, you can only Special Summon \"Sunseed Genius Loci\" with this effect. For the rest of this turn after this card resolves, you cannot Special Summon monsters from the Extra D",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(53286626, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["sunseed"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -33,9 +31,15 @@ export default defineCard(53286626, (c) => {
         pos: "attack",
       });
       await kit_op(g, {
-        op: "damage",
-        n: 1000,
-        who: "me",
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

@@ -6,7 +6,13 @@ export default defineCard(57416183, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "return them to the hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 Dragon monster you control and 1 card your opponent controls or in their GY; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,12 +21,10 @@ export default defineCard(57416183, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       });
     },
@@ -29,21 +33,28 @@ export default defineCard(57416183, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Dragonmaid\" monster from your hand or GY in Defense Position, but return it to the hand during the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -55,20 +66,28 @@ export default defineCard(57416183, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["dragonmaid"],
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

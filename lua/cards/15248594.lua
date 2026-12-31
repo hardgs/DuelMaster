@@ -1,5 +1,28 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(15248594, "Geomathmech Magma", function(c)
-  c:trigger{ range = { "grave" }, description = "destroy them.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, event = "battle_destroyed", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 2 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can add 1 \"Mathmech\" Spell/Trap from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "mathmech" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "battle_destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card destroys a monster by battle: You can target up to 2 cards your opponent controls; destroy them.",
+    condition = function(g) return kit.self_ok(g, "by") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "field", who = "opponent", filter = {} })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed by battle, or if this card in its owner's possession is destroyed by an opponent's card effect: You can add 1 \"Mathmech\" Spell/Trap from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "mathmech" }, kind = "spelltrap" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

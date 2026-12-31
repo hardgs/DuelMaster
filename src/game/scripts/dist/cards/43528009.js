@@ -6,12 +6,12 @@ export default defineCard(43528009, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 2 cards from your hand to your opponent's hand, then draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

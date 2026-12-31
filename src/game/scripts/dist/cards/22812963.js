@@ -1,30 +1,43 @@
 // GENERATED from 22812963.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(22812963, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "attack_declared",
+    description: "If this card is Special Summoned: You can Set 1 \"Regenesis\" Spell/Trap from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "setCard",
         sel: {
-          t: "self",
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["regenesis"],
+            kind: "spelltrap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Regenesis Lord" });

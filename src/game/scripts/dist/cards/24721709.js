@@ -6,12 +6,12 @@ export default defineCard(24721709, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add it to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Spellcaster Effect Monster in your GY; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +22,8 @@ export default defineCard(24721709, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
           isEffect: true,
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(24721709, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

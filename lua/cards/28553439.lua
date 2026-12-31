@@ -1,19 +1,15 @@
--- GENERATED from src/game/scripts/gen/28553439.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28553439, "Magical Dimension", function(c)
   c:activate{
-    speed = 1,
-    description = "Special Summon 1 spellcaster monster from your GY.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:grave(g.player, function(h) return ((tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "spellcaster") and h.isMonster()) end)[1]))) end,
+    range = { "hand", "set" },
+    speed = 2,
+    description = "If you control a Spellcaster monster: Target 1 monster you control; Tribute that target, then Special Summon 1 Spellcaster monster from your hand, then you can destroy 1 monster on the field.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "grave", filter = function(h) return ((tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "spellcaster") and h.isMonster()) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { race = "Spellcaster", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
 end)

@@ -3,16 +3,20 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(34446231, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute 1 monster;",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When your opponent would Special Summon a monster(s) (Quick Effect): You can Tribute 1 monster; negate the Summon, and if you do, banish that monster(s).",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -22,23 +26,28 @@ export default defineCard(34446231, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "event",
-        },
-        approx: true,
-      });
-      await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish 1 card on the field.",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "banished",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If a card(s) is banished from your GY (except during the Damage Step): You can banish 1 card on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -46,11 +55,7 @@ export default defineCard(34446231, (c) => {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -61,12 +66,12 @@ export default defineCard(34446231, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Infernoid\" monster from your Deck, ignoring its Summoning conditions.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Link Summoned card in its owner's control is destroyed by an opponent's card: You can Special Summon 1 \"Infernoid\" monster from your Deck, ignoring its Summoning conditions.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -75,10 +80,8 @@ export default defineCard(34446231, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["infernoid"],
+            kind: "monster",
           },
           n: {
             min: 1,

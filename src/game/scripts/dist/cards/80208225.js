@@ -6,12 +6,12 @@ export default defineCard(80208225, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 monster and/or 1 Spell/Trap in your opponent's GY; banish them, then you can place 1 \"Dracotail\" card from your GY or banishment on the bottom of your Deck, except \"Dracotail Sting\", then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,9 +22,7 @@ export default defineCard(80208225, (c) => {
         where: "grave",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
+          kind: "spelltrap",
         },
       });
     },
@@ -33,8 +31,33 @@ export default defineCard(80208225, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "banished",
+          filter: {
+            names: ["dracotail"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "bottom",
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
     },
   });

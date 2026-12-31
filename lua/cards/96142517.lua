@@ -1,0 +1,15 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(96142517, "Rank-Up-Magic Admiration of the Thousands", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Target 1 or more Xyz Monsters in each Graveyard, all of the same Rank; Special Summon from your Extra Deck, 1 \"Number C\" or \"CXyz\" monster that is 1 Rank higher than those monsters, and attach those monsters to it as Xyz Materials. You cannot Special Summon other monsters during the turn you activat",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 99, all = true }, where = "grave", who = "both", filter = { kind = "monster", isXyz = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+end)

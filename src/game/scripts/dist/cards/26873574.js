@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(26873574, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "banish them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target cards on the field, up to the number of face-up Field Spells on the field; banish them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,12 +18,10 @@ export default defineCard(26873574, (c) => {
           min: 1,
           max: 1,
         },
-        where: "spelltrap",
+        where: "field",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
+          isFieldSpell: true,
           faceUp: true,
         },
       });
@@ -33,8 +31,12 @@ export default defineCard(26873574, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

@@ -6,19 +6,18 @@ export default defineCard(92958307, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "change those monsters to face-down Defense Position.",
+    description: "Target any number of face-up monsters your opponent controls, up to the number of face-up Spell Cards you control; change those monsters to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spell",
           faceUp: true,
         },
@@ -29,6 +28,11 @@ export default defineCard(92958307, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });

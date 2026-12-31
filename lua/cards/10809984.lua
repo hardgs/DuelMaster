@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(10809984, "Great Phantom Thief", function(c)
-  c:trigger{ range = { "monster" }, description = "look at your opponent's hand", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "damage_dealt", reason = "battle", who = "opponent" }) end, mandatory = true, event = "damage_dealt", operation = function(g) kit.op(g, { op = "revealHand", who = "opponent" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    description = "If this card inflicts battle damage to your opponent: Declare 1 card name; look at your opponent's hand, and if you do, discard all cards with that name in their hand.",
+    condition = function(g) return (g.event.attacker ~= nil and g.event.attacker.uid == g.card.uid) end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

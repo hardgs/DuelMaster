@@ -6,7 +6,7 @@ export default defineCard(64815084, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it and Special Summon 1 \"Evoltile\" monster in face-down Defense Position from your Deck.",
+    description: "Target 1 face-up Reptile-Type monster you control; destroy it and Special Summon 1 \"Evoltile\" monster in face-down Defense Position from your Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,12 @@ export default defineCard(64815084, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          race: "Reptile",
           kind: "monster",
           faceUp: true,
-          race: "Reptile",
         },
       });
     },
@@ -30,6 +28,11 @@ export default defineCard(64815084, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

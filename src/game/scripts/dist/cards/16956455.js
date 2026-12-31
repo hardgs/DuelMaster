@@ -1,44 +1,54 @@
 // GENERATED from 16956455.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(16956455, (c) => {
   c.ignition({
-    description: "Discard 1 Spell: destroy 1 Spell/Trap your opponent controls.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = g.hand(g.player).some((h) => {
-        return h.isSpell();
-      })) ? (len(g.spellTraps(g.opponentOf(g.player))) > 0) : $0);
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "Once per turn: You can discard 1 Spell Card, then target 1 Spell/Trap Card your opponent controls; destroy that target.",
     cost: async (g) => {
-      let pool = g.hand(g.player).filter((h) => {
-        return h.isSpell();
-      });
-      if (!(T(truthy(len(pool))))) {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          kind: "spell",
+        },
+      }) === false)) {
         return false;
       }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Discard 1 Spell Card",
-      });
-      if (!(T(truthy(len(ts))))) {
-        return false;
-      }
-      g.discard(ts[0], {
-        reason: "cost",
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "spelltrap",
+        who: "opponent",
+        filter: {
+          kind: "spelltrap",
+        },
       });
     },
-    operation: (g) => {
-      let st = g.spellTraps(g.opponentOf(g.player));
-      if (T(truthy(len(st)))) {
-        g.destroy(idx(st, len(st)));
-      }
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Chiron the Mage" });

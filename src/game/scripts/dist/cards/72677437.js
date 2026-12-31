@@ -1,51 +1,60 @@
 // GENERATED from 72677437.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok } from '../kit.js';
+import { T, len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(72677437, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card is unaffected by \"Venom Swamp\".",
+    props: ["indestructible_effect"],
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "This card gains 500 ATK for each Reptile-Type monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (500 * kit_count_per(g, {
-          text: "reptile-type monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "reptile-type monster in your graveyard",
-        }));
+        return (500 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            race: "Reptile",
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 500 ATK for each Reptile-Type monster in your Graveyard.",
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon this card.",
+    speed: 1,
+    event: "battle_destroyed",
+    description: "When this card is destroyed by battle and sent to the Graveyard: You can banish 1 other Reptile-Type monster from your Graveyard; Special Summon this card.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (g.freeMonsterZones(g.player) > 0) : $0);
     },
-    event: "battle_destroyed",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Reptile",
+          kind: "monster",
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Vennominon the King of Poisonous Snakes" });

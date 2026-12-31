@@ -15,8 +15,6 @@ export default defineCard(81665333, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
           },
           n: {

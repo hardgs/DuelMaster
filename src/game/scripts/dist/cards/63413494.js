@@ -6,12 +6,12 @@ export default defineCard(63413494, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it to your field.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a monster(s) is sent from the hand to the GY: Target 1 of them; Special Summon it to your field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,7 @@ export default defineCard(63413494, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -33,6 +29,11 @@ export default defineCard(63413494, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

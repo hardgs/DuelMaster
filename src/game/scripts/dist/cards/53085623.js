@@ -1,40 +1,53 @@
 // GENERATED from 53085623.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(53085623, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon 1 Level 4 or lower \"Atlantean\" or \"Mermail\" monster from your Deck, except \"Mermail Shadow Squad\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except WATER monsters.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+    description: "(This card is always treated as an \"Atlantean\" card.)\nYou can discard 1 card to the GY; WATER monsters you currently control become Level 7 until the end of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "sent_to_grave",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY to activate a WATER monster's effect: Special Summon 1 Level 4 or lower \"Atlantean\" or \"Mermail\" monster from your Deck, except \"Mermail Shadow Squad\", also you cannot Special Summon from the Extra Deck for the rest of this turn, except WATER monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
+            names: ["atlantean", "mermail"],
             kind: "monster",
-            attribute: "WATER",
-            names: ["atlantean"],
-            exclude: "mermail shadow squad",
             levelMax: 4,
           },
           n: {

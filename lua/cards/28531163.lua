@@ -1,7 +1,24 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28531163, "Apocavities", function(c)
-  c:ignition{ range = { "monster" }, description = "It loses 500 ATK.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "target" }, atk = -500, def = 0, dur = "end_turn" }) end }
-  c:ignition{ range = { "monster" }, description = "Its ATK becomes 0.", operation = function(g) kit.op(g, { op = "setStat", sel = { t = "target" }, key = "atk", value = 0 }) end }
-  c:ignition{ range = { "monster" }, description = "Its effects are negated.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "permanent" }) end }
-  c:ignition{ range = { "monster" }, description = "Destroy it.", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: Place C Counters on this card, equal to the number of cards your opponent controls. You can target 1 face-up monster your opponent controls and remove up to 4 C Counters from your field; apply this effect to that monster, based on the number removed.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 4 }, where = "monster", who = "opponent", filter = { kind = "monster", faceUp = true } })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "1: It loses 500 ATK.", "2: Its ATK becomes 0.", "3: Its effects are negated.", "4: Destroy it." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = -500, dur = "end_turn" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "setStat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, key = "atk", value = 0 })
+      end
+      if opt == 4 then
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

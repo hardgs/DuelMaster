@@ -6,24 +6,22 @@ export default defineCard(22373487, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "shuffle them into the Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 2 monsters your opponent controls that were Special Summoned from the Extra Deck; shuffle them into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "extra",
+        where: ["extra", "deck"],
         who: "opponent",
         filter: {
-          where: "extra",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -33,6 +31,11 @@ export default defineCard(22373487, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

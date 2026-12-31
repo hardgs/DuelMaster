@@ -1,30 +1,35 @@
 // GENERATED from 61231400.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(61231400, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
+    description: "You can Tribute Summon this card with 1 Tribute.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "tributeSummon",
         sel: {
           t: "self",
         },
-        prop: "piercing",
-        dur: "permanent",
+        tributes: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Pyrotech Mech - Shiryu" });

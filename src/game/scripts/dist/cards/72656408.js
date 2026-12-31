@@ -4,8 +4,16 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(72656408, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "banish it, and if you do, Special Summon this card from your hand.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 LIGHT or DARK monster in either GY; banish it, and if you do, Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +24,8 @@ export default defineCard(72656408, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -28,28 +34,40 @@ export default defineCard(72656408, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 other LIGHT or DARK monster",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If your opponent Special Summons a Ritual, Fusion, Synchro, Xyz, and/or Link Monster(s) (except during the Damage Step): You can Tribute 1 other LIGHT or DARK monster, then target 1 of those Special Summoned monsters; banish it.",
+    condition: (g) => {
+      return (g.event.player !== g.player);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "LIGHT",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -63,11 +81,9 @@ export default defineCard(72656408, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -77,8 +93,12 @@ export default defineCard(72656408, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

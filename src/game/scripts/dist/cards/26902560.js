@@ -15,9 +15,6 @@ export default defineCard(26902560, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["polymerization"],
           },
           n: {

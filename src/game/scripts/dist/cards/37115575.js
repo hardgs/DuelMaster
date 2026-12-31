@@ -1,70 +1,50 @@
 // GENERATED from 37115575.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(37115575, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon this card from your hand or Graveyard.",
+  c.ignition({
+    range: ["hand"],
+    description: "If a \"Malefic\" monster you control, except \"Malefic Truth Dragon\", is destroyed by battle or by card effect: You can pay half your Life Points; Special Summon this card from your hand or Graveyard.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    event: "destroyed",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "payLpHalf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy this card.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
-          faceUp: true,
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If there is no face-up Field Spell Card on the field, destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Destroy all face-up monsters your opponent controls.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["monster"],
+    description: "If this card destroys an opponent's monster by battle: Destroy all face-up monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -73,8 +53,6 @@ export default defineCard(37115575, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
             faceUp: true,
           },

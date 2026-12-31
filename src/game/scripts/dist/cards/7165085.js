@@ -6,7 +6,7 @@ export default defineCard(7165085, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "negate its effect if the activation timing is incorrect, and if you do, destroy it.",
+    description: "Target 1 Set card in the Spell & Trap Card Zone; reveal that target, force its activation if it is a Trap Card, then negate its effect if the activation timing is incorrect, and if you do, destroy it. (If it is not a Trap Card, return it face-down.) When this card resolves, shuffle it into the Deck ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,8 @@ export default defineCard(7165085, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
+          faceUp: false,
         },
       });
     },
@@ -28,9 +27,37 @@ export default defineCard(7165085, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

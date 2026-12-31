@@ -1,94 +1,81 @@
 // GENERATED from 14732294.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(14732294, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish 3 monsters from your GY;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish 3 monsters from your GY; Special Summon this card from your hand, then you can apply 1 of these effects.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 3,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+      let opt = await g.selectOption(g.player, ["Special Summon 1 \"White Knight\" or \"White Night\" monster from your hand or Deck.", "Add 1 \"White Veil\" from your Deck to your hand."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
+            where: ["deck", "hand"],
+            filter: {
+              names: ["white knight", "white night"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 3,
-            max: 3,
-          },
-        },
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
+          pos: "attack",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["white knight"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
             where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["white veil"],
+            filter: {
+              names: ["white veil"],
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Inflict 1000 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card in its owner's possession is destroyed by an opponent's card: Inflict 1000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

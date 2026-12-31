@@ -1,11 +1,21 @@
 // GENERATED from 82466274.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(82466274, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Evil Eye\" card from your Deck to your hand, except \"Serziel, Watcher of the Evil Eye\".",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can add 1 \"Evil Eye\" card from your Deck to your hand, except \"Serziel, Watcher of the Evil Eye\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,7 @@ export default defineCard(82466274, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["evil eye"],
-            exclude: "serziel, watcher of the evil eye",
           },
           n: {
             min: 1,
@@ -29,19 +35,15 @@ export default defineCard(82466274, (c) => {
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
-    },
+    description: "If this card is equipped with \"Evil Eye of Selene\" (Quick Effect): You can target 1 Special Summoned monster your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -49,11 +51,9 @@ export default defineCard(82466274, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -63,19 +63,31 @@ export default defineCard(82466274, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the next Standby Phase after this effect was activated: Destroy 1 card you control.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "me",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,

@@ -6,7 +6,7 @@ export default defineCard(91148083, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy that monster, and if you do, banish all cards your opponent controls.",
+    description: "Target 1 \"Aesir\" monster you control; give control of that monster to your opponent. During your opponent's next End Phase, destroy that monster, and if you do, banish all cards your opponent controls.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,21 +14,50 @@ export default defineCard(91148083, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["aesir"],
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "opponent",
+      });
+      await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

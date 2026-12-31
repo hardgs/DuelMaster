@@ -1,22 +1,28 @@
 // GENERATED from 30118200.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(30118200, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send 1 card from your hand to the GY",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
-      });
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy it.",
+    description: "You can send 1 card from your hand to the GY, then target 1 card your opponent controls; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -26,11 +32,7 @@ export default defineCard(30118200, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -38,18 +40,24 @@ export default defineCard(30118200, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is co-linked: You can target 1 monster in your opponent's Main Monster Zone; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -57,11 +65,9 @@ export default defineCard(30118200, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -71,6 +77,11 @@ export default defineCard(30118200, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

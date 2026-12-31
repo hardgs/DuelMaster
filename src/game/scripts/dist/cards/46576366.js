@@ -1,11 +1,21 @@
 // GENERATED from 46576366.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(46576366, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Lyrilusc\" Spell/Trap from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can add 1 \"Lyrilusc\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,8 @@ export default defineCard(46576366, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["lyrilusc"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -31,18 +38,12 @@ export default defineCard(46576366, (c) => {
   });
   c.ignition({
     range: ["grave"],
-    description: "attach this card to it as material.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
-    },
+    description: "If this card is in your GY: You can target 1 \"Lyrilusc\" Xyz Monster you control; attach this card to it as material.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -50,24 +51,16 @@ export default defineCard(46576366, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["lyrilusc"],
+          kind: "monster",
           isXyz: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Lyrilusc - Celestine Wagtail" });

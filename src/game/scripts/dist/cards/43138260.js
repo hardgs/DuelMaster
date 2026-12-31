@@ -6,33 +6,32 @@ export default defineCard(43138260, (c) => {
   c.ignition({
     range: ["hand"],
     description: "You can Special Summon this card (from your hand) by detaching 2 Xyz Materials from monster(s) you control.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon those targets in face-up Defense Position.",
+    range: ["grave"],
+    description: "When you do: You can target 2 Level 4 Fish-Type monsters in your Graveyard; Special Summon those targets in face-up Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Fish",
+          kind: "monster",
           level: 4,
         },
       });
@@ -42,8 +41,13 @@ export default defineCard(43138260, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "defense",
+        pos: "attack",
       });
     },
   });

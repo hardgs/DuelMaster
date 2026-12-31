@@ -1,11 +1,16 @@
 // GENERATED from 39432962.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(39432962, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Dododo\" monster from your hand in Attack Position or face-down Defense Position, except \"Dododo Witch\".",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "summoned",
+    description: "When this card is Normal or Special Summoned: You can Special Summon 1 \"Dododo\" monster from your hand in Attack Position or face-down Defense Position, except \"Dododo Witch\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,13 +19,8 @@ export default defineCard(39432962, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["dododo"],
-            exclude: "dododo witch",
+            kind: "monster",
           },
           n: {
             min: 1,

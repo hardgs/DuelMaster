@@ -1,31 +1,17 @@
 // GENERATED from 55046718.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(55046718, (c) => {
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Equip only to a \"Vylon\" monster. If it attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.",
+    props: ["piercing"],
+  });
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "inflict piercing Battle Damage to your opponent.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Vylon\" Spell Card from your Deck to your hand.",
+    description: "If this face-up card on the field is sent to the Graveyard: You can add 1 \"Vylon\" Spell Card from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -34,11 +20,8 @@ export default defineCard(55046718, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["vylon"],
-            exclude: "deck",
+            kind: "spell",
           },
           n: {
             min: 1,

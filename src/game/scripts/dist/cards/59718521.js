@@ -1,27 +1,19 @@
 // GENERATED from 59718521.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(59718521, (c) => {
   c.activate({
     range: ["set"],
     speed: 3,
-    description: "Tribute 1 Psychic-Type monster;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
-      });
-    },
+    description: "When a monster would be Normal or Special Summoned, OR a Spell/Trap Card is activated: Tribute 1 Psychic-Type monster; negate the Summon or activation, and if you do, destroy that card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Psychic",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,16 +22,14 @@ export default defineCard(59718521, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toGrave",
-        sel: {
-          t: "event",
-        },
-        approx: true,
-      });
-      await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

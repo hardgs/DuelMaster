@@ -6,16 +6,14 @@ export default defineCard(24362891, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 Reptile-Type monster;",
+    description: "Tribute 1 Reptile-Type monster; Special Summon 1 \"Evolsaur\" monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Reptile",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,10 +28,8 @@ export default defineCard(24362891, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["evolsaur"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(6148016, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 2 \"Geargiano\" monsters from your Deck and increase their Levels by 1.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 2 \"Geargiano\" monsters from your Deck and increase their Levels by 1.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(6148016, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["geargiano"],
+            kind: "monster",
           },
           n: {
             min: 2,

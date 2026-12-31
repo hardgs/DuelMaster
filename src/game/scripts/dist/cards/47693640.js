@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(47693640, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it in Attack Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 \"Decayed Commander\" you control; equip this card to that target, OR: Unequip this card and Special Summon it in Attack Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,9 +21,6 @@ export default defineCard(47693640, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["decayed commander"],
         },
       });
@@ -32,17 +29,23 @@ export default defineCard(47693640, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-        unequip: true,
       });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "self",
-        },
-      });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While equipped by this effect, the equipped monster gains 500 ATK/DEF.",
+    stat: {
+      atk: 500,
+      def: 500,
     },
   });
 }, { name: "Zombie Tiger" });

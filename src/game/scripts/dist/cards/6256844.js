@@ -1,11 +1,16 @@
 // GENERATED from 6256844.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(6256844, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "you can add 1 Level 1 \"Genex\" monster from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned, you can add 1 Level 1 \"Genex\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +19,9 @@ export default defineCard(6256844, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["genex"],
+            kind: "monster",
             level: 1,
-            exclude: "deck",
           },
           n: {
             min: 1,

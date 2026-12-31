@@ -1,17 +1,16 @@
 // GENERATED from 67159705.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(67159705, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 \"Cyber Dragon\" you control, or 1 Fusion Monster you control that lists \"Cyber Dragon\" as Fusion Material; equip this card to that target, OR: Unequip this card and Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +18,12 @@ export default defineCard(67159705, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["cyber dragon"],
+          race: "Dragon",
+          kind: "monster",
           isFusion: true,
         },
       });
@@ -34,16 +32,25 @@ export default defineCard(67159705, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-        unequip: true,
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn, while equipped to a monster by this effect: You can target 1 face-up monster on the field; the equipped monster loses exactly 1000 ATK (even if this card leaves the field), and if it does, destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -51,11 +58,9 @@ export default defineCard(67159705, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -66,27 +71,11 @@ export default defineCard(67159705, (c) => {
         op: "destroy",
         sel: {
           t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy this card instead.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

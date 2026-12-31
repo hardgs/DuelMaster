@@ -5,11 +5,14 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(4179255, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "After resolving a Field Spell Card that was activated during your turn: Draw 1 card.",
+    condition: (g) => {
+      return g.isMyTurn;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,12 +24,12 @@ export default defineCard(4179255, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up Attack Position monster on the field; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,14 +37,11 @@ export default defineCard(4179255, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
-          pos: "attack",
         },
       });
     },
@@ -50,6 +50,11 @@ export default defineCard(4179255, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,25 +1,16 @@
 // GENERATED from 56051086.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(56051086, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can detach 1 Xyz Material from this card, then target 1 \"Number\" monster in your Graveyard; equip that target to this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,33 +21,17 @@ export default defineCard(56051086, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["number"],
+          kind: "monster",
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While equipped with a \"Number\" card, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
   });
 }, { name: "Number 43: Manipulator of Souls" });

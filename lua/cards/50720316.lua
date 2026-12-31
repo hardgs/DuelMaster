@@ -1,21 +1,25 @@
--- GENERATED from src/game/scripts/gen/50720316.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(50720316, "Elemental HERO Shadow Mist", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: add 1 change card from your Deck to your hand.",
-    condition = function(g) return g:deck(g.player).some(function(h) return ({ { "change" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end) end,
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is Special Summoned: You can add 1 \"Change\" Quick-Play Spell Card from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return ({ { "change" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 change card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "change" }, kind = "spell", isQuickPlay = true }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "sent_to_grave",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is sent to the GY: You can add 1 \"HERO\" monster from your Deck to your hand, except \"Elemental HERO Shadow Mist\".",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "hero" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
 end)

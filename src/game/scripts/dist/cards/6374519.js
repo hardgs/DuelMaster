@@ -1,18 +1,14 @@
 // GENERATED from 6374519.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(6374519, (c) => {
-  c.activate({
+  c.quick({
     range: ["hand", "set"],
-    speed: 1,
-    description: "return it to the hand, then",
+    speed: 3,
+    description: "When your opponent activates a card or effect that targets an \"Amazement\" monster(s) you control: Target 1 of those \"Amazement\" monsters you control; return it to the hand, then, you can Special Summon 1 \"Amazement\" monster from your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -21,13 +17,11 @@ export default defineCard(6374519, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["amazement"],
+          kind: "monster",
         },
       });
     },
@@ -36,14 +30,13 @@ export default defineCard(6374519, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 \"Amazement\" monster from your hand.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -51,10 +44,8 @@ export default defineCard(6374519, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["amazement"],
+            kind: "monster",
           },
           n: {
             min: 1,

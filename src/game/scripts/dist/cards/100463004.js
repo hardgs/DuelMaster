@@ -6,7 +6,12 @@ export default defineCard(100463004, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 card from your Deck to your hand that has an effect that places Cubic Counter(s), then if you added a monster",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Add 1 card from your Deck to your hand that has an effect that places Cubic Counter(s), then if you added a monster, inflict 800 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +19,7 @@ export default defineCard(100463004, (c) => {
           t: "search",
           who: "me",
           where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -34,17 +35,17 @@ export default defineCard(100463004, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Vijam the Cubic Seed\" from your GY, then you can Fusion Summon 1 \"Cubic\" Fusion Monster from your Extra Deck, using monsters from your hand or field.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -58,10 +59,8 @@ export default defineCard(100463004, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["vijam the cubic seed"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -69,6 +68,37 @@ export default defineCard(100463004, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            names: ["cubic"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["hand", "monster"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

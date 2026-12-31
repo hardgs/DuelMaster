@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(55049722, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target face-up cards your opponent controls, up to the number of \"S-Force\" monsters you control with different names; return them to the hand. If a \"S-Force\" monster you control would banish a card(s) from your hand to activate its effect, you can banish this card from your GY instead.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,14 +19,12 @@ export default defineCard(55049722, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["s-force"],
           kind: "monster",
           faceUp: true,
-          names: ["s-force"],
         },
       });
     },
@@ -35,6 +33,35 @@ export default defineCard(55049722, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

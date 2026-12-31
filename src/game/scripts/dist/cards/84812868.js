@@ -1,20 +1,16 @@
 // GENERATED from 84812868.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(84812868, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 \"Lunalight\" monster in your Graveyard, except \"Lunalight White Rabbit\"; Special Summon it in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +21,8 @@ export default defineCard(84812868, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["lunalight", "lunalight white rabbit"],
           kind: "monster",
-          names: ["lunalight"],
-          exclude: "lunalight white rabbit",
         },
       });
     },
@@ -38,6 +31,11 @@ export default defineCard(84812868, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });
@@ -45,12 +43,12 @@ export default defineCard(84812868, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "return them to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target Spell/Trap Cards your opponent controls, up to the number of other \"Lunalight\" cards you control; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -59,12 +57,11 @@ export default defineCard(84812868, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spelltrap",
           names: ["lunalight"],
+          kind: "spelltrap",
+          excludeSelf: true,
         },
       });
     },
@@ -73,6 +70,11 @@ export default defineCard(84812868, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

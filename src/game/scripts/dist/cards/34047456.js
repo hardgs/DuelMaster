@@ -6,12 +6,12 @@ export default defineCard(34047456, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target a number of monsters on the field and/or in the GYs, equal to the difference between your banished cards and your opponent's; banish them, then your opponent can Special Summon 1 monster from their Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,10 +20,8 @@ export default defineCard(34047456, (c) => {
           max: 1,
         },
         where: "banished",
-        who: "me",
+        who: "both",
         filter: {
-          where: "banished",
-          who: "me",
           kind: "monster",
         },
       });
@@ -33,8 +31,28 @@ export default defineCard(34047456, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

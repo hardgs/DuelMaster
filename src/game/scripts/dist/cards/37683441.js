@@ -1,12 +1,21 @@
 // GENERATED from 37683441.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(37683441, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Blue Tears\" card from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can add 1 \"Blue Tears\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,9 +24,6 @@ export default defineCard(37683441, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["blue tears"],
           },
           n: {
@@ -30,8 +36,13 @@ export default defineCard(37683441, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you have a Fusion Monster in your field or GY: You can target 1 \"Trickstar\" monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,10 +53,8 @@ export default defineCard(37683441, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["trickstar"],
+          kind: "monster",
         },
       });
     },
@@ -54,27 +63,24 @@ export default defineCard(37683441, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "destroy it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-      }) : $0);
-    },
-    event: "damage_dealt",
+    description: "If effect damage is inflicted (except during the Damage Step): You can target 1 face-up card on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -85,9 +91,6 @@ export default defineCard(37683441, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -97,6 +100,11 @@ export default defineCard(37683441, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,22 +1,17 @@
 // GENERATED from 54670997.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(54670997, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Gold Pride\" monster from your Deck to your hand, and if you do, lose LP equal to its ATK.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Gold Pride\" monster from your Deck to your hand, and if you do, lose LP equal to its ATK. If a face-up \"Gold Pride\" monster(s) you control that was Special Summoned from the Extra Deck returns to the Extra Deck (except during the Damage Step): You can draw",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,10 +20,8 @@ export default defineCard(54670997, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gold pride"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -37,17 +30,6 @@ export default defineCard(54670997, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can draw 1 card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

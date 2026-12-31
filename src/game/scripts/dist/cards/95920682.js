@@ -6,12 +6,12 @@ export default defineCard(95920682, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "and if you do, draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent's Life Points are 2000 or less: Make their Life Points 8000, and if you do, draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

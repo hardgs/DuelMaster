@@ -1,58 +1,51 @@
 // GENERATED from 90587641.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(90587641, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can Special Summon this card, then if you have no Spells/Traps in your GY",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
+    event: "attack_declared",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When an opponent's monster declares an attack: You can Special Summon this card, then if you have no Spells/Traps in your GY, change that opponent's monster's ATK to 0, also negate its effects.",
+    condition: (g) => {
+      return (((g.attack != null) && (g.attack.player !== g.player)) && (g.freeMonsterZones(g.player) > 0));
     },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
-        op: "summon",
+        op: "addProp",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
-  });
-  c.continuous({
-    props: ["attack_in_defense"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card can attack while in face-up Defense Position.",
   });
   c.quick({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Superheavy Samurai\" Monster Card from your GY or face-up Spell & Trap Zone",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the Battle Phase, if you control this Synchro Summoned card (Quick Effect): You can Special Summon 1 \"Superheavy Samurai\" Monster Card from your GY or face-up Spell & Trap Zone, then you can place this card in your Pendulum Zone.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -61,11 +54,8 @@ export default defineCard(90587641, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["superheavy samurai"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -73,18 +63,6 @@ export default defineCard(90587641, (c) => {
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can place this card in your Pendulum Zone.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
       });
     },
   });

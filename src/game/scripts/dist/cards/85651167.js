@@ -5,17 +5,33 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(85651167, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can destroy 1 Spell/Trap your opponent controls.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if either player equips an Equip Card(s) to this card: You can destroy those Equip Cards, then you can destroy 1 Spell/Trap your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
           who: "opponent",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "opponent",
             kind: "spelltrap",
           },
           n: {
@@ -27,13 +43,13 @@ export default defineCard(85651167, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can send 1 Equip Card you control that is equipped to this card to the GY, then target 1 Level 7 or lower \"Red-Eyes\" monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -44,10 +60,8 @@ export default defineCard(85651167, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["red-eyes"],
+          kind: "monster",
           levelMax: 7,
         },
       });
@@ -57,6 +71,11 @@ export default defineCard(85651167, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

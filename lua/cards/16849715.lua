@@ -1,0 +1,12 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(16849715, "The Weather Thundery Canvas", function(c)
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "\"The Weather\" Effect Monsters in your Main Monster Zones of this card's column and its adjacent columns gain this effect.\n\u{25cf} At the start of the Damage Step, if this card battles an opponent's monster: You can banish this card; return that opponent's monster to the hand.\nYou can only control 1 \"The W",
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "toHand", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
+end)

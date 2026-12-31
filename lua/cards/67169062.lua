@@ -1,17 +1,15 @@
--- GENERATED from src/game/scripts/gen/67169062.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(67169062, "Pot of Avarice", function(c)
   c:activate{
-    description = "Target 5 monsters in your GY; shuffle them into the Deck, then draw 2 cards.",
-    condition = function(g) return ((#g:grave(g.player).filter(function(h) return h.isMonster() end) >= 5) and g:canDraw(g.player, 2)) end,
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:grave(g.player).filter(function(h) return h.isMonster() end)
-      local ts = g:selectCards({ from = pool, min = 5, max = 5, title = "Choose 5 monsters to shuffle into the Deck" })
-      if (#ts < 5) then
-        return
-      end
-      g:toDeck(ts, { position = "shuffle" })
-      g:draw(g.player, 2)
+      kit.op(g, { op = "toDeck", sel = { t = "cards", who = "both", where = "field", filter = {}, n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+      kit.op(g, { op = "draw", n = 2, who = "me" })
     end,
   }
 end)

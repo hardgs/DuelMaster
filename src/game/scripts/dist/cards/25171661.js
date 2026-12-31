@@ -1,28 +1,15 @@
 // GENERATED from 25171661.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
 
 export default defineCard(25171661, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    range: ["hand"],
+    description: "While you have no cards in your hand, if a monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "hand",
-        who: "me",
-        op: "=",
-        n: 0,
-      });
+      return (len(g.hand(g.player)) === 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Infernity Dwarf" });

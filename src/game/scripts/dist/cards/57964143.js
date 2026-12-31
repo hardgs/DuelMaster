@@ -1,50 +1,29 @@
 // GENERATED from 57964143.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(57964143, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "You can discard 1 Fish monster;",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "You can target 1 Fish monster you control; it is treated as a Tuner this turn. When an opponent's monster declares an attack: You can discard 1 Fish monster; change all monsters your opponent controls to Defense Position. If your Fish monster is destroyed by battle or sent to your GY: You can send t",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Fish",
+          kind: "monster",
         },
       }) === false)) {
         return false;
       }
       return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          race: "Fish",
-        },
-      });
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -54,10 +33,7 @@ export default defineCard(57964143, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "defense",
           },
           n: {
             min: 1,
@@ -67,25 +43,22 @@ export default defineCard(57964143, (c) => {
         },
         pos: "defense",
       });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "Special Summon 1 Fish monster from your GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      }) : $0);
-    },
-    event: "destroyed",
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "spelltrap",
+          filter: {
+            kind: "spelltrap",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -93,10 +66,8 @@ export default defineCard(57964143, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Fish",
+            kind: "monster",
           },
           n: {
             min: 1,

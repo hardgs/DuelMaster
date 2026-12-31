@@ -5,13 +5,13 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(91951471, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "change its battle position",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Vanquish Soul\" monster you control; change its battle position, then you can change face-up monsters your opponent controls to face-down Defense Position, up to the number of \"Vanquish Soul\" monsters you control with different names.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(91951471, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["vanquish soul"],
+          kind: "monster",
         },
       });
     },
@@ -33,9 +31,19 @@ export default defineCard(91951471, (c) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "toggle",
+        pos: "facedown",
       });
     },
   });

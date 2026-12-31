@@ -6,12 +6,12 @@ export default defineCard(21846145, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish 1 monster from your Deck or Extra Deck with the same original Type, Attribute, and Level/Rank/Link Rating",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 face-up monster your opponent controls; banish 1 monster from your Deck or Extra Deck with the same original Type, Attribute, and Level/Rank/Link Rating, and if you do, take control of that targeted monster, and if you banished a monster with the same original name, that monster's effects a",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(21846145, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -35,10 +33,8 @@ export default defineCard(21846145, (c) => {
         sel: {
           t: "cards",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -46,6 +42,18 @@ export default defineCard(21846145, (c) => {
             max: 1,
           },
         },
+      });
+      await kit_op(g, {
+        op: "control",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        who: "me",
       });
     },
   });

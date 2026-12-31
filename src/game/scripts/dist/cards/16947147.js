@@ -3,17 +3,20 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(16947147, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card in Attack Position",
+  c.trigger({
+    range: ["hand"],
+    speed: 1,
+    event: "attack_declared",
+    description: "When an opponent's monster declares a direct attack while this card is in your hand: You can Special Summon this card in Attack Position, and if you do, change all face-up monsters your opponent controls to Defense Position.",
+    condition: (g) => {
+      return (((g.attack != null) && (g.attack.player !== g.player)) && (g.freeMonsterZones(g.player) > 0));
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "changePos",
         sel: {
@@ -21,11 +24,8 @@ export default defineCard(16947147, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
             faceUp: true,
-            pos: "defense",
           },
           n: {
             min: 1,

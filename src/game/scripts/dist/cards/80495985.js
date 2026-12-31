@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(80495985, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Photon Sabre Tiger\" from your Deck to your hand.",
+    description: "When this card is Normal or Flip Summoned: You can add 1 \"Photon Sabre Tiger\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +14,6 @@ export default defineCard(80495985, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["photon sabre tiger"],
           },
           n: {
@@ -26,6 +23,13 @@ export default defineCard(80495985, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If you do not control another \"Photon Sabre Tiger\", this card loses 800 ATK.",
+    stat: {
+      atk: -800,
     },
   });
 }, { name: "Photon Sabre Tiger" });

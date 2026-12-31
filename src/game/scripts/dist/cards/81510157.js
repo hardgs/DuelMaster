@@ -6,7 +6,7 @@ export default defineCard(81510157, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy that target",
+    description: "Target 1 face-up monster your opponent controls; destroy that target, then your opponent gains 1000 LP.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(81510157, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -29,6 +27,11 @@ export default defineCard(81510157, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,11 +1,21 @@
 // GENERATED from 75888208.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(75888208, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Dream Mirror\" monster from your hand, except \"Ikelos, the Dream Mirror Mara\".",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned by the effect of a \"Dream Mirror\" monster: You can Special Summon 1 \"Dream Mirror\" monster from your hand, except \"Ikelos, the Dream Mirror Mara\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +24,8 @@ export default defineCard(75888208, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["dream mirror"],
-            exclude: "ikelos, the dream mirror mara",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -29,14 +36,15 @@ export default defineCard(75888208, (c) => {
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the Main or Battle Phase, if \"Dream Mirror of Joy\" is in a Field Zone (Quick Effect): You can Tribute this card; Special Summon 1 \"Ikelos, the Dream Mirror Sprite\" from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -53,10 +61,8 @@ export default defineCard(75888208, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ikelos, the dream mirror sprite"],
+            kind: "monster",
           },
           n: {
             min: 1,

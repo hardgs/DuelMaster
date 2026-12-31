@@ -6,7 +6,7 @@ export default defineCard(32703716, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "banish it.",
+    description: "If you have 3 or more banished Fish, Sea Serpent, or Aqua-Type monsters: Target 1 card on the field; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(32703716, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,8 +24,12 @@ export default defineCard(32703716, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

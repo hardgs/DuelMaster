@@ -1,22 +1,17 @@
 // GENERATED from 5697558.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(5697558, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Subterror\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Subterror\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,10 +20,8 @@ export default defineCard(5697558, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["subterror"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -39,13 +32,18 @@ export default defineCard(5697558, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "you can negate the attack.",
+  c.trigger({
+    range: ["hand", "set"],
+    speed: 1,
+    event: "attack_declared",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "when an opponent's monster declares an attack: You can change 1 face-down Defense Position \"Subterror\" monster you control to face-up Attack or Defense Position, then you can negate the attack.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {

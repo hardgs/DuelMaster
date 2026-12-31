@@ -1,16 +1,20 @@
 // GENERATED from 60549248.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(60549248, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Batteryman\" monster from your Deck to your hand, and if you do, this card's ATK and DEF become double its original ATK and DEF.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When this card is Summoned: You can add 1 \"Batteryman\" monster from your Deck to your hand, and if you do, this card's ATK and DEF become double its original ATK and DEF.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -20,10 +24,8 @@ export default defineCard(60549248, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["batteryman"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,30 +34,45 @@ export default defineCard(60549248, (c) => {
         },
         reveal: true,
       });
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        factor: 2,
+        dur: "permanent",
+      });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Destroy this card.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your End Phase: Destroy this card.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

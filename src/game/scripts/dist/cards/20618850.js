@@ -5,38 +5,34 @@ import { kit_op } from '../kit.js';
 export default defineCard(20618850, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Your opponent draws 1 card, then you banish the top 4 cards of their Deck.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate 1 of these effects, but skip your next Battle Phase after activation; ● Your opponent draws 1 card, then you banish the top 4 cards of their Deck.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "opponent",
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
+      let opt = await g.selectOption(g.player, ["Special Summon 1 \"Runick\" monster from your Extra Deck to the Extra Monster Zone"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["runick"],
+            where: ["extra", "deck"],
+            filter: {
+              names: ["runick"],
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Runick Golden Droplet" });

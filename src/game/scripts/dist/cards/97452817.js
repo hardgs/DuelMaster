@@ -1,35 +1,32 @@
 // GENERATED from 97452817.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(97452817, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "you can Special Summon 1 \"Moon Token\" (Fairy-Type/LIGHT/Level 1/ATK 0/DEF 0).",
+    speed: 1,
+    event: "summoned",
+    description: "When this card is Summoned, toss a coin: ● Heads: During your Standby Phase, you can Special Summon 1 \"Moon Token\" (Fairy-Type/LIGHT/Level 1/ATK 0/DEF 0).",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "LIGHT",
-            names: ["moon token"],
-            level: 1,
-            atk: 0,
-            isToken: true,
+      let opt = await g.selectOption(g.player, ["Tails: During each of your End Phases, select 1 monster you control and give con"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "control",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          who: "opponent",
+        });
+      }
     },
   });
 }, { name: "Arcana Force XVIII - The Moon" });

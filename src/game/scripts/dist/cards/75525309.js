@@ -6,21 +6,17 @@ export default defineCard(75525309, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "return those targets to the hand.",
+    description: "If the only monster you control is 1 \"Six Samurai\" monster in face-up Attack Position: Target 2 cards your opponent controls; return those targets to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +24,11 @@ export default defineCard(75525309, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -4,8 +4,8 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(62886670, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the GY",
+    range: ["hand"],
+    description: "You can send this card from your hand to the GY, then target 1 \"Marincess\" monster you control; it gains 800 ATK until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -21,13 +21,11 @@ export default defineCard(62886670, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["marincess"],
+          kind: "monster",
         },
       });
     },
@@ -36,9 +34,13 @@ export default defineCard(62886670, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 800,
-        def: 0,
         dur: "end_turn",
       });
     },

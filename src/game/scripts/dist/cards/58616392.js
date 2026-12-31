@@ -1,26 +1,24 @@
 // GENERATED from 58616392.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(58616392, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Add 1 Level 8 Fiend-Type monster from your Deck to your hand.",
+    speed: 1,
+    event: "sent_to_grave",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is sent from the field to the Graveyard: Add 1 Level 8 Fiend-Type monster from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
     },
-    mandatory: true,
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -29,12 +27,9 @@ export default defineCard(58616392, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fiend",
+            kind: "monster",
             level: 8,
-            exclude: "deck",
           },
           n: {
             min: 1,

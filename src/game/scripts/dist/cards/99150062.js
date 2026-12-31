@@ -3,9 +3,14 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(99150062, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 Level 3 or lower \"Naturia\" monster from your Deck.",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
+    description: "When your opponent Special Summons a monster(s), you can Special Summon 1 Level 3 or lower \"Naturia\" monster from your Deck.",
+    condition: (g) => {
+      return ((g.event.player !== g.player) && ((g.event.card != null) && (g.event.card.level <= 3)));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(99150062, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["naturia"],
+            kind: "monster",
             levelMax: 3,
           },
           n: {

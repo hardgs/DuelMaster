@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(91349449, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "This card cannot attack during the turn you activate this effect.",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 of your banished LIGHT monsters and 1 face-up monster on the field; shuffle the first target into the Deck, and if you do, banish the second target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,24 +19,41 @@ export default defineCard(91349449, (c) => {
           max: 1,
         },
         where: "banished",
-        who: "me",
+        who: "both",
         filter: {
-          where: "banished",
-          who: "me",
+          attribute: "LIGHT",
           kind: "monster",
           faceUp: true,
-          attribute: "LIGHT",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "toDeck",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        prop: "cannot_attack",
-        dur: "permanent",
+        pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

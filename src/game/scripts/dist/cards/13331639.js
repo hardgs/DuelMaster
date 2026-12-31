@@ -1,62 +1,47 @@
 // GENERATED from 13331639.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(13331639, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can destroy that card(s).",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "draw",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "draw",
-        who: "opponent",
-      }) : $0);
-    },
+    description: "when a card(s) is added from the Main Deck to your opponent's hand (except during the Draw Phase or the Damage Step): You can destroy that card(s).",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Destroy all cards your opponent controls.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    mandatory: true,
+    description: "If this card is Special Summoned: Destroy all cards your opponent controls.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 99,
@@ -67,31 +52,24 @@ export default defineCard(13331639, (c) => {
     },
   });
   c.continuous({
-    props: ["cannot_be_targeted"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Your opponent cannot target this card with card effects.",
+    props: ["cannot_be_targeted"],
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Supreme King Dragon\" monster from your Deck or Extra Deck.",
+    description: "When this card destroys an opponent's monster by battle: You can Special Summon 1 \"Supreme King Dragon\" monster from your Deck or Extra Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["supreme king dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -99,18 +77,6 @@ export default defineCard(13331639, (c) => {
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
       });
     },
   });

@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(54860010, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can add 1 Reptile-Type \"Worm\" monster from your Deck to your hand.",
+    description: "If this card destroys an opponent's monster by battle, you can add 1 Reptile-Type \"Worm\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +14,9 @@ export default defineCard(54860010, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Reptile",
             names: ["worm"],
-            exclude: "deck",
+            race: "Reptile",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -28,10 +25,21 @@ export default defineCard(54860010, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Destroy this card during the End Phase if you do not control another Reptile-Type \"Worm\" monster.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

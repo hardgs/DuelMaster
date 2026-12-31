@@ -4,8 +4,22 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(29353756, (c) => {
   c.ignition({
+    range: ["hand"],
+    description: "If your opponent's Life Points are at least 2000 higher than yours, you can Special Summon this card (from your hand).",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
     range: ["monster"],
-    description: "equip this monster on the field to that target.",
+    description: "You can target 1 \"Utopia\" monster you control; equip this monster on the field to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -13,49 +27,46 @@ export default defineCard(29353756, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["utopia"],
+          kind: "monster",
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
-        },
-        atk: 2000,
-        def: 0,
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "It gains 2000 ATK.",
+    stat: {
+      atk: 2000,
+    },
+  });
+  c.ignition({
+    range: ["spell", "field"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn, while this card is equipped to a monster, when a Trap Card or Trap effect that was activated on your opponent's side of the field resolves, negate the effects of that card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "negated_effects",
+        dur: "permanent",
+      });
     },
   });
 }, { name: "ZW - Eagle Claw" });

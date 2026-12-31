@@ -6,11 +6,30 @@ export default defineCard(21076084, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can banish this card from your GY",
+    description: "Banish your opponent's entire hand, and if you do, they draw the same number of cards.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    description: "You can banish this card from your GY, then target 1 \"Trickstar\" monster in your GY; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -26,10 +45,8 @@ export default defineCard(21076084, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["trickstar"],
+          kind: "monster",
         },
       });
     },
@@ -38,6 +55,11 @@ export default defineCard(21076084, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -1,11 +1,21 @@
 // GENERATED from 74644400.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(74644400, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Assault Mode Activate\", or 1 card that specifically lists \"Assault Mode Activate\" in its text, from your Deck to your hand, except \"Psi-Reflector\".",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Assault Mode Activate\", or 1 card that specifically lists \"Assault Mode Activate\" in its text, from your Deck to your hand, except \"Psi-Reflector\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,7 @@ export default defineCard(74644400, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["assault mode activate"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -30,13 +36,13 @@ export default defineCard(74644400, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, and if you do, increase its Level by 1 to 4.",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can reveal 1 \"Assault Mode Activate\" in your hand, then target 1 monster in your GY that specifically lists \"Assault Mode Activate\" in its text, except \"Psi-Reflector\"; Special Summon it, and if you do, increase its Level by 1 to 4.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -47,11 +53,8 @@ export default defineCard(74644400, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["assault mode activate", "psi-reflector"],
           kind: "monster",
-          names: ["assault mode activate"],
-          exclude: "psi-reflector",
         },
       });
     },
@@ -60,8 +63,26 @@ export default defineCard(74644400, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });

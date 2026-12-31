@@ -4,21 +4,32 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(53184342, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon this card from your hand or GY.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish 2 Dragon and/or Winged Beast monsters from your GY: Special Summon this card from your hand or GY.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "its effects are negated, also it loses 1000 ATK for each Equip Card you control.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-up monster; its effects are negated, also it loses 1000 ATK for each Equip Card you control.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -26,11 +37,9 @@ export default defineCard(53184342, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -38,43 +47,18 @@ export default defineCard(53184342, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "negated_effects",
-        dur: "permanent",
+        atk: -1000,
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can equip it to this card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Dragunity Arma Gram" });

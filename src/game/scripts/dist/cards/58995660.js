@@ -3,33 +3,36 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(58995660, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "It loses 500 ATK, also it is unaffected by activated Spell/Trap effects, except \"Early Palm Gets the Win\".",
+  c.quick({
+    range: ["hand", "set"],
+    speed: 3,
+    description: "Once per turn, when an attack is declared involving your monster: You can roll a six-sided die and apply this effect to that monster you control based on the result until the end of this turn. If you activated this effect when an attack was declared involving 2 monsters in the same column, you choos",
     operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -500,
-        def: 0,
         dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "It gains 1000 ATK, also it can make up to 2 attacks on monsters during each Battle Phase.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

@@ -1,9 +1,25 @@
--- GENERATED from src/game/scripts/gen/66975205.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(66975205, "Yummyusment\u{2606}Mignon", function(c)
-  c:continuous{
-    range = { "field" },
-    props = {  },
-    description = "\"Yummy\" monsters you control gain 500 ATK for each LIGHT Beast monster on the field. You can only use each of the following effects of \"Yummyusment\u{2606}Mignon\" once per turn. If you control a Link-1 monster: You can target 1 Level 1 \"Yummy\" monster in your GY; Special Summon it. If this card is in your GY: You can target 2 \"Yummy\" monsters in your GY and/or banishment; place this card, and them, on the bottom of the Deck in any order.",
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "\"Yummy\" monsters you control gain 500 ATK for each LIGHT Beast monster on the field. If you control a Link-1 monster: You can target 1 Level 1 \"Yummy\" monster in your GY; Special Summon it.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "grave", who = "me", filter = { names = { "yummy" }, kind = "monster", level = 1 } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "If this card is in your GY: You can target 2 \"Yummy\" monsters in your GY and/or banishment; place this card, and them, on the bottom of the Deck in any order.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = { "grave", "banished" }, who = "me", filter = { names = { "yummy" }, kind = "monster" } })
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
   }
 end)

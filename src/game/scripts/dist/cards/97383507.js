@@ -4,13 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(97383507, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Cyberse monster from your GY.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When this card destroys an opponent's monster by battle: You can Special Summon 1 Cyberse monster from your GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,10 +19,8 @@ export default defineCard(97383507, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             race: "Cyberse",
+            kind: "monster",
           },
           n: {
             min: 1,

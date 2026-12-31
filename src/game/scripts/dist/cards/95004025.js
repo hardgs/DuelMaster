@@ -1,44 +1,36 @@
 // GENERATED from 95004025.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(95004025, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can add 1 \"True Draco\" or \"True King\" monster from your Deck to your hand.",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when your opponent activates a card or effect while you control this Tribute Summoned monster (Quick Effect): You can add 1 \"True Draco\" or \"True King\" monster from your Deck to your hand.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "tribute",
         sel: {
-          t: "search",
+          t: "cards",
           who: "me",
-          where: "deck",
+          where: ["deck", "hand"],
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["true draco", "true king"],
             kind: "monster",
-            names: ["true draco"],
-            exclude: "deck",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        reveal: true,
       });
     },
   });

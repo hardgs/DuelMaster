@@ -6,7 +6,7 @@ export default defineCard(68304813, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Draw 2 cards.",
+    description: "When you Tribute Summon a monster using 2 or more Tributes: Draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

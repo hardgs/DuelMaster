@@ -1,56 +1,124 @@
 // GENERATED from 90809975.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(90809975, (c) => {
   c.ignition({
-    description: "Detach 1 material (during your Standby Phase approximation): Special Summon 1 matching monster from your Deck.",
-    condition: (g) => {
-      let $0, $1, $2, $3, $4, $5;
-      return ((len((T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : [])) >= 1) && (g.freeMonsterZones(g.player) > 0));
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the Standby Phase: You can detach 1 Xyz Material from this card; Special Summon 1 \"Frog\" monster from your Deck.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["frog"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+    },
+  });
+  c.quick({
+    range: ["hand"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when your opponent activates a Spell/Trap Card, or monster effect: You can send 1 Aqua-Type monster from your hand or face-up from your field to the Graveyard; negate the activation, and if you do, destroy that card, then you can Set it to your field.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          race: "Aqua",
+          kind: "monster",
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let $0, $1, $2, $3, $4, $5, $6, $7, $8;
-      let mats = (T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : []).map((id) => {
-        return g.find(id);
-      }).filter((el_1) => {
-        return truthy(el_1);
+      await kit_op(g, {
+        op: "negate",
+        destroy: true,
       });
-      if ((len(mats) < 1)) {
-        return;
-      }
-      $6 = 1;
-      for (let i = 1; i <= $6; i += 1) {
-        let mat = idx(mats, i);
-        if (!(T(truthy(mat)))) {
-          break;
-        }
-        g.card.raw.materials = (T($8 = (T($7 = truthy(g.card.raw.materials)) ? g.card.raw.materials : $7)) ? $8 : []).filter((id) => {
-          return (id !== mat.raw.instanceId);
-        });
-        g.sendToGrave(mat);
-      }
-      let pool = g.deck(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "aqua") : $2);
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster from your Deck",
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the Graveyard: You can target 1 WATER monster in your Graveyard; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          attribute: "WATER",
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Toadally Awesome" });

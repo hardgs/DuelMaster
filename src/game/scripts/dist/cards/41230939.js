@@ -1,50 +1,54 @@
 // GENERATED from 41230939.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(41230939, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    speed: 1,
+    event: "normal_summoned",
     mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
+    description: "If this card is Normal Summoned: Target 1 Level 3 or lower Dragon monster in your GY; equip that Dragon monster to this card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        prop: "piercing",
-        dur: "permanent",
+        where: "grave",
+        who: "me",
+        filter: {
+          race: "Dragon",
+          kind: "monster",
+          levelMax: 3,
+        },
       });
     },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "destroy the monster equipped to it by its effect, instead.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
+    operation: (g) => {
     },
-    mandatory: true,
-    event: "battle_destroyed",
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card would be destroyed by battle, destroy the monster equipped to it by its effect, instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,23 +1,29 @@
 // GENERATED from 88695895.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(88695895, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["monster", "spell", "field"],
     speed: 2,
-    description: "shuffle it into the Deck.",
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent Special Summons a monster(s) from the Deck or Extra Deck and you control a \"Diabellstar\" Monster Card (except during the Damage Step): Target 1 monster your opponent controls; shuffle it into the Deck. During the Damage Step, when your \"Diabellstar\" monster battles an opponent's mon",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-        who: "opponent",
-      });
+      return ((g.event.player !== g.player) && (len(kit_candidates({
+        t: "cards",
+        who: "me",
+        where: "field",
+        filter: {
+          names: ["diabellstar"],
+          kind: "monster",
+        },
+      }, g)) > 0));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -26,11 +32,9 @@ export default defineCard(88695895, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -40,8 +44,38 @@ export default defineCard(88695895, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        factor: 2,
+        dur: "end_turn",
       });
     },
   });

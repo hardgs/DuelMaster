@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(78564023, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand to the Graveyard;",
+    range: ["hand"],
+    description: "If a \"Blackwing\" monster you control battles an opponent's monster, and your opponent still controls that monster at the end of the Damage Step: You can send this card from your hand to the Graveyard; inflict 1000 damage to your opponent.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",

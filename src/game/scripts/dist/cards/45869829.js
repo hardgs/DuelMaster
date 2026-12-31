@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(45869829, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "shuffle that target into the Deck.",
+    speed: 2,
+    description: "Target 1 Quick-Play Spell in your GY, except \"Quick Booster\"; shuffle that target into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +17,9 @@ export default defineCard(45869829, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["quick booster"],
-          exclude: "quick booster",
+          kind: "spell",
+          isQuickPlay: true,
         },
       });
     },
@@ -30,14 +28,20 @@ export default defineCard(45869829, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can add 1 Quick-Play Spell from your Deck to your hand, except \"Quick Booster\".",
+    range: ["hand", "set"],
+    speed: 2,
+    description: "If this card you control is destroyed by your opponent's card and sent to your GY: You can add 1 Quick-Play Spell from your Deck to your hand, except \"Quick Booster\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -46,11 +50,8 @@ export default defineCard(45869829, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["quick booster"],
-            exclude: "deck",
+            kind: "spell",
+            isQuickPlay: true,
           },
           n: {
             min: 1,

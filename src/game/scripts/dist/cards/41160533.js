@@ -1,21 +1,23 @@
 // GENERATED from 41160533.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(41160533, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Inflict 300 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
     mandatory: true,
-    event: "battle_destroyed",
+    description: "At the start of your Battle Phase, for each Plant-Type monster your opponent currently controls, this card gains 1 additional attack during each Battle Phase this turn.",
+    condition: (g) => {
+      return (((g.phase === "battle") || (("battle" === "main1") && (g.phase === "main2"))) && g.isMyTurn);
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "Each time this card destroys a Plant-Type monster by battle: Inflict 300 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

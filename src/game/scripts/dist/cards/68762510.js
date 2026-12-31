@@ -1,21 +1,11 @@
 // GENERATED from 68762510.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(68762510, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["monster"],
+    description: "While this card is face-up on the field, you can Normal Summon it to have it be treated as an Effect Monster with this effect: ● When this card destroys an opponent's monster by battle and sends it to the Graveyard, draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

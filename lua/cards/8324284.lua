@@ -1,5 +1,38 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(8324284, "Spirit Shield", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "negate that attack.", operation = function(g) kit.op(g, { op = "negateAttack" }) end }
-  c:trigger{ description = "Send this card to the GY.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 2,
+    description = "Once per battle, when an opponent's monster declares an attack: You can banish 1 Fiend or Zombie monster from your GY; negate that attack.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { race = "Zombie", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:activate{
+    range = { "set" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "when your opponent activates a card or effect that would destroy a card(s): You can banish 1 Fiend or Zombie monster from your GY; negate that activation.",
+    condition = function(g) return (g.chainLink ~= nil and g.chainLink.player ~= g.player) end,
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { race = "Zombie", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "during the End Phase, if you do not control a Fiend or Zombie monster: Send this card to the GY.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

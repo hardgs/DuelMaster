@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(97093037, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    description: "You can Tribute this card; Special Summon 1 \"The Creator\" from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,10 +22,8 @@ export default defineCard(97093037, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["the creator"],
+            kind: "monster",
           },
           n: {
             min: 1,

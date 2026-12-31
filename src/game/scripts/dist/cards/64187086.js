@@ -1,23 +1,22 @@
 // GENERATED from 64187086.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(64187086, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Discard 1 card",
-    operation: async (g) => {
-      await kit_op(g, {
+    description: "Discard 1 card, then target 1 \"Earthbound Immortal\" monster and 1 Field Spell in your GY; add those targets to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
         op: "discard",
         n: 1,
-        who: "me",
-      });
+        filter: [],
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "add those targets to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -28,20 +27,13 @@ export default defineCard(64187086, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["earthbound immortal"],
+          kind: "spell",
+          isFieldSpell: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "toHand",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Earthbound Immortal Revival" });

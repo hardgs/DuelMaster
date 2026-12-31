@@ -1,61 +1,62 @@
 // GENERATED from 66399653.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(66399653, (c) => {
   c.activate({
-    description: "Equip to 1 face-up monster. It gains stats.",
-    condition: (g) => {
-      return g.cards({
-        player: "both",
-        location: "monster",
-        faceUp: true,
-      }).some((h) => {
-        return true;
-      });
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "When this card is activated: You can add 1 LIGHT Machine Union monster from your Deck to your hand.",
     operation: async (g) => {
-      let ts = await g.selectCards({
-        from: g.cards({
-          player: "both",
-          location: "monster",
-          faceUp: true,
-          filter: (h) => {
-            return true;
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            race: "Machine",
+            attribute: "LIGHT",
+            kind: "monster",
           },
-        }),
-        min: 1,
-        max: 1,
-        title: "Select 1 monster to equip",
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (T(truthy(len(ts)))) {
-        g.setFlag(g.card, "equip", ts[0].uid);
-      } else {
-        g.destroy(g.card);
-      }
     },
   });
-  c.continuous({
-    range: ["spell"],
-    stat: {
-      atk: 0,
-      def: 0,
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    appliesTo: (g, t) => {
-      return (t.uid === g.flag(g.card, "equip"));
-    },
-    description: "It gains stats.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.event.card)) ? (g.event.card.uid === g.flag(g.card, "equip")) : $0);
+    description: "if a LIGHT Machine Union monster(s) is Normal or Special Summoned to your field (except during the Damage Step): You can target 1 of those monsters; equip 1 appropriate LIGHT Machine Union monster, with a different name, from your Deck to that monster, but the Union monster you equipped cannot be Sp",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
     operation: (g) => {
-      g.destroy(g.card);
     },
   });
 }, { name: "Union Hangar" });

@@ -1,30 +1,9 @@
 // GENERATED from 5329790.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(5329790, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "Your opponent's monsters cannot target monsters this card points to for attacks.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 99,
-            all: true,
-          },
-        },
-        prop: "cannot_attack",
-        dur: "end_turn",
-      });
-    },
+    description: "Your opponent's monsters cannot target monsters this card points to for attacks. The first time this card would be destroyed by battle each turn, it is not destroyed, and you take no battle damage from that battle.",
   });
 }, { name: "Protocol Gardna" });

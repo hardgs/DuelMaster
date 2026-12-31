@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(16329071, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Shuffle into the Deck, 5 of your \"World Legacy\" cards with different names that are banished, in your hand or GY, and/or face-up on your field, except \"World Legacy Trap Globe\", then draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

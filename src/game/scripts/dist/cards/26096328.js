@@ -5,12 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(26096328, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(Transfer its materials to this card.) Once per turn: You can detach 1 material from this card; it gains 2000 ATK/DEF, also for the rest of this turn, you can only declare an attack with this card.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -24,11 +24,15 @@ export default defineCard(26096328, (c) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 2000,
-        def: 2000,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

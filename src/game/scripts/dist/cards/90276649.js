@@ -1,34 +1,16 @@
 // GENERATED from 90276649.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(90276649, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can add 1 \"Melodious\" Spell/Trap from your Deck to your hand.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          faceUp: true,
-          names: ["melodious"],
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If you do not control any face-up monsters, other than \"Melodious\" monsters: You can add 1 \"Melodious\" Spell/Trap from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -37,11 +19,8 @@ export default defineCard(90276649, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["melodious"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -54,21 +33,19 @@ export default defineCard(90276649, (c) => {
   });
   c.trigger({
     range: ["hand"],
-    description: "You can reveal this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["added_to_hand", "returned_to_hand"],
-      }) : $0);
+    speed: 1,
+    event: "added_to_hand",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["added_to_hand", "returned_to_hand"],
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "If this card is added to your hand, except by drawing it for your normal draw: You can reveal this card; Special Summon 1 Level 4 or lower \"Melodious\" monster from your hand or GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -77,12 +54,10 @@ export default defineCard(90276649, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["melodious"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -91,23 +66,6 @@ export default defineCard(90276649, (c) => {
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
       });
     },
   });

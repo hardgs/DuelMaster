@@ -6,7 +6,7 @@ export default defineCard(22346472, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "it gains 1000 ATK and DEF until your next Standby Phase.",
+    description: "Target 1 face-up monster you control; it gains 1000 ATK and DEF until your next Standby Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(22346472, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -29,10 +27,14 @@ export default defineCard(22346472, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 1000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

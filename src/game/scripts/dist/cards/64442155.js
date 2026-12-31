@@ -6,21 +6,20 @@ export default defineCard(64442155, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 \"Cyber Angel\" Ritual Monster from your hand or field;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 \"Cyber Angel\" Ritual Monster from your hand or field; draw 2 cards, then place 1 card from your hand on the bottom of the Deck. For the rest of this turn after this card resolves, you cannot Special Summon monsters, except Ritual Monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["cyber angel"],
+          kind: "monster",
+          isRitual: true,
         },
       }) === false)) {
         return false;
@@ -37,11 +36,9 @@ export default defineCard(64442155, (c) => {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 1,
             max: 1,

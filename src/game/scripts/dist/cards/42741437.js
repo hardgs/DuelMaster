@@ -1,20 +1,17 @@
 // GENERATED from 42741437.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(42741437, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
+    description: "Cannot be destroyed by battle with a monster Special Summoned from the GY.",
+    props: ["indestructible_battle"],
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    description: "If you control this card that was Xyz Summoned this turn by using an \"Exosister\" monster as material (Quick Effect): You can target 1 card your opponent controls or in their GY; banish it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +21,7 @@ export default defineCard(42741437, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,14 +29,18 @@ export default defineCard(42741437, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    description: "You can detach 1 material from this card; add 1 \"Exosister\" Spell/Trap from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -61,11 +58,8 @@ export default defineCard(42741437, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["exosister"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

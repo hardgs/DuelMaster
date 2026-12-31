@@ -3,16 +3,9 @@ import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(15259703, (c) => {
   c.activate({
-    stays: true,
-    description: "Activate by paying 1000 LP.",
-    condition: (g) => {
-      return (g.lp(g.player) > 1000);
-    },
-    cost: (g) => {
-      g.damage(g.player, 1000, {
-        reason: "cost",
-      });
-    },
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Activate this card by paying 1000 LP.",
     operation: (g) => {
     },
   });

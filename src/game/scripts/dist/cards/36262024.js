@@ -1,23 +1,33 @@
 // GENERATED from 36262024.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(36262024, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon 1 \"Red-Eyes B. Dragon\" from your hand.",
+    description: "You can send this face-up card you control to the Graveyard; Special Summon 1 \"Red-Eyes B.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            names: ["red-eyes b. dragon"],
           },
           n: {
             min: 1,

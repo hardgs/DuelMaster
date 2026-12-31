@@ -5,7 +5,15 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(95923441, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "send it to the Graveyard",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "(You can only gain this effect once per turn.) Once per turn, during your opponent's turn: You can target 1 \"Triamid\" Field Spell Card in your Field Zone; send it to the Graveyard, and if you do, activate 1 \"Triamid\" Field Spell Card from your Deck with a different name (this is a Quick Effect).",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +24,9 @@ export default defineCard(95923441, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spell",
           names: ["triamid"],
+          kind: "spell",
+          isFieldSpell: true,
         },
       });
     },
@@ -28,6 +35,11 @@ export default defineCard(95923441, (c) => {
         op: "toGrave",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

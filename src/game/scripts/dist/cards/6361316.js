@@ -1,20 +1,22 @@
 // GENERATED from 6361316.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(6361316, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "change it to face-down Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "flipped",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["flipped", "flip_summoned"],
+    description: "FLIP: You can target 1 other face-up monster on the field; change it to face-down Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,13 +24,12 @@ export default defineCard(6361316, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
+          excludeSelf: true,
         },
       });
     },
@@ -37,25 +38,26 @@ export default defineCard(6361316, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "You can reveal this card in your hand; add 1 WIND Flip monster from your Deck to your hand, except \"WAKE CUP!",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -66,12 +68,8 @@ export default defineCard(6361316, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "WIND",
-            names: ["wake cup! kuro"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -80,11 +78,33 @@ export default defineCard(6361316, (c) => {
         },
         reveal: true,
       });
-      await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 face-down Defense Position monster on the field; change it to face-up Defense Position.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+          faceUp: false,
+        },
       });
+    },
+    operation: (g) => {
     },
   });
 }, { name: "WAKE CUP! Kuro" });

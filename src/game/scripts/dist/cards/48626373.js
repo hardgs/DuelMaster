@@ -5,12 +5,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(48626373, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can detach 3 materials from this card",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can detach 3 materials from this card, then target 1 card on the field; banish it face-down.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -29,11 +30,7 @@ export default defineCard(48626373, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -41,6 +38,11 @@ export default defineCard(48626373, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         faceDown: true,
       });

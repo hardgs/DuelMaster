@@ -1,41 +1,51 @@
 // GENERATED from 72006609.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(72006609, (c) => {
   c.trigger({
-    event: "summoned",
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+    range: ["monster"],
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    description: "When this card is Summoned: add 1 world legacy card from your Deck to your hand.",
+    description: "If this card is Link Summoned: You can discard 1 \"Mekk-Knight\" monster or 1 \"World Legacy\" card; add 1 \"World Legacy\" card from your Deck to your hand.",
     condition: (g) => {
-      return g.deck(g.player).some((h) => {
-        return [["world legacy"]].some((nm) => {
-          return h.name.toLowerCase().includes(nm);
-        });
-      });
+      return kit_self_ok(g, "card");
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["mekk-knight", "world legacy"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        return [["world legacy"]].some((nm) => {
-          return h.name.toLowerCase().includes(nm);
-        });
+      await kit_op(g, {
+        op: "add",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["world legacy"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        reveal: true,
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 world legacy card to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-        g.shuffle(g.player);
-      }
     },
   });
 }, { name: "Mekk-Knight of the Morning Star" });

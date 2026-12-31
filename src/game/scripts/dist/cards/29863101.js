@@ -6,8 +6,25 @@ export default defineCard(29863101, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Draw 2 cards.",
+    description: "Return 1 \"/Assault Mode\" monster from your hand to the Deck. Draw 2 cards.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["/assault mode"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "draw",
         n: 2,

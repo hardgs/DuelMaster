@@ -1,38 +1,56 @@
 // GENERATED from 30221870.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(30221870, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "Special Summon this card from your hand.",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
+    description: "During your opponent's turn (Quick Effect): You can send 1 face-up \"Meklord\" monster you control to the GY; Special Summon this card from your hand.",
+    condition: (g) => {
+      return (!((g.isMyTurn != null && g.isMyTurn !== false)) && (g.freeMonsterZones(g.player) > 0));
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["meklord"],
+          kind: "monster",
+          faceUp: true,
         },
-        pos: "attack",
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "it cannot attack for the rest of this turn.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target 1 monster your opponent controls; it cannot attack for the rest of this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -40,11 +58,9 @@ export default defineCard(30221870, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -54,6 +70,11 @@ export default defineCard(30221870, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "cannot_attack",
         dur: "end_turn",
@@ -62,12 +83,15 @@ export default defineCard(30221870, (c) => {
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Tribute this card;",
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When a card or effect is activated that would destroy a card(s) on the field (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy that card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+      return (g.chainLink != null);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -80,12 +104,17 @@ export default defineCard(30221870, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

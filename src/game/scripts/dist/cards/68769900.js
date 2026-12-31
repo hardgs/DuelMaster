@@ -1,24 +1,30 @@
 // GENERATED from 68769900.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(68769900, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Plunder Patroll\" monster from your Extra Deck with the same Attribute as a monster your opponent controls or is in their GY",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "During your opponent's turn (Quick Effect): You can Special Summon 1 \"Plunder Patroll\" monster from your Extra Deck with the same Attribute as a monster your opponent controls or is in their GY, and if you do, equip this card you control to it.",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "grave"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["plunder patroll"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -29,22 +35,14 @@ export default defineCard(68769900, (c) => {
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "equip this card to it.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+    description: "If this card is sent from the hand or Monster Zone to the GY: You can target 1 \"Plunder Patroll\" monster you control, except \"Redbeard, the Plunder Patroll Matey\"; equip this card to it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -52,37 +50,15 @@ export default defineCard(68769900, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["plunder patroll", "redbeard, the plunder patroll matey"],
           kind: "monster",
-          names: ["plunder patroll"],
-          exclude: "redbeard, the plunder patroll matey",
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Redbeard, the Plunder Patroll Matey" });

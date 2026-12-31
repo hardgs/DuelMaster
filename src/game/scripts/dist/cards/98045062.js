@@ -1,38 +1,43 @@
 // GENERATED from 98045062.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(98045062, (c) => {
   c.activate({
-    description: "Target 1 face-up monster your opponent controls; take control of it until the End Phase (approximated: it cannot attack or change position while controlled).",
-    condition: (g) => {
-      return (len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) > 0);
-    },
+    range: ["hand", "set"],
+    speed: 2,
+    description: "Activate 1 of these effects.",
     operation: async (g) => {
-      let pool = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      });
-      if (!(T(truthy(len(pool))))) {
-        return;
+      let opt = await g.selectOption(g.player, ["Target 1 face-up monster your opponent controls; change that target's battle pos", "Tribute 1 monster, then target 1 face-up monster your opponent controls; take co"], "Choose an effect");
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "tribute",
+          sel: {
+            t: "cards",
+            who: "both",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "control",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          who: "me",
+        });
       }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Take control of 1 monster",
-      });
-      if (!(T(truthy(len(ts))))) {
-        return;
-      }
-      g.addProp(ts[0], "cannot_attack", {
-        duration: "end_turn",
-      });
-      g.addProp(ts[0], "cannot_change_position", {
-        duration: "end_turn",
-      });
-      g.log("Control change approximated: the monster cannot attack or change position this turn.");
     },
   });
 }, { name: "Enemy Controller" });

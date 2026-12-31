@@ -1,29 +1,12 @@
 // GENERATED from 38082437.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(38082437, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can Special Summon 1 \"Morphtronic\" monster from your GY with a Level equal to or lower than the result.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    speed: 1,
+    description: "● Attack Position: Once per turn, during your Main Phase: You can roll a six-sided die and gain LP equal to the result x 100, then you can Special Summon 1 \"Morphtronic\" monster from your GY with a Level equal to or lower than the result.\n● Defense Position: Once per turn, during your Main Phase: Yo",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -32,10 +15,8 @@ export default defineCard(38082437, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["morphtronic"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -43,6 +24,21 @@ export default defineCard(38082437, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            names: ["morphtronic"],
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

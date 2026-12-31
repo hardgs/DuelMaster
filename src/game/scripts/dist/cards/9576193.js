@@ -6,7 +6,7 @@ export default defineCard(9576193, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 1 card and reveal it, then if the card you drew is a monster with the same Level as the monster on the field, Special Summon it.",
+    description: "Target 1 face-up monster you control and 1 monster in your Graveyard with the same Level; banish the target from the Graveyard, then draw 1 card and reveal it, then if the card you drew is a monster with the same Level as the monster on the field, Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,8 +17,6 @@ export default defineCard(9576193, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -26,9 +24,32 @@ export default defineCard(9576193, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

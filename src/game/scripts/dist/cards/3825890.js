@@ -1,41 +1,46 @@
 // GENERATED from 3825890.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(3825890, (c) => {
   c.ignition({
-    range: ["hand"],
+    range: ["monster"],
     description: "You can Tribute Summon this card by Tributing 1 \"Gravekeeper's\" monster.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "tribute",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            names: ["gravekeeper's"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
-        pos: "attack",
       });
     },
   });
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 200 ATK for each \"Gravekeeper's\" monster in your Graveyard.",
     stat: {
       atk: (g, t) => {
-        return (200 * kit_count_per(g, {
-          text: "\"gravekeeper's\" monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"gravekeeper's\" monster in your graveyard",
-        }));
+        return (200 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["gravekeeper's"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 200 ATK for each \"Gravekeeper's\" monster in your Graveyard.",
   });
 }, { name: "Gravekeeper's Visionary" });

@@ -1,9 +1,8 @@
--- GENERATED from src/game/scripts/gen/93013676.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(93013676, "Maha Vailo", function(c)
   c:continuous{
-    stat = { atk = function(g, t) return (#g:spellTraps(g.player).filter(function(st) return (g:flag(st, "equip") == t.uid) end) * 500) end },
-    appliesTo = function(g, t) return (t.uid == g.card.uid) end,
+    range = { "monster" },
     description = "This card gains 500 ATK for each Equip Card equipped to this card.",
+    stat = { atk = function(g, t) return 500 * #kit.candidates({ t = "cards", who = "both", where = "field", filter = {} }, g) end },
   }
 end)

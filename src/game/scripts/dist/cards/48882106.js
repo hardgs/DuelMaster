@@ -1,20 +1,21 @@
 // GENERATED from 48882106.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(48882106, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "banish it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Synchro Summoned: You can target 1 card in either GY; banish it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -24,11 +25,7 @@ export default defineCard(48882106, (c) => {
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,27 +33,28 @@ export default defineCard(48882106, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.trigger({
     range: ["banished"],
-    description: "negate its effects until the end of this turn.",
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is banished: You can target 1 face-up card your opponent controls; negate its effects until the end of this turn.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "banished",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -67,9 +65,6 @@ export default defineCard(48882106, (c) => {
         where: "field",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -79,6 +74,11 @@ export default defineCard(48882106, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

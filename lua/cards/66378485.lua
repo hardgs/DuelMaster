@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(66378485, "Neo Flamvell Origin", function(c)
-  c:ignition{ range = { "hand" }, description = "you can Special Summon this card from your hand.", condition = function(g) return kit.check_cond(g, { t = "control", who = "opponent", filter = { where = "grave", who = "opponent", kind = "monster", faceUp = true, names = { "flamvell" }, exclude = "neo flamvell origin" }, n = { min = 3, max = 99, minOnly = true } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{
+    range = { "hand" },
+    description = "If you control a face-up \"Flamvell\" monster, except \"Neo Flamvell Origin\", and your opponent has 3 or less cards in their Graveyard, you can Special Summon this card from your hand.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
 end)

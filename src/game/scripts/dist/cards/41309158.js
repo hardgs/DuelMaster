@@ -1,37 +1,39 @@
 // GENERATED from 41309158.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(41309158, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card;",
+    speed: 1,
+    event: "xyz_summoned",
+    description: "When this card is Xyz Summoned: You can target 1 Defense Position monster on the field; change that target to face-up Attack Position.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "damage_dealt",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      return true;
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "damage",
-        n: 1000,
-        who: "opponent",
-      });
+      let opt = await g.selectOption(g.player, ["When this card inflicts battle damage to your opponent: You can detach 1 Xyz Mat"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "damage",
+          n: 1000,
+          who: "opponent",
+        });
+      }
     },
   });
 }, { name: "CXyz Mechquipped Djinn Angeneral" });

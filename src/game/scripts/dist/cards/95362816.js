@@ -1,26 +1,17 @@
 // GENERATED from 95362816.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(95362816, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Inflict 200 damage to your opponent for each face-up \"Elemental HERO\" monster you control.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "both",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "both",
-      }) : $1);
-    },
-    mandatory: true,
+    speed: 1,
     event: "phase_start",
+    mandatory: true,
+    description: "During each of your End Phases: Inflict 200 damage to your opponent for each face-up \"Elemental HERO\" monster you control.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

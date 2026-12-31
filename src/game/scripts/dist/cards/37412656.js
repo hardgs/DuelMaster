@@ -6,7 +6,7 @@ export default defineCard(37412656, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "add that target to your hand, then if your opponent controls any monsters with ATK less than or equal to that target's ATK",
+    description: "Target 1 \"Elemental HERO\" Normal Monster in your Graveyard; add that target to your hand, then if your opponent controls any monsters with ATK less than or equal to that target's ATK, destroy 1 of them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(37412656, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["elemental hero"],
+          kind: "monster",
           isNormal: true,
         },
       });
@@ -30,6 +28,24 @@ export default defineCard(37412656, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

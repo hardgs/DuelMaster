@@ -1,20 +1,21 @@
 // GENERATED from 62393472.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(62393472, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it in Defense Position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned by the effect of a \"Dream Mirror\" monster: You can target 1 Level 8 or lower \"Dream Mirror\" monster in your GY, except \"Phantasos, the Dream Mirror Friend\"; Special Summon it in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +26,8 @@ export default defineCard(62393472, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["dream mirror", "phantasos, the dream mirror friend"],
           kind: "monster",
-          names: ["dream mirror"],
-          exclude: "phantasos, the dream mirror friend",
           levelMax: 8,
         },
       });
@@ -39,19 +37,25 @@ export default defineCard(62393472, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });
     },
   });
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During the Main or Battle Phase, if \"Dream Mirror of Terror\" is in a Field Zone (Quick Effect): You can Tribute this card; Special Summon 1 \"Phantasos, the Dream Mirror Foe\" from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -68,10 +72,8 @@ export default defineCard(62393472, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["phantasos, the dream mirror foe"],
+            kind: "monster",
           },
           n: {
             min: 1,

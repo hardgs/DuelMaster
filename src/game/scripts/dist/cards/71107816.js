@@ -1,23 +1,17 @@
 // GENERATED from 71107816.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(71107816, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "your opponent draws 2 cards.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
-    },
+    speed: 1,
+    event: "battle_end",
     mandatory: true,
-    event: "damage_dealt",
+    description: "When this card inflicts Battle Damage to your opponent, your opponent draws 2 cards.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

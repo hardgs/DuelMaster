@@ -3,9 +3,21 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(45349196, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "shuffle it into the Deck.",
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles, your opponent's cards and effects cannot be activated until the end of the Damage Step.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If damage calculation is performed involving this Fusion Summoned card, at the end of the Battle Phase: You can target 1 \"Red-Eyes\" Normal Monster in your Graveyard; inflict damage to your opponent equal to its ATK in the Graveyard, then shuffle it into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,21 +28,26 @@ export default defineCard(45349196, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["red-eyes"],
+          kind: "monster",
           isNormal: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toDeck",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "shuffle",
+        stat: "atk",
+        mult: 1,
       });
     },
   });

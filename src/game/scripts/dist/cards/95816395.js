@@ -1,0 +1,13 @@
+// GENERATED from 95816395.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+
+export default defineCard(95816395, (c) => {
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "During the End Phase, if this card is in the Graveyard because it was sent there by an opponent's card effect this turn while in your possession: You can add, from your Deck to your hand, 1 monster with a different Level from the monsters you control and the monsters in your Graveyard. You can only ",
+    operation: (g) => {
+    },
+  });
+}, { name: "Dogu" });

@@ -1,22 +1,38 @@
 // GENERATED from 3492538.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(3492538, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "It gains 700 ATK.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "target",
+    description: "Insect Armor with Laser Cannon",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
         },
-        atk: 700,
-        def: 0,
-        dur: "permanent",
+        where: "monster",
+        who: "both",
+        filter: {
+          race: "Insect",
+          kind: "monster",
+        },
       });
+    },
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Equip only to an Insect monster. It gains 700 ATK.",
+    stat: {
+      atk: 700,
+    },
+    appliesTo: (g, t) => {
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
 }, { name: "Insect Armor with Laser Cannon" });

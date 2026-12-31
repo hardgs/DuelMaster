@@ -6,8 +6,25 @@ export default defineCard(98891840, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 3 cards.",
+    description: "Shuffle 2 \"Gladiator Beast\" cards from your hand into the Deck, then draw 3 cards.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            names: ["gladiator beast"],
+            race: "Beast",
+          },
+          n: {
+            min: 2,
+            max: 2,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "draw",
         n: 3,

@@ -1,49 +1,42 @@
 // GENERATED from 41306080.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(41306080, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["@ignister"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If you control an \"@Ignister\" monster: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other Cyberse monster;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 other Cyberse monster; add 1 Level 5 or higher \"@Ignister\" monster from your Deck to your hand, and if you do, this card becomes Level 4 until the end of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -58,12 +51,9 @@ export default defineCard(41306080, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["@ignister"],
+            kind: "monster",
             levelMin: 5,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -76,12 +66,12 @@ export default defineCard(41306080, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "you can add 1 \"A.I.'s Ritual\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Then, if you Tributed a Link Monster to activate this effect, you can add 1 \"A.I.'s Ritual\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -90,10 +80,8 @@ export default defineCard(41306080, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["a.i.'s ritual"],
+            isRitual: true,
           },
           n: {
             min: 1,

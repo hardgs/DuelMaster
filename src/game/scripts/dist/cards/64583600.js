@@ -5,12 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(64583600, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card; Special Summon 2 \"Dragon Tokens\" (Dragon/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Level 5 or higher Dragon monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -21,29 +21,13 @@ export default defineCard(64583600, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
-            attribute: "EARTH",
-            names: ["dragon tokens"],
-            exclude: "level 5 or higher dragon monsters",
-            levelMin: 5,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 2,
+        name: "Dragon Tokens",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "EARTH",
       });
     },
   });

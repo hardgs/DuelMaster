@@ -6,12 +6,12 @@ export default defineCard(90384300, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Banish, face-down, from your hand and/or face-up field, 2 monsters that cannot be Normal Summoned; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

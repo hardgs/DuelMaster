@@ -1,5 +1,38 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(25131968, "Ken the Warrior Dragon", function(c)
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Gen the Diamond Tiger\" from your hand or Deck to your opponent's field in Defense Position.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, condition = function(g) return kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "main1", who = "me" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", pos = "defense", names = { "gen the diamond tiger" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:trigger{ range = { "monster" }, description = "Your opponent draws 2 cards, then they discard 1 card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "draw", n = 2, who = "opponent" }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "battle_end",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "at the end of the Battle Phase: Return this card from the field to the hand.",
+    operation = function(g)
+      kit.op(g, { op = "toHand", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    description = "During your Main Phase: You can Special Summon 1 \"Gen the Diamond Tiger\" from your hand or Deck to your opponent's field in Defense Position.",
+    condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
+    operation = function(g)
+      local pick = kit.pick(g, { t = "search", who = "me", where = { "deck", "hand" }, filter = { names = { "gen the diamond tiger" }, kind = "monster" }, n = { min = 1, max = 1 } }, "Choose a monster to Special Summon")
+      for i, h in ipairs(pick) do
+        if g:freeMonsterZones(g.opponent) > 0 then g:specialSummon(h, { player = g.opponent, position = "defense" }) end
+      end
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    mandatory = true,
+    description = "If this card is Special Summoned by the effect of \"Gen the Diamond Tiger\": Your opponent draws 2 cards, then they discard 1 card.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 2, who = "opponent" })
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+    end,
+  }
 end)

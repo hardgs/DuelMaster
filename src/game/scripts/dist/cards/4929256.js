@@ -1,32 +1,42 @@
 // GENERATED from 4929256.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(4929256, (c) => {
   c.trigger({
-    event: "summoned",
+    range: ["monster"],
+    speed: 1,
+    event: "tribute_summoned",
+    description: "When this card is Tribute Summoned: You can target up to 2 Spell/Trap Cards on the field; destroy those targets.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    description: "When this card is Summoned: destroy up to 2 Spells/Traps on the field.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 2,
+        },
+        where: "spelltrap",
+        who: "both",
+        filter: {
+          kind: "spelltrap",
+        },
+      });
+    },
     operation: async (g) => {
-      let pool = g.cards({
-        player: "both",
-        location: ["spell", "field"],
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 2,
-        title: "Destroy up to 2 Spells/Traps",
-      });
-      if (T(truthy(len(ts)))) {
-        g.destroy(ts);
-      }
     },
   });
 }, { name: "Mobius the Frost Monarch" });

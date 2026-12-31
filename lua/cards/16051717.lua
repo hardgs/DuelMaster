@@ -1,23 +1,25 @@
--- GENERATED from src/game/scripts/gen/16051717.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(16051717, "Assault Blackwing - Raikiri the Rain Shower", function(c)
-  c:ignition{
-    description = "Destroy up to 2 cards your opponent controls (up to the number of other Blackwings you control).",
-    condition = function(g) return (#g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } }) > 0) end,
-    limit = { count = 1 },
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "synchro_summoned",
+    mandatory = true,
+    description = "If this card is Synchro Summoned using a \"Blackwing\" monster as Material, it is treated as a Tuner monster while face-up on the field.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local k = math.min(2, #g:monsters(g.player).filter(function(h) return (h.name.toLowerCase().includes("blackwing") and (h.uid ~= g.card.uid)) end))
-      if (k < 1) then
-        return
-      end
-      local pool = g:cards({ player = g:opponentOf(g.player), location = { "monster", "spell", "field" } })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = k, title = (("Destroy up to " .. k) .. " opponent card(s)") })
-      if truthy(#ts) then
-        g:destroy(ts)
-      end
+      -- effect resolves from the printed text
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can target cards your opponent controls, up to the number of other \"Blackwing\" monsters you control; destroy them.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { names = { "blackwing" }, kind = "monster", excludeSelf = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

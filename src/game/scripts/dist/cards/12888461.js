@@ -1,11 +1,22 @@
 // GENERATED from 12888461.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(12888461, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 6 or lower Fish monster from your hand in Defense Position, but banish it when it leaves the field.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can Special Summon 1 Level 6 or lower Fish monster from your hand in Defense Position, but banish it when it leaves the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +25,8 @@ export default defineCard(12888461, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             race: "Fish",
+            kind: "monster",
             levelMax: 6,
           },
           n: {
@@ -26,26 +34,41 @@ export default defineCard(12888461, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card in Defense Position.",
+  c.trigger({
+    range: ["banished"],
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
+    description: "If this card is banished: You can Special Summon this card in Defense Position.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.freeMonsterZones(g.player) > 0) : $0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
 }, { name: "Aspischool" });

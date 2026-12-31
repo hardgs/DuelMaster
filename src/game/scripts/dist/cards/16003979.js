@@ -1,20 +1,29 @@
 // GENERATED from 16003979.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(16003979, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "draw 2 cards.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned by the effect of a \"Gladiator Beast\" monster: You can discard 1 \"Gladiator Beast\" card; draw 2 cards.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["gladiator beast"],
+          race: "Beast",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -24,29 +33,10 @@ export default defineCard(16003979, (c) => {
     },
   });
   c.trigger({
-    range: ["monster"],
-    description: "You can shuffle this card into the Deck;",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $1);
-    },
-    event: "phase_start",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "toDeckSelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if this card battled: You can shuffle this card into the Deck; Special Summon 1 \"Gladiator Beast\" monster from your Deck, except \"Gladiator Beast Sagittarii\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -55,12 +45,9 @@ export default defineCard(16003979, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
             names: ["gladiator beast"],
-            exclude: "gladiator beast sagittarii",
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,15 +1,20 @@
 // GENERATED from 75878039.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(75878039, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"tellarknight\" monster from your Deck to your hand, except \"Satellarknight Deneb\".",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Summoned: You can add 1 \"tellarknight\" monster from your Deck to your hand, except \"Satellarknight Deneb\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,11 +24,8 @@ export default defineCard(75878039, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["tellarknight"],
-            exclude: "satellarknight deneb",
+            kind: "monster",
           },
           n: {
             min: 1,

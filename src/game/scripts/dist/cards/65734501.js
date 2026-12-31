@@ -1,11 +1,21 @@
 // GENERATED from 65734501.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(65734501, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Rescue-ACE\" Spell from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Rescue-ACE\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +24,8 @@ export default defineCard(65734501, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["rescue-ace"],
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -29,20 +37,24 @@ export default defineCard(65734501, (c) => {
     },
   });
   c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "Special Summon 1 \"Rescue-ACE\" monster from your hand, except \"Rescue-ACE Air Lifter\".",
+    range: ["monster", "hand"],
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect on the field (Quick Effect): You can Tribute this card from your hand or face-up field; Special Summon 1 \"Rescue-ACE\" monster from your hand, except \"Rescue-ACE Air Lifter\".",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -52,11 +64,8 @@ export default defineCard(65734501, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["rescue-ace"],
-            exclude: "rescue-ace air lifter",
+            kind: "monster",
           },
           n: {
             min: 1,

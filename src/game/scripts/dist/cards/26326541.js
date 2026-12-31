@@ -1,20 +1,21 @@
 // GENERATED from 26326541.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(26326541, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "change its battle position.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can target 1 monster on the field; change its battle position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,56 +23,38 @@ export default defineCard(26326541, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
+    operation: (g) => {
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Shiranui Token\" (Zombie/FIRE/Level 1/ATK 0/DEF 0).",
+  c.trigger({
+    range: ["banished"],
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is banished: You can Special Summon 1 \"Shiranui Token\" (Zombie/FIRE/Level 1/ATK 0/DEF 0).",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            attribute: "FIRE",
-            names: ["shiranui token"],
-            level: 1,
-            atk: 0,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Shiranui",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "FIRE",
       });
     },
   });

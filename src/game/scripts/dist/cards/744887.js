@@ -6,21 +6,20 @@ export default defineCard(744887, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "You can Tribute 2 \"Generaider\" monsters and/or Rock monsters",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 2 \"Generaider\" monsters and/or Rock monsters, then target 1 card on the field; banish it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["generaider"],
+          race: "Rock",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,11 +35,7 @@ export default defineCard(744887, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -48,8 +43,12 @@ export default defineCard(744887, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

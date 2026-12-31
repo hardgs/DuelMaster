@@ -1,29 +1,12 @@
 // GENERATED from 41722932.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(41722932, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "banish that target.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          attribute: "DARK",
-        },
-        n: {
-          min: 3,
-          max: 99,
-          minOnly: true,
-        },
-      });
-    },
+    description: "If you control 3 or more DARK monsters: Target 1 face-up card on the field; banish that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,9 +17,6 @@ export default defineCard(41722932, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -46,8 +26,12 @@ export default defineCard(41722932, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

@@ -1,17 +1,16 @@
 // GENERATED from 73289035.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(73289035, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card; send your entire hand to the GY (min. 1), and if you do, draw 2 cards.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -23,23 +22,28 @@ export default defineCard(73289035, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
         op: "draw",
         n: 2,
         who: "me",
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon those targets.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
-    },
-    event: "left_field",
+    description: "When this card you controlled while face-up leaves the field because of an opponent's card effect: You can target Level 4 Beast-Warrior \"Bujin\" monsters in your GY, up to the number of Xyz Materials this card had on the field; Special Summon those targets.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,14 +52,13 @@ export default defineCard(73289035, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Beast-Warrior",
           names: ["bujin"],
+          race: "Beast-Warrior",
+          kind: "monster",
           level: 4,
+          isXyz: true,
         },
       });
     },
@@ -64,6 +67,11 @@ export default defineCard(73289035, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

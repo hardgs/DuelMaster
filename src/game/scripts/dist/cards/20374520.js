@@ -6,12 +6,17 @@ export default defineCard(20374520, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Return that monster to the hand.",
+    description: "If a monster inflicts battle damage to a player: Return that monster to the hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

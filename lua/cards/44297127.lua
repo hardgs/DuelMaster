@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(44297127, "Miracle Rupture", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "draw 1 card.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Send 1 Level 4 or lower Rock monster from your Deck to the GY, then, if \"Fossil Fusion\" is in your GY, draw 1 card.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { race = "Rock", kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
 end)

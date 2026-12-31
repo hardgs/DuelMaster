@@ -1,28 +1,35 @@
 // GENERATED from 95911373.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(95911373, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "destroy it, and if you do, Special Summon this card.",
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Synchro Summoned: You can equip 1 \"Magistus\" monster from your Extra Deck to this card.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0)) ? kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      }) : $1);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can target 1 \"Magistus\" card you control; destroy it, and if you do, Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -33,9 +40,6 @@ export default defineCard(95911373, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["magistus"],
         },
       });
@@ -45,8 +49,18 @@ export default defineCard(95911373, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Zoroa, the Magistus Conflagrant Calamity" });

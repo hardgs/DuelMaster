@@ -6,21 +6,19 @@ export default defineCard(15576074, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 Level 4 monster from your Deck to your hand",
+    description: "Target 2 \"Resonator\" monsters in your Graveyard; add 1 Level 4 monster from your Deck to your hand, and if you do, return those targets to the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["resonator"],
+          kind: "monster",
         },
       });
     },
@@ -32,11 +30,8 @@ export default defineCard(15576074, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             level: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -49,6 +44,11 @@ export default defineCard(15576074, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

@@ -4,8 +4,8 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(20855340, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Evolsaur\" monster from your hand.",
+    range: ["hand"],
+    description: "If this card you control is destroyed and sent to your Graveyard: You can Special Summon 1 \"Evolsaur\" monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +14,8 @@ export default defineCard(20855340, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["evolsaur"],
+            kind: "monster",
           },
           n: {
             min: 1,

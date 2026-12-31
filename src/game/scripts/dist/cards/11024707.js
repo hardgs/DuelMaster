@@ -5,12 +5,22 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(11024707, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon it in face-down Defense Position.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent from the hand or Deck to the GY: You can Special Summon it in face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -18,12 +28,12 @@ export default defineCard(11024707, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "Special Summon it in face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "After this card was flipped face-up, if a monster(s) is sent from the hand and/or Deck to your GY, while this card is in the Monster Zone: You can target 1 of them; Special Summon it in face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -33,11 +43,7 @@ export default defineCard(11024707, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -45,6 +51,11 @@ export default defineCard(11024707, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

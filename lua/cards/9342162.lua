@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9342162, "Cagna, Malebranche of the Burning Abyss", function(c)
-  c:ignition{ range = { "monster" }, description = "destroy this card.", limit = { count = 1, per = "turn", scope = "name", group = "shared" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", names = { "burning abyss" } }, n = { min = 1, max = 1 } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand.", condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "spelltrap", who = "both", kind = "spelltrap" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If you control a monster that is not a \"Burning Abyss\" monster, destroy this card.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "If you control no Spell/Trap Cards: You can Special Summon this card from your h", "If this card is sent to the Graveyard: You can send 1 \"Burning Abyss\" Spell/Trap" }, "Choose an effect")
+      if opt == 1 then
+        if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+      end
+      if opt == 2 then
+        kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "burning abyss" }, kind = "spelltrap" }, n = { min = 1, max = 1 } } })
+      end
+    end,
+  }
 end)

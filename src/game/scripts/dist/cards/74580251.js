@@ -4,14 +4,14 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(74580251, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Add 1 \"Zefra\" card from your Deck to your hand, except \"Zefra Providence\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Zefra\" card from your Deck to your hand, except \"Zefra Providence\". If a \"Zefra\" card(s) you control would be destroyed, except the turn this card was sent to the Graveyard, you can banish this card from your Graveyard instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,7 @@ export default defineCard(74580251, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["zefra"],
-            exclude: "zefra providence",
           },
           n: {
             min: 1,
@@ -32,6 +28,17 @@ export default defineCard(74580251, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

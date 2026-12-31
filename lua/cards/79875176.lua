@@ -1,6 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(79875176, "Toon Cannon Soldier", function(c)
-  c:ignition{ range = { "monster" }, description = "This card cannot attack the turn it is Summoned.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "cannot_attack", dur = "permanent" }) end }
-  c:trigger{ range = { "grave" }, description = "destroy this card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "destroyed" }) end, mandatory = true, event = "destroyed", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "self" } }) end }
-  c:ignition{ range = { "monster" }, description = "You can Tribute 1 monster;", condition = function(g) return kit.check_cond(g, { t = "control", who = "opponent", filter = { where = "field", who = "opponent", kind = "monster", names = { "toon world" } }, n = { min = 1, max = 1 } }) end, cost = function(g) if kit.pay(g, { op = "tribute", n = 1, filter = { where = "field", who = "both", kind = "monster" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "damage", n = 500, who = "opponent" }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "If \"Toon World\" on the field is destroyed, destroy this card.",
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "While you control \"Toon World\" and your opponent controls no Toon Monsters, this card can attack your opponent directly.",
+    props = { "direct_attack" },
+  }
+  c:ignition{
+    range = { "monster" },
+    description = "You can Tribute 1 monster; inflict 500 damage to your opponent.",
+    cost = function(g)
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "damage", n = 500, who = "opponent" })
+    end,
+  }
 end)

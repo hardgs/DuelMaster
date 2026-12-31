@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(36935434, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"Cyber Ogre\" from your hand.",
+    description: "Activate only if a monster on your side of the field is destroyed by battle. Special Summon 1 \"Cyber Ogre\" from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(36935434, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["cyber ogre"],
+            kind: "monster",
           },
           n: {
             min: 1,

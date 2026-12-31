@@ -4,12 +4,23 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(7127502, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "Negate the effects of face-up Pendulum Monsters while your opponent controls them.",
+    range: ["monster"],
+    description: "At the start of the Damage Step, if this card battles a Pendulum Monster: Destroy both that monster and this card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

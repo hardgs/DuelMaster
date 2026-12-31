@@ -6,7 +6,7 @@ export default defineCard(81791932, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 Level 4 or lower Reptile-Type monster from your Deck.",
+    description: "Activate only when a Reptile-Type monster you control is destroyed. Special Summon 1 Level 4 or lower Reptile-Type monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(81791932, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Reptile",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

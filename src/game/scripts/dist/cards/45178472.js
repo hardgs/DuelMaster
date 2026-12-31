@@ -6,21 +6,20 @@ export default defineCard(45178472, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy them.",
+    description: "Target 2 other face-up Spell/Trap Cards and 3 Set Spell/Trap Cards, on the field; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
-          faceUp: true,
+          faceUp: false,
+          excludeSelf: true,
         },
       });
     },
@@ -29,6 +28,11 @@ export default defineCard(45178472, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

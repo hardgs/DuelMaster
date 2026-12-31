@@ -1,26 +1,29 @@
 // GENERATED from 67511500.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67511500, (c) => {
-  c.continuous({
-    props: ["cannot_be_attack_target"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+  c.ignition({
+    range: ["monster"],
+    speed: 1,
+    description: "Your opponent cannot target face-up Dragon-Type monsters you control for attacks. If this card on the field would be destroyed by battle or by a card effect, you can send 1 Dragon-Type monster from your hand to the Graveyard instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
         sel: {
           t: "cards",
           who: "me",
-          where: "monster",
+          where: "hand",
           filter: {
-            where: "field",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
           },
         },
       });
     },
-    description: "Your opponent cannot target face-up Dragon-Type monsters you control for attacks.",
   });
 }, { name: "Lady of D." });

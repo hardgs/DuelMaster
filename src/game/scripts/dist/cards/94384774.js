@@ -6,7 +6,7 @@ export default defineCard(94384774, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 \"Shinsen Token\" (Aqua/WATER/Level 3/ATK 0/DEF 0) to its controller's opponent's field in Defense Position.",
+    description: "Once per Chain, if an Effect Monster(s) is Special Summoned (except during the Damage Step): You can target 1 of them; Special Summon 1 \"Shinsen Token\" (Aqua/WATER/Level 3/ATK 0/DEF 0) to its controller's opponent's field in Defense Position. Once per Battle Phase, at the start of the Battle Phase: ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,29 +16,27 @@ export default defineCard(94384774, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "token",
+        count: 1,
+        name: "Shinsen",
+        atk: 0,
+        def: 0,
+        level: 3,
+        attribute: "WATER",
+        pos: "defense",
+      });
+      await kit_op(g, {
+        op: "destroy",
         sel: {
-          t: "search",
-          who: "opponent",
-          where: "deck",
+          t: "cards",
+          who: "both",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            pos: "defense",
-            attribute: "WATER",
-            names: ["shinsen token"],
-            level: 3,
-            atk: 0,
             isToken: true,
           },
           n: {
@@ -46,7 +44,15 @@ export default defineCard(94384774, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Ebisu",
+        atk: 0,
+        def: 0,
+        level: 7,
+        attribute: "WATER",
       });
     },
   });

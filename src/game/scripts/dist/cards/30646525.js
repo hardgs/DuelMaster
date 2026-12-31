@@ -1,28 +1,53 @@
 // GENERATED from 30646525.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(30646525, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (100 * kit_count_per(g, {
-          text: "monster destroyed by this effect",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "monster destroyed by this effect",
-        }));
-      },
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "ritual_summoned",
+    mandatory: true,
+    description: "When this card is Ritual Summoned, destroy all other face-up monsters on the field with DEF less than or equal to this card's ATK.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
+  });
+  c.continuous({
+    range: ["monster"],
     description: "This card gains 100 ATK for each monster destroyed by this effect.",
+    stat: {
+      atk: (g, t) => {
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+        }, g)));
+      },
+    },
   });
 }, { name: "Garlandolf, King of Destruction" });

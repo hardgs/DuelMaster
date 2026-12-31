@@ -1,36 +1,38 @@
 // GENERATED from 51011872.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(51011872, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "gain 200 LP.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+    description: "You can discard 1 \"Trickstar\" card; both players draw 1 card, but if your LP was at least 2000 higher than your opponent's when this effect was activated, you draw 2 cards instead.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: {
+          names: ["trickstar"],
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    mandatory: true,
-    event: ["normal_summoned", "special_summoned"],
     operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 200,
-        who: "me",
-      });
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "both",
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 2,
+        who: "me",
       });
     },
   });

@@ -1,31 +1,47 @@
 // GENERATED from 33695750.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(33695750, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "It gains 500 ATK for each of these counters.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "summoned",
     mandatory: true,
-    event: ["normal_summoned", "special_summoned"],
+    description: "When this card is Normal or Special Summoned: Place 2 counters on it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "stat",
+        op: "counter",
+        mode: "add",
+        kind: "counter",
+        n: 2,
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        atk: 500,
-        def: 0,
-        dur: "permanent",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "It gains 500 ATK for each of these counters.",
+    stat: {
+      atk: (g, t) => {
+        return (500 * len(kit_candidates({
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+        }, g)));
+      },
     },
   });
 }, { name: "Des Mosquito" });

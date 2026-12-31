@@ -6,7 +6,7 @@ export default defineCard(58374719, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy them.",
+    description: "Target Spells/Traps on the field, up to the number of co-linked monsters on the field; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,7 @@ export default defineCard(58374719, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
+          kind: "spelltrap",
         },
       });
     },
@@ -28,6 +26,11 @@ export default defineCard(58374719, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

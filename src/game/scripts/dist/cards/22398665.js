@@ -1,66 +1,86 @@
 // GENERATED from 22398665.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(22398665, (c) => {
   c.activate({
-    description: "Ritual Summon 1 matching Ritual Monster (tribute monsters from your hand/field with total Level >= the Ritual Monsters Level as approximation).",
-    condition: (g) => {
-      return (((g.freeMonsterZones(g.player) > 0) && !(!(T(truthy(g.deck(g.player, (h) => {
-        return h.isRitual();
-      })[0]))))) || !(!(T(truthy(g.hand(g.player, (h) => {
-        return h.isRitual();
-      })[0])))));
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "This card can be used to Ritual Summon any Ritual Monster from your hand or GY. You must also Tribute Machine monsters from your hand or field whose total ATK equal or exceed the ATK of the Ritual Monster you Ritual Summon.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "ritual",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["grave", "hand"],
+          filter: {
+            kind: "monster",
+            isRitual: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["hand", "monster"],
+          filter: {
+            race: "Machine",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY: You can target 1 \"Drytron\" monster you control; it loses exactly 1000 ATK until the end of your opponent's turn, and if it does, add this card to your hand.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          names: ["drytron"],
+          kind: "monster",
+        },
+      });
     },
     operation: async (g) => {
-      let $0, $1, $2, $3, $4, $5, $6;
-      let pool = aconcat(g.hand(g.player).filter((h) => {
-        return h.isMonster();
-      }), g.monsters(g.player).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      }));
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let need = 0;
-      let total = 0;
-      let chosen = [];
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: len(pool),
-        title: ("Tribute monsters with total Level" + (T($1 = (T($0 = truthy(need)) ? (" >= " + need) : $0)) ? $1 : " of the Ritual Monster")),
-      });
-      if (!(T(truthy(len(ts))))) {
-        return;
-      }
-      $2 = ts;
-      for (let $i3 = 0; $i3 < $2.length; $i3++) {
-        const _ = $i3 + 1; const t = $2[$i3];
-        total = (total + tonum((T($4 = (T($3 = truthy(t.level)) ? t.level : $3)) ? $4 : 0)));
-      }
-      if (T(truthy((T($5 = truthy(need)) ? (total < need) : $5)))) {
-        g.log("Total Level too low");
-        return;
-      }
-      $6 = ts;
-      for (let $i3 = 0; $i3 < $6.length; $i3++) {
-        const _ = $i3 + 1; const t = $6[$i3];
-        g.sendToGrave(t, {
-          reason: "tribute",
-        });
-      }
-      let target = aconcat(g.hand(g.player).filter((h) => {
-        return h.isRitual();
-      }), g.deck(g.player).filter((h) => {
-        return h.isRitual();
-      }))[0];
-      if (!(T(truthy(target)))) {
-        g.log("No matching Ritual Monster");
-        return;
-      }
-      g.specialSummon(target, {
-        position: "attack",
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

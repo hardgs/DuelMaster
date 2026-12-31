@@ -3,28 +3,27 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(50123605, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "banish them.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If all face-up monsters you control are Insect monsters (Quick Effect): You can target 2 monsters on the field, including an Insect monster you control; banish them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
         },
       });
     },
@@ -33,8 +32,12 @@ export default defineCard(50123605, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

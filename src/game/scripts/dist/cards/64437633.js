@@ -4,9 +4,9 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(64437633, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Special Summon 1 \"Gishki\" Ritual Monster from your hand.",
+    description: "Special Summon 1 \"Gishki\" Ritual Monster from your hand. It cannot attack, and is returned to the hand during the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(64437633, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["gishki"],
+            kind: "monster",
             isRitual: true,
           },
           n: {
@@ -31,7 +29,12 @@ export default defineCard(64437633, (c) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "cannot_attack",
         dur: "end_turn",

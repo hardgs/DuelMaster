@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(82616239, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card you control;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is always treated as \"Water Dragon\".)\nYou can banish this card you control; Special Summon 3 Level 5 or lower Dinosaur monsters (WATER or WIND) from your Deck in Defense Position (but their effects are negated), also you cannot Special Summon from the Extra Deck for the rest of this turn,",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "field",
       }) === false)) {
         return false;
       }
@@ -26,15 +25,11 @@ export default defineCard(82616239, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             race: "Dinosaur",
-            attribute: "WIND",
-            exclude: "dinosaur or sea serpent monsters",
+            attribute: "WATER",
+            kind: "monster",
             levelMax: 5,
           },
           n: {
@@ -42,7 +37,7 @@ export default defineCard(82616239, (c) => {
             max: 3,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

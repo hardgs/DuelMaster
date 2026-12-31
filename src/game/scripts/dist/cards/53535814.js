@@ -1,27 +1,11 @@
 // GENERATED from 53535814.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(53535814, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "shuffle them into the Deck.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-          names: ["ice barrier"],
-        },
-        n: {
-          min: 500,
-          max: 500,
-        },
-      });
-    },
+    range: ["grave"],
+    description: "You can target 1 or 2 \"Ice Barrier\" monsters in your GY and 1 or 2 cards in your opponent's GY; shuffle them into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,12 +14,10 @@ export default defineCard(53535814, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ice barrier"],
+          kind: "monster",
         },
       });
     },
@@ -44,34 +26,22 @@ export default defineCard(53535814, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your GY",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["ice barrier"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    range: ["grave"],
+    description: "If you control an \"Ice Barrier\" monster: You can banish this card from your GY, then target 1 Attack Position monster on the field; change it to Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -84,13 +54,10 @@ export default defineCard(53535814, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
-          pos: "attack",
         },
       });
     },
@@ -99,6 +66,11 @@ export default defineCard(53535814, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

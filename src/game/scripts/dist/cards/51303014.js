@@ -5,13 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(51303014, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon up to 2 Level 3 or lower LIGHT monsters from your hand.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon up to 2 Level 3 or lower LIGHT monsters from your hand. If you Summoned 2 monsters with the same original Type, those monsters can attack directly this turn. If they have the same original Level, they also cannot be destroyed by battle this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,14 +20,12 @@ export default defineCard(51303014, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             attribute: "LIGHT",
+            kind: "monster",
             levelMax: 3,
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

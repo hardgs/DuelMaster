@@ -1,21 +1,23 @@
 // GENERATED from 94801854.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(94801854, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 Zombie monster;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute 1 Zombie monster; Special Summon 1 Zombie Tuner with 0 DEF from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Zombie",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,11 +32,10 @@ export default defineCard(94801854, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Zombie",
-            typeInc: "Tuner",
+            kind: "monster",
+            def: 0,
+            isTuner: true,
           },
           n: {
             min: 1,
@@ -47,35 +48,29 @@ export default defineCard(94801854, (c) => {
   });
   c.trigger({
     range: ["banished"],
-    description: "Special Summon them.",
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is banished: You can target 1 of your banished \"Shiranui\" monsters, except \"Shiranui Solitaire\", or up to 2 instead if \"Shiranui Style Synthesis\" is on the field; Special Summon them.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "banished",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "banished",
-        who: "me",
+        who: "both",
         filter: {
-          where: "banished",
-          who: "me",
+          names: ["shiranui", "shiranui solitaire", "shiranui style synthesis"],
           kind: "monster",
-          names: ["shiranui"],
-          exclude: "shiranui solitaire",
         },
       });
     },
@@ -84,6 +79,11 @@ export default defineCard(94801854, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

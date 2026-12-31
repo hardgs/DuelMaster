@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89571015, "Storm Cipher", function(c)
-  c:continuous{ props = { "indestructible_battle" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "Cannot be destroyed by battle with monsters in the Extra Monster Zone." }
+  c:continuous{
+    range = { "monster" },
+    description = "Unaffected by monster effects activated in the Extra Monster Zone.",
+    props = { "indestructible_effect" },
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "Cannot be destroyed by battle with monsters in the Extra Monster Zone.",
+    props = { "indestructible_battle" },
+  }
 end)

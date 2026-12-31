@@ -4,17 +4,16 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(93830681, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When a Fish, Sea Serpent, or Aqua-Type monster you control is targeted for an attack: You can banish this card from your Graveyard, then target the attacking monster; negate the attack, and if you do, that target loses 500 ATK until the end of the next turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -27,11 +26,9 @@ export default defineCard(93830681, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -39,6 +36,19 @@ export default defineCard(93830681, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negateAttack",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: -500,
+        dur: "end_turn",
       });
     },
   });

@@ -1,20 +1,48 @@
 // GENERATED from 87676171.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(87676171, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can send all face-down cards your opponent controls to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "field",
+          filter: {
+            faceUp: false,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if this card has \"Crystal God Tistina\" as material: You can detach 1 material from this card; it gains 2000 ATK until the end of your opponent's turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -28,17 +56,26 @@ export default defineCard(87676171, (c) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 2000,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Tistina\" monster from your GY.",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card you control is destroyed by an opponent's card while it has material: You can Special Summon 1 \"Tistina\" monster from your GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -47,10 +84,8 @@ export default defineCard(87676171, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["tistina"],
+            kind: "monster",
           },
           n: {
             min: 1,

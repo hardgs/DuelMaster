@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86318356, "Sogen", function(c)
-  c:continuous{ stat = { atk = 200, def = 200 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "cards", who = "me", where = "monster", filter = { where = "field", kind = "monster", race = "Warrior" } } }) end, description = "All Warrior and Beast-Warrior monsters on the field gain 200 ATK/DEF." }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Sogen",
+    operation = function(g)
+      -- continuous effect card; this activation puts it on the field
+    end,
+  }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "All Warrior and Beast-Warrior monsters on the field gain 200 ATK/DEF.",
+    stat = { atk = 200, def = 200 },
+    appliesTo = function(g, t) return kit.matches({ race = "Beast-Warrior", kind = "monster" }, t, g) end,
+  }
 end)

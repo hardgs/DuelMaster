@@ -15,10 +15,8 @@ export default defineCard(14464864, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["nordic"],
+            kind: "monster",
           },
           n: {
             min: 1,

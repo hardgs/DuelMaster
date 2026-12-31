@@ -1,20 +1,36 @@
 // GENERATED from 99747800.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(99747800, (c) => {
-  c.continuous({
-    stat: {
-      atk: 700,
-      def: 0,
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    description: "during your Standby Phase: This card gains 700 ATK.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 700,
+        dur: "end_turn",
       });
     },
-    description: "This card gains 700 ATK.",
   });
 }, { name: "Legendary Fiend" });

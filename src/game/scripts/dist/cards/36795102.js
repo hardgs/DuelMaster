@@ -5,15 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(36795102, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand.",
+    description: "When an attack is declared involving a \"Crystal Beast\" monster: You can Special Summon this card from your hand.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can banish this Continuous Spell; Special Summon 1 Level 4 or lower \"Crystal Beast\" monster from your Deck, but negate its effects (if any), and if you do, add 1 \"Ultimate Crystal\" monster from your Deck to your hand.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -21,10 +28,9 @@ export default defineCard(36795102, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -41,10 +47,8 @@ export default defineCard(36795102, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ultimate crystal"],
+            kind: "monster",
           },
           n: {
             min: 1,

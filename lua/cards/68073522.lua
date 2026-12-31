@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(68073522, "Soul Absorption", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "Gain 500 LP for each.", condition = function(g) return kit.check_cond(g, { t = "event", event = "banished" }) end, operation = function(g) kit.op(g, { op = "heal", n = 500, who = "me" }) end }
+  c:trigger{
+    range = { "monster", "spell", "field" },
+    speed = 1,
+    event = "banished",
+    mandatory = true,
+    description = "If a card(s) is banished: Gain 500 LP for each.",
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

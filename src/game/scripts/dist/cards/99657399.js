@@ -6,7 +6,7 @@ export default defineCard(99657399, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy that target.",
+    description: "When your opponent gains Life Points: Target 1 monster your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(99657399, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(99657399, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,38 +1,26 @@
 // GENERATED from 31764700.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(31764700, (c) => {
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card cannot be destroyed by battle.",
-  });
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "You take no Battle Damage from battles involving this card.",
+    props: ["indestructible_battle"],
   });
   c.ignition({
     range: ["monster"],
-    description: "also destroy that monster.",
+    description: "At the end of the Damage Step, if this face-up Attack Position card battles an opponent's monster: Inflict damage equal to that monster's ATK to your opponent, also destroy that monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

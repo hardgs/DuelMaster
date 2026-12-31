@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(71060915, "Feather Wind", function(c)
-  c:activate{ range = { "set" }, speed = 3, description = "Negate the activation and destroy it.", condition = function(g) return kit.check_cond(g, { t = "chain", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "set" },
+    speed = 3,
+    description = "When a Spell/Trap Card is activated while you control a face-up \"Elemental HERO Avian\": Negate the activation and destroy it.",
+    condition = function(g) return (g.chainLink ~= nil) end,
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+    end,
+  }
 end)

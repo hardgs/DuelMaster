@@ -1,12 +1,17 @@
--- GENERATED from src/game/scripts/gen/65192027.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65192027, "Dark Armed Dragon", function(c)
   c:ignition{
-    range = { "hand" },
-    description = "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by having exactly 3 DARK monsters in your GY. You can banish 1 DARK monster from your GY, then target 1 card on the field; destroy that target.",
-    condition = function(g) return (g:freeMonsterZones(g.player) > 0) end,
+    range = { "grave" },
+    description = "You can banish 1 DARK monster from your GY, then target 1 card on the field; destroy that target.",
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { attribute = "DARK", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = {} })
+    end,
     operation = function(g)
-      g:specialSummon(g.card)
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

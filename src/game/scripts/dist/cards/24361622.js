@@ -1,62 +1,81 @@
 // GENERATED from 24361622.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(24361622, (c) => {
-  c.ignition({
-    description: "Tribute 1 monster: Special Summon 1 Dragon monster from your hand or Deck in Defense Position.",
-    condition: (g) => {
-      let $0;
-      return ((g.freeMonsterZones(g.player) > 0) && (T($0 = g.hand(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      })) ? $0 : g.deck(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
-      })));
-    },
+  c.quick({
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "Once per opponent's turn, if this card is in the Extra Monster Zone (Quick Effect): You can Tribute 1 monster from your hand or field; return 1 face-up card on the field to the hand.",
     cost: async (g) => {
-      let pool = aconcat(g.hand(g.player).filter((h) => {
-        return h.isMonster();
-      }), g.monsters(g.player));
-      if (!(T(truthy(len(pool))))) {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          kind: "monster",
+        },
+      }) === false)) {
         return false;
       }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Tribute 1 monster",
-      });
-      if (!(T(truthy(len(ts))))) {
-        return false;
-      }
-      g.sendToGrave(ts[0], {
-        reason: "tribute",
-      });
+      return true;
     },
     operation: async (g) => {
-      let pool = aconcat(g.hand(g.player), g.deck(g.player)).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "dragon") : $2);
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 Dragon",
+    },
+  });
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "sent_to_grave",
+    mandatory: true,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Tributed: Special Summon 1 Dragon monster from your hand or Deck, but make its ATK/DEF 0.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
     },
   });
 }, { name: "Hieratic Seal of the Heavenly Spheres" });

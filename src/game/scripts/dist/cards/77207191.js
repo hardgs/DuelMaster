@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(77207191, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Gazelle the King of Mythical Beasts\" from your Deck to your hand.",
+    description: "When this card is Normal or Flip Summoned: You can add 1 \"Gazelle the King of Mythical Beasts\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +14,6 @@ export default defineCard(77207191, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gazelle the king of mythical beasts"],
           },
           n: {

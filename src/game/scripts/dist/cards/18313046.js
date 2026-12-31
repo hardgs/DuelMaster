@@ -1,30 +1,28 @@
 // GENERATED from 18313046.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(18313046, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon up to 2 \"P.U.N.K.\" monsters with different names from each other from your hand and/or Deck, except Level 8 monsters, in Defense Position.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this Fusion Summoned card; Special Summon up to 2 \"P.U.N.K.\" monsters with different names from each other from your hand and/or Deck, except Level 8 monsters, in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "defense",
-            names: ["p.u.n.k."],
-            exclude: "level 8 monsters",
-            level: 8,
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },
@@ -32,22 +30,14 @@ export default defineCard(18313046, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "it can make a second attack during each Battle Phase this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    event: "special_summoned",
+    description: "If you Synchro Summoned using this card as material: You can target 1 \"P.U.N.K.\" monster you control; it can make a second attack during each Battle Phase this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -55,13 +45,11 @@ export default defineCard(18313046, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["p.u.n.k."],
+          kind: "monster",
         },
       });
     },
@@ -70,6 +58,11 @@ export default defineCard(18313046, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",

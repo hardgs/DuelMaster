@@ -6,19 +6,18 @@ export default defineCard(20201255, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Gladiator Beast\" monster from your hand or GY, with a different Type from the monsters you control.",
+    description: "Special Summon 1 \"Gladiator Beast\" monster from your hand or GY, with a different Type from the monsters you control. It cannot be destroyed by battle.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["gladiator beast"],
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,11 +29,15 @@ export default defineCard(20201255, (c) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_battle",
         dur: "end_turn",
-        both: false,
       });
     },
   });

@@ -1,28 +1,29 @@
 // GENERATED from 62645025.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(62645025, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "Negate that attack, then Special Summon this card in Attack Position as an Effect Monster (Warrior/DARK/Level 2/ATK 0/DEF 0) with the following effect.",
+    event: "attack_declared",
+    description: "When an opponent's monster declares an attack: Negate that attack, then Special Summon this card in Attack Position as an Effect Monster (Warrior/DARK/Level 2/ATK 0/DEF 0) with the following effect. (This card is NOT treated as a Trap.) ● (Quick Effect): You can send this card and 1 face-up card you",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negateAttack",
-      });
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-  });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

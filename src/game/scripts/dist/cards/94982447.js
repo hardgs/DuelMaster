@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(94982447, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"True Draco\" or \"True King\" monster from your Deck in Defense Position.",
+    description: "If this face-up Tribute Summoned monster leaves the field: You can Special Summon 1 \"True Draco\" or \"True King\" monster from your Deck in Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,18 +14,15 @@ export default defineCard(94982447, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["true draco", "true king"],
             kind: "monster",
-            pos: "defense",
-            names: ["true draco"],
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

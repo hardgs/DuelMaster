@@ -1,16 +1,17 @@
 // GENERATED from 83812099.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(83812099, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "equip it to this card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 \"Flint\" in the Spell & Trap Zone; equip it to this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,33 +22,40 @@ export default defineCard(83812099, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spelltrap",
           names: ["flint"],
+          kind: "spelltrap",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+    operation: (g) => {
     },
   });
   c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
+    range: ["monster"],
+    speed: 1,
+    description: "During your Main Phase: You can target 1 \"Flint\" equipped to this card, and 1 face-up monster on the field, except this card; equip that \"Flint\" to that targeted monster.",
     condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+      let $0;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          names: ["flint"],
+          kind: "monster",
+          faceUp: true,
+          excludeSelf: true,
+        },
+      });
     },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Flint Lock" });

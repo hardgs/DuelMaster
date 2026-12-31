@@ -5,21 +5,16 @@ import { kit_op } from '../kit.js';
 export default defineCard(17988746, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "You can Special Summon this card from your hand",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "When you take battle damage from an opponent's attacking monster: You can Special Summon this card from your hand, then you can Special Summon 1 monster from your hand with ATK less than or equal to the damage you took.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 monster from your hand with ATK less than or equal to the damage you took.",
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -27,8 +22,6 @@ export default defineCard(17988746, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {

@@ -1,30 +1,25 @@
 // GENERATED from 27346636.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(27346636, (c) => {
   c.quick({
-    description: "When a Spell/Trap Card is activated: discard 1 card; negate the activation and destroy it.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = ((!(!(T(truthy(g.chainLink)))) && (g.chainLink.player !== g.player)) && (T($0 = g.chainLink.card.isSpell()) ? $0 : g.chainLink.card.isTrap()))) ? (len(g.hand(g.player)) > 0) : $1);
-    },
+    range: ["monster"],
+    speed: 2,
+    description: "(You do not use \"Polymerization\".) During either player's turn, when a Spell/Trap Card is activated: You can discard 1 card; negate the activation and destroy it.",
     cost: async (g) => {
-      let hs = await g.selectCards({
-        from: g.hand(g.player),
-        min: 1,
-        max: 1,
-        title: "Discard 1 card",
-      });
-      if (!(T(truthy(len(hs))))) {
+      if ((await kit_pay(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      }) === false)) {
         return false;
       }
-      g.discard(hs[0], {
-        reason: "cost",
-      });
+      return true;
     },
-    operation: (g) => {
-      g.negate(g.chainLink, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
         destroy: true,
       });
     },

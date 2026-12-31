@@ -1,22 +1,23 @@
 // GENERATED from 15721392.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_matches, kit_op } from '../kit.js';
 
 export default defineCard(15721392, (c) => {
-  c.activate({
-    range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Super Quantal Mech Beast\" Xyz Monster from your Extra Deck",
+  c.trigger({
+    range: ["grave"],
+    speed: 2,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a \"Super Quant\" monster you control is destroyed by battle: Special Summon 1 \"Super Quantal Mech Beast\" Xyz Monster from your Extra Deck, then you can Special Summon 1 \"Super Quantum\" monster from your hand, Deck, or GY, that is specifically listed on that Xyz Monster in its text, but negate its ",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "destroyed",
-      });
+      return (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        names: ["super quant"],
+        kind: "monster",
+      }, g.event.card, g));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -24,12 +25,11 @@ export default defineCard(15721392, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["super quantal mech beast"],
+            race: "Beast",
+            kind: "monster",
             isXyz: true,
           },
           n: {
@@ -39,12 +39,6 @@ export default defineCard(15721392, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 \"Super Quantum\" monster from your hand, Deck, or GY, that is specifically listed on that Xyz Monster in its text, but negate its effects.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -52,11 +46,8 @@ export default defineCard(15721392, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["super quantum"],
-            isXyz: true,
+            kind: "monster",
           },
           n: {
             min: 1,

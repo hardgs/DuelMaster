@@ -1,12 +1,22 @@
 // GENERATED from 44656450.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(44656450, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Forbidden\" Quick-Play Spell from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can add 1 \"Forbidden\" Quick-Play Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,11 +25,9 @@ export default defineCard(44656450, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["forbidden"],
-            exclude: "deck",
+            kind: "spell",
+            isQuickPlay: true,
           },
           n: {
             min: 1,
@@ -30,25 +38,18 @@ export default defineCard(44656450, (c) => {
       });
     },
   });
-  c.quick({
+  c.trigger({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your opponent's Main Phase (Quick Effect): You can Tribute this card; Special Summon 1 Level 4 Fairy monster from your Deck, except \"Condemned Witch\".",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "opponent",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? !((g.isMyTurn != null && g.isMyTurn !== false)) : $0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -66,12 +67,8 @@ export default defineCard(44656450, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Fairy",
-            names: ["condemned witch"],
-            exclude: "condemned witch",
+            kind: "monster",
             level: 4,
           },
           n: {

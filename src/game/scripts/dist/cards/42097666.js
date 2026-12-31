@@ -1,42 +1,44 @@
 // GENERATED from 42097666.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(42097666, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can take 1 \"Mausoleum of White\" from your Deck and either add it to your hand or send it to the GY.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    speed: 1,
+    event: "link_summoned",
+    description: "If this card is Link Summoned: You can take 1 \"Mausoleum of White\" from your Deck and either add it to your hand or send it to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["mausoleum of white"],
-          },
+          t: "event",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand", "grave"],
+    description: "You can Tribute this card; Special Summon 1 \"Blue-Eyes\" monster from your hand or GY, but if you Special Summoned an Effect Monster from your GY by this effect, it cannot attack and its effects are negated.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -51,13 +53,10 @@ export default defineCard(42097666, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["blue-eyes"],
-            isEffect: true,
+            kind: "monster",
           },
           n: {
             min: 1,

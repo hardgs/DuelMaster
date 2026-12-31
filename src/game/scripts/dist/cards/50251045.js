@@ -1,23 +1,18 @@
 // GENERATED from 50251045.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(50251045, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    description: "You can reveal this card in your hand; add 1 \"Sacred Beast\" Spell from your Deck to your hand, then discard 1 card.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -28,10 +23,9 @@ export default defineCard(50251045, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["sacred beast"],
+            race: "Beast",
+            kind: "spell",
           },
           n: {
             min: 1,
@@ -43,34 +37,40 @@ export default defineCard(50251045, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Inflict 1000 damage to your opponent.",
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-        who: "opponent",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "sent_to_grave",
+    description: "if a monster(s) is sent to your opponent's GY: Inflict 1000 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 1000,
         who: "opponent",
       });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed by battle or card effect: You can activate this effect; you take no damage this turn.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Calamity of the Sacred Beasts - Hamon, Lord of Striking Thunder" });

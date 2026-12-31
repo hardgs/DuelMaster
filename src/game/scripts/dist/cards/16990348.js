@@ -6,7 +6,7 @@ export default defineCard(16990348, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy them.",
+    description: "Target face-up cards on the field, up to the number of \"Gladiator Beast\" monsters you control with different names; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,14 +14,13 @@ export default defineCard(16990348, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "both",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["gladiator beast"],
+          race: "Beast",
           kind: "monster",
           faceUp: true,
-          names: ["gladiator beast"],
         },
       });
     },
@@ -30,6 +29,11 @@ export default defineCard(16990348, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

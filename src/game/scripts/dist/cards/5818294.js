@@ -1,29 +1,21 @@
 // GENERATED from 5818294.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_pay } from '../kit.js';
 
 export default defineCard(5818294, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["grave"],
+    speed: 2,
+    description: "when a card or effect is activated that targets a \"Bujin\" monster you control (except during the Damage Step): You can banish this card from your Graveyard; negate that effect.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Bujingi Turtle" });

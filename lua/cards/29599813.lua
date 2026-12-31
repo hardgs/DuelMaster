@@ -1,19 +1,13 @@
--- GENERATED from src/game/scripts/gen/29599813.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(29599813, "Purrely Pretty Memory", function(c)
   c:activate{
-    speed = 1,
-    description = "Special Summon 1 matching monster from your deck.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:deck(g.player, function(h) return h.isMonster() end)[1]))) end,
+    range = { "hand", "set" },
+    speed = 2,
+    description = "Each player gains 1000 LP, then you can apply the following effect.\n \u{25cf} Discard 1 card, and if you do, Special Summon 1 Level 1 \"Purrely\" monster from your Deck.\nA \"Purrely\" Xyz Monster that has this card as material gains the following effect.\n\u{25cf} Once per turn: You can send 1 other card you control t",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "deck", filter = function(h) return h.isMonster() end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "discard", n = 1, filter = {} })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "purrely" }, kind = "monster", level = 1 }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "field", filter = { excludeSelf = true }, n = { min = 1, max = 1 } } })
     end,
   }
 end)

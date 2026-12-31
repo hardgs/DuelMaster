@@ -5,28 +5,34 @@ import { kit_op } from '../kit.js';
 export default defineCard(34079868, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can negate the activation",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "when a card or effect is activated: You can negate the activation, and if you do, destroy that card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Dracoslayer\" monster and 1 \"Dracoverlord\" monster from your Deck.",
+    description: "If this card in its owner's control is destroyed by an opponent's card (by battle or card effect): You can Special Summon 1 \"Dracoslayer\" monster and 1 \"Dracoverlord\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -35,10 +41,8 @@ export default defineCard(34079868, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["dracoslayer", "dracoverlord"],
             kind: "monster",
-            names: ["dracoslayer"],
           },
           n: {
             min: 1,

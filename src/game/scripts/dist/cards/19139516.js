@@ -1,32 +1,33 @@
 // GENERATED from 19139516.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(19139516, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Destroy this card.",
+    description: "If this face-up Defense Position card is targeted for an attack, at the end of the Battle Phase: Destroy this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "add that target to your hand.",
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed by the effect of a \"Scrap\" card and sent to the Graveyard: You can target 1 \"Scrap\" monster in your Graveyard, except \"Scrap Beast\"; add that target to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["destroyed", "battle_destroyed"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,11 +38,9 @@ export default defineCard(19139516, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["scrap", "scrap beast"],
+          race: "Beast",
           kind: "monster",
-          names: ["scrap"],
-          exclude: "scrap beast",
         },
       });
     },
@@ -50,6 +49,11 @@ export default defineCard(19139516, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,23 +1,17 @@
 // GENERATED from 1061200.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(1061200, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"F.A.\" card from your Deck to your hand, except \"F.A. City Grand Prix\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed"],
-      });
-    },
+    description: "If this face-up card on the field is destroyed by a card effect: You can add 1 \"F.A.\" card from your Deck to your hand, except \"F.A. City Grand Prix\". City Grand Prix\" once per turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -26,11 +20,7 @@ export default defineCard(1061200, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["f.a."],
-            exclude: "f.a. city grand prix",
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(73287067, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy them",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Link Monster you control and 1 monster your opponent controls; destroy them, then draw 1 card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +19,9 @@ export default defineCard(73287067, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isLink: true,
         },
@@ -34,6 +32,11 @@ export default defineCard(73287067, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {

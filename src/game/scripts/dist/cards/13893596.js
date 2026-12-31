@@ -1,50 +1,67 @@
 // GENERATED from 13893596.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(13893596, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (1000 * kit_count_per(g, {
-          text: "normal monster in your graveyard",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "normal monster in your graveyard",
-        }));
-      },
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "attack_declared",
+    mandatory: true,
+    description: "When this card declares an attack: Send 1 monster from your hand or Deck to the Graveyard.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "me",
+          where: ["deck", "hand"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },
-    description: "This card gains 1000 ATK for each Normal Monster in your Graveyard.",
   });
-  c.trigger({
-    range: ["grave"],
-    description: "banish it instead.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
+  c.continuous({
+    range: ["monster"],
+    description: "This card gains 1000 ATK for each Normal Monster in your Graveyard.",
+    stat: {
+      atk: (g, t) => {
+        return (1000 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "monster",
+            isNormal: true,
+          },
+        }, g)));
+      },
     },
-    mandatory: true,
-    event: "left_field",
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this face-up card would leave the field, banish it instead.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
-          t: "target",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

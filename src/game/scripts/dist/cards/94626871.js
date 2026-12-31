@@ -1,27 +1,31 @@
 // GENERATED from 94626871.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op } from '../kit.js';
 
 export default defineCard(94626871, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "inflict 200 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["monster"],
+    description: "Each time a monster(s) this card points to is destroyed by battle or card effect and sent to the GY, inflict 200 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 200,
         who: "opponent",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Each time your opponent takes damage by a \"Trickstar\" monster's effect: Face-up monsters they control lose 200 ATK for each monster this card points to, until the end of this turn.",
+    stat: {
+      atk: -200,
+    },
+    appliesTo: (g, t) => {
+      return ((t.controller === g.opponent) && kit_matches({
+        names: ["trickstar"],
+        kind: "monster",
+        faceUp: true,
+      }, t, g));
     },
   });
 }, { name: "Trickstar Black Catbat" });

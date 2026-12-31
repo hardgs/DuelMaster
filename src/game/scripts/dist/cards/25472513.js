@@ -1,15 +1,20 @@
 // GENERATED from 25472513.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(25472513, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 4 Level 2 non-Tuner monsters from your hand and/or Graveyard in Defense Position, but they have their effects negated, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Synchro Monsters.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "synchro_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When this card is Synchro Summoned: You can Special Summon up to 4 Level 2 non-Tuner monsters from your hand and/or Graveyard in Defense Position, but they have their effects negated, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Synchro Monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -17,23 +22,18 @@ export default defineCard(25472513, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            pos: "defense",
-            exclude: "synchro monsters",
             level: 2,
             nonTuner: true,
-            isSynchro: true,
           },
           n: {
-            min: 0,
+            min: 4,
             max: 4,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

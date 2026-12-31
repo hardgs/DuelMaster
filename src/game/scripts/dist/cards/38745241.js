@@ -1,11 +1,21 @@
 // GENERATED from 38745241.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(38745241, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Madolche\" card from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can add 1 \"Madolche\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +24,6 @@ export default defineCard(38745241, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["madolche"],
           },
           n: {
@@ -29,13 +36,13 @@ export default defineCard(38745241, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Madolche\" monster from your hand",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 monster in your GY; Special Summon 1 \"Madolche\" monster from your hand, and if you do, shuffle that target into the Deck, also you cannot activate monster effects for the rest of this turn, except \"Madolche\" monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -46,8 +53,6 @@ export default defineCard(38745241, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -60,10 +65,8 @@ export default defineCard(38745241, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["madolche"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -76,6 +79,11 @@ export default defineCard(38745241, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

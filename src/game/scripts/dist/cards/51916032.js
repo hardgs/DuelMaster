@@ -4,13 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(51916032, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute this card; add 1 \"Jinzo\" monster from your Deck to your hand, except \"Jinzo - Jector\", then reveal all Set cards in your opponent's Spell & Trap Zones, and if there are Trap Cards among them, you can Special Summon \"Jinzo\" monsters from your hand, up to the number of Trap Cards revea",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -27,11 +27,8 @@ export default defineCard(51916032, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["jinzo"],
-            exclude: "jinzo - jector",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -39,6 +36,23 @@ export default defineCard(51916032, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            names: ["jinzo"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

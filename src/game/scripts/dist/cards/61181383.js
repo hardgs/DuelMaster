@@ -1,21 +1,12 @@
 // GENERATED from 61181383.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(61181383, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Pay 500 Life Points.",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Pay 500 Life Points. Special Summon 1 \"Batteryman\" monster from your Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -24,10 +15,8 @@ export default defineCard(61181383, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["batteryman"],
+            kind: "monster",
           },
           n: {
             min: 1,

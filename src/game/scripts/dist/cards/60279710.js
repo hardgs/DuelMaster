@@ -1,20 +1,17 @@
 // GENERATED from 60279710.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(60279710, (c) => {
-  c.trigger({
+  c.quick({
     range: ["monster"],
-    description: "change its battle position",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If you control this card that was Link Summoned using \"Cyberse Wizard\" as material (Quick Effect): You can target 1 monster your opponent controls; change its battle position, and if you do, negate its effects until the end of the turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,40 +19,41 @@ export default defineCard(60279710, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
-      await kit_op(g, {
         op: "addProp",
         sel: {
-          t: "chainCard",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
-        dur: "end_turn",
+        dur: "permanent",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Cyberse Wizard\" from your hand, Deck, or GY.",
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is destroyed by battle, or if this card in its owner's possession is destroyed by an opponent's card effect: You can Special Summon 1 \"Cyberse Wizard\" from your hand, Deck, or GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -65,10 +63,9 @@ export default defineCard(60279710, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["cyberse wizard"],
+            race: "Cyberse",
+            kind: "monster",
           },
           n: {
             min: 1,

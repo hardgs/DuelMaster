@@ -4,26 +4,32 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(67127799, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card (from your hand) to your zone a DARK Link Monster points to.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Special Summon this card (from your hand) to your zone a DARK Link Monster points to.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card; Special Summon 1 DARK Dragon or Machine monster from your hand, except \"Rokket Caliber\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -40,13 +46,9 @@ export default defineCard(67127799, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Machine",
+            race: "Dragon",
             attribute: "DARK",
-            names: ["rokket caliber"],
-            exclude: "rokket caliber",
+            kind: "monster",
           },
           n: {
             min: 1,

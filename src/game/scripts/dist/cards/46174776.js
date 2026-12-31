@@ -1,11 +1,16 @@
 // GENERATED from 46174776.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(46174776, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 Illusion monster in your GY, except \"Azamina Moa Regina\"; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,12 +21,9 @@ export default defineCard(46174776, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Illusion",
           names: ["azamina moa regina"],
-          exclude: "azamina moa regina",
+          race: "Illusion",
+          kind: "monster",
         },
       });
     },
@@ -30,6 +32,11 @@ export default defineCard(46174776, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -38,31 +45,22 @@ export default defineCard(46174776, (c) => {
   c.quick({
     range: ["monster"],
     speed: 2,
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When an \"Azamina\" or \"Sinful Spoils\" card or effect is activated, except \"Azamina Moa Regina\" (Quick Effect): You can target up to 2 cards on the field; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -70,6 +68,11 @@ export default defineCard(46174776, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

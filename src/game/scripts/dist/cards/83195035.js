@@ -6,12 +6,12 @@ export default defineCard(83195035, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it to your field, but return it to the hand during the End Phase.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 banished monster; Special Summon it to your field, but return it to the hand during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(83195035, (c) => {
         where: "banished",
         who: "both",
         filter: {
-          where: "banished",
-          who: "both",
           kind: "monster",
         },
       });
@@ -33,6 +31,11 @@ export default defineCard(83195035, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

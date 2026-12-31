@@ -1,16 +1,16 @@
 // GENERATED from 8576764.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(8576764, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it, but it cannot activate its effects this turn.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 Fish, Sea Serpent, or Aqua monster in your GY with an equal or lower Level than the number of cards in your opponent's hand; Special Summon it, but it cannot activate its effects this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,13 +18,11 @@ export default defineCard(8576764, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
-        who: "me",
+        where: ["grave", "hand"],
+        who: "opponent",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Sea Serpent",
           kind: "monster",
-          race: "Aqua",
         },
       });
     },
@@ -33,8 +31,42 @@ export default defineCard(8576764, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent to the GY as Synchro Material: You can make the Synchro Monster that used this card as material gain 200 ATK/DEF for each card currently in your opponent's hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 200,
+        dur: "end_turn",
       });
     },
   });

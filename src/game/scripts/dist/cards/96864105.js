@@ -1,17 +1,27 @@
 // GENERATED from 96864105.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(96864105, (c) => {
-  c.continuous({
-    props: ["indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "If a monster you control battles an opponent's monster, during damage calculation (in either player's turn): You can detach 1 Xyz Material from this card once per battle; your battling monster gains ATK equal to the ATK of the opponent's monster it is battling, during that damage calculation only. I",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "addProp",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        prop: "indestructible_effect",
+        dur: "end_turn",
       });
     },
-    description: "This card cannot be destroyed by card effects.",
   });
 }, { name: "Number C73: Abyss Supra Splash" });

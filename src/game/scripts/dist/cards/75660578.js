@@ -4,23 +4,22 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(75660578, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["grave"],
     speed: 2,
-    description: "You can Tribute 1 \"Generaider\" monster or 1 Zombie monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 \"Generaider\" monster or 1 Zombie monster, then target 1 \"Generaider\" monster or 1 Zombie monster in your GY, with a different name than the Tributed monster had on the field; Special Summon that monster in Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["generaider"],
+          race: "Zombie",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -35,13 +34,11 @@ export default defineCard(75660578, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Zombie",
           names: ["generaider"],
+          race: "Zombie",
+          kind: "monster",
         },
       });
     },
@@ -50,6 +47,11 @@ export default defineCard(75660578, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

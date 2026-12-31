@@ -1,21 +1,13 @@
--- GENERATED from src/game/scripts/gen/57103969.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(57103969, "Fire Formation - Tenki", function(c)
   c:activate{
-    description = "Add 1 fire formation - tenki card from your Deck to your hand.",
-    condition = function(g) return not (not truthy(g:deck(g.player, function(h) return ((({ { "fire formation - tenki" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and h.isMonster()) and (tonumber((truthy(h.level) and h.level or (0))) <= 4)) end)[1])) end,
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When this card is activated: You can add 1 Level 4 or lower Beast-Warrior monster from your Deck to your hand. All Beast-Warrior monsters you control gain 100 ATK.",
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "deck", filter = function(h) return ((({ { "fire formation - tenki" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) and h.isMonster()) and (tonumber((truthy(h.level) and h.level or (0))) <= 4)) end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        if true then
-          g:shuffle(g.player)
-        end
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Beast-Warrior", kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "monster", filter = { race = "Beast-Warrior", kind = "monster" }, n = { min = 1, max = 99, all = true } }, atk = 100, dur = "end_turn" })
     end,
   }
 end)

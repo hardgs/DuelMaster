@@ -1,11 +1,16 @@
 // GENERATED from 74689476.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(74689476, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "2 Level 4 Spellcaster monsters with different Attributes\nYou can detach 1 material from this card; Special Summon 1 \"Magistus\" monster from your Deck, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except \"Magistus\" monsters.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -21,13 +26,10 @@ export default defineCard(74689476, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["magistus"],
-            exclude: "magistus",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -39,17 +41,15 @@ export default defineCard(74689476, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "negate its effects until the end of this turn.",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "While this card is equipped to a monster: You can target 1 Effect Monster your opponent controls; negate its effects until the end of this turn.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "equipped",
-      });
+      return (g.flag(g.card, "equip") != null);
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -58,11 +58,9 @@ export default defineCard(74689476, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -73,6 +71,11 @@ export default defineCard(74689476, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

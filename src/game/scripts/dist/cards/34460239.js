@@ -6,7 +6,7 @@ export default defineCard(34460239, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy that target",
+    description: "Target 1 face-up monster you control; destroy that target, then add 1 card with the same name as the destroyed card from your Deck to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(34460239, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -29,6 +27,11 @@ export default defineCard(34460239, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -37,12 +40,7 @@ export default defineCard(34460239, (c) => {
           t: "search",
           who: "me",
           where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

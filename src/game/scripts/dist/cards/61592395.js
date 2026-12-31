@@ -6,12 +6,12 @@ export default defineCard(61592395, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add that target to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 of your banished \"Spellbook\" Spell Cards, except \"Spellbook of Eternity\"; add that target to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,11 +22,8 @@ export default defineCard(61592395, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
-          names: ["spellbook"],
-          exclude: "spellbook of eternity",
+          names: ["spellbook", "spellbook of eternity"],
+          kind: "spell",
         },
       });
     },
@@ -35,6 +32,11 @@ export default defineCard(61592395, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

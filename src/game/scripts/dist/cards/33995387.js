@@ -6,52 +6,47 @@ export default defineCard(33995387, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish them.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 0,
-          max: 5,
-        },
-        where: "grave",
-        who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "target",
-        },
-        faceDown: false,
-      });
-    },
-  });
-  c.activate({
-    description: "You can banish it",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "target",
-        },
-        faceDown: false,
-      });
-    },
-  });
-  c.activate({
-    description: "Special Summon it, ignoring its Summoning conditions.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target up to 5 cards in any GY(s); banish them.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 5,
+        },
+        where: "grave",
+        who: "both",
+        filter: [],
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is in your GY, except the turn it was sent there: You can banish it, then target 1 of your banished \"Elemental HERO\" monsters; Special Summon it, ignoring its Summoning conditions.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -62,10 +57,8 @@ export default defineCard(33995387, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["elemental hero"],
+          kind: "monster",
         },
       });
     },
@@ -74,6 +67,11 @@ export default defineCard(33995387, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

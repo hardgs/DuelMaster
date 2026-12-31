@@ -1,12 +1,17 @@
 // GENERATED from 95915457.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(95915457, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it as an Equip Card with this effect.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 face-up monster you control; equip this card to it as an Equip Card with this effect.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,42 +19,47 @@ export default defineCard(95915457, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["Once per battle, during the Battle Step, if the equipped monster battles an oppo"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "cards",
+            who: "opponent",
+            where: "monster",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+      }
     },
   });
-  c.activate({
-    description: "You can destroy that opponent's monster.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    description: "You can add 1 \"Armament Reincarnation\" from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 2,
+    event: "destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is destroyed: You can add 1 \"Armament Reincarnation\" from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -59,9 +69,6 @@ export default defineCard(95915457, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["armament reincarnation"],
           },
           n: {
@@ -71,19 +78,6 @@ export default defineCard(95915457, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Mirror Barrier" });

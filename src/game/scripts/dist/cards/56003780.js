@@ -1,56 +1,33 @@
 // GENERATED from 56003780.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(56003780, (c) => {
-  c.trigger({
+  c.continuous({
     range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
   });
   c.ignition({
-    range: ["monster"],
-    description: "shuffle that target into the Deck, and if you do, Special Summon this card to your zone your \"Salamangreat\" Link Monster points to.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you control a \"Salamangreat\" Link Monster, while this card is in your GY: You can target 1 \"Salamangreat\" monster in your GY, except \"Salamangreat Jack Jaguar\"; shuffle that target into the Deck, and if you do, Special Summon this card to your zone your \"Salamangreat\" Link Monster points to.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
+      return ((len(kit_candidates({
+        t: "cards",
         who: "me",
+        where: "field",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["salamangreat"],
+          kind: "monster",
           isLink: true,
         },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+      }, g)) > 0) && (g.freeMonsterZones(g.player) > 0));
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -62,11 +39,8 @@ export default defineCard(56003780, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["salamangreat", "salamangreat jack jaguar"],
           kind: "monster",
-          names: ["salamangreat"],
-          exclude: "salamangreat jack jaguar",
         },
       });
     },
@@ -75,9 +49,19 @@ export default defineCard(56003780, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Salamangreat Jack Jaguar" });

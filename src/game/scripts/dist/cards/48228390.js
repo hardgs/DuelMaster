@@ -1,18 +1,16 @@
 // GENERATED from 48228390.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(48228390, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "return it to the hand, and if you do, Special Summon this card, then Special Summon 1 \"Pyrite Token\" (Warrior/FIRE/Level 4/ATK 0/DEF 2000) to your opponent's field in Defense Position.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "hand",
-      });
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "If this card is in your hand or GY: You can target 1 Warrior monster (EARTH or FIRE) you control, except \"Pyrite Knight\"; return it to the hand, and if you do, Special Summon this card, then Special Summon 1 \"Pyrite Token\" (Warrior/FIRE/Level 4/ATK 0/DEF 2000) to your opponent's field in Defense Pos",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,16 +18,13 @@ export default defineCard(48228390, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          race: "Warrior",
-          attribute: "FIRE",
           names: ["pyrite knight"],
-          exclude: "pyrite knight",
+          race: "Warrior",
+          attribute: "EARTH",
+          kind: "monster",
         },
       });
     },
@@ -38,30 +33,34 @@ export default defineCard(48228390, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "this card, then Special Summon 1 \"Pyrite",
+        atk: 0,
+        def: 0,
+        level: 4,
+        attribute: "FIRE",
+        pos: "defense",
       });
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "You can Special Summon 1 Warrior monster from your hand.",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Battle Phase (Quick Effect): You can Special Summon 1 Warrior monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -70,10 +69,8 @@ export default defineCard(48228390, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
+            kind: "monster",
           },
           n: {
             min: 1,

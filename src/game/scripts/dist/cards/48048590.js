@@ -1,29 +1,26 @@
 // GENERATED from 48048590.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(48048590, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "You can discard 1 card;",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned: You can discard 1 card; add 1 \"Polymerization\" Normal Spell or \"Fusion\" Normal Spell from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -37,11 +34,9 @@ export default defineCard(48048590, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["polymerization"],
-            exclude: "deck",
+            names: ["polymerization", "fusion"],
+            kind: "spell",
+            isFusion: true,
           },
           n: {
             min: 1,
@@ -50,6 +45,17 @@ export default defineCard(48048590, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can reveal 1 Fusion Monster in your Extra Deck; Special Summon 1 of the Fusion Materials whose name is specifically listed on that monster from your GY, in face-down Defense Position.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -57,11 +63,8 @@ export default defineCard(48048590, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
+            isFusion: true,
           },
           n: {
             min: 1,

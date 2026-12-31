@@ -5,12 +5,36 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(46947713, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon it to your zone this card points to.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "While this card is co-linked, it and its co-linked monsters gain 500 ATK, also your opponent cannot target any of them with card effects.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can target 1 Link-3 or lower Cyberse Link Monster in your GY, except \"Transcode Talker\"; Special Summon it to your zone this card points to.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,12 +45,9 @@ export default defineCard(46947713, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Cyberse",
           names: ["transcode talker"],
-          exclude: "transcode talker",
+          race: "Cyberse",
+          kind: "monster",
           isLink: true,
         },
       });
@@ -36,6 +57,11 @@ export default defineCard(46947713, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

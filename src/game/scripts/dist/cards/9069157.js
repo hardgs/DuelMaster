@@ -4,13 +4,13 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(9069157, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard this card, then activate 1 of these effects; ● Add 1 non-WIND \"roid\" monster from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -20,33 +20,14 @@ export default defineCard(9069157, (c) => {
       return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "WIND",
-            names: ["roid"],
-            exclude: "deck",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
-      await kit_op(g, {
-        op: "lock",
-        who: "opponent",
-        kind: "all",
-        dur: "end_turn",
-      });
+      let opt = await g.selectOption(g.player, ["This turn, the activation of your cards and effects that include an effect that "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "lock",
+          who: "opponent",
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Dragonroid" });

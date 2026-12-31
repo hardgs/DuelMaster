@@ -4,27 +4,22 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(35488287, (c) => {
   c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card from your hand",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Fire Fist\" monster from your GY, except \"Brotherhood of the Fire Fist - Panda\", also you cannot Special Summon monsters for the rest of this turn, except \"Fire Fist\" monsters.",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you activate a \"Fire Formation\" Spell/Trap Card (except during the Damage Step): You can Special Summon this card from your hand, then you can Special Summon 1 \"Fire Fist\" monster from your GY, except \"Brotherhood of the Fire Fist - Panda\", also you cannot Special Summon monsters for the rest of ",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
     operation: async (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -32,12 +27,8 @@ export default defineCard(35488287, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
-            attribute: "FIRE",
             names: ["fire fist"],
-            exclude: "brotherhood of the fire fist - panda",
+            kind: "monster",
           },
           n: {
             min: 1,

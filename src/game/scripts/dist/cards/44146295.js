@@ -5,12 +5,13 @@ import { kit_op } from '../kit.js';
 export default defineCard(44146295, (c) => {
   c.quick({
     range: ["monster"],
-    description: "banish 1 monster on the field, also this card cannot use this effect next turn.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn (Quick Effect): You can send 1 Fusion Monster from your Extra Deck to the GY that mentions \"Fallen of Albaz\" as material; banish 1 monster on the field, also this card cannot use this effect next turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -19,8 +20,6 @@ export default defineCard(44146295, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {
@@ -33,7 +32,7 @@ export default defineCard(44146295, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can destroy all monsters your opponent controls during the End Phase of this turn.",
+    description: "If this Fusion Summoned card in its owner's control leaves the field because of an opponent's card: You can destroy all monsters your opponent controls during the End Phase of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -42,8 +41,6 @@ export default defineCard(44146295, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {

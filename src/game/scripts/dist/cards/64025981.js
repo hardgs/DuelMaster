@@ -1,32 +1,38 @@
 // GENERATED from 64025981.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(64025981, (c) => {
-  c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
+  c.ignition({
+    range: ["grave", "banished"],
+    description: "You can banish 1 Dragon monster from your GY; this card gains ATK/DEF equal to that banished monster's ATK until the end of the next turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Dragon",
+          kind: "monster",
         },
-      });
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    description: "Your opponent takes no battle damage from attacks involving this card.",
+    operation: (g) => {
+    },
   });
   c.trigger({
     range: ["grave"],
-    description: "it can make a second attack during each Battle Phase this turn.",
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is Tributed: You can target 1 monster you control; it can make a second attack during each Battle Phase this turn.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "tribute",
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
     },
-    event: "sent_to_grave",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,11 +40,9 @@ export default defineCard(64025981, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
@@ -48,6 +52,11 @@ export default defineCard(64025981, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",

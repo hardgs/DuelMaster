@@ -4,28 +4,26 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(1969506, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon those targets.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If your opponent's Life Points are at least 2000 higher than yours: You can target 2 Level 8 \"Gimmick Puppet\" monsters in your Graveyard; Special Summon those targets. You cannot conduct your Battle Phase the turn you activate this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["gimmick puppet"],
+          kind: "monster",
           level: 8,
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(1969506, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

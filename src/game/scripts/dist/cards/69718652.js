@@ -4,9 +4,9 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(69718652, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["banished"],
     speed: 2,
-    description: "Special Summon it, but it cannot attack directly.",
+    description: "You can return this card to the Extra Deck, then target 1 of your banished \"Ritual Beast\" monsters; Special Summon it, but it cannot attack directly.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,10 @@ export default defineCard(69718652, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["ritual beast"],
+          race: "Beast",
+          kind: "monster",
+          isRitual: true,
         },
       });
     },
@@ -29,6 +29,11 @@ export default defineCard(69718652, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

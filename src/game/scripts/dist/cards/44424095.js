@@ -6,24 +6,42 @@ export default defineCard(44424095, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Destroy 1 card on the field, and draw 1 card.",
+    description: "Return 1 \"Morphtronic\" monster from your hand to the Deck. Destroy 1 card on the field, and draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "destroy",
+        op: "toDeck",
         sel: {
           t: "cards",
           who: "both",
-          where: "field",
+          where: "monster",
           filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
+            names: ["morphtronic"],
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
+        pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
     },
   });

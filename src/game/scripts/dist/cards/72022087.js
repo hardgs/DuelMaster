@@ -1,30 +1,29 @@
 // GENERATED from 72022087.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(72022087, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["grave"],
     speed: 2,
-    description: "shuffle those targets into the Deck.",
+    event: "battle_destroyed",
+    mandatory: true,
+    description: "When a monster you control is destroyed by battle and sent to the Graveyard: Target 2 face-up monsters on the field; shuffle those targets into the Deck.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      });
+      return (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        kind: "monster",
+      }, g.event.card, g));
     },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 2,
-          max: 2,
+          min: 1,
+          max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -35,6 +34,11 @@ export default defineCard(72022087, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

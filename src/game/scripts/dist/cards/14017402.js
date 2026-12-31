@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(14017402, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "banish that target, and if you do, until the End Phase, this card's name becomes that monster's, and replace this effect with that monster's original effects.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 Dragon-Type Synchro Monster in the Graveyard; banish that target, and if you do, until the End Phase, this card's name becomes that monster's, and replace this effect with that monster's original effects.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,10 +21,8 @@ export default defineCard(14017402, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
           isSynchro: true,
         },
       });
@@ -34,8 +32,12 @@ export default defineCard(14017402, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

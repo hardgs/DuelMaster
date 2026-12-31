@@ -1,61 +1,71 @@
 // GENERATED from 71453557.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(71453557, (c) => {
   c.activate({
-    description: "Equip to 1 face-up monster. It gains stats.",
-    condition: (g) => {
-      return g.cards({
-        player: "both",
-        location: "monster",
-        faceUp: true,
-      }).some((h) => {
-        return true;
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Pay 1500 Life Points, then target 1 monster in your opponent's Graveyard; Special Summon that target to your side of the field in face-up Attack Position, and equip it with this card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "payLp",
+        n: 1500,
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+        },
       });
     },
     operation: async (g) => {
-      let ts = await g.selectCards({
-        from: g.cards({
-          player: "both",
-          location: "monster",
-          faceUp: true,
-          filter: (h) => {
-            return true;
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
           },
-        }),
-        min: 1,
-        max: 1,
-        title: "Select 1 monster to equip",
+        },
+        pos: "attack",
       });
-      if (T(truthy(len(ts)))) {
-        g.setFlag(g.card, "equip", ts[0].uid);
-      } else {
-        g.destroy(g.card);
-      }
     },
-  });
-  c.continuous({
-    range: ["spell"],
-    stat: {
-      atk: 0,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return (t.uid === g.flag(g.card, "equip"));
-    },
-    description: "It gains stats.",
   });
   c.trigger({
+    range: ["grave", "banished", "hand", "deck", "extra"],
+    speed: 1,
     event: "left_field",
-    range: ["spell"],
     mandatory: true,
+    description: "When this card leaves the field, destroy the equipped monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.event.card)) ? (g.event.card.uid === g.flag(g.card, "equip")) : $0);
+      return kit_self_ok(g, "card");
     },
-    operation: (g) => {
-      g.destroy(g.card);
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Autonomous Action Unit" });

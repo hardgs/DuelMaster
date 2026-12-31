@@ -1,21 +1,27 @@
--- GENERATED from src/game/scripts/gen/59934749.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(59934749, "Isolde, Two Tales of the Noble Knights", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: add 1 warrior card from your Deck to your hand.",
-    condition = function(g) return g:deck(g.player).some(function(h) return ({ { "warrior" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end) end,
+    range = { "monster" },
+    speed = 1,
+    event = "link_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Link Summoned: You can add 1 Warrior monster from your Deck to your hand, but for the rest of this turn, you cannot Normal Summon/Set or Special Summon monsters with that name, nor activate their monster effects.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return ({ { "warrior" } }).some(function(nm) return h.name.toLowerCase().includes(nm) end) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add 1 warrior card to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Warrior", kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can send any number of Equip Spells with different names from your Deck to the GY; Special Summon 1 Warrior monster from your Deck, whose Level equals the number of cards sent to the GY.",
+    cost = function(g)
+      if kit.pay(g, { op = "sendFrom", from = "field", n = 1, filter = {} }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { race = "Warrior", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

@@ -15,12 +15,9 @@ export default defineCard(79816536, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             levelMin: 5,
             isNormal: true,
-            exclude: "deck",
           },
           n: {
             min: 1,

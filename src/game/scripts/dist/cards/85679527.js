@@ -4,21 +4,20 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(85679527, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 Effect Monster;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 Effect Monster; Special Summon 1 Normal Monster from your hand or Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          isEffect: true,
         },
       }) === false)) {
         return false;
@@ -31,10 +30,8 @@ export default defineCard(85679527, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
             isNormal: true,
           },

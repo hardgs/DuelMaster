@@ -1,38 +1,24 @@
 // GENERATED from 80170678.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(80170678, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Neo-Spacian\" monster or 1 Level 5 or higher \"Elemental HERO\" monster from your Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["neo-spacian"],
-            levelMin: 5,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+    description: "EN - Engage Neo Space",
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["spell", "field"],
+    description: "Send 1 \"Neo-Spacian\" monster and 1 \"Elemental HERO\" monster (1 from your hand and 1 from your Deck) to the GY; Special Summon 1 \"Neo-Spacian\" monster or 1 Level 5 or higher \"Elemental HERO\" monster from your Deck, and if you do, add 1 \"Polymerization\" from your Deck or GY to your hand. If you Specia",
+    stat: {
+      atk: 1000,
     },
   });
 }, { name: "EN - Engage Neo Space" });

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(29603180, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy them, and if you destroyed a face-up Fiend monster(s) by this effect, this card gains ATK equal to half the Fiend monster(s)'s original ATK, until the end of this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 card you control and 1 card your opponent controls; destroy them, and if you destroyed a face-up Fiend monster(s) by this effect, this card gains ATK equal to half the Fiend monster(s)'s original ATK, until the end of this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,12 +19,8 @@ export default defineCard(29603180, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        who: "opponent",
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -32,6 +28,11 @@ export default defineCard(29603180, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

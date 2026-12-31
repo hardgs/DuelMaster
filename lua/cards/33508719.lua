@@ -1,17 +1,15 @@
--- GENERATED from src/game/scripts/gen/33508719.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(33508719, "Morphing Jar", function(c)
   c:trigger{
+    range = { "monster" },
+    speed = 1,
     event = "flipped",
-    description = "FLIP: Both players discard their entire hands, then draw 5 cards.",
+    mandatory = true,
+    description = "FLIP: Both players discard as many cards as possible from their hands, then each player draws 5 cards.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      for _, p in ipairs({ g.player, g:opponentOf(g.player) }) do
-        local hand = g:hand(p)
-        if truthy(#hand) then
-          g:discard(hand, { reason = "effect" })
-        end
-        g:draw(p, 5)
-      end
+      kit.op(g, { op = "discardRandom", who = "both", all = true, n = 99 })
+      kit.op(g, { op = "draw", n = 5, who = "both" })
     end,
   }
 end)

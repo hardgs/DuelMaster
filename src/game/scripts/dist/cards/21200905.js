@@ -1,33 +1,32 @@
 // GENERATED from 21200905.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_matches, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(21200905, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "You can Tribute 1 monster this card points to;",
+  c.continuous({
+    range: ["monster"],
+    description: "If your LP are higher than your opponent's, this card and any Plant monsters it points to cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.opponent) && kit_matches({
+        race: "Plant",
+        kind: "monster",
+      }, t, g));
+    },
+  });
+  c.ignition({
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-        reason: "battle",
-      }) : $0);
-    },
-    event: "battle_destroyed",
+    description: "You can Tribute 1 monster this card points to; Special Summon 1 Plant monster from your Deck in Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -43,19 +42,27 @@ export default defineCard(21200905, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             race: "Plant",
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if you gain LP: Add 1 Plant monster from your Deck to your hand.",
+    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
@@ -63,11 +70,8 @@ export default defineCard(21200905, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Plant",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

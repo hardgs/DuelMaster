@@ -1,41 +1,39 @@
 // GENERATED from 54725177.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(54725177, (c) => {
   c.ignition({
     range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
     description: "You can Special Summon this card (from your hand) by Tributing 2 face-up monsters with 2000 or more ATK from anywhere on the field, including a monster you control.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card you control;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+    range: ["grave"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the Main Phase (Quick Effect): You can banish this card you control; Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your Deck or GY, then you can banish 1 monster your opponent controls that was Special Summoned from the Extra Deck, until the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "field",
       }) === false)) {
         return false;
       }
@@ -47,12 +45,11 @@ export default defineCard(54725177, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "grave"],
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["galaxy-eyes photon dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -61,26 +58,13 @@ export default defineCard(54725177, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can banish 1 monster your opponent controls that was Special Summoned from the Extra Deck, until the End Phase.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "cards",
           who: "opponent",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "opponent",
             kind: "monster",
           },
           n: {

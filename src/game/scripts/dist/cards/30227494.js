@@ -1,36 +1,24 @@
 // GENERATED from 30227494.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
 
 export default defineCard(30227494, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon this card (from your hand) in Defense Position.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["psychic tracker"],
-          level: 3,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
+    description: "If you control a Level 3 monster other than \"Psychic Tracker\", you can Special Summon this card (from your hand) in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
 }, { name: "Psychic Tracker" });

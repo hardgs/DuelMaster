@@ -1,17 +1,18 @@
 // GENERATED from 2618725.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(2618725, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can reveal this card in your hand;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "revealSelf",
-      }) === false)) {
-        return false;
-      }
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can reveal this card in your hand; Special Summon 1 \"GMX\" monster or 1 Dinosaur monster from your hand, also you can only attack directly with \"GMX\" monsters for the rest of this turn.",
+    cost: (g) => {
+      g.reveal([g.card]);
       return true;
     },
     operation: async (g) => {
@@ -22,11 +23,9 @@ export default defineCard(2618725, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            race: "Dinosaur",
             names: ["gmx"],
+            race: "Dinosaur",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -37,13 +36,18 @@ export default defineCard(2618725, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 4 or lower \"GMX\" or Dinosaur monster from your hand, GY, or banishment in Defense Position.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Special Summoned by a monster effect: You can Special Summon 1 Level 4 or lower \"GMX\" or Dinosaur monster from your hand, GY, or banishment in Defense Position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -53,12 +57,9 @@ export default defineCard(2618725, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
-            race: "Dinosaur",
             names: ["gmx"],
+            race: "Dinosaur",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -66,7 +67,7 @@ export default defineCard(2618725, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

@@ -1,31 +1,22 @@
 // GENERATED from 74605254.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(74605254, (c) => {
   c.trigger({
-    range: ["spell"],
-    description: "destroy all monsters you control with a Level less than or equal to this card's Pendulum Scale, except \"D/D\" monsters.",
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Standby Phase: Increase this card's Pendulum Scale by 2 (max. 10), then destroy all monsters you control with a Level less than or equal to this card's Pendulum Scale, except \"D/D\" monsters.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -34,11 +25,7 @@ export default defineCard(74605254, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
-            names: ["d/d"],
-            exclude: "d/d",
           },
           n: {
             min: 1,
@@ -50,13 +37,14 @@ export default defineCard(74605254, (c) => {
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "You can discard this card",
+    range: ["hand"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can discard this card, then target 1 \"D/D\" or \"Dark Contract\" card you control; return it to the hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -75,11 +63,7 @@ export default defineCard(74605254, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          attribute: "DARK",
-          names: ["d/d"],
+          names: ["d/d", "dark contract"],
         },
       });
     },
@@ -88,6 +72,11 @@ export default defineCard(74605254, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

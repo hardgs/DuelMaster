@@ -1,25 +1,24 @@
 // GENERATED from 4709881.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(4709881, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 \"World Chalice\" monster this card points to",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 \"World Chalice\" monster this card points to, then target 1 other monster in your GY; Special Summon it to your zone this card points to.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["world chalice"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,9 +35,8 @@ export default defineCard(4709881, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -47,14 +45,30 @@ export default defineCard(4709881, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"World Chalice\" monster from your hand.",
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is sent from the field to the GY: You can Special Summon 1 \"World Chalice\" monster from your hand.",
+    condition: (g) => {
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -63,10 +77,8 @@ export default defineCard(4709881, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["world chalice"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,11 +1,24 @@
 // GENERATED from 45221020.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(45221020, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 Normal Monster from your Deck, whose Level equals the number of cards banished to activate this effect.",
+    range: ["grave", "banished"],
+    description: "You can banish up to 3 Spells/Traps from your GY face-down; Special Summon 1 Normal Monster from your Deck, whose Level equals the number of cards banished to activate this effect.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          kind: "spelltrap",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,8 +27,6 @@ export default defineCard(45221020, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
             isNormal: true,
           },

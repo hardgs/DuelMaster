@@ -6,12 +6,12 @@ export default defineCard(22377092, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it, and if you do, Set 1 Normal Trap from your Deck, except \"Trap Holic\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 Spell/Trap you control; destroy it, and if you do, Set 1 Normal Trap from your Deck, except \"Trap Holic\". It can be activated this turn, while you have 3 or more Traps in your GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,8 +22,6 @@ export default defineCard(22377092, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
         },
       });
@@ -33,6 +31,26 @@ export default defineCard(22377092, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "trap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

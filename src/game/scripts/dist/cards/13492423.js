@@ -4,20 +4,18 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(13492423, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Photon Caesar\" from your hand or Deck.",
+    range: ["hand"],
+    description: "When this card is Normal or Flip Summoned: You can Special Summon 1 \"Photon Caesar\" from your hand or Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["photon caesar"],
+            kind: "monster",
           },
           n: {
             min: 1,

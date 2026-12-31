@@ -5,15 +5,24 @@ import { kit_op } from '../kit.js';
 export default defineCard(56931015, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "This card cannot attack the turn you activate this effect.",
+    description: "You can destroy all Field Spell Cards on the field.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "destroy",
         sel: {
-          t: "self",
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "spell",
+            isFieldSpell: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });

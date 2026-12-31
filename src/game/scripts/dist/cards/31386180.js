@@ -1,37 +1,19 @@
 // GENERATED from 31386180.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(31386180, (c) => {
   c.continuous({
-    props: ["indestructible_effect"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card cannot be destroyed by card effects.",
+    props: ["indestructible_effect"],
   });
   c.trigger({
-    range: ["monster"],
-    description: "destroy that target.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $1);
-    },
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
     mandatory: true,
-    event: "phase_start",
+    description: "At the end of the Battle Phase, if this card attacked or was attacked: Target 1 card your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -41,11 +23,7 @@ export default defineCard(31386180, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -53,8 +31,25 @@ export default defineCard(31386180, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    description: "During each of your End Phases: Detach 1 Xyz Material from this card.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Tiras, Keeper of Genesis" });

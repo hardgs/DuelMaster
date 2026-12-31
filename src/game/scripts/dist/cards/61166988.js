@@ -1,30 +1,44 @@
 // GENERATED from 61166988.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(61166988, (c) => {
-  c.trigger({
-    description: "destroy it.",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Target 1 Beast or Beast-Warrior-Type monster; it gains ATK equal to its current DEF until the End Phase.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          race: "Beast-Warrior",
+          kind: "monster",
+        },
+      });
     },
-    mandatory: true,
-    event: "phase_start",
+    operation: (g) => {
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "During the End Phase, destroy it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

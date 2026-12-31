@@ -9,8 +9,16 @@ export default defineCard(95642274, (c) => {
     description: "Reveal your hand, choose 1 card, and shuffle it into the Deck.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "revealHand",
-        who: "me",
+        op: "toDeck",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

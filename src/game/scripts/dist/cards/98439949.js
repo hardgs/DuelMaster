@@ -4,23 +4,54 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(98439949, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 EARTH Machine monster;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "You can Tribute 1 EARTH Machine monster; Special Summon this card from your hand in Defense Position.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Machine",
           attribute: "EARTH",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish 1 Machine monster from your GY; add 1 \"Outrigger Extension\" from your Deck to your hand.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Machine",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -29,22 +60,12 @@ export default defineCard(98439949, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
-      await kit_op(g, {
         op: "add",
         sel: {
           t: "search",
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["outrigger extension"],
           },
           n: {

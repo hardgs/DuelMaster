@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(96073342, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "destroy them.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 other \"Zefra\" card you control and 1 card your opponent controls; destroy them. If you have 2 \"Zefra\" cards in your Pendulum Zones, you can activate this card from your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,12 +20,10 @@ export default defineCard(96073342, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["zefra"],
+          excludeSelf: true,
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(96073342, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

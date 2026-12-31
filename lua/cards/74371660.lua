@@ -1,9 +1,12 @@
--- GENERATED from src/game/scripts/gen/74371660.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(74371660, "Mermail Abyssgaios", function(c)
-  c:continuous{
-    props = { "cannot_attack" },
-    appliesTo = function(g, t) return ((g:monsters(g:opponentOf(g.player)).some(function(h) return (h.uid == t.uid) end) and (tonumber((truthy(t.level) and t.level or (0))) >= 5)) and (#(truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })) > 0)) end,
-    description = "While this card has material: Level 5+ opponent monsters cannot attack.",
+  c:quick{
+    range = { "monster" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can detach 1 Xyz Material from this card; negate the effects of all face-up monsters your opponent currently controls that have less ATK than this card, until the end of the turn.",
+    operation = function(g)
+      kit.op(g, { op = "addProp", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
+    end,
   }
 end)

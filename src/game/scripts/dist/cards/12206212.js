@@ -3,7 +3,7 @@ import { defineCard } from '../../../scripting/define.js';
 
 export default defineCard(12206212, (c) => {
   c.continuous({
-    props: [],
+    range: ["monster"],
     description: "Cannot be Normal Summoned/Set. Must first be Special Summoned with \"Elegant Egotist\".",
   });
 }, { name: "Harpie Lady Sisters" });

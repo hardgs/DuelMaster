@@ -1,19 +1,12 @@
 // GENERATED from 81143465.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(81143465, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy the equipped monster, and if you destroyed at least one of them, you take damage equal to their combined original ATK.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-        who: "opponent",
-      });
-    },
+    description: "Equip only to a monster you control that was Special Summoned from the Extra Deck. If your opponent Special Summons a monster(s) from the Extra Deck with ATK higher than the equipped monster (except during the Damage Step): You can target 1 of them; destroy the targeted monster, destroy the equipped",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -23,19 +16,45 @@ export default defineCard(81143465, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
-          t: "equipped",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
       });
     },
   });

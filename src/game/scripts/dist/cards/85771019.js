@@ -1,44 +1,32 @@
 // GENERATED from 85771019.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(85771019, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon 1 \"Asmo Token\" (Fairy-Type/DARK/Level 5/ATK 1800/DEF 1300) and 1 \"Deus Token\" (Fairy-Type/DARK/Level 3/ATK 1200/DEF 1200).",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "Once per turn: You can send 1 Fairy-Type monster from your Deck to the Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "toGrave",
         sel: {
-          t: "search",
-          who: "both",
+          t: "cards",
+          who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "both",
+            race: "Fairy",
             kind: "monster",
-            attribute: "DARK",
-            names: ["asmo token"],
-            level: 5,
-            atk: 1800,
-            isToken: true,
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
       });
     },
   });

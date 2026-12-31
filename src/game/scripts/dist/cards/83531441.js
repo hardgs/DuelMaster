@@ -1,19 +1,75 @@
 // GENERATED from 83531441.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(83531441, (c) => {
-  c.trigger({
-    event: "battle_end",
-    description: "After attacking: this card is changed to Defense Position and cannot change its battle position (approximation).",
-    condition: (g) => {
-      let $0, $1, $2, $3;
-      return (T($3 = truthy((T($2 = truthy((T($1 = truthy((T($0 = truthy(g.attack)) ? g.attack.attacker : $0))) ? (g.attack.attacker.uid === g.card.uid) : $1))) ? g.card : $2))) ? g.card.onField : $3);
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    operation: (g) => {
-      g.changePosition(g.card, "defense");
-      g.addProp(g.card, "cannot_change_position", {
-        duration: "end_turn",
+    description: "Once per turn: You can detach 1 material from this card and choose a number from 1 to 3, then send that many cards from the top of your Deck to the GY; until the end of this turn, this card gains 500 ATK for each card sent to the GY this way.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 1,
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the GY: You can target 1 \"Burning Abyss\" card in your GY, except this card; add it to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["burning abyss"],
+          excludeSelf: true,
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

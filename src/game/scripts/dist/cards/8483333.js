@@ -1,0 +1,13 @@
+// GENERATED from 8483333.lua by tools/luajs - do not edit
+import { defineCard } from '../../../scripting/define.js';
+
+export default defineCard(8483333, (c) => {
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "During the Standby Phase of your next turn after you Tribute Summoned this face-up card on the field: Special Summon, from the Graveyard, as many monster(s) as possible that were used for its Tribute Summon. They cannot declare an attack, and their effects are negated.",
+    operation: (g) => {
+    },
+  });
+}, { name: "Mosaic Manticore" });

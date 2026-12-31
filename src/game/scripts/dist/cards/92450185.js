@@ -1,17 +1,16 @@
 // GENERATED from 92450185.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(92450185, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon 1 \"Speed Warrior\" from your hand, Deck, or Graveyard.",
+    event: "sent_to_grave",
+    mandatory: true,
+    description: "If this card is sent to the Graveyard: Special Summon 1 \"Speed Warrior\" from your hand, Deck, or Graveyard.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      });
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,10 +20,9 @@ export default defineCard(92450185, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["speed warrior"],
+            race: "Warrior",
+            kind: "monster",
           },
           n: {
             min: 1,

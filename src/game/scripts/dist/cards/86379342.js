@@ -1,12 +1,18 @@
 // GENERATED from 86379342.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(86379342, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon 1 Beast, Beast-Warrior, or Winged Beast monster with a different Type from your hand or GY.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 Link Monster you control; Special Summon 1 Beast, Beast-Warrior, or Winged Beast monster with a different Type from your hand or GY. If you control at least 1 each of Beast, Beast-Warrior, and Winged Beast monsters: You can banish this card from your GY, then target 1 face-up Spell/Trap you",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +20,9 @@ export default defineCard(86379342, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           isLink: true,
         },
@@ -30,12 +34,10 @@ export default defineCard(86379342, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
+            race: "Winged Beast",
             kind: "monster",
-            race: "Beast",
           },
           n: {
             min: 1,
@@ -44,62 +46,26 @@ export default defineCard(86379342, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    description: "You can banish this card from your GY",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Beast",
-        },
-        n: {
-          min: 1,
-          max: 1,
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "spelltrap",
-        who: "opponent",
-        filter: {
-          where: "spelltrap",
-          who: "opponent",
-          kind: "spelltrap",
-          faceUp: true,
-        },
-      });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

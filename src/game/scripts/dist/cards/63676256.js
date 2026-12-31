@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(63676256, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it in face-up Attack Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 face-up monster you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(63676256, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -32,36 +30,23 @@ export default defineCard(63676256, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
-        },
-        pos: "attack",
-        unequip: true,
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "cards",
-          who: "both",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            faceUp: true,
-          },
+          t: "target",
           n: {
             min: 1,
             max: 99,
             all: true,
           },
         },
+        pos: "attack",
       });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "self",
-        },
-      });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While equipped by this effect, the equipped monster loses 500 ATK and DEF.",
+    stat: {
+      atk: -500,
+      def: -500,
     },
   });
 }, { name: "Buster Blaster" });

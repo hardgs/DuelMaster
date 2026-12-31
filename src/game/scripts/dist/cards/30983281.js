@@ -1,12 +1,21 @@
 // GENERATED from 30983281.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(30983281, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can Special Summon 1 Level 2 or lower Tuner from your GY.",
+    speed: 1,
+    event: "synchro_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Synchro Summoned: You can Special Summon 1 Level 2 or lower Tuner from your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +24,9 @@ export default defineCard(30983281, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
             kind: "monster",
             levelMax: 2,
-            typeInc: "Tuner",
+            isTuner: true,
           },
           n: {
             min: 1,
@@ -32,24 +39,13 @@ export default defineCard(30983281, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
+    description: "During the Main Phase (Quick Effect): You can Tribute this card; Special Summon 1 \"Stardust Dragon\" from your Extra Deck (this is treated as a Synchro Summon), then, immediately after this effect resolves, Synchro Summon 1 Synchro Monster using monsters you control as material.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -64,13 +60,11 @@ export default defineCard(30983281, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["stardust dragon"],
-            isSynchro: true,
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -78,6 +72,36 @@ export default defineCard(30983281, (c) => {
           },
         },
         pos: "attack",
+      });
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "synchro",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            kind: "monster",
+            isSynchro: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

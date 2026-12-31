@@ -5,12 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(440556, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card; Special Summon 1 Rank 3 or lower WATER Xyz Monster from your Extra Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -26,13 +26,10 @@ export default defineCard(440556, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
-            level: 3,
+            kind: "monster",
             isXyz: true,
           },
           n: {
@@ -41,14 +38,6 @@ export default defineCard(440556, (c) => {
           },
         },
         pos: "attack",
-      });
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
       });
     },
   });

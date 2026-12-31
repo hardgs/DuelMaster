@@ -1,22 +1,19 @@
 // GENERATED from 23288411.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(23288411, (c) => {
   c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 \"Memento\" monster from your hand or GY.",
+    range: ["monster", "hand"],
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "if your opponent activates a card or effect (except during the Damage Step): You can Special Summon 1 \"Memento\" monster from your hand or GY.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-      });
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -24,12 +21,10 @@ export default defineCard(23288411, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["memento"],
+            kind: "monster",
           },
           n: {
             min: 1,

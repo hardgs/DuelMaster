@@ -5,16 +5,14 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(99877698, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"Gravekeeper's\" monster, except \"Gravekeeper's Cannonholder\";",
+    description: "You can Tribute 1 \"Gravekeeper's\" monster, except \"Gravekeeper's Cannonholder\"; inflict 700 damage to your opponent.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["gravekeeper's"],
+          kind: "monster",
         },
       }) === false)) {
         return false;

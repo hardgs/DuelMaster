@@ -1,14 +1,35 @@
 // GENERATED from 65664792.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(65664792, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "you can Special Summon 3 \"Harpie\" monsters with different original names, 1 each from your hand, Deck, and GY.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Shuffle 1 \"Harpie Lady Sisters\" from your Monster Zone into the Deck, then you can Special Summon 3 \"Harpie\" monsters with different original names, 1 each from your hand, Deck, and GY. For the rest of this turn after this card resolves, you cannot Special Summon monsters, except WIND monsters.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["harpie lady sisters"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -16,37 +37,28 @@ export default defineCard(65664792, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["harpie"],
+            kind: "monster",
           },
           n: {
-            min: 3,
-            max: 3,
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
         pos: "attack",
       });
     },
   });
-  c.trigger({
-    range: ["spell"],
-    description: "Add 1 \"Harpie\" monster from your Deck to your hand.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
-    mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card you control is destroyed by a \"Harpie\" card's effect or your opponent's card effect: Add 1 \"Harpie\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -55,10 +67,8 @@ export default defineCard(65664792, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["harpie"],
+            kind: "monster",
           },
           n: {
             min: 1,

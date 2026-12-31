@@ -1,21 +1,17 @@
 // GENERATED from 14824019.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(14824019, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Add 1 \"Spellbook\" Spell from your Deck to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["flipped", "flip_summoned"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "normal_summoned",
     mandatory: true,
-    event: ["flipped", "flip_summoned"],
+    description: "If this card is Normal Summoned or flipped face-up: Add 1 \"Spellbook\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -24,10 +20,8 @@ export default defineCard(14824019, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["spellbook"],
+            kind: "spell",
           },
           n: {
             min: 1,

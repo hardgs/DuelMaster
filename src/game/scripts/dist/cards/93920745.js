@@ -1,27 +1,43 @@
 // GENERATED from 93920745.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(93920745, (c) => {
   c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "flipped",
-    description: "FLIP: Return up to 2 monsters on the field to the hand.",
+    mandatory: true,
+    description: "FLIP: You can target up to 2 monsters on the field; return those targets to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 2,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
+      });
+    },
     operation: async (g) => {
-      let pool = g.monsters("both").filter((h) => {
-        return (h.uid !== g.card.uid);
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 2,
-        title: "Return up to 2 monsters to the hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Penguin Soldier" });

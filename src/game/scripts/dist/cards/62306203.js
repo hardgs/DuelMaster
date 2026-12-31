@@ -1,43 +1,37 @@
 // GENERATED from 62306203.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(62306203, (c) => {
-  c.ignition({
-    range: ["hand"],
-    description: "You can Special Summon this card.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 Spell",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "discard",
-        n: 1,
-        filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
+    description: "If a Cyberse Link Monster you control is destroyed by an opponent's card effect while this card is in your hand or GY (except during the Damage Step): You can Special Summon this card.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
     },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 Spell, then target 1 Cyberse monster in your GY; Special Summon it, but it cannot attack directly this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,10 +42,8 @@ export default defineCard(62306203, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       });
     },
@@ -60,6 +52,11 @@ export default defineCard(62306203, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

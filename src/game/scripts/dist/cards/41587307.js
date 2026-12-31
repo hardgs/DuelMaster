@@ -1,33 +1,22 @@
 // GENERATED from 41587307.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(41587307, (c) => {
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    description: "Broken Bamboo Sword",
+    operation: (g) => {
+    },
+  });
   c.continuous({
+    range: ["spell", "field"],
+    description: "The equipped monster gains 0 ATK.",
     stat: {
       atk: 0,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "equipped",
-        },
-      });
-    },
-    description: "The equipped monster gains 0 ATK.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
 }, { name: "Broken Bamboo Sword" });

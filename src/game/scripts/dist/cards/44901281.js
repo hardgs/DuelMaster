@@ -5,15 +5,19 @@ import { kit_op } from '../kit.js';
 export default defineCard(44901281, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Negate the Summon of a monster, and destroy it.",
+    speed: 3,
+    description: "Activate only while you control a face-up \"X-Saber\" monster. Negate the Summon of a monster, and destroy it.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "toGrave",
+        op: "destroy",
         sel: {
-          t: "event",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        approx: true,
       });
     },
   });

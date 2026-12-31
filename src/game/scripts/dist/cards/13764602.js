@@ -1,22 +1,17 @@
 // GENERATED from 13764602.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(13764602, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Dual Avatar\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Dual Avatar\" monster from your Deck to your hand. If you control a \"Dual Avatar\" Effect Monster: You can Special Summon 1 \"Dual Avatar Spirit Token\" (Warrior/LIGHT/Level 2/ATK 0/DEF 0), also you cannot Special Summon monsters from the Extra Deck for the re",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,10 +20,8 @@ export default defineCard(13764602, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dual avatar"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -37,58 +30,14 @@ export default defineCard(13764602, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "You can Special Summon 1 \"Dual Avatar Spirit Token\" (Warrior/LIGHT/Level 2/ATK 0/DEF 0), also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fusion Monsters.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          names: ["dual avatar"],
-          isEffect: true,
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
-    operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "extra",
-          filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            attribute: "LIGHT",
-            names: ["dual avatar spirit token"],
-            exclude: "fusion monsters",
-            level: 2,
-            atk: 0,
-            isFusion: true,
-            isToken: true,
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 1,
+        name: "Dual Avatar Spirit",
+        atk: 0,
+        def: 0,
+        level: 2,
+        attribute: "LIGHT",
       });
     },
   });

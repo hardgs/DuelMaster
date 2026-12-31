@@ -4,28 +4,18 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(12804701, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Gain 1000 LP for each \"Aroma\" monster you control with a different name.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
-      });
-    },
-  });
-  c.activate({
-    description: "You can banish this card from your GY",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY, then target 1 \"Aroma\" monster in your GY; Special Summon it (but banish it when it leaves the field), then gain 500 LP.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -41,10 +31,8 @@ export default defineCard(12804701, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["aroma"],
+          kind: "monster",
         },
       });
     },
@@ -53,13 +41,24 @@ export default defineCard(12804701, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
       await kit_op(g, {
-        op: "heal",
-        n: 500,
-        who: "me",
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

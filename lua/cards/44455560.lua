@@ -1,5 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(44455560, "Fire King Courtier Ulcanix", function(c)
-  c:trigger{ range = { "monster" }, description = "You can destroy 1 other FIRE monster in your hand or face-up field", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, cost = function(g) if kit.pay(g, { op = "destroyFrom", n = 1, from = "hand", filter = { where = "hand", who = "me", kind = "monster", faceUp = true, attribute = "FIRE" } }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Beast", attribute = "FIRE", names = { "fire king courtier ulcanix" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:ignition{ range = { "monster" }, description = "You can Special Summon 1 \"Fire King High Avatar Garunix\" from your Deck in Defense Position.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", pos = "defense", attribute = "FIRE", names = { "fire king high avatar garunix" } }, n = { min = 1, max = 1 } }, pos = "defense" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can destroy 1 other FIRE monster in your hand or face-up field, and if you do, add 1 FIRE Beast, Beast-Warrior, or Winged Beast monster from your Deck to your hand, except \"Fire King Courtier Ulcanix\", then you can make this card's Level become that ad",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { attribute = "FIRE", kind = "monster", faceUp = true, excludeSelf = true }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Winged Beast", attribute = "FIRE", kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "destroyed",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is destroyed and sent to the GY: You can Special Summon 1 \"Fire King High Avatar Garunix\" from your Deck in Defense Position.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "fire king high avatar garunix" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "defense" })
+    end,
+  }
 end)

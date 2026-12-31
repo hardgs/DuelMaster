@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(80141055, "Bearblocker", function(c)
-  c:trigger{ range = { "grave" }, description = "This card gains 800 ATK until the end of this turn.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "destroyed", who = "opponent" }) end, mandatory = true, event = "destroyed", operation = function(g) kit.op(g, { op = "stat", sel = { t = "self" }, atk = 800, def = 0, dur = "end_turn" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "If a Set card(s) in your Spell & Trap Zone is destroyed by an opponent's card effect: This card gains 800 ATK until the end of this turn.",
+    stat = { atk = 800 },
+  }
 end)

@@ -1,34 +1,40 @@
 // GENERATED from 96749437.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(96749437, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can banish this card from your GY;",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
+    speed: 1,
+    description: "During your Main Phase: You can destroy, or banish, 1 card you control, then you can shuffle up to 2 cards from any GY(s) into the Deck.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "grave",
+          filter: [],
+          n: {
+            min: 1,
+            max: 2,
+          },
+        },
+        pos: "shuffle",
+      });
+    },
+  });
+  c.ignition({
+    range: ["hand", "grave"],
+    description: "You can banish this card from your GY; Special Summon 1 \"DoomZ\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -42,10 +48,8 @@ export default defineCard(96749437, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["doomz"],
+            kind: "monster",
           },
           n: {
             min: 1,

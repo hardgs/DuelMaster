@@ -1,13 +1,12 @@
 // GENERATED from 2542230.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(2542230, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it.",
+    description: "Target 1 Dragon-Type Synchro Monster you control; equip this card to it. While it is battling an opponent's monster, until the end of the Damage Step, negate the effects of all face-up monsters your opponent controls.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,41 +14,41 @@ export default defineCard(2542230, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
           isSynchro: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "equip",
+        op: "addProp",
         sel: {
-          t: "target",
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        prop: "negated_effects",
+        dur: "permanent",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
+  c.activate({
+    range: ["set"],
+    speed: 2,
+    description: "During the End Phase, if this card is in the Graveyard because it was sent there this turn: You can target 1 \"Red Dragon Archfiend\" in your Graveyard; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -60,11 +59,8 @@ export default defineCard(2542230, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Dragon",
           names: ["red dragon archfiend"],
+          race: "Dragon",
         },
       });
     },
@@ -73,22 +69,14 @@ export default defineCard(2542230, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Red Cocoon" });

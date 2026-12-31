@@ -1,36 +1,17 @@
 // GENERATED from 61944066.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(61944066, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 \"Recipe\" or \"Nouvelles\" card from your Deck to your hand, except a Continuous Spell, and if you do, increase that monster's Level by 1.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-          faceUp: true,
-          pos: "attack",
-          names: ["nouvelles"],
-        },
-        n: {
-          min: 1,
-          max: 99,
-          all: true,
-        },
-      });
-    },
+    description: "if you Special Summon a Ritual Monster(s) (except during the Damage Step): You can target 1 of them; add 1 \"Recipe\" or \"Nouvelles\" card from your Deck to your hand, except a Continuous Spell, and if you do, increase that monster's Level by 1.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -40,11 +21,7 @@ export default defineCard(61944066, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -55,11 +32,7 @@ export default defineCard(61944066, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["recipe"],
-            exclude: "deck",
+            names: ["recipe", "nouvelles"],
           },
           n: {
             min: 1,
@@ -67,6 +40,19 @@ export default defineCard(61944066, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });

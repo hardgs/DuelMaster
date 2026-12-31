@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(35848254, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
+    speed: 2,
     description: "Special Summon 1 Level 4 or lower LIGHT monster from your hand in face-up Attack Position.",
     operation: async (g) => {
       await kit_op(g, {
@@ -15,12 +15,8 @@ export default defineCard(35848254, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "attack",
             attribute: "LIGHT",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

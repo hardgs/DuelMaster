@@ -1,55 +1,79 @@
 // GENERATED from 87327776.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(87327776, (c) => {
   c.ignition({
-    description: "Detach 1 material (during your Standby Phase approximation): Special Summon 1 matching monster from your Deck.",
-    condition: (g) => {
-      let $0, $1, $2, $3, $4, $5;
-      return ((len((T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : [])) >= 1) && (g.freeMonsterZones(g.player) > 0));
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card; Special Summon 1 \"Salamangreat\" monster from your Deck in Defense Position, also you cannot activate monster effects for the rest of this turn, except FIRE monsters.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "detach",
+        n: 1,
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      let $0, $1, $2, $3, $4, $5, $6, $7, $8;
-      let mats = (T($5 = (T($4 = truthy((T($1 = truthy((T($0 = truthy(g.card)) ? g.card.raw : $0))) ? g.card.raw.materials : $1))) ? (T($3 = truthy((T($2 = truthy(g.card)) ? g.card.raw : $2))) ? g.card.raw.materials : $3) : $4)) ? $5 : []).map((id) => {
-        return g.find(id);
-      }).filter((el_1) => {
-        return truthy(el_1);
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["salamangreat"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "defense",
       });
-      if ((len(mats) < 1)) {
-        return;
-      }
-      $6 = 1;
-      for (let i = 1; i <= $6; i += 1) {
-        let mat = idx(mats, i);
-        if (!(T(truthy(mat)))) {
-          break;
-        }
-        g.card.raw.materials = (T($8 = (T($7 = truthy(g.card.raw.materials)) ? g.card.raw.materials : $7)) ? $8 : []).filter((id) => {
-          return (id !== mat.raw.instanceId);
-        });
-        g.sendToGrave(mat);
-      }
-      let pool = g.deck(g.player).filter((h) => {
-        return h.isMonster();
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this Xyz Summoned card is sent to the GY as material for the Link Summon of a \"Salamangreat\" monster: You can target 1 monster on the field; return it to the hand.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster from your Deck",
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0], {
-          position: "defense",
-        });
-      }
     },
   });
 }, { name: "Salamangreat Miragestallio" });

@@ -1,18 +1,12 @@
--- GENERATED from src/game/scripts/gen/71625222.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(71625222, "Time Wizard", function(c)
   c:ignition{
-    description = "Once per turn: toss a coin and call it. Right: destroy all opponent monsters. Wrong: this card is destroyed and you take 5000 damage (approximation).",
-    limit = { count = 1 },
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can toss a coin and call it. If you call it right, destroy all monsters your opponent controls. If you call it wrong, destroy as many monsters you control as possible, and if you do, take damage equal to half the total ATK those destroyed monsters had while face-up on the field.",
     operation = function(g)
-      if (g:random(2) == 0) then
-        g:log("Coin call is right!")
-        g:destroy(g:monsters(g:opponentOf(g.player)))
-      else
-        g:log("Coin call is wrong!")
-        g:destroy(g.card)
-        g:damage(g.player, 5000)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
 end)

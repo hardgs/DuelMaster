@@ -1,0 +1,13 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(98570539, "Dream Mirror of Chaos", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Fusion Summon 1 \"Dream Mirror\" Fusion Monster from your Extra Deck, using monsters you control as Fusion Material. If \"Dream Mirror of Joy\" is in a Field Zone, you can also use monsters in your hand as Fusion Material. If \"Dream Mirror of Terror\" is in a Field Zone, you can also banish monsters from",
+    operation = function(g)
+      kit.op(g, { op = "extraSummon", kind = "fusion", sel = { t = "search", who = "me", where = "extra", filter = { names = { "dream mirror" }, kind = "monster", isFusion = true }, n = { min = 1, max = 1 } }, mats = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "grave", filter = { kind = "monster", isFusion = true }, n = { min = 1, max = 1 } } })
+    end,
+  }
+end)

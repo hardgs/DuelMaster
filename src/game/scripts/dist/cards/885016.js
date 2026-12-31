@@ -4,14 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(885016, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "destroy this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Activate only if you do not control a face-up card in your Field Zone. You can target 1 Field Spell that is banished or in either GY; destroy this card, and if you do, place that targeted card face-up in your Field Zone. If a card(s) in the Field Zone would be destroyed by card effect, you can banis",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,12 +19,11 @@ export default defineCard(885016, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
+          kind: "spell",
+          isFieldSpell: true,
         },
       });
     },
@@ -33,6 +32,22 @@ export default defineCard(885016, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

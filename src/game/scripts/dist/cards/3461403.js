@@ -1,29 +1,17 @@
 // GENERATED from 3461403.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(3461403, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can destroy all monsters you control.",
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $0);
-    },
+    description: "during the End Phase: You can destroy all monsters you control.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -32,8 +20,6 @@ export default defineCard(3461403, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
           },
           n: {

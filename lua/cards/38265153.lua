@@ -1,4 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(38265153, "Cyber Energy Shock", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "destroy it, then, if it was a Trap", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "any", names = { "jinzo" } }, n = { min = 1, max = 1 } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control \"Jinzo\": Target 1 card on the field; destroy it, then, if it was a Trap, you can apply 1 of these effects.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = {} })
+    end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Negate the effects of 1 face-up card on the field until the end of this turn.", "All \"Jinzo\" you control gain 800 ATK." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "cards", who = "both", where = "field", filter = { faceUp = true }, n = { min = 1, max = 1 } }, prop = "negated_effects", dur = "end_turn" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "field", filter = { names = { "jinzo" } }, n = { min = 1, max = 99, all = true } }, atk = 800, dur = "end_turn" })
+      end
+    end,
+  }
 end)

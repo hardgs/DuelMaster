@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86778566, "Impenetrable Attack", function(c)
-  c:trigger{ description = "it cannot be destroyed by battle or by card effects during this Battle Phase.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "battle", who = "me" }) end, mandatory = true, event = "phase_start", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "indestructible_effect", dur = "end_turn", both = false }) kit.op(g, { op = "noBattleDamage", who = "me" }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "During the Battle Phase, activate 1 of these effects.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Target 1 monster on the field; it cannot be destroyed by battle or by card effec", "You take no battle damage during this Battle Phase." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "target", n = { min = 1, max = 99, all = true } }, prop = "indestructible_battle", dur = "end_turn" })
+        kit.op(g, { op = "addProp", sel = { t = "target", n = { min = 1, max = 99, all = true } }, prop = "indestructible_effect", dur = "end_turn" })
+      end
+    end,
+  }
 end)

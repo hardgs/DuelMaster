@@ -1,36 +1,30 @@
 // GENERATED from 82832464.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op } from '../kit.js';
+import { kit_matches, kit_op } from '../kit.js';
 
 export default defineCard(82832464, (c) => {
   c.continuous({
+    range: ["spell", "field"],
+    description: "All \"Nephthys\" monsters you control gain 300 ATK.",
     stat: {
       atk: 300,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-            names: ["nephthys"],
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        names: ["nephthys"],
+        kind: "monster",
+      }, t, g));
     },
-    description: "All \"Nephthys\" monsters you control gain 300 ATK.",
   });
   c.activate({
-    description: "You can Special Summon 1 \"Nephthys\" monster from your hand, Deck, or GY, but destroy it during the End Phase.",
+    range: ["hand", "set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this face-up card in the Spell & Trap Zone is destroyed by card effect and sent to the GY: You can Special Summon 1 \"Nephthys\" monster from your hand, Deck, or GY, but destroy it during the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -39,10 +33,8 @@ export default defineCard(82832464, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["nephthys"],
+            kind: "monster",
           },
           n: {
             min: 1,

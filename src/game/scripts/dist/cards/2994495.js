@@ -6,7 +6,7 @@ export default defineCard(2994495, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy 1 monster on the field with the same Attribute, but a different name, as that monster.",
+    description: "Target 1 face-up monster on the field; destroy 1 monster on the field with the same Attribute, but a different name, as that monster.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(2994495, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -32,8 +30,6 @@ export default defineCard(2994495, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
           },
           n: {

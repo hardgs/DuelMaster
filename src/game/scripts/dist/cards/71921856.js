@@ -1,42 +1,33 @@
 // GENERATED from 71921856.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_count_per, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71921856, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 100 ATK for each Xyz Material attached to it.",
     stat: {
       atk: (g, t) => {
-        return (100 * kit_count_per(g, {
-          text: "xyz material attached to it",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "xyz material attached to it",
-        }));
+        return (100 * len(kit_candidates({
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            isXyz: true,
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 100 ATK for each Xyz Material attached to it.",
   });
-  c.trigger({
+  c.ignition({
     range: ["grave"],
-    description: "Special Summon those targets.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: ["destroyed", "battle_destroyed"],
+    description: "When this card you control is destroyed by your opponent's card (by battle or card effect) and sent to your Graveyard: You can target Level 4 or lower \"Battlin' Boxer\" monsters in your Graveyard, up to the number of Xyz Materials this card had on the field; Special Summon those targets.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -45,13 +36,12 @@ export default defineCard(71921856, (c) => {
           max: 1,
         },
         where: "grave",
-        who: "me",
+        who: "both",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["battlin' boxer"],
+          kind: "monster",
           levelMax: 4,
+          isXyz: true,
         },
       });
     },
@@ -60,6 +50,11 @@ export default defineCard(71921856, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

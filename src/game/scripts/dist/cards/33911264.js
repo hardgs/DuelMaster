@@ -1,33 +1,45 @@
 // GENERATED from 33911264.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(33911264, (c) => {
   c.ignition({
     range: ["hand"],
-    description: "you can Special Summon this card (from your hand), but its original ATK and DEF become halved.",
+    description: "If you control no monsters, you can Special Summon this card (from your hand), but its original ATK and DEF become halved.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      return ((len(g.monsters(g.player)) === 0) && (g.freeMonsterZones(g.player) > 0));
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    description: "During each of your Standby Phases: Increase the Level of this card by 1.",
+    condition: (g) => {
+      return ((g.phase === "standby") && g.isMyTurn);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "level",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "attack",
+        delta: 1,
+        dur: "end_turn",
       });
     },
   });

@@ -1,20 +1,21 @@
 // GENERATED from 58004362.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(58004362, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Link Summoned: You can target 1 \"Destiny HERO\" monster in your GY; Special Summon it.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +26,8 @@ export default defineCard(58004362, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["destiny hero"],
+          kind: "monster",
         },
       });
     },
@@ -37,6 +36,11 @@ export default defineCard(58004362, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -44,21 +48,19 @@ export default defineCard(58004362, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 \"Destiny HERO\" monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 \"Destiny HERO\" monster; add 1 \"HERO\" monster with a different name from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["destiny hero"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -73,11 +75,8 @@ export default defineCard(58004362, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["hero"],
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,

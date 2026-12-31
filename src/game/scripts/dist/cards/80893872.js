@@ -1,23 +1,18 @@
 // GENERATED from 80893872.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(80893872, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 \"Penguin\" card from your Deck to your hand, except \"Royal Penguins Garden\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 \"Penguin\" card from your Deck to your hand, except \"Royal Penguins Garden\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -26,11 +21,7 @@ export default defineCard(80893872, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["penguin"],
-            exclude: "royal penguins garden",
           },
           n: {
             min: 1,
@@ -41,31 +32,37 @@ export default defineCard(80893872, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "discard 1 card.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Main Phase: You can decrease the Level of 1 \"Penguin\" monster in your hand or face-up field by 1 (until the end of this turn), then discard 1 card.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: -1,
+        dur: "end_turn",
+      });
+      await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

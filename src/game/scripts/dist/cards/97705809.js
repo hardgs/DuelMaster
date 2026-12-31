@@ -6,7 +6,7 @@ export default defineCard(97705809, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Draw 2 cards.",
+    description: "When your opponent declares an attack while the only monsters you control are Machine-Type \"roid\" monster(s): Draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

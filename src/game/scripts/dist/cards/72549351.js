@@ -6,16 +6,14 @@ export default defineCard(72549351, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 2 Dragon monsters;",
+    description: "Tribute 2 Dragon monsters; Special Summon 1 Level 8 Dragon monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,10 +28,8 @@ export default defineCard(72549351, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             level: 8,
           },
           n: {

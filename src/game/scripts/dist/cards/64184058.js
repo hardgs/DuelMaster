@@ -1,17 +1,12 @@
 // GENERATED from 64184058.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(64184058, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"HERO\" monster from your GY to your hand during the End Phase of this turn.",
-    limit: {
-      count: 1,
-      per: "duel",
-      scope: "name",
-      group: "shared",
-    },
+    speed: 1,
+    description: "Level 6 or higher monsters your opponent controls cannot target this card for attacks. You can only use each of the following effects of \"Destiny HERO - Decider\" once per Duel.\n● If this card is Normal or Special Summoned: You can add 1 \"HERO\" monster from your GY to your hand during the End Phase o",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +15,8 @@ export default defineCard(64184058, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["hero"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,22 +25,15 @@ export default defineCard(64184058, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "Return this card to your hand, and if you do, make that effect damage to you 0.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

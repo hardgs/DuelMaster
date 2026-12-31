@@ -6,7 +6,7 @@ export default defineCard(9597987, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it.",
+    description: "(This card is always treated as a \"Ninjitsu Art\" card.)\nWhen a \"Ninja\" monster you control inflicts battle damage to your opponent: You can target 1 card your opponent controls; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(9597987, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,27 +24,32 @@ export default defineCard(9597987, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "Special Summon them in face-down Defense Position.",
+    range: ["hand", "set"],
+    speed: 1,
+    description: "If this face-up card in its owner's Field Zone has left the field because of an opponent's effect, and is now in the GY or banished: You can target any number of \"Ninja\" monsters with different names in your GY; Special Summon them in face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["ninja"],
+          kind: "monster",
         },
       });
     },
@@ -57,6 +58,11 @@ export default defineCard(9597987, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

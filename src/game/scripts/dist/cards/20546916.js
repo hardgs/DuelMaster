@@ -1,28 +1,24 @@
 // GENERATED from 20546916.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates } from '../kit.js';
 
 export default defineCard(20546916, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 300 ATK for each Plant-Type monster you control.",
     stat: {
       atk: (g, t) => {
-        return (300 * kit_count_per(g, {
-          text: "plant-type monster you control",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "plant-type monster you control",
-        }));
+        return (300 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            race: "Plant",
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 300 ATK for each Plant-Type monster you control.",
   });
 }, { name: "Botanical Lion" });

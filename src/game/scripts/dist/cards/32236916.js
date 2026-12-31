@@ -6,12 +6,12 @@ export default defineCard(32236916, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 Field Spell from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "(This card is not treated as a \"Rainbow Bridge\" card.)\nBanish 3 Level 10 or higher monsters from your Extra Deck, including a LIGHT Synchro Monster; add 1 Field Spell from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,8 @@ export default defineCard(32236916, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,

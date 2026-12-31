@@ -1,6 +1,26 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(40392714, "Geira Guile the Cubic King", function(c)
-  c:trigger{ range = { "monster" }, description = "Inflict 800 damage to your opponent.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "damage", n = 800, who = "opponent" }) end }
-  c:trigger{ range = { "monster" }, description = "send this card to the Graveyard, and if you do, Special Summon them", condition = function(g) return kit.self_ok(g, "attacker") and kit.check_cond(g, { t = "event", event = "battle_end" }) end, event = "battle_end", target = function(g) return kit.target(g, { t = "target", n = { min = 0, max = 2 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "vijam the cubic seed" } } }) end, operation = function(g) kit.op(g, { op = "toGrave", sel = { t = "self" } }) end }
-  c:ignition{ range = { "monster" }, description = "you can add 1 \"Vulcan Dragni the Cubic King\" from your Deck to your hand.", operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "vulcan dragni the cubic king" } }, n = { min = 1, max = 1 } }, reveal = true }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "special_summoned",
+    mandatory = true,
+    description = "If this card is Special Summoned from the hand: Inflict 800 damage to your opponent.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "damage", n = 800, who = "opponent" })
+    end,
+  }
+  c:ignition{
+    range = { "grave" },
+    description = "At the end of the Damage Step, if this card battled: You can target up to 2 \"Vijam the Cubic Seed\" in your Graveyard; send this card to the Graveyard, and if you do, Special Summon them, then you can add 1 \"Vulcan Dragni the Cubic King\" from your Deck to your hand.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "grave", who = "me", filter = { names = { "vijam the cubic seed" } } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "vulcan dragni the cubic king" } }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
 end)

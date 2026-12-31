@@ -1,83 +1,63 @@
 // GENERATED from 89544521.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(89544521, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "This card gains 500 ATK and DEF for each \"Deskbot\" card on the field.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    speed: 1,
+    description: "This card gains 500 ATK and DEF for each \"Deskbot\" card on the field. You can only use 1 of the following effects of \"Deskbot Jet\" per turn, and only once that turn.\n● You can target 1 \"Deskbot\" card you control; destroy it, and if you do, Special Summon 1 \"Deskbot\" monster from your Deck.\n● You can",
     operation: async (g) => {
       await kit_op(g, {
         op: "stat",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy it, and if you do, Special Summon 1 \"Deskbot\" monster from your Deck.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          names: ["deskbot"],
-        },
-      });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy them.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
           who: "me",
-          kind: "any",
-          faceUp: true,
-          names: ["deskbot"],
+          where: "deck",
+          filter: {
+            names: ["deskbot"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
+        pos: "attack",
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

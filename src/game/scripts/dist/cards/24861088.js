@@ -1,11 +1,22 @@
 // GENERATED from 24861088.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(24861088, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Chronomaly\" card from your Deck to your hand, except \"Chronomaly Nebra Disk\".",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "When this card is Normal Summoned: You can add 1 \"Chronomaly\" card from your Deck to your hand, except \"Chronomaly Nebra Disk\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +25,7 @@ export default defineCard(24861088, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["chronomaly"],
-            exclude: "chronomaly nebra disk",
           },
           n: {
             min: 1,
@@ -30,27 +37,23 @@ export default defineCard(24861088, (c) => {
     },
   });
   c.ignition({
-    range: ["grave"],
-    description: "You can Special Summon this card in Defense Position.",
+    range: ["monster"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is in the Graveyard and all monsters you control are \"Chronomaly\" monsters (min. 1): You can Special Summon this card in Defense Position.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "defense",
-      });
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
 }, { name: "Chronomaly Nebra Disk" });

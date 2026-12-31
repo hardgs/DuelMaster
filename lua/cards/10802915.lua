@@ -1,20 +1,13 @@
--- GENERATED from src/game/scripts/gen/10802915.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(10802915, "Tour Guide From the Underworld", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: Special Summon 1 matching monster from your hand.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and not (not truthy(g:hand(g.player, function(h) return h.isMonster() end)[1]))) end,
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "normal_summoned",
+    description = "When this card is Normal Summoned: You can Special Summon 1 Level 3 Fiend monster from your hand or Deck, but negate its effects, also it cannot be used as Synchro Material.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:cards({ player = g.player, location = "hand", filter = function(h) return h.isMonster() end })
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 monster from your hand" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "attack" })
-      end
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { race = "Fiend", kind = "monster", level = 3 }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

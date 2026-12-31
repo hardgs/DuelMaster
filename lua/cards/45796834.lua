@@ -1,6 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(45796834, "Maha Vailo, Light of the Heavens", function(c)
-  c:continuous{ range = { "monster", "spell", "field" }, props = { "lock_monster" }, description = "Your opponent cannot activate monster effects during the Battle Phase." }
-  c:quick{ range = { "monster" }, speed = 2, description = "negate that effect.", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent" }) end, operation = function(g) kit.op(g, { op = "addProp", sel = { t = "target" }, prop = "negated_effects", dur = "end_turn" }) end }
-  c:continuous{ range = { "monster", "spell", "field" }, props = { "lock_all" }, description = "Your opponent cannot activate cards or effects during the Battle Phase." }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "This card gains the following effect(s), based on the number of Equip Cards equipped to it.\n\u{25cf} 1+: Gains 1000 ATK for each Equip Card equipped to it.\n\u{25cf} 2+: Your opponent cannot activate monster effects during the Battle Phase.\n\u{25cf} 3+: When your opponent's card or effect is activated that targets this c",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = 1000, dur = "end_turn" })
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "field", filter = {}, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "addProp", sel = { t = "event", n = { min = 1, max = 99, all = true } }, prop = "negated_effects", dur = "permanent" })
+      kit.op(g, { op = "lock", who = "opponent", dur = "end_turn" })
+    end,
+  }
 end)

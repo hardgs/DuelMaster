@@ -6,12 +6,12 @@ export default defineCard(38943357, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Endymion\" card from your Deck to your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Endymion\" card from your Deck to your hand, then you can count the number of \"Spell Power Mastery\" and \"Spell Power Grasp\" you control and/or have in your GY, and place that many Spell Counters among card(s) you control that you can place a Spell Counter on.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,9 +20,6 @@ export default defineCard(38943357, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["endymion"],
           },
           n: {

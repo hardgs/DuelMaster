@@ -1,17 +1,12 @@
 // GENERATED from 40252269.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(40252269, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
+    description: "You can target 1 Level 3 or lower Spellcaster-Type monster in your Graveyard; Special Summon it. This effect can only be used once while this card is face-up on the field.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,10 +17,8 @@ export default defineCard(40252269, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Spellcaster",
+          kind: "monster",
           levelMax: 3,
         },
       });
@@ -35,14 +28,24 @@ export default defineCard(40252269, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"Magician\" Continuous Spell Card from your Deck to your hand, except \"Magician's Restage\".",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the Graveyard: You can add 1 \"Magician\" Continuous Spell Card from your Deck to your hand, except \"Magician's Restage\".",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -51,11 +54,9 @@ export default defineCard(40252269, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["magician"],
-            exclude: "deck",
+            kind: "spell",
+            isContinuous: true,
           },
           n: {
             min: 1,

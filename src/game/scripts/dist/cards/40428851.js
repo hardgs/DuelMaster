@@ -1,39 +1,26 @@
 // GENERATED from 40428851.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(40428851, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon 1 \"Ancient Warriors\" monster from your Deck, except \"Ancient Warriors - Virtuous Liu Xuan\".",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "control",
-          who: "opponent",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            names: ["ancient warriors"],
-          },
+    speed: 1,
+    description: "While you control another \"Ancient Warriors\" monster, your opponent's monsters cannot target this card for attacks. You can only use each of the following effects of \"Ancient Warriors - Virtuous Liu Xuan\" once per turn.\n● If your opponent controls more monsters than you do: You can send 1 card from ",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
           n: {
             min: 1,
             max: 1,
           },
-        }, {
-          t: "controlCompare",
-          who: "opponent",
-          filter: {
-            kind: "monster",
-            where: "monster",
-          },
-          op: ">",
-        }],
+        },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -41,11 +28,8 @@ export default defineCard(40428851, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ancient warriors"],
-            exclude: "ancient warriors - virtuous liu xuan",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -54,18 +38,6 @@ export default defineCard(40428851, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can draw 1 card.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

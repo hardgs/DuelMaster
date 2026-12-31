@@ -1,12 +1,25 @@
 // GENERATED from 83102080.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(83102080, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy it.",
+    description: "Send 1 other Spell/Trap Card you control to the Graveyard, then target 1 card on the field; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          kind: "spelltrap",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +29,7 @@ export default defineCard(83102080, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +37,11 @@ export default defineCard(83102080, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

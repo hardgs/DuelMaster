@@ -1,30 +1,28 @@
--- GENERATED from src/game/scripts/gen/24361622.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(24361622, "Hieratic Seal of the Heavenly Spheres", function(c)
-  c:ignition{
-    description = "Tribute 1 monster: Special Summon 1 Dragon monster from your hand or Deck in Defense Position.",
-    condition = function(g) return ((g:freeMonsterZones(g.player) > 0) and (g:hand(g.player).some(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end) or g:deck(g.player).some(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end))) end,
-    limit = { count = 1 },
+  c:quick{
+    range = { "hand" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per opponent's turn, if this card is in the Extra Monster Zone (Quick Effect): You can Tribute 1 monster from your hand or field; return 1 face-up card on the field to the hand.",
     cost = function(g)
-      local pool = aconcat(g:hand(g.player).filter(function(h) return h.isMonster() end), g:monsters(g.player))
-      if not truthy(#pool) then
-        return false
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Tribute 1 monster" })
-      if not truthy(#ts) then
-        return false
-      end
-      g:sendToGrave(ts[1], { reason = "tribute" })
+      if kit.pay(g, { op = "tribute", n = 1, filter = { kind = "monster" } }) == false then return false end
+      return true
     end,
     operation = function(g)
-      local pool = aconcat(g:hand(g.player), g:deck(g.player)).filter(function(h) return (h.isMonster() and (tostring((truthy(h.race) and h.race or (""))).toLowerCase() == "dragon")) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Special Summon 1 Dragon" })
-      if truthy(#ts) then
-        g:specialSummon(ts[1], { position = "defense" })
-      end
+      kit.op(g, { op = "toHand", sel = { t = "cards", who = "both", where = "field", filter = { faceUp = true }, n = { min = 1, max = 1 } } })
+    end,
+  }
+  c:trigger{
+    range = { "grave", "hand" },
+    speed = 1,
+    event = "sent_to_grave",
+    mandatory = true,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Tributed: Special Summon 1 Dragon monster from your hand or Deck, but make its ATK/DEF 0.",
+    condition = function(g) return kit.self_ok(g, "card") and g.event.reason == "tribute" end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { race = "Dragon", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
 end)

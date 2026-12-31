@@ -5,7 +5,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(55326322, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy that card, and if you do, Special Summon 1 \"Crystron\" Tuner from your Deck.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can target 1 face-up card you control; you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Machine-Type Synchro Monsters, also, destroy that card, and if you do, Special Summon 1 \"Crystron\" Tuner from your Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,9 +22,6 @@ export default defineCard(55326322, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           faceUp: true,
         },
       });
@@ -28,43 +31,23 @@ export default defineCard(55326322, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "grave",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
-          who: "both",
+          who: "me",
           where: "deck",
           filter: {
-            where: "field",
-            who: "both",
+            names: ["crystron"],
             kind: "monster",
-            attribute: "WATER",
-            names: ["crystron token"],
-            level: 1,
-            atk: 0,
-            isToken: true,
+            isTuner: true,
           },
           n: {
             min: 1,
@@ -72,6 +55,35 @@ export default defineCard(55326322, (c) => {
           },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "You can banish this card from your Graveyard; Special Summon 1 \"Crystron Token\" (Machine-Type/WATER/Level 1/ATK 0/DEF 0), but it cannot be Tributed.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Crystron",
+        atk: 0,
+        def: 0,
+        level: 1,
+        attribute: "WATER",
       });
     },
   });

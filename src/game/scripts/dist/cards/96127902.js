@@ -6,12 +6,12 @@ export default defineCard(96127902, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "banish it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 card in your opponent's GY; banish it, then you can add 1 card from your Deck to your hand with the same name as that banished card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,7 @@ export default defineCard(96127902, (c) => {
         },
         where: "grave",
         who: "opponent",
-        filter: {
-          where: "grave",
-          who: "opponent",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -33,26 +29,20 @@ export default defineCard(96127902, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can add 1 card from your Deck to your hand with the same name as that banished card.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "add",
         sel: {
           t: "search",
           who: "me",
           where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

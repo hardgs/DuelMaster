@@ -1,22 +1,17 @@
 // GENERATED from 5414777.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(5414777, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can add 1 monster that mentions \"Ancient Fairy Dragon\" from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
+    description: "When this card is activated: You can add 1 monster that mentions \"Ancient Fairy Dragon\" from your Deck to your hand. Each time a monster(s) is Special Summoned in Attack Position: Change it to Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -25,12 +20,9 @@ export default defineCard(5414777, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Fairy",
             names: ["ancient fairy dragon"],
-            exclude: "deck",
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -43,8 +35,41 @@ export default defineCard(5414777, (c) => {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
+      });
+    },
+  });
+  c.activate({
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase: Destroy all Attack Position monsters on the turn player's field.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

@@ -4,19 +4,17 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(91422370, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "Tribute 1 \"Wind-Up\" monster with 1500 or more ATK;",
+    description: "Tribute 1 \"Wind-Up\" monster with 1500 or more ATK; Special Summon 1 \"Wind-Up\" monster from your hand, then you can Special Summon 1 \"Wind-Up\" monster from your Deck with the same ATK as the monster Special Summoned by this effect.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          attribute: "WIND",
           names: ["wind-up"],
+          kind: "monster",
+          atkMin: 1500,
         },
       }) === false)) {
         return false;
@@ -31,11 +29,8 @@ export default defineCard(91422370, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "WIND",
             names: ["wind-up"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -44,11 +39,6 @@ export default defineCard(91422370, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    description: "you can Special Summon 1 \"Wind-Up\" monster from your Deck with the same ATK as the monster Special Summoned by this effect.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -56,11 +46,8 @@ export default defineCard(91422370, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "WIND",
             names: ["wind-up"],
+            kind: "monster",
           },
           n: {
             min: 1,

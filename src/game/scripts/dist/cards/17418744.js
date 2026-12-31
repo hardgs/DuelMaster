@@ -6,31 +6,17 @@ export default defineCard(17418744, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 2 \"Photon Tokens\" (Thunder-Type/LIGHT/Level 4/ATK 2000/DEF 0) in Defense Position.",
+    description: "Special Summon 2 \"Photon Tokens\" (Thunder-Type/LIGHT/Level 4/ATK 2000/DEF 0) in Defense Position. These Tokens cannot attack or be used as Synchro Material Monsters. You cannot Summon other monsters the turn you activate this card, except for LIGHT monsters.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "monster",
-            pos: "defense",
-            attribute: "LIGHT",
-            names: ["photon tokens"],
-            level: 4,
-            atk: 2000,
-            isToken: true,
-          },
-          n: {
-            min: 2,
-            max: 2,
-          },
-        },
-        pos: "attack",
+        op: "token",
+        count: 2,
+        name: "Photon Tokens",
+        atk: 0,
+        def: 0,
+        level: 4,
+        attribute: "LIGHT",
+        pos: "defense",
       });
     },
   });

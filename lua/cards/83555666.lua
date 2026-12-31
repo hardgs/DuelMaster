@@ -1,23 +1,16 @@
--- GENERATED from src/game/scripts/gen/83555666.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(83555666, "Ring of Destruction", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "Target 1 face-up opponent monster: destroy it and inflict damage equal to its ATK to both players (approximation).",
-    condition = function(g) return (#g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end) > 0) end,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "During your opponent's turn: Target 1 face-up monster your opponent controls whose ATK is less than or equal to their LP; destroy that face-up monster, and if you do, take damage equal to its original ATK, then inflict damage to your opponent, equal to the damage you took.",
+    condition = function(g) return (not g.isMyTurn) end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster", faceUp = true } })
+    end,
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Target 1 monster" })
-      if not truthy(#ts) then
-        return
-      end
-      local atk = tonumber((truthy(ts[1].baseAtk) and ts[1].baseAtk or (0)))
-      g:destroy(ts[1])
-      g:damage(g:opponentOf(g.player), atk)
-      g:damage(g.player, atk)
+      kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 1 } } })
     end,
   }
 end)

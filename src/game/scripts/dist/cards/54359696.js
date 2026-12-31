@@ -1,21 +1,17 @@
 // GENERATED from 54359696.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(54359696, (c) => {
   c.trigger({
     range: ["grave"],
-    description: "Add 1 Level 3 \"Prophecy\" monster from your Deck to your hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "sent_to_grave",
+    mandatory: true,
+    description: "When this card is sent to the Graveyard: Add 1 Level 3 \"Prophecy\" monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -24,12 +20,9 @@ export default defineCard(54359696, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["prophecy"],
+            kind: "monster",
             level: 3,
-            exclude: "deck",
           },
           n: {
             min: 1,

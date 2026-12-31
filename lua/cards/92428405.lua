@@ -1,5 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(92428405, "Soul of the Supreme King", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Pay half your LP;", cost = function(g) if kit.pay(g, { op = "payLpHalf" }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "extra", filter = { where = "extra", who = "me", kind = "monster", names = { "supreme king z-arc" } }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:quick{ range = { "spell" }, speed = 2, description = "Special Summon up to 1 each \"Pendulum Dragon\", \"Xyz Dragon\", \"Synchro Dragon\", and \"Fusion Dragon\" monsters from your hand, Deck, Extra Deck, and/or GY.", condition = function(g) return kit.check_cond(g, { t = "chain", who = "opponent", kind = "spell" }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { where = "hand", who = "me", kind = "monster", names = { "pendulum dragon" } }, n = { min = 0, max = 1 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 2,
+    description = "Pay half your LP; Special Summon 1 \"Supreme King Z-ARC\" from your Extra Deck, ignoring its Summoning conditions, but negate its effects. It is returned to the Extra Deck during the End Phase of the next turn. When your opponent activates a Spell Card or effect: You can banish this card from your GY ",
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "supreme king z-arc" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "pendulum dragon", "xyz dragon", "synchro dragon", "fusion dragon" }, race = "Dragon", kind = "monster", isFusion = true, isSynchro = true, isXyz = true, isPendulum = true }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
+    end,
+  }
 end)

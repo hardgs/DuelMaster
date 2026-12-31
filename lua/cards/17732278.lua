@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(17732278, "Neo-Spacian Glow Moss", function(c)
-  c:trigger{ range = { "monster" }, description = "Your opponent draws 1 card and shows it, then, based on its type apply this effect.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "opponent" }) kit.op(g, { op = "negateAttack" }) kit.op(g, { op = "changePos", sel = { t = "self" }, pos = "defense" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    description = "If this card attacks or is attacked: Your opponent draws 1 card and shows it, then, based on its type apply this effect.\n\u{25cf} Monster: End the Battle Phase of this turn.\n\u{25cf} Spell: If this card is attacking, you can change it to a direct attack instead.\n\u{25cf} Trap: Change this card to Defense Position.",
+    operation = function(g)
+      kit.op(g, { op = "draw", n = 1, who = "opponent" })
+      kit.op(g, { op = "changePos", sel = { t = "self", n = { min = 1, max = 99, all = true } }, pos = "defense" })
+    end,
+  }
 end)

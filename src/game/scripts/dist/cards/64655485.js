@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(64655485, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Spell/Trap from your Deck to your hand that specifically lists the card \"Elemental HERO Neos\" in its text.",
+    description: "When this card destroys an opponent's monster by battle: You can add 1 Spell/Trap from your Deck to your hand that specifically lists the card \"Elemental HERO Neos\" in its text.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +14,7 @@ export default defineCard(64655485, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["elemental hero neos"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

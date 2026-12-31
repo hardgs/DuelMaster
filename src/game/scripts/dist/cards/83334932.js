@@ -1,31 +1,16 @@
 // GENERATED from 83334932.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(83334932, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
-    },
+    description: "If you have no Spells/Traps in your GY: You can discard this card; add 1 \"Superheavy Samurai\" monster from your Deck to your hand, except \"Superheavy Samurai Motorbike\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -42,11 +27,8 @@ export default defineCard(83334932, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["superheavy samurai"],
-            exclude: "superheavy samurai motorbike",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -54,6 +36,45 @@ export default defineCard(83334932, (c) => {
           },
         },
         reveal: true,
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Once per turn: You can target 1 Machine monster you control; increase its Level by 2.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "me",
+        filter: {
+          race: "Machine",
+          kind: "monster",
+        },
+      });
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        delta: 2,
+        dur: "end_turn",
       });
     },
   });

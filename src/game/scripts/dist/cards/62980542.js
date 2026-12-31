@@ -9,9 +9,17 @@ export default defineCard(62980542, (c) => {
     description: "Send 3 cards from the top of your Deck to the Graveyard, and take 1000 damage for each Spell or Trap Card sent to the Graveyard this way.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "mill",
-        n: 3,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 3,
+            max: 3,
+          },
+        },
       });
     },
   });

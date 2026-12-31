@@ -4,8 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(91272072, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "you can add 1 \"Trickstar\" monster from your GY to your hand.",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during the End Phase, if this card attacked this turn: The ATK gained from this effect returns to 0, then you can add 1 \"Trickstar\" monster from your GY to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +19,8 @@ export default defineCard(91272072, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["trickstar"],
+            kind: "monster",
           },
           n: {
             min: 1,

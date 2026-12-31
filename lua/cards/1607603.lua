@@ -1,5 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(1607603, "Double Dai", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 1 Level 4 Warrior monster from your Deck.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster" }, n = { min = 0, max = 0 } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Warrior", level = 4 }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
-  c:activate{ description = "Special Summon 1 EARTH Warrior monster with an equal or lower Level from your Deck or GY.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", race = "Warrior" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Warrior", attribute = "EARTH" }, n = { min = 1, max = 1 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Activate 1 of these effects; \u{25cf} If you control no monsters: Special Summon 1 Level 4 Warrior monster from your Deck.",
+    condition = function(g) return #g:monsters(g.player) == 0 end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Target 1 Warrior monster you control; Special Summon 1 EARTH Warrior monster wit" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "grave" }, filter = { race = "Warrior", attribute = "EARTH", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+      end
+    end,
+  }
 end)

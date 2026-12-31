@@ -1,30 +1,23 @@
 // GENERATED from 31114334.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_self_ok } from '../kit.js';
 
 export default defineCard(31114334, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
+    speed: 1,
+    event: "synchro_summoned",
     mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
+    description: "If this card is Synchro Summoned using a \"Blackwing\" monster as material, it is treated as a Tuner while face-up on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    props: ["piercing"],
   });
 }, { name: "Assault Blackwing - Kusanagi the Gathering Storm" });

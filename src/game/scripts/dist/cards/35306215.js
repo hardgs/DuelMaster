@@ -1,21 +1,48 @@
 // GENERATED from 35306215.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(35306215, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can discard 1 card;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute Summon Fairy monsters that require 2 Tributes by banishing 2 monsters from your GY instead of Tributing (it is still treated as a Tribute Summon).",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            race: "Fairy",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard 1 card; take 1 \"Darklord\" monster from your Deck, and either add it to your hand or send it to the GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -23,54 +50,44 @@ export default defineCard(35306215, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toHand",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "both",
-            kind: "monster",
-            names: ["darklord"],
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });
   c.trigger({
     range: ["monster"],
-    description: "Gain 500 LP for each Fairy monster on the field.",
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your End Phase: Gain 500 LP for each Fairy monster on the field.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "end") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "heal",
-        n: 500,
-        who: "me",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Condemned Darklord" });

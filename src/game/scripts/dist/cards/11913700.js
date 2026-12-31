@@ -1,37 +1,40 @@
 // GENERATED from 11913700.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(11913700, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 \"Elemental HERO Neos\" from your hand, Deck, or GY.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "left_field",
+    description: "Equip only to a Fusion Monster that lists \"Elemental HERO Neos\" as material. It does not have to activate its effect during the End Phase to shuffle itself into the Extra Deck.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          names: ["elemental hero neos"],
+          kind: "monster",
+          isFusion: true,
+        },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "toDeck",
         sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            names: ["elemental hero neos"],
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        pos: "attack",
+        pos: "shuffle",
       });
     },
   });

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(66094973, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "discard 1 card and equip that target to this card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 face-up Defense Position monster your opponent controls; discard 1 card and equip that target to this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,14 +18,11 @@ export default defineCard(66094973, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
-          pos: "defense",
         },
       });
     },
@@ -33,7 +30,7 @@ export default defineCard(66094973, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 1,
-        who: "me",
+        filter: [],
       });
     },
   });

@@ -1,18 +1,17 @@
 // GENERATED from 20426176.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(20426176, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "you can take 1 \"Plunder Patroll\" monster from your GY, and either shuffle it into the Deck or Special Summon it.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can declare 1 Attribute, then target 1 face-up monster your opponent controls; it becomes that Attribute until the end of this turn (even if this card leaves the field), then you can take 1 \"Plunder Patroll\" monster from your GY, and either shuffle it into the Deck or Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -20,11 +19,9 @@ export default defineCard(20426176, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -32,52 +29,50 @@ export default defineCard(20426176, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "toDeck",
         sel: {
-          t: "search",
-          who: "both",
-          where: "grave",
-          filter: {
-            where: "grave",
-            who: "both",
-            kind: "monster",
-            names: ["plunder patroll"],
-          },
+          t: "target",
           n: {
             min: 1,
-            max: 1,
+            max: 99,
+            all: true,
           },
         },
-        reveal: true,
+        pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });
-  c.trigger({
-    description: "Send this card to the GY.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "end",
-        who: "me",
-      }) : $1);
-    },
-    mandatory: true,
-    event: "phase_start",
+    description: "during the End Phase, if you control no \"Plunder Patroll\" monsters: Send this card to the GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toGrave",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

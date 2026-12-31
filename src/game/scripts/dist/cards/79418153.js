@@ -1,20 +1,13 @@
 // GENERATED from 79418153.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
 
 export default defineCard(79418153, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
+    speed: 1,
+    event: "summoned",
+    description: "Once per turn, when your monster declares an attack on your opponent's Defense Position monster: You can activate this effect; during that battle, if that monster attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+    operation: (g) => {
     },
   });
 }, { name: "Lancer Archfiend" });

@@ -1,56 +1,21 @@
 // GENERATED from 38817295.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
 
 export default defineCard(38817295, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Negate that effect.",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If your opponent controls more monsters than you do: Activate 1 of these effects (but you can only use each effect of \"Ultimate Sky\" once per turn); ● Target face-up cards on the field up to the number of face-up monsters your opponent controls and pay 800 LP for each target; negate their effects un",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "controlCompare",
-          who: "opponent",
-          filter: {
-            kind: "monster",
-            where: "monster",
-          },
-          op: ">",
-        }, {
-          t: "chain",
-          who: "opponent",
-          kind: "monster",
-        }],
-      });
+      return (len(g.monsters(g.opponent)) > len(g.monsters(g.player)));
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 800,
-          max: 800,
-        },
-        where: "field",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "monster",
-          faceUp: true,
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Ultimate Sky" });

@@ -4,22 +4,16 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(86028783, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand or field to the GY;",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 EARTH Warrior monster in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -35,11 +29,9 @@ export default defineCard(86028783, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
           attribute: "EARTH",
+          kind: "monster",
         },
       });
     },
@@ -48,6 +40,11 @@ export default defineCard(86028783, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,11 +1,21 @@
 // GENERATED from 30989084.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(30989084, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Aroma\" card from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can add 1 \"Aroma\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,9 +24,6 @@ export default defineCard(30989084, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["aroma"],
           },
           n: {
@@ -29,8 +36,13 @@ export default defineCard(30989084, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon up to 3 \"Aroma\" monsters from your hand to your zones this card points to.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If you gain LP, even during the Damage Step: You can Special Summon up to 3 \"Aroma\" monsters from your hand to your zones this card points to.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -39,13 +51,11 @@ export default defineCard(30989084, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["aroma"],
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 3,
             max: 3,
           },
         },
@@ -55,19 +65,17 @@ export default defineCard(30989084, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 monster this card points to",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster this card points to, then target 1 card on the field; banish it, and if you do, gain 1000 LP.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -84,11 +92,7 @@ export default defineCard(30989084, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -96,13 +100,12 @@ export default defineCard(30989084, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
-      });
-      await kit_op(g, {
-        op: "heal",
-        n: 1000,
-        who: "me",
       });
     },
   });

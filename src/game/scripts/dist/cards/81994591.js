@@ -1,6 +1,6 @@
 // GENERATED from 81994591.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(81994591, (c) => {
   c.activate({
@@ -15,11 +15,7 @@ export default defineCard(81994591, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["koa'ki meiru"],
-            exclude: "diamond core of koa'ki meiru",
           },
           n: {
             min: 1,
@@ -28,6 +24,21 @@ export default defineCard(81994591, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    description: "You can banish this card from your Graveyard; for the rest of this turn, \"Koa'ki Meiru\" monsters you control cannot be destroyed.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Diamond Core of Koa'ki Meiru" });

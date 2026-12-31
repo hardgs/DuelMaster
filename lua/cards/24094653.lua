@@ -1,27 +1,11 @@
--- GENERATED from src/game/scripts/gen/24094653.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(24094653, "Polymerization", function(c)
   c:activate{
-    description = "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field as material (approximation: pick any 2).",
-    condition = function(g) return (g:extraDeck(g.player).some(function(h) return h.isFusion() end) and (g:freeMonsterZones(g.player) > 0)) end,
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material.",
     operation = function(g)
-      local mats = aconcat(g:hand(g.player).filter(function(h) return h.isMonster() end), g:monsters(g.player).filter(function(h) return not truthy(h.raw.faceDown) end))
-      if (#mats < 2) then
-        return
-      end
-      local picked = g:selectCards({ from = mats, min = 2, max = 2, title = "Choose 2 Fusion Materials" })
-      if (#picked < 2) then
-        return
-      end
-      local fusions = g:extraDeck(g.player).filter(function(h) return h.isFusion() end)
-      local f = g:selectCards({ from = fusions, min = 1, max = 1, title = "Choose 1 Fusion Monster to Summon" })
-      if not truthy(#f) then
-        return
-      end
-      for _, p in ipairs(picked) do
-        g:sendToGrave(p, { reason = "material" })
-      end
-      g:specialSummon(f[1])
+      kit.op(g, { op = "extraSummon", kind = "fusion", sel = { t = "search", who = "me", where = "extra", filter = { kind = "monster", isFusion = true }, n = { min = 1, max = 1 } }, mats = { t = "cards", who = "me", where = { "hand", "monster" }, filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

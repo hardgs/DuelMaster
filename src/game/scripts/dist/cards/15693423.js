@@ -1,38 +1,30 @@
 // GENERATED from 15693423.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { len } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15693423, (c) => {
   c.trigger({
-    event: "battle_end",
+    range: ["monster", "spell", "field"],
     speed: 2,
-    description: "At the end of the Battle Phase: your opponent banishes cards face-down until they control the same number as you.",
-    condition: (g) => {
-      return (len(g.cards({
-        player: g.opponentOf(g.player),
-        location: ["monster", "spell", "field"],
-      })) > len(g.cards({
-        player: g.player,
-        location: ["monster", "spell", "field"],
-      })));
-    },
-    operation: (g) => {
-      let mine = len(g.cards({
-        player: g.player,
-        location: ["monster", "spell", "field"],
-      }));
-      let pool = g.cards({
-        player: g.opponentOf(g.player),
-        location: ["monster", "spell", "field"],
-      }).sort((a, b) => {
-        return (b.atk - a.atk);
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if your opponent controls more cards than you do: You can make your opponent banish cards from their field face-down so they control the same number of cards as you do. If you control no cards, you can activate this card from your hand.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            faceUp: false,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        faceDown: true,
       });
-      while ((len(pool) > mine)) {
-        g.banish(pool[0], {
-          faceDown: true,
-        });
-        pool = pool.slice(1);
-      }
     },
   });
 }, { name: "Evenly Matched" });

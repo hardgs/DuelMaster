@@ -1,43 +1,67 @@
 // GENERATED from 89019964.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(89019964, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
-    event: "battle_destroyed",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
+  c.ignition({
+    range: ["monster"],
+    speed: 1,
+    description: "Gains 300 ATK for each \"Unchained\" card in your GY. You can only use each of the following effects of \"Unchained Soul of Disaster\" once per turn.\n● You can target 1 face-up monster your opponent controls; immediately after this effect resolves, Link Summon 1 DARK Link Monster using only this card yo",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        where: "grave",
-        who: "me",
-        filter: {
-          where: "grave",
+        atk: 300,
+        dur: "end_turn",
+      });
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "link",
+        sel: {
+          t: "search",
           who: "me",
-          kind: "monster",
-          names: ["unchained"],
-          exclude: "unchained soul of disaster",
+          where: "extra",
+          filter: {
+            attribute: "DARK",
+            kind: "monster",
+            isLink: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["unchained", "unchained soul of disaster"],
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

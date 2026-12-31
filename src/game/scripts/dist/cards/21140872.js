@@ -1,11 +1,11 @@
 // GENERATED from 21140872.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(21140872, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip it to this card as an Equip Spell with this effect.",
+    range: ["grave"],
+    description: "When a \"Red-Eyes\" monster declares an attack: You can target 1 Warrior monster in your GY; equip it to this card as an Equip Spell with this effect.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,69 +16,83 @@ export default defineCard(21140872, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Warrior",
+          kind: "monster",
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.continuous({
-    stat: {
-      atk: 200,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "equipped",
-        },
-      });
-    },
-    description: "The equipped monster gains 200 ATK.",
-  });
-  c.quick({
-    range: ["monster"],
-    speed: 2,
-    description: "negate the activation",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "negate",
-        destroy: false,
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "target",
-        },
-      });
+      let opt = await g.selectOption(g.player, ["The equipped monster gains 200 ATK. When a card or effect is activated that targ"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          atk: 200,
+          dur: "end_turn",
+        });
+        await kit_op(g, {
+          op: "toGrave",
+          sel: {
+            t: "cards",
+            who: "me",
+            where: "field",
+            filter: [],
+            n: {
+              min: 1,
+              max: 1,
+            },
+          },
+        });
+        await kit_op(g, {
+          op: "negate",
+          destroy: true,
+        });
+        await kit_op(g, {
+          op: "destroy",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+        });
+      }
     },
   });
   c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    description: "If this card is destroyed by battle or card effect: You can Special Summon as many monsters from your GY as possible, that were equipped to this card.",
     condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
+      return kit_self_ok(g, "card");
     },
-    operation: (g) => {
-      g.destroy([g.card]);
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
     },
   });
 }, { name: "Red-Eyes Slash Dragon" });

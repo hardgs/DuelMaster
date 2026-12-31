@@ -6,7 +6,7 @@ export default defineCard(10118318, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 Level 2 or lower Warrior-Type monster from your Deck.",
+    description: "Special Summon 1 Level 2 or lower Warrior-Type monster from your Deck. You cannot conduct your Battle Phase the turn you activate this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +15,8 @@ export default defineCard(10118318, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
+            kind: "monster",
             levelMax: 2,
           },
           n: {

@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(22587018, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Hydrogeddon\" from your Deck.",
+    description: "When this card destroys an opponent's monster by battle and sends it to the GY: You can Special Summon 1 \"Hydrogeddon\" from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +14,8 @@ export default defineCard(22587018, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["hydrogeddon"],
+            kind: "monster",
           },
           n: {
             min: 1,

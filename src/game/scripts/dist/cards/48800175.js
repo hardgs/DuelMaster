@@ -6,11 +6,12 @@ export default defineCard(48800175, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Discard 1 card;",
+    description: "Discard 1 card; add up to 2 Dragon monsters with 3000 or more ATK and 2500 or less DEF from your Deck to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -24,15 +25,13 @@ export default defineCard(48800175, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             atkMin: 3000,
-            exclude: "deck",
+            defMax: 2500,
           },
           n: {
-            min: 0,
+            min: 1,
             max: 2,
           },
         },

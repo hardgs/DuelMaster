@@ -4,8 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(80801743, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
     description: "Special Summon 1 \"Unchained\" monster from your hand or GY.",
     operation: async (g) => {
       await kit_op(g, {
@@ -13,12 +18,10 @@ export default defineCard(80801743, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["unchained"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,12 +33,14 @@ export default defineCard(80801743, (c) => {
     },
   });
   c.activate({
-    description: "You can Special Summon 1 \"Unchained\" monster from your Deck.",
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Set card is destroyed by card effect: You can Special Summon 1 \"Unchained\" monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -44,10 +49,8 @@ export default defineCard(80801743, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["unchained"],
+            kind: "monster",
           },
           n: {
             min: 1,

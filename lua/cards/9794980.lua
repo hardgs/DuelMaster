@@ -1,4 +1,9 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9794980, "Knightmare Incarnation Idlee", function(c)
-  c:ignition{ range = { "hand" }, description = "You can Special Summon this card from your hand.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "Level 9 monsters you control cannot be destroyed by card effects.",
+    props = { "indestructible_effect" },
+    appliesTo = function(g, t) return t.controller == g.player and kit.matches({ kind = "monster", level = 9 }, t, g) end,
+  }
 end)

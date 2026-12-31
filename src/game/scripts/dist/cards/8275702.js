@@ -6,7 +6,7 @@ export default defineCard(8275702, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon that target.",
+    description: "Target 1 \"Crystal Beast\" card in your Spell & Trap Card Zone; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,9 @@ export default defineCard(8275702, (c) => {
         where: "spelltrap",
         who: "me",
         filter: {
-          where: "spelltrap",
-          who: "me",
-          kind: "spelltrap",
           names: ["crystal beast"],
+          race: "Beast",
+          kind: "spelltrap",
         },
       });
     },
@@ -29,6 +28,11 @@ export default defineCard(8275702, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -5,30 +5,35 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(98707192, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can discard this card;",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When you take damage: You can discard this card; Special Summon 1 \"Ghostrick\" monster from your Deck in face-down Defense Position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -45,12 +50,8 @@ export default defineCard(98707192, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            faceUp: false,
-            pos: "defense",
             names: ["ghostrick"],
+            kind: "monster",
           },
           n: {
             min: 1,

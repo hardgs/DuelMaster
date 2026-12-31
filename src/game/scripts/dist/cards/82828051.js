@@ -15,11 +15,8 @@ export default defineCard(82828051, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
             faceUp: true,
-            pos: "defense",
           },
           n: {
             min: 1,

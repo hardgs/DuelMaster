@@ -5,8 +5,14 @@ import { kit_op } from '../kit.js';
 export default defineCard(70226289, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Witchcrafter\" monster from your hand",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Special Summon 1 \"Witchcrafter\" monster from your hand, and if you do, your opponent cannot activate cards or effects in response to the activation of your Spellcaster monster effects for the rest of this turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,10 +21,8 @@ export default defineCard(70226289, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["witchcrafter"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,24 +34,34 @@ export default defineCard(70226289, (c) => {
       await kit_op(g, {
         op: "lock",
         who: "opponent",
-        kind: "all",
         dur: "end_turn",
       });
     },
   });
-  c.activate({
-    range: ["hand"],
-    description: "You can add this card to your hand.",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 2,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
+    },
+    description: "During your End Phase, if you control a \"Witchcrafter\" monster, while this card is in your GY: You can add this card to your hand.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -6,12 +6,12 @@ export default defineCard(79371897, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Special Summon 1 Level 4 or lower Warrior monster from your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When an attack is declared involving your Warrior monster: You can Special Summon 1 Level 4 or lower Warrior monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(79371897, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

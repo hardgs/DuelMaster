@@ -1,28 +1,22 @@
 // GENERATED from 15150365.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(15150365, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "your opponent discards 1 card randomly from his/her hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
-    },
+    speed: 1,
+    event: "battle_end",
     mandatory: true,
-    event: "damage_dealt",
+    description: "When this card inflicts Battle Damage to your opponent's Life Points, your opponent discards 1 card randomly from his/her hand.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "discardRandom",
-        n: 1,
         who: "opponent",
+        n: 1,
       });
     },
   });

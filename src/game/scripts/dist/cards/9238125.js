@@ -1,23 +1,30 @@
 // GENERATED from 9238125.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(9238125, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "draw 1 card",
+    range: ["hand", "grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card, and 1 monster or \"Vernusylph\" card; draw 1 card, then you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,
         who: "me",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 EARTH monster from your GY, also you cannot activate non-EARTH monster effects for the rest of this turn.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -25,10 +32,8 @@ export default defineCard(9238125, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             attribute: "EARTH",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -41,12 +46,12 @@ export default defineCard(9238125, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "it can make a second attack during each Battle Phase this turn.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 \"Vernusylph\" monster you control; it can make a second attack during each Battle Phase this turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -54,13 +59,11 @@ export default defineCard(9238125, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["vernusylph"],
+          kind: "monster",
         },
       });
     },
@@ -69,6 +72,11 @@ export default defineCard(9238125, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",

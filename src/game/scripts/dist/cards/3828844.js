@@ -4,8 +4,13 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(3828844, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can detach 1 material from this card",
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card, then target 1 Plant monster or \"Rikka\" card in your GY; add it to your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -25,11 +30,9 @@ export default defineCard(3828844, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
-          race: "Plant",
           names: ["rikka"],
+          race: "Plant",
+          kind: "monster",
         },
       });
     },
@@ -38,26 +41,33 @@ export default defineCard(3828844, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 Rank 5 or higher Plant Xyz Monster from your Extra Deck or GY",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card with Xyz Material is Tributed: You can Special Summon 1 Rank 5 or higher Plant Xyz Monster from your Extra Deck or GY, then you can attach this card to it as material.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "grave"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             race: "Plant",
-            level: 5,
+            kind: "monster",
             isXyz: true,
           },
           n: {
@@ -66,23 +76,6 @@ export default defineCard(3828844, (c) => {
           },
         },
         pos: "attack",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can attach this card to it as material.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "attach",
-        sel: {
-          t: "target",
-        },
       });
     },
   });

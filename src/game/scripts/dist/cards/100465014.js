@@ -6,21 +6,19 @@ export default defineCard(100465014, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 Insect monster from your hand or field;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 Insect monster from your hand or field; increase the Levels of all Insect monsters you currently control by the Level the Tributed monster had, then you can add 1 Insect monster from your Deck to your hand with the same Level as an Insect monster you control.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Insect",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -35,11 +33,8 @@ export default defineCard(100465014, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Insect",
-            exclude: "deck",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -48,6 +43,36 @@ export default defineCard(100465014, (c) => {
         },
         reveal: true,
       });
+    },
+  });
+  c.activate({
+    range: ["grave"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can banish this card from your GY and Tribute 1 Insect monster; draw 1 card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
+        filter: {
+          race: "Insect",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
       await kit_op(g, {
         op: "draw",
         n: 1,

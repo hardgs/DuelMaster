@@ -1,54 +1,107 @@
 // GENERATED from 4290468.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(4290468, (c) => {
   c.ignition({
-    description: "Banish 1 Plant monster from your GY: halve 1 face-up opponent monster's ATK (end of turn).",
-    condition: (g) => {
-      let $0;
-      return (T($0 = g.grave(g.player).some((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "plant") : $2);
-      })) ? (len(g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
-      })) > 0) : $0);
-    },
+    range: ["grave"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
-    cost: (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        let $0, $1, $2;
-        return (T($2 = h.isMonster()) ? (tostr((T($1 = (T($0 = truthy(h.race)) ? h.race : $0)) ? $1 : "")).toLowerCase() === "plant") : $2);
-      });
-      if (!(T(truthy(len(pool))))) {
+    description: "Once per turn: You can banish 1 Plant-Type monster from your Graveyard, then target 1 face-up monster your opponent controls; halve that target's ATK, until the end of this turn.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Plant",
+          kind: "monster",
+        },
+      }) === false)) {
         return false;
       }
-      g.banish(pool[0], {
-        reason: "cost",
+      return true;
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
       });
     },
     operation: async (g) => {
-      let pool = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return !(T(truthy(h.raw.faceDown)));
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        factor: 0.5,
+        dur: "end_turn",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "During the Battle Phase, if this card attacked: You can banish 1 Plant-Type monster from your Graveyard; halve this card's ATK until the end of this turn, and if you do, this card can make a second attack during this Battle Phase.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Plant",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
       }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Halve 1 monster's ATK",
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "scaleStat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        factor: 0.5,
+        dur: "end_turn",
       });
-      if (T(truthy(len(ts)))) {
-        g.modifyStat(ts[0], {
-          atk: (-Math.floor((ts[0].atk / 2))),
-        }, {
-          duration: "end_turn",
-        });
-      }
+      await kit_op(g, {
+        op: "addProp",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        prop: "attack_twice",
+        dur: "end_turn",
+      });
     },
   });
 }, { name: "Splendid Rose" });

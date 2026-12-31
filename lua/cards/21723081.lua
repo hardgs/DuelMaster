@@ -1,5 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(21723081, "XYZ Hyper Cannon", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "and if you do, draw 1 card.", target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "banished", who = "me", filter = { where = "banished", who = "me", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
-  c:activate{ description = "destroy those cards.", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "opponent", filter = { where = "field", who = "opponent", kind = "any" } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "You must control \"XYZ-Dragon Cannon\", or a Fusion Monster that lists \"XYZ-Dragon Cannon\" as material, to activate this card's effect. This card's effect depends on whose turn it is.\n\u{25cf} Your turn: You can target 1 of your banished Union monsters; place it on the bottom of your Deck, and if you do, dra",
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "bottom" })
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -6,7 +6,7 @@ export default defineCard(69584564, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy that target",
+    description: "Target 1 Plant-Type monster on the field; destroy that target, and if you do, draw 1 card, then if that card is a Plant-Type monster, you can reveal it and draw 1 more card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(69584564, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Plant",
+          kind: "monster",
         },
       });
     },
@@ -29,6 +27,11 @@ export default defineCard(69584564, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {

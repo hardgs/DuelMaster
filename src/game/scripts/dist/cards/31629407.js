@@ -1,22 +1,19 @@
 // GENERATED from 31629407.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(31629407, (c) => {
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can Special Summon 1 Level 4 or lower \"Magical Musket\" monster from your Deck in Defense Position, except \"Magical Musketeer Starfire\".",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a Spell/Trap Card is activated in this card's column (except during the Damage Step): You can Special Summon 1 Level 4 or lower \"Magical Musket\" monster from your Deck in Defense Position, except \"Magical Musketeer Starfire\".",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        kind: "spell",
-      });
+      return (g.chainLink != null);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -26,12 +23,8 @@ export default defineCard(31629407, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["magical musket"],
-            exclude: "magical musketeer starfire",
+            kind: "monster",
             levelMax: 4,
           },
           n: {
@@ -39,7 +32,7 @@ export default defineCard(31629407, (c) => {
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

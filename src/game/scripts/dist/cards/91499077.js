@@ -5,12 +5,12 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(91499077, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can detach 1 material from this card, then target 1 \"Gagaga\" monster you control; it can make a second attack during each Battle Phase this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -27,13 +27,11 @@ export default defineCard(91499077, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["gagaga"],
+          kind: "monster",
         },
       });
     },
@@ -42,6 +40,11 @@ export default defineCard(91499077, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
         dur: "end_turn",

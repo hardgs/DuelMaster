@@ -1,6 +1,29 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(46485778, "Poissonniere de Nouvelles", function(c)
-  c:ignition{ range = { "spell" }, description = "Special Summon this card", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "control", who = "me", filter = { where = "field", who = "both", kind = "monster", isRitual = true }, n = { min = 1, max = 1 } }) end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "both", filter = { where = "field", who = "both", kind = "monster" } }) end, operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
-  c:trigger{ range = { "monster" }, description = "Add 1 Level 1 Ritual Monster or 1 \"Recipe\" card from your Deck to your hand.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "normal_summoned", "special_summoned" } }) end, event = { "normal_summoned", "special_summoned" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", names = { "recipe" }, level = 1, isRitual = true, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:ignition{ range = { "monster" }, description = "You can place this card in your Pendulum Zone.", operation = function(g) kit.op(g, { op = "pendulumSet", sel = { t = "self" } }) end }
+  c:ignition{
+    range = { "spell", "field" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If you control a Ritual Monster: You can target 1 monster on the field; Special Summon this card, then change that monster's battle position.",
+    condition = function(g) return g:freeMonsterZones(g.player) > 0 end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Normal or Special Summoned: You can activate 1 of these effects; \u{25cf} Add 1 Level 1 Ritual Monster or 1 \"Recipe\" card from your Deck to your hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Banish any number of \"Recipe\" cards from your GY and Special Summon 1 \"Nouvelles" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = { "grave", "banished", "hand" }, filter = { names = { "recipe", "nouvelles" }, kind = "monster", isRitual = true }, n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

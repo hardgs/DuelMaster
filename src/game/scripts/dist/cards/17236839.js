@@ -5,13 +5,37 @@ import { kit_op } from '../kit.js';
 export default defineCard(17236839, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Destroy it during the End Phase.",
+    speed: 2,
+    description: "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters you control as Fusion Material. Destroy it during the End Phase.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "destroy",
+        op: "extraSummon",
+        kind: "fusion",
         sel: {
-          t: "target",
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

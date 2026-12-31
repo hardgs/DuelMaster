@@ -1,21 +1,12 @@
 // GENERATED from 78033100.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(78033100, (c) => {
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon 1 Dragon-Type Normal Monster from your hand, Deck, or Graveyard, and make its ATK and DEF 0.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
+  c.ignition({
+    range: ["hand"],
+    description: "When this card destroys an opponent's monster by battle and sends it to the Graveyard: Special Summon 1 Dragon-Type Normal Monster from your hand, Deck, or Graveyard, and make its ATK and DEF 0.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -24,10 +15,8 @@ export default defineCard(78033100, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Dragon",
+            kind: "monster",
             isNormal: true,
           },
           n: {
@@ -40,18 +29,15 @@ export default defineCard(78033100, (c) => {
     },
   });
   c.trigger({
-    range: ["grave"],
-    description: "Special Summon 1 \"Hieratic\" Normal Monster from your hand, Deck or Graveyard.",
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "sent_to_grave",
+    mandatory: true,
+    description: "When this card is Tributed: Special Summon 1 \"Hieratic\" Normal Monster from your hand, Deck or Graveyard.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["sent_to_grave"],
-        reason: "tribute",
-      }) : $0);
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
     },
-    mandatory: true,
-    event: "sent_to_grave",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -60,10 +46,8 @@ export default defineCard(78033100, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["hieratic"],
+            kind: "monster",
             isNormal: true,
           },
           n: {

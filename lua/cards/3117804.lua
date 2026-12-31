@@ -1,4 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3117804, "Superheavy Samurai Big Benkei", function(c)
-  c:ignition{ range = { "monster" }, description = "You can change its battle position.", operation = function(g) kit.op(g, { op = "changePos", sel = { t = "target" }, pos = "toggle" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "summoned",
+    description = "When this card is Normal or Special Summoned: You can change its battle position.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

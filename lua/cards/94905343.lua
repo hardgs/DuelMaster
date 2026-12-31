@@ -1,8 +1,7 @@
--- GENERATED from src/game/scripts/gen/94905343.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(94905343, "Rabid Horseman", function(c)
   c:continuous{
-    props = {  },
+    range = { "monster" },
     description = "\"Battle Ox\" + \"Mystic Horseman\"",
   }
 end)

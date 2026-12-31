@@ -1,11 +1,11 @@
--- GENERATED from src/game/scripts/gen/70368879.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(70368879, "Upstart Goblin", function(c)
   c:activate{
-    description = "Draw 1 card.",
-    condition = function(g) return g:canDraw(g.player, 1) end,
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Draw 1 card, then your opponent gains 1000 LP.",
     operation = function(g)
-      g:draw(g.player, 1)
+      kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
 end)

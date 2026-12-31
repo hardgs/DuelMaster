@@ -6,7 +6,12 @@ export default defineCard(39838559, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can draw 1 card.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when your \"F.A.\" monster destroys an opponent's monster by battle: You can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -16,13 +21,14 @@ export default defineCard(39838559, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can add 1 \"F.A.\" card from your Deck to your hand, except \"F.A. Circuit Grand Prix\".",
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this face-up card on the field is destroyed by a card effect: You can add 1 \"F.A.\" card from your Deck to your hand, except \"F.A. Circuit Grand Prix\". Circuit Grand Prix\" once per turn.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -31,11 +37,7 @@ export default defineCard(39838559, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["f.a."],
-            exclude: "f.a. circuit grand prix",
           },
           n: {
             min: 1,

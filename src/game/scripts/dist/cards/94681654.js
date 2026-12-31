@@ -6,7 +6,7 @@ export default defineCard(94681654, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "add 1 \"Blackwing\" monster from your Deck to your hand.",
+    description: "Shuffle 1 \"Blackwing\" monster you control into the Main Deck; add 1 \"Blackwing\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,10 +15,8 @@ export default defineCard(94681654, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["blackwing"],
+            kind: "monster",
           },
           n: {
             min: 1,

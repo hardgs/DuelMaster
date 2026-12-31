@@ -5,29 +5,39 @@ import { kit_op } from '../kit.js';
 export default defineCard(16279989, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Ghostrick\" Spell/Trap Card from your Deck to your hand.",
+    speed: 1,
+    event: "battle_end",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "When this card inflicts battle damage to your opponent: You can add 1 \"Ghostrick\" Spell/Trap Card from your Deck to your hand.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -37,11 +47,8 @@ export default defineCard(16279989, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["ghostrick"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,

@@ -1,21 +1,11 @@
 // GENERATED from 66403530.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(66403530, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Banish all cards on the field.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "special_summoned",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "special_summoned",
+    description: "If another monster is Special Summoned to a zone a Link Monster points to, while this monster is on the field: Banish all cards on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
@@ -23,11 +13,7 @@ export default defineCard(66403530, (c) => {
           t: "cards",
           who: "both",
           where: "field",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 99,

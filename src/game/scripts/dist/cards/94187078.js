@@ -6,12 +6,12 @@ export default defineCard(94187078, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Drytron\" monster from your Deck, but destroy it during the End Phase.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Special Summon 1 \"Drytron\" monster from your Deck, but destroy it during the End Phase. You cannot Special Summon monsters, except monsters that cannot be Normal Summoned/Set, the turn you activate this card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -20,10 +20,8 @@ export default defineCard(94187078, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["drytron"],
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -1,32 +1,26 @@
 // GENERATED from 25518020.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(25518020, (c) => {
   c.continuous({
+    range: ["spell", "field"],
+    description: "All Machine-Type monsters on the field gain 200 ATK. Each time a face-up Machine-Type monster(s) on the field is destroyed by battle or card effect, place 2 Junk Counters on this card.",
     stat: {
       atk: 200,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Machine",
-          },
-        },
-      });
+      return kit_matches({
+        race: "Machine",
+        kind: "monster",
+        faceUp: true,
+      }, t, g);
     },
-    description: "All Machine-Type monsters on the field gain 200 ATK.",
   });
   c.activate({
-    range: ["hand"],
-    description: "You can send this card to the Graveyard",
+    range: ["grave"],
+    speed: 1,
+    description: "You can send this card to the Graveyard, then target 1 Machine-Type monster in your Graveyard whose Level is less than or equal to the number of Junk Counters that were on this card; Special Summon that target.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "sendSelfGrave",
@@ -45,10 +39,8 @@ export default defineCard(25518020, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
         },
       });
     },
@@ -57,6 +49,11 @@ export default defineCard(25518020, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(99111753, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "return it to the hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once while face-up on the field, if this card is co-linked: You can target 1 monster your opponent controls; return it to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,11 +18,9 @@ export default defineCard(99111753, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -32,6 +30,11 @@ export default defineCard(99111753, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

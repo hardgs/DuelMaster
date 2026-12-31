@@ -5,27 +5,41 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(50260683, (c) => {
   c.quick({
     range: ["monster"],
-    description: "You can detach 1 Xyz Material from this card",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can detach 1 Xyz Material from this card, then target 1 face-up monster your opponent controls; change its ATK to 0 until the end of this turn.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
+      });
+    },
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "You can Tribute 1 \"Chronomaly\" monster, then target 1 monster your opponent controls, whose current ATK is different from its original ATK; destroy that target.",
     cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["chronomaly"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -39,11 +53,9 @@ export default defineCard(50260683, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
         },
       });
@@ -53,6 +65,11 @@ export default defineCard(50260683, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

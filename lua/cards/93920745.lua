@@ -1,18 +1,17 @@
--- GENERATED from src/game/scripts/gen/93920745.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(93920745, "Penguin Soldier", function(c)
   c:trigger{
+    range = { "monster" },
+    speed = 1,
     event = "flipped",
-    description = "FLIP: Return up to 2 monsters on the field to the hand.",
+    mandatory = true,
+    description = "FLIP: You can target up to 2 monsters on the field; return those targets to the hand.",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "monster", who = "both", filter = { kind = "monster" } })
+    end,
     operation = function(g)
-      local pool = g:monsters("both").filter(function(h) return (h.uid ~= g.card.uid) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 2, title = "Return up to 2 monsters to the hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-      end
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

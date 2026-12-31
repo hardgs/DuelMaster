@@ -1,26 +1,33 @@
 // GENERATED from 14735698.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(14735698, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "add 1 \"Nekroz\" Spell from your Deck to your hand.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "This card can be used to Ritual Summon any \"Nekroz\" Ritual Monster. Tribute monsters from your hand or field, and/or banish \"Nekroz\" monsters from your GY, then Ritual Summon 1 \"Nekroz\" Ritual Monster from your hand whose Level exactly equals the total Levels of those monsters. If you control no mon",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tribute",
+        n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
-        n: {
-          min: 0,
-          max: 0,
-        },
-      });
+      }) === false)) {
+        return false;
+      }
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -30,10 +37,8 @@ export default defineCard(14735698, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["nekroz"],
+            kind: "spell",
           },
           n: {
             min: 1,

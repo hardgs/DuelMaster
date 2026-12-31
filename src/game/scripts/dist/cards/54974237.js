@@ -6,16 +6,15 @@ export default defineCard(54974237, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 DARK monster with 2500 or more ATK, and declare 1 type of card (Spell or Trap);",
+    description: "Tribute 1 DARK monster with 2500 or more ATK, and declare 1 type of card (Spell or Trap); look at your opponent's hand, all Spells/Traps they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all cards of that declared type.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "DARK",
+          kind: "monster",
+          atkMin: 2500,
         },
       }) === false)) {
         return false;
@@ -24,8 +23,18 @@ export default defineCard(54974237, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "revealHand",
-        who: "opponent",
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

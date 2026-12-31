@@ -1,20 +1,13 @@
--- GENERATED from src/game/scripts/gen/35269904.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35269904, "Triple Tactics Thrust", function(c)
   c:activate{
-    speed = 2,
-    description = "Add 1 Normal Spell/Trap from your Deck to your hand (Set-from-Deck approximated).",
-    condition = function(g) return g:deck(g.player).some(function(h) return (h.isSpell() or h.isTrap()) end) end,
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If your opponent has activated a monster effect during this turn: Set 1 Normal Spell/Trap directly from your Deck, except \"Triple Tactics Thrust\", or if your opponent controls a monster, you can add it to your hand instead. That Set card cannot be activated this turn.",
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return ((h.isSpell() and h.isNormal()) or h.isTrap()) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Take 1 Normal Spell/Trap" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "setCard", sel = { t = "search", who = "me", where = "deck", filter = { kind = "spelltrap" }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

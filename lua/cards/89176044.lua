@@ -1,5 +1,18 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89176044, "Predaprimitive", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "add 1 \"Polymerization\" Spell or \"Fusion\" Spell from your Deck to your hand, also you cannot Special Summon for the rest of this turn after this card resolves, except Plant or Dragon monsters.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { where = "deck", who = "me", kind = "monster", race = "Plant", names = { "polymerization" }, exclude = "deck" }, n = { min = 1, max = 1 } }, reveal = true }) end }
-  c:activate{ range = { "hand" }, description = "You can banish this card from your GY", cost = function(g) if kit.pay(g, { op = "banishSelf", from = "grave" }) == false then return false end return true end, target = function(g) return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "field", who = "me", filter = { where = "field", who = "me", kind = "monster", isFusion = true } }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "grave" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Send 1 \"Predap\" card from your Deck to the GY, except \"Predaprimitive\"; add 1 \"Polymerization\" Spell or \"Fusion\" Spell from your Deck to your hand, also you cannot Special Summon for the rest of this turn after this card resolves, except Plant or Dragon monsters. If a monster(s) is Special Summoned ",
+    cost = function(g)
+      if kit.pay(g, { op = "sendFrom", from = "field", n = 1, filter = { names = { "predap" } } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "polymerization", "fusion" }, kind = "spell", isFusion = true }, n = { min = 1, max = 1 } }, reveal = true })
+      kit.op(g, { op = "banish", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+    end,
+  }
 end)

@@ -6,7 +6,7 @@ export default defineCard(63703130, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon that target.",
+    description: "Target 1 \"Elemental HERO\" Normal Monster in your Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(63703130, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["elemental hero"],
+          kind: "monster",
           isNormal: true,
         },
       });
@@ -30,6 +28,11 @@ export default defineCard(63703130, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

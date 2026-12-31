@@ -1,35 +1,22 @@
 // GENERATED from 85967160.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
 
 export default defineCard(85967160, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
+    description: "While your LP is higher than your opponent's, if a Plant-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "lpCompare",
-        op: ">",
-      });
+      return (g.lp(g.player) > g.lp(g.opponent));
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "self",
-        },
-        atk: 1000,
-        def: 0,
-        dur: "permanent",
-      });
+    operation: (g) => {
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn.",
+    stat: {
+      atk: 1000,
+      def: 1000,
     },
   });
 }, { name: "Aromage Bergamot" });

@@ -1,16 +1,26 @@
 // GENERATED from 71645463.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(71645463, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "You can add 1 \"Dragunity\" Spell/Trap from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    description: "Your \"Dragunity\" monsters cannot be destroyed by battle while this card is equipped with an Equip Card.",
+    props: ["indestructible_battle"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        names: ["dragunity"],
+        kind: "monster",
+      }, t, g));
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "If this card is Normal or Special Summoned: You can add 1 \"Dragunity\" Spell/Trap from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -20,11 +30,8 @@ export default defineCard(71645463, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dragunity"],
-            exclude: "deck",
+            kind: "spelltrap",
           },
           n: {
             min: 1,
@@ -36,8 +43,8 @@ export default defineCard(71645463, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "return it to the hand/Extra Deck",
+    range: ["hand"],
+    description: "You can target 1 other \"Dragunity\" Monster Card you control; return it to the hand/Extra Deck, then you can Special Summon 1 \"Dragunity\" monster from your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -45,13 +52,12 @@ export default defineCard(71645463, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["dragunity"],
+          kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -60,20 +66,13 @@ export default defineCard(71645463, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Dragunity\" monster from your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -81,10 +80,8 @@ export default defineCard(71645463, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["dragunity"],
+            kind: "monster",
           },
           n: {
             min: 1,

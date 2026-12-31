@@ -1,20 +1,16 @@
 // GENERATED from 75988594.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(75988594, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "add it to your hand, also if you have a Spell/Trap in your GY, you cannot Normal or Special Summon it, or a monster with its name, for the rest of this turn.",
+    speed: 1,
+    event: "synchro_summoned",
+    description: "When this card is Synchro Summoned: You can target 1 Machine monster in your GY; add it to your hand, also if you have a Spell/Trap in your GY, you cannot Normal or Special Summon it, or a monster with its name, for the rest of this turn.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "special_summoned",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +21,8 @@ export default defineCard(75988594, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
         },
       });
     },
@@ -37,19 +31,25 @@ export default defineCard(75988594, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.continuous({
-    props: ["attack_in_defense"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+      await kit_op(g, {
+        op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "attack",
       });
     },
-    description: "This card can attack while in face-up Defense Position.",
   });
 }, { name: "Superheavy Samurai Swordmaster Musashi" });

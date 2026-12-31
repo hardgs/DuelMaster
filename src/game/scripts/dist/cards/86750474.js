@@ -1,11 +1,21 @@
 // GENERATED from 86750474.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(86750474, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can inflict 200 damage to your opponent for each card they control.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can inflict 200 damage to your opponent for each card they control.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -16,24 +26,23 @@ export default defineCard(86750474, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 Link-2 or lower \"Trickstar\" monster from your Extra Deck",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this Link Summoned card is destroyed by battle or effect: You can Special Summon 1 Link-2 or lower \"Trickstar\" monster from your Extra Deck, then inflict 200 damage to your opponent for each card they control.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["trickstar"],
+            kind: "monster",
+            isLink: true,
           },
           n: {
             min: 1,

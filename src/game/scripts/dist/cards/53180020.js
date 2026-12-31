@@ -1,12 +1,24 @@
 // GENERATED from 53180020.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(53180020, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 Dragon-Type \"Nekroz\" Ritual Monster from your Deck to your hand.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "If this card is Tributed by a card effect: You can add 1 Dragon-Type \"Nekroz\" Ritual Monster from your Deck to your hand.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,13 +27,10 @@ export default defineCard(53180020, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Dragon",
             names: ["nekroz"],
+            race: "Dragon",
+            kind: "monster",
             isRitual: true,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -34,20 +43,18 @@ export default defineCard(53180020, (c) => {
   });
   c.trigger({
     range: ["banished"],
-    description: "Special Summon that monster.",
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "If this card is banished: You can target 1 of your banished \"Nekroz\" monsters, except this card; Special Summon that monster.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "banished",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -58,11 +65,9 @@ export default defineCard(53180020, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["nekroz"],
-          exclude: "this card",
+          kind: "monster",
+          excludeSelf: true,
         },
       });
     },
@@ -71,6 +76,11 @@ export default defineCard(53180020, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

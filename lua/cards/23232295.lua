@@ -1,4 +1,10 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(23232295, "Battlin' Boxer Lead Yoke", function(c)
-  c:continuous{ stat = { atk = 800, def = 0 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 800 ATK." }
+  c:ignition{
+    range = { "monster" },
+    description = "When an Xyz Material(s) is detached from this card: This card gains 800 ATK.",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "self", n = { min = 1, max = 99, all = true } }, atk = 800, dur = "end_turn" })
+    end,
+  }
 end)

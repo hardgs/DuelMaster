@@ -1,21 +1,31 @@
 // GENERATED from 7736719.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(7736719, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "draw 2 cards.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    range: ["monster", "hand"],
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can shuffle 2 cards from your hand into the Deck, then draw 2 cards.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 2,
+            max: 2,
+          },
+        },
+        pos: "shuffle",
+      });
       await kit_op(g, {
         op: "draw",
         n: 2,
@@ -25,16 +35,13 @@ export default defineCard(7736719, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "destroyed",
     mandatory: true,
-    event: ["destroyed", "battle_destroyed"],
+    description: "If this card is destroyed: Draw 1 card.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

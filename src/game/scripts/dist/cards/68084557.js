@@ -3,13 +3,16 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(68084557, (c) => {
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    description: "You can draw 1 card.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "During your turn, when an Equip Spell Card(s) is equipped to this card: You can draw 1 card.",
+    condition: (g) => {
+      return g.isMyTurn;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -21,12 +24,13 @@ export default defineCard(68084557, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "equip that target to this card.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 appropriate face-up Equip Card on the field; equip that target to this card.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -37,33 +41,11 @@ export default defineCard(68084557, (c) => {
         where: "field",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
           faceUp: true,
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Power Tool Mecha Dragon" });

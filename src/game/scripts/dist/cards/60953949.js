@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(60953949, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 EARTH Machine-Type monster with 500 ATK and/or DEF from your Deck to your hand, except \"Ancient Gear Box\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is added from the Deck or Graveyard to your hand, except by drawing it: You can add 1 EARTH Machine-Type monster with 500 ATK and/or DEF from your Deck to your hand, except \"Ancient Gear Box\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,13 +19,9 @@ export default defineCard(60953949, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Machine",
             attribute: "EARTH",
-            names: ["ancient gear box"],
-            exclude: "deck",
+            kind: "monster",
             atk: 500,
           },
           n: {

@@ -6,7 +6,7 @@ export default defineCard(53519297, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "draw 2 cards.",
+    description: "Banish 2 face-up \"Blackwing\" Tuner monsters you control; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

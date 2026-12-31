@@ -6,7 +6,7 @@ export default defineCard(89719143, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "negate the attack, and if you do, each player takes damage equal to the combined ATK of both those Fusion Monsters.",
+    description: "During either player's Battle Step, when a Fusion Monster you control battles an opponent's Fusion Monster: Target both those Fusion Monsters; negate the attack, and if you do, each player takes damage equal to the combined ATK of both those Fusion Monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(89719143, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           isFusion: true,
         },

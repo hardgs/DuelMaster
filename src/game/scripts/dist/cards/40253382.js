@@ -6,7 +6,7 @@ export default defineCard(40253382, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon that target.",
+    description: "When a \"T.G.\" monster you control destroys an opponent's monster by battle and sends it to the Graveyard: Target 1 \"T.G.\" Synchro Monster in your Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(40253382, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["t.g."],
+          kind: "monster",
           isSynchro: true,
         },
       });
@@ -30,6 +28,11 @@ export default defineCard(40253382, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

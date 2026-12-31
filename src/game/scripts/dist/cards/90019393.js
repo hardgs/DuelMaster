@@ -5,7 +5,7 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(90019393, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; Special Summon 1 \"Gem-Knight\" Normal Monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,10 +22,8 @@ export default defineCard(90019393, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["gem-knight"],
+            kind: "monster",
             isNormal: true,
           },
           n: {

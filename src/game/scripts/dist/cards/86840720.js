@@ -5,7 +5,7 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(86840720, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card",
+    description: "When a \"Fabled\" monster(s) is sent from the hand to your GY (except during the Damage Step): You can Tribute this card, then target 1 of those monsters; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -21,11 +21,9 @@ export default defineCard(86840720, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -35,6 +33,11 @@ export default defineCard(86840720, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

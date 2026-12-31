@@ -4,8 +4,8 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(86282581, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it in Defense Position.",
+    range: ["grave"],
+    description: "If this face-up Special Summoned card in its owner's control leaves the field by an opponent's card: You can target 1 Fiend or Warrior monster in your GY; Special Summon it in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +16,8 @@ export default defineCard(86282581, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Warrior",
           kind: "monster",
-          race: "Fiend",
         },
       });
     },
@@ -28,6 +26,11 @@ export default defineCard(86282581, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

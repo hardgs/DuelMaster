@@ -1,6 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22200403, "Hypnosister", function(c)
-  c:ignition{ range = { "monster" }, description = "This card gains 800 ATK and DEF.", operation = function(g) kit.op(g, { op = "stat", sel = { t = "self" }, atk = 800, def = 0, dur = "permanent" }) end }
-  c:trigger{ range = { "monster" }, description = "Destroy that monster.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "special_summoned" } }) end, mandatory = true, event = "special_summoned", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
-  c:trigger{ range = { "grave" }, description = "Draw 1 card.", condition = function(g) return kit.self_ok(g, "by") and kit.check_cond(g, { t = "event", event = "battle_destroyed" }) end, mandatory = true, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
+  c:ignition{
+    range = { "monster" },
+    speed = 1,
+    description = "This card gains effects based on the total number of cards in both players' Pendulum Zones.\n\u{25cf} 1 or more: This card gains 800 ATK and DEF.\n\u{25cf} 2 or more: At the start of the Damage Step, if this card battles a Pendulum Summoned monster: Destroy that monster.\n\u{25cf} 3 or more: Monsters your opponent controls",
+    operation = function(g)
+      kit.op(g, { op = "stat", sel = { t = "event", n = { min = 1, max = 99, all = true } }, atk = 800, dur = "end_turn" })
+      kit.op(g, { op = "destroy", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
+      kit.op(g, { op = "draw", n = 1, who = "me" })
+    end,
+  }
 end)

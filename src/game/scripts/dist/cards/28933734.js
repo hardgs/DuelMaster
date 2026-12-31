@@ -1,27 +1,43 @@
 // GENERATED from 28933734.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(28933734, (c) => {
   c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "flipped",
-    description: "FLIP: Add 1 matching card from your GY to your hand.",
+    mandatory: true,
+    description: "FLIP: Target 1 Trap in your GY; add that target to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          kind: "trap",
+        },
+      });
+    },
     operation: async (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        return h.isTrap();
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Add 1 card from your GY to your hand",
-      });
-      if (T(truthy(len(ts)))) {
-        g.toHand(ts);
-      }
     },
   });
 }, { name: "Mask of Darkness" });

@@ -1,11 +1,11 @@
 // GENERATED from 40240595.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(40240595, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "equip this card from your hand to that target.",
+    range: ["hand"],
+    description: "You can target 1 \"Petit Moth\" you control; equip this card from your hand to that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,33 +16,11 @@ export default defineCard(40240595, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["petit moth"],
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
     operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Cocoon of Evolution" });

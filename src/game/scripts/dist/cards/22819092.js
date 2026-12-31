@@ -6,12 +6,12 @@ export default defineCard(22819092, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 Level 7 or lower monster from your Deck to your hand, that mentions \"Umi\", or is a WATER Normal Monster, then if \"Umi\" is on the field",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 Level 7 or lower monster from your Deck to your hand, that mentions \"Umi\", or is a WATER Normal Monster, then if \"Umi\" is on the field, you can Special Summon 1 WATER Normal Monster from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,14 +20,8 @@ export default defineCard(22819092, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
-            attribute: "WATER",
-            names: ["umi"],
             levelMax: 7,
-            isNormal: true,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -36,12 +30,6 @@ export default defineCard(22819092, (c) => {
         },
         reveal: true,
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 WATER Normal Monster from your Deck.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -49,10 +37,8 @@ export default defineCard(22819092, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
+            kind: "monster",
             isNormal: true,
           },
           n: {

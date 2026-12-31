@@ -6,17 +6,28 @@ export default defineCard(83461421, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "you can destroy 1 Spell/Trap your opponent controls.",
+    description: "Destroy as many cards in the Pendulum Zones as possible, then you can destroy 1 Spell/Trap your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
+          who: "both",
+          where: "monster",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "cards",
           who: "opponent",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "opponent",
             kind: "spelltrap",
           },
           n: {

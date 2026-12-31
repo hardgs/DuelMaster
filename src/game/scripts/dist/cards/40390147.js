@@ -5,7 +5,8 @@ import { kit_op } from '../kit.js';
 export default defineCard(40390147, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your hand.",
+    speed: 1,
+    description: "Once per turn: You can detach 1 or 2 Xyz Materials from this card; apply this effect, depending on the number you detached.\n● 1: Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your hand.\n● 2: Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +15,9 @@ export default defineCard(40390147, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["galaxy-eyes photon dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -26,12 +26,6 @@ export default defineCard(40390147, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your Deck.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -39,10 +33,9 @@ export default defineCard(40390147, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["galaxy-eyes photon dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

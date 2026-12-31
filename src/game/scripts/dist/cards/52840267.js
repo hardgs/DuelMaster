@@ -4,8 +4,21 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(52840267, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "draw 2 cards.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can discard this card and 1 \"Darklord\" card; draw 2 cards.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "discardSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -15,23 +28,14 @@ export default defineCard(52840267, (c) => {
     },
   });
   c.quick({
-    range: ["monster"],
+    range: ["grave"],
     speed: 2,
-    description: "You can pay 1000 LP",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 1000,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "You can pay 1000 LP, then target 1 \"Darklord\" Spell/Trap in your GY; apply that target's effect, then shuffle that target into the Deck.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -42,10 +46,8 @@ export default defineCard(52840267, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["darklord"],
+          kind: "spelltrap",
         },
       });
     },
@@ -54,6 +56,11 @@ export default defineCard(52840267, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });

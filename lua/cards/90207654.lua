@@ -1,0 +1,15 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(90207654, "Gullveig of the Nordic Ascendant", function(c)
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "link_summoned",
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is Link Summoned: You can banish up to 3 cards from your hand and/or field, and if you do, Special Summon that many \"Nordic\" monsters from your Deck in Defense Position, also, for the rest of this turn, you cannot Special Summon monsters, except \"Aesir\" monsters, nor Normal Summon/Set a",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "hand", filter = {}, n = { min = 1, max = 3 } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "nordic" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "defense" })
+    end,
+  }
+end)

@@ -1,23 +1,27 @@
--- GENERATED from src/game/scripts/gen/56713174.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56713174, "Thunder Dragondark", function(c)
-  c:ignition{
+  c:quick{
     range = { "hand" },
-    description = "Discard this card: add up to 1 \"thunder dragondark\" from your Deck to your hand.",
-    condition = function(g) return g:deck(g.player).some(function(h) return (h.name.toLowerCase().includes("thunder dragondark") and (h.uid ~= g.card.uid)) end) end,
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "You can discard this card; add 1 \"Thunder Dragondark\" from your Deck to your hand.",
     cost = function(g)
-      g:discard(g.card, { reason = "cost" })
+      if kit.pay(g, { op = "discardSelf" }) == false then return false end
+      return true
     end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return h.name.toLowerCase().includes("thunder dragondark") end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Add up to 1 \"thunder dragondark\" to your hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "thunder dragondark" }, race = "Thunder" }, n = { min = 1, max = 1 } }, reveal = true })
+    end,
+  }
+  c:trigger{
+    range = { "banished" },
+    speed = 1,
+    event = "banished",
+    limit = { count = 1, per = "turn", scope = "name", group = "all" },
+    description = "If this card is banished, or sent from the field to the GY: You can add 1 \"Thunder Dragon\" card from your Deck to your hand, except \"Thunder Dragondark\".",
+    condition = function(g) return kit.self_ok(g, "card") end,
+    operation = function(g)
+      kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "thunder dragon" }, race = "Dragon" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
 end)

@@ -6,8 +6,44 @@ export default defineCard(77124096, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Supreme King's Castle\" or \"Dark Fusion\" from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Activate 1 of these effects (but you can only use each effect of \"Dark Contact\" once per turn); ● Fusion Summon 1 Fusion Monster from your Extra Deck that must be Special Summoned with \"Dark Fusion\", by shuffling its materials from your field, GY, and/or banishment into the Deck. (This is treated as",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "extraSummon",
+        kind: "fusion",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "extra",
+          filter: {
+            names: ["dark fusion"],
+            kind: "monster",
+            isFusion: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        mats: {
+          t: "cards",
+          who: "me",
+          where: ["deck", "grave", "monster"],
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -15,12 +51,8 @@ export default defineCard(77124096, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
-            names: ["supreme king's castle"],
-            exclude: "deck",
+            names: ["supreme king's castle", "dark fusion"],
+            isFusion: true,
           },
           n: {
             min: 1,

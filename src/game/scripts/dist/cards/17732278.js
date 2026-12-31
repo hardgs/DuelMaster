@@ -1,21 +1,13 @@
 // GENERATED from 17732278.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(17732278, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Your opponent draws 1 card and shows it, then, based on its type apply this effect.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
+    speed: 1,
+    event: "summoned",
+    description: "If this card attacks or is attacked: Your opponent draws 1 card and shows it, then, based on its type apply this effect.\n● Monster: End the Battle Phase of this turn.\n● Spell: If this card is attacking, you can change it to a direct attack instead.\n● Trap: Change this card to Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -23,12 +15,14 @@ export default defineCard(17732278, (c) => {
         who: "opponent",
       });
       await kit_op(g, {
-        op: "negateAttack",
-      });
-      await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

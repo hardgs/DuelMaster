@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(56840658, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "you can draw 1 card.",
+    description: "When this face-up card on the field is sent to the Graveyard (unless it was attacked while face-down and destroyed by battle), you can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

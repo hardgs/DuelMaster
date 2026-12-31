@@ -1,12 +1,21 @@
 // GENERATED from 84900597.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(84900597, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Level 8 Reptile monster from your Deck to your hand.",
+    speed: 1,
+    event: "summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can add 1 Level 8 Reptile monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,12 +24,9 @@ export default defineCard(84900597, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Reptile",
+            kind: "monster",
             level: 8,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -33,20 +39,17 @@ export default defineCard(84900597, (c) => {
   });
   c.trigger({
     range: ["banished"],
-    description: "it cannot be destroyed by card effects until the end of the next turn.",
+    speed: 1,
+    event: "banished",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is banished: You can target 1 Reptile monster you control; it cannot be destroyed by card effects until the end of the next turn.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "banished",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -54,13 +57,11 @@ export default defineCard(84900597, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           race: "Reptile",
+          kind: "monster",
         },
       });
     },
@@ -69,10 +70,14 @@ export default defineCard(84900597, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "indestructible_effect",
         dur: "end_turn",
-        both: false,
       });
     },
   });

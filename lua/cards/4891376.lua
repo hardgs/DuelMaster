@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(4891376, "Zalen the Shackled Dragon", function(c)
-  c:quick{ range = { "monster" }, speed = 2, description = "and if you do, destroy that card.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.check_cond(g, { t = "chain" }) end, operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:quick{
+    range = { "monster" },
+    speed = 3,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "When a card or effect is activated in response to another card or effect activation (Quick Effect): You can activate 1 of these effects; \u{25cf} Negate the first effect, and if you do, destroy that card.",
+    condition = function(g) return (g.chainLink ~= nil) end,
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Negate the second effect, and if you do, destroy that card." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

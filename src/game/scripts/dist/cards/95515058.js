@@ -5,19 +5,17 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(95515058, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 monster this card points to on either field;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 monster this card points to on either field; this card can make a second attack during each Battle Phase this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -30,9 +28,14 @@ export default defineCard(95515058, (c) => {
         op: "addProp",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "attack_twice",
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(39123673, "Spell Power Attainment", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "and if you do, negate the effects of that many face-up cards your opponent controls, and if you do that, destroy those cards.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Add 1 card that mentions \"Spell Counter\" in its effect text from your Deck or GY to your hand, except \"Spell Power Attainment\", then if you control a Level 7 or higher \"Endymion\" Monster Card, you can apply this effect.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Remove any number of Spell Counters from your field, and if you do, negate the e" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "cards", who = "opponent", where = "field", filter = { faceUp = true }, n = { min = 1, max = 1 } }, prop = "negated_effects", dur = "permanent" })
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

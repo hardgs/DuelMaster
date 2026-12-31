@@ -1,42 +1,41 @@
 // GENERATED from 2547033.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(2547033, (c) => {
   c.activate({
-    range: ["set"],
-    speed: 3,
-    description: "negate that effect",
+    range: ["hand", "set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "chain",
-        }, {
-          t: "chain",
-          who: "opponent",
-          kind: "trap",
-        }],
-      });
+    description: "When this card is activated: Send 1 \"Altergeist\" monster from your hand to the GY. When your opponent activates a Trap Card (except during the Damage Step): You can send 1 \"Altergeist\" monster from your hand to the GY; negate that effect, and if you do, destroy that card.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          names: ["altergeist"],
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

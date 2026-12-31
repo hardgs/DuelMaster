@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(58820853, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 \"Blackwing\" monster with 1500 or less ATK from your Deck, but its effects are negated.",
+    description: "When this card destroys an opponent's monster by battle and sends it to the Graveyard: You can Special Summon 1 \"Blackwing\" monster with 1500 or less ATK from your Deck, but its effects are negated.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +14,8 @@ export default defineCard(58820853, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["blackwing"],
+            kind: "monster",
             atkMax: 1500,
           },
           n: {

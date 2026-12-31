@@ -5,17 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(923596, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can change this card to face-down Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can change this card to face-down Defense Position.",
     operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
@@ -23,7 +28,7 @@ export default defineCard(923596, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Geargia\" monster from your Deck to your hand, except \"Geargiarmor\".",
+    description: "When this card is flipped face-up: You can add 1 \"Geargia\" monster from your Deck to your hand, except \"Geargiarmor\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -32,11 +37,8 @@ export default defineCard(923596, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["geargia"],
-            exclude: "geargiarmor",
+            kind: "monster",
           },
           n: {
             min: 1,

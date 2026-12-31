@@ -1,11 +1,16 @@
 // GENERATED from 95824983.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(95824983, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 WATER monster from your hand.",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can send 1 \"Umi\" from your hand, Deck, or face-up field to the GY; Special Summon 1 WATER monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(95824983, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,27 +33,28 @@ export default defineCard(95824983, (c) => {
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can negate that effect, then",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect, or Spell Card or effect, while \"Umi\" is on the field (Quick Effect): You can negate that effect, then, you can make this card gain 600 ATK/DEF.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "spell",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
-          t: "target",
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "negated_effects",
+        atk: 600,
         dur: "end_turn",
       });
     },

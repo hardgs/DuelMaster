@@ -1,55 +1,20 @@
 // GENERATED from 99199231.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(99199231, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "Special Summon 1 \"S-Force\" monster from your hand, GY, or banishment, but banish it when it leaves the field.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "hand",
-          filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            names: ["s-force"],
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "You can banish this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
-    },
-    event: "banished",
+    description: "Special Summon 1 \"S-Force\" monster from your hand, GY, or banishment, but banish it when it leaves the field. If another card is banished, while this card is in your GY (except during the Damage Step): You can banish this card; take 2 \"S-Force\" cards from your Deck, except \"S-Force Origin\", banish 1",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -57,24 +22,32 @@ export default defineCard(99199231, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "add",
+        op: "banish",
         sel: {
-          t: "search",
-          who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            names: ["s-force"],
-            exclude: "s-force origin",
-          },
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
-            min: 2,
-            max: 2,
+            min: 1,
+            max: 1,
           },
         },
-        reveal: true,
+      });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: {
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

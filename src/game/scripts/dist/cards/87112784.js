@@ -6,12 +6,12 @@ export default defineCard(87112784, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Darklord\" card from your Deck to your hand, except \"Banishment of the Darklords\".",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Darklord\" card from your Deck to your hand, except \"Banishment of the Darklords\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,11 +20,7 @@ export default defineCard(87112784, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["darklord"],
-            exclude: "banishment of the darklords",
           },
           n: {
             min: 1,

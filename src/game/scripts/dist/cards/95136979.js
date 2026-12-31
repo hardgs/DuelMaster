@@ -1,24 +1,17 @@
 // GENERATED from 95136979.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(95136979, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can discard this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
+    range: ["hand"],
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "During the Main Phase (Quick Effect): You can discard this card; Special Summon 1 Fiend monster from your hand, then destroy 1 card you control.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -35,10 +28,8 @@ export default defineCard(95136979, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Fiend",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -52,12 +43,8 @@ export default defineCard(95136979, (c) => {
         sel: {
           t: "cards",
           who: "me",
-          where: "field",
-          filter: {
-            where: "field",
-            who: "me",
-            kind: "any",
-          },
+          where: "monster",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -67,19 +54,36 @@ export default defineCard(95136979, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can add this card to your hand or Special Summon it, but place it on the bottom of the Deck when it leaves the field.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If a card(s) on the field is destroyed by card effect (except the effect of \"Unchained Oni of Shara\") or by battle, while this card is in your GY: You can add this card to your hand or Special Summon it, but place it on the bottom of the Deck when it leaves the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
     },
   });

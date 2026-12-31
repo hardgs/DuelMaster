@@ -5,14 +5,12 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(91869203, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 2 monsters;",
+    description: "You can Tribute 2 monsters; inflict 1200 damage to your opponent.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 2,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {

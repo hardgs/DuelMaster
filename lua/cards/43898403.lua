@@ -1,19 +1,18 @@
--- GENERATED from src/game/scripts/gen/43898403.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(43898403, "Twin Twisters", function(c)
   c:activate{
-    speed = 1,
-    description = "Target up to 2 Spell/Traps on the field; destroy them.",
-    condition = function(g) return (#g:spellTraps("both") > 0) end,
+    range = { "hand", "set" },
+    speed = 2,
+    description = "Discard 1 card, then target up to 2 Spells/Traps on the field; destroy them.",
+    cost = function(g)
+      if kit.pay(g, { op = "discard", n = 1, filter = {} }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 2 }, where = "spelltrap", who = "both", filter = { kind = "spelltrap" } })
+    end,
     operation = function(g)
-      local pool = g:spellTraps("both")
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 2, title = "Destroy Spell/Traps (max 2)" })
-      if truthy(#ts) then
-        g:destroy(ts)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

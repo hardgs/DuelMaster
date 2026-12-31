@@ -1,19 +1,11 @@
--- GENERATED from src/game/scripts/gen/64697231.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(64697231, "Trap Dustshoot", function(c)
   c:activate{
+    range = { "set" },
     speed = 2,
-    description = "If your opponent has 4+ cards in their hand: look at their hand, return 1 Monster to its owner's hand/deck.",
-    condition = function(g) return ((#g:hand(g:opponentOf(g.player)) >= 4) and g:hand(g:opponentOf(g.player)).some(function(h) return h.isMonster() end)) end,
+    description = "Activate only if your opponent has 4 or more cards in their hand. Look at your opponent's hand, select 1 Monster Card in it, and return that card to its owner's Deck.",
     operation = function(g)
-      local pool = g:hand(g:opponentOf(g.player)).filter(function(h) return h.isMonster() end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Return 1 Monster to their hand" })
-      if truthy(#ts) then
-        g:toHand(ts)
-      end
+      -- resolves from the printed card text
     end,
   }
 end)

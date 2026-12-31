@@ -4,27 +4,23 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(64898834, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 Level 3 or lower \"T.G.\" Tuner monster from your hand.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Special Summon 1 Level 3 or lower \"T.G.\" Tuner monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: "deck",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
-            names: ["t.g."],
             levelMax: 3,
-            typeInc: "Tuner",
           },
           n: {
             min: 1,

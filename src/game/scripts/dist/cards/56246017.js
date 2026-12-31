@@ -6,7 +6,7 @@ export default defineCard(56246017, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Pay 500 Life Points",
+    description: "Pay 500 Life Points, then target 1 \"Archfiend\" monster in your Graveyard; Special Summon that target. It cannot be Tributed. Destroy it during the End Phase of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "payLp",
@@ -26,10 +26,8 @@ export default defineCard(56246017, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["archfiend"],
+          kind: "monster",
         },
       });
     },
@@ -38,6 +36,11 @@ export default defineCard(56246017, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -45,6 +48,11 @@ export default defineCard(56246017, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,24 +1,14 @@
--- GENERATED from src/game/scripts/gen/87910978.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(87910978, "Brain Control", function(c)
   c:activate{
-    description = "Pay 800 LP, then Target 1 face-up monster your opponent controls; take control of it until the End Phase (approximated: it cannot attack or change position while controlled).",
-    condition = function(g) return ((g:lp(g.player) > 800) and (#g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end) > 0)) end,
-    cost = function(g)
-      g:damage(g.player, 800, { reason = "cost" })
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Pay 800 LP, then target 1 face-up monster your opponent controls that can be Normal Summoned/Set; take control of that target until the End Phase.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "opponent", filter = { kind = "monster", faceUp = true } })
     end,
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Take control of 1 monster" })
-      if not truthy(#ts) then
-        return
-      end
-      g:addProp(ts[1], "cannot_attack", { duration = "end_turn" })
-      g:addProp(ts[1], "cannot_change_position", { duration = "end_turn" })
-      g:log("Control change approximated: the monster cannot attack or change position this turn.")
+      kit.op(g, { op = "control", sel = { t = "target", n = { min = 1, max = 99, all = true } }, who = "me" })
     end,
   }
 end)

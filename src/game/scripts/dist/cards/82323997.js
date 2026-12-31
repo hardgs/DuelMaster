@@ -1,30 +1,69 @@
 // GENERATED from 82323997.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(82323997, (c) => {
-  c.trigger({
+  c.quick({
     range: ["monster"],
-    description: "negate the attack, then end the Battle Phase.",
+    speed: 3,
+    description: "When your opponent activates a card or effect (Quick Effect): You can banish this card you control until the End Phase; banish cards your opponent controls up to the number of Tuners in your GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-        who: "opponent",
-      }) : $0);
+      return ((g.chainLink != null) && (g.chainLink.player !== g.player));
     },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "grave",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
     event: "attack_declared",
+    description: "When an opponent's monster declares an attack: You can banish this card you control until the End Phase; negate the attack, then end the Battle Phase.",
+    condition: (g) => {
+      return ((g.attack != null) && (g.attack.player !== g.player));
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "negateAttack",
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon 1 \"Red Nova Dragon\" from your GY.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed: You can Special Summon 1 \"Red Nova Dragon\" from your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -33,10 +72,9 @@ export default defineCard(82323997, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["red nova dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

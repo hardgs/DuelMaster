@@ -6,26 +6,23 @@ export default defineCard(13166648, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 LIGHT Dragon-Type Xyz Monster from your Extra Deck in Attack Position, then the attacking monster attacks it instead, and you proceed to damage calculation.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When an opponent's Xyz Monster declares a direct attack: Special Summon 1 LIGHT Dragon-Type Xyz Monster from your Extra Deck in Attack Position, then the attacking monster attacks it instead, and you proceed to damage calculation. Its ATK becomes equal to the attacking monster's, also its effects ar",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            pos: "attack",
             race: "Dragon",
             attribute: "LIGHT",
+            kind: "monster",
             isXyz: true,
           },
           n: {

@@ -1,4 +1,19 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(2061963, "Number 104: Masquerade", function(c)
-  c:ignition{ range = { "monster" }, description = "You can detach 1 Xyz Material from this card;", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "battle", who = "opponent" }) and kit.check_cond(g, { t = "phase", phase = "battle", who = "opponent" }) end, cost = function(g) if kit.pay(g, { op = "detach", n = 1 }) == false then return false end return true end, operation = function(g) kit.op(g, { op = "negate", destroy = false }) kit.op(g, { op = "damage", n = 800, who = "opponent" }) end }
+  c:ignition{
+    range = { "monster" },
+    description = "During either player's Battle Phase, when an opponent's monster effect is activated: You can detach 1 Xyz Material from this card; negate the activation, and if you do, inflict 800 damage to your opponent.",
+    operation = function(g)
+      kit.op(g, { op = "negate" })
+      kit.op(g, { op = "damage", n = 800, who = "opponent" })
+    end,
+  }
+  c:ignition{
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Once per turn: You can send the top card of your opponent's Deck to the Graveyard.",
+    operation = function(g)
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "opponent", where = "deck", filter = {}, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

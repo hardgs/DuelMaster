@@ -1,11 +1,16 @@
 // GENERATED from 30691817.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(30691817, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Marincess\" Spell from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    description: "If this card is Link Summoned: You can add 1 \"Marincess\" Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +19,8 @@ export default defineCard(30691817, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["marincess"],
+            kind: "spell",
           },
           n: {
             min: 1,

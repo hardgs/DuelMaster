@@ -1,43 +1,75 @@
 // GENERATED from 54611591.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per, kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(54611591, (c) => {
-  c.continuous({
-    stat: {
-      atk: (g, t) => {
-        return (800 * kit_count_per(g, {
-          text: "fiend monster currently in your gy",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "fiend monster currently in your gy",
-        }));
-      },
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 800 ATK for each Fiend monster currently in your GY.",
-  });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "Inflict 500 damage to your opponent for each Fiend monster in your GY.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned: You can activate this effect; if you still control this face-up card, your opponent chooses 1 of these effects for you to apply.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      let opt = await g.selectOption(g.player, ["This card gains 800 ATK for each Fiend monster currently in your GY.", "Inflict 500 damage to your opponent for each Fiend monster in your GY."], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "stat",
+          sel: {
+            t: "event",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          atk: 800,
+          dur: "end_turn",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "damage",
+          n: 500,
+          who: "opponent",
+        });
+      }
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "battle_destroyed",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is destroyed by battle or card effect: You can send 1 monster your opponent controls to the GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
-        op: "damage",
-        n: 500,
-        who: "opponent",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

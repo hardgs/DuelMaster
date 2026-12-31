@@ -1,23 +1,17 @@
 // GENERATED from 78836195.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(78836195, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can Special Summon 1 \"Swordsoul Token\" (Wyrm/Tuner/WATER/Level 4/ATK 0/DEF 0).",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      });
-    },
+    description: "Target 1 face-up monster you control; banish up to 5 \"Swordsoul\" cards and/or Wyrm monsters from your GY, and if you do, that monster gains 300 ATK for each card banished this way.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,11 +19,9 @@ export default defineCard(78836195, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -37,28 +29,59 @@ export default defineCard(78836195, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "banish",
         sel: {
-          t: "search",
-          who: "both",
-          where: "deck",
+          t: "cards",
+          who: "me",
+          where: "grave",
           filter: {
-            where: "field",
-            who: "both",
+            names: ["swordsoul"],
+            race: "Wyrm",
             kind: "monster",
-            attribute: "WATER",
-            names: ["swordsoul token"],
-            level: 4,
-            atk: 0,
-            typeInc: "Tuner",
-            isToken: true,
           },
           n: {
             min: 1,
-            max: 1,
+            max: 5,
           },
         },
-        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 300,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.trigger({
+    range: ["banished"],
+    speed: 2,
+    event: "banished",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is banished: You can Special Summon 1 \"Swordsoul Token\" (Wyrm/Tuner/WATER/Level 4/ATK 0/DEF 0). While that Token is in the Monster Zone, the player who Summoned it cannot Special Summon monsters from the Extra Deck, except Synchro Monsters.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "token",
+        count: 1,
+        name: "Swordsoul",
+        atk: 0,
+        def: 0,
+        level: 4,
+        attribute: "WATER",
       });
     },
   });

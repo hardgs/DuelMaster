@@ -8,7 +8,19 @@ export default defineCard(25866285, (c) => {
     description: "When a face-up \"Naturia\" monster you control is selected as an attack target, you can send this face-up card you control to the Graveyard to negate that attack and end the Battle Phase.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negateAttack",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "field",
+          filter: {
+            faceUp: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

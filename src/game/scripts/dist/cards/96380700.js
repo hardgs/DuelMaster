@@ -4,22 +4,20 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(96380700, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 other Cyberse monster",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 other Cyberse monster, then target 1 \"Code Talker\" monster in your GY with a different original name from that monster; Special Summon it to your zone this card points to.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,10 +34,8 @@ export default defineCard(96380700, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["code talker"],
+          kind: "monster",
         },
       });
     },
@@ -48,6 +44,11 @@ export default defineCard(96380700, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

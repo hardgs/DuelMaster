@@ -6,12 +6,12 @@ export default defineCard(90452877, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Kozmo\" monster you control; destroy it, and if you do, banish 1 card your opponent controls or in their Graveyard.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(90452877, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["kozmo"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(90452877, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
@@ -42,11 +45,7 @@ export default defineCard(90452877, (c) => {
           t: "cards",
           who: "opponent",
           where: "grave",
-          filter: {
-            where: "grave",
-            who: "opponent",
-            kind: "monster",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

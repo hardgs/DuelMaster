@@ -1,12 +1,21 @@
 // GENERATED from 93877990.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(93877990, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can inflict 200 damage to your opponent for each \"Fire Formation\" Spell/Trap you control.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned: You can inflict 200 damage to your opponent for each \"Fire Formation\" Spell/Trap you control.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",
@@ -17,23 +26,27 @@ export default defineCard(93877990, (c) => {
   });
   c.quick({
     range: ["monster"],
-    description: "destroy it.",
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "battle",
-        who: "me",
-      }) : $0);
+    description: "During the Battle Phase (Quick Effect): You can send 1 face-up \"Fire Formation\" Spell/Trap you control to the GY, then target 1 card your opponent controls; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["fire formation"],
+          kind: "spelltrap",
+          faceUp: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -44,11 +57,7 @@ export default defineCard(93877990, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -56,6 +65,11 @@ export default defineCard(93877990, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

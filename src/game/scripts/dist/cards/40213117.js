@@ -4,13 +4,13 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(40213117, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon 1 Level 4 or lower Spellcaster-Type monster from your hand.",
+    range: ["hand"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can reveal 1 \"Spellbook\" Spell Card in your hand; Special Summon 1 Level 4 or lower Spellcaster-Type monster from your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -19,10 +19,8 @@ export default defineCard(40213117, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             race: "Spellcaster",
+            kind: "monster",
             levelMax: 4,
           },
           n: {

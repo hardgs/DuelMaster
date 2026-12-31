@@ -1,11 +1,16 @@
 // GENERATED from 30068809.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(30068809, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
     description: "Add 1 \"Adamancipator\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
@@ -15,10 +20,8 @@ export default defineCard(30068809, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["adamancipator"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -30,24 +33,24 @@ export default defineCard(30068809, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "add this card to your hand.",
+    range: ["hand", "set"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
-    },
+    description: "If this card is in your GY: You can place 1 card from your hand on top of the Deck; add this card to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

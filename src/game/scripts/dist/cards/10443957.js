@@ -1,21 +1,45 @@
 // GENERATED from 10443957.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(10443957, (c) => {
-  c.quick({
+  c.ignition({
     range: ["monster"],
-    speed: 2,
-    description: "You can detach 1 material from this card;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
+    description: "Once per turn: You can target 1 face-up Attack Position monster on the field; attach it to this card as material.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "both",
+        filter: {
+          kind: "monster",
+          faceUp: true,
+        },
       });
+    },
+    operation: (g) => {
+    },
+  });
+  c.quick({
+    range: ["monster"],
+    speed: 3,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "when a card or effect is activated (Quick Effect): You can detach 1 material from this card; negate the activation, and if you do, destroy it.",
+    condition: (g) => {
+      return (g.chainLink != null);
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -29,12 +53,17 @@ export default defineCard(10443957, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,32 +1,26 @@
 // GENERATED from 2158562.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(2158562, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Destroy all face-up Spell Cards on the field.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
+    event: "tribute_summoned",
     mandatory: true,
-    event: "normal_summoned",
+    description: "If this card is Tribute Summoned: Destroy all face-up Spell Cards on the field.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "both",
-            kind: "spelltrap",
+            kind: "spell",
             faceUp: true,
           },
           n: {

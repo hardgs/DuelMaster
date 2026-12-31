@@ -1,22 +1,21 @@
 // GENERATED from 59277750.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(59277750, (c) => {
-  c.activate({
+  c.trigger({
     range: ["set"],
     speed: 2,
-    description: "Special Summon 1 monster from your hand, but return it to the hand at the end of the Battle Phase.",
+    event: "attack_declared",
+    mandatory: true,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When an opponent's monster declares an attack: Special Summon 1 monster from your hand, but return it to the hand at the end of the Battle Phase. While you control that face-up Special Summoned monster, your opponent cannot target other monsters for attacks.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-        who: "opponent",
-      });
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -26,8 +25,6 @@ export default defineCard(59277750, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
             kind: "monster",
           },
           n: {
@@ -38,23 +35,5 @@ export default defineCard(59277750, (c) => {
         pos: "attack",
       });
     },
-  });
-  c.continuous({
-    props: ["cannot_be_attack_target"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-          },
-        },
-      });
-    },
-    description: "your opponent cannot target other monsters for attacks.",
   });
 }, { name: "Intruder Alarm - Yellow Alert" });

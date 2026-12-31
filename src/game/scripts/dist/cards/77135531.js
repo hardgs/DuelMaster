@@ -1,34 +1,44 @@
 // GENERATED from 77135531.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(77135531, (c) => {
-  c.continuous({
-    stat: {
-      atk: 300,
-      def: 0,
+  c.ignition({
+    range: ["hand"],
+    description: "You can send 1 Dragon-Type monster from your hand to the Graveyard; this card gains 300 ATK.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "hand",
+        n: 1,
+        filter: {
+          race: "Dragon",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        atk: 300,
+        dur: "end_turn",
       });
     },
-    description: "this card gains 300 ATK.",
   });
-  c.trigger({
-    range: ["grave"],
-    description: "Special Summon that target.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "equipped")) ? kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      }) : $0);
-    },
-    event: "sent_to_grave",
+  c.ignition({
+    range: ["monster"],
+    description: "When this card you control is sent to your Graveyard by your opponent's card effect: You can target 1 Dragon-Type Normal Monster in either player's Graveyard; Special Summon that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -39,10 +49,8 @@ export default defineCard(77135531, (c) => {
         where: "grave",
         who: "both",
         filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
           race: "Dragon",
+          kind: "monster",
           isNormal: true,
         },
       });
@@ -52,6 +60,11 @@ export default defineCard(77135531, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

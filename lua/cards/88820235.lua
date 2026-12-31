@@ -1,5 +1,13 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(88820235, "Elemental HERO Shining Phoenix Enforcer", function(c)
-  c:continuous{ stat = { atk = function(g, t) return 300 * kit.count_per(g, { text = "\"elemental hero\" card in your graveyard" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "\"elemental hero\" card in your graveyard" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 300 ATK for each \"Elemental HERO\" card in your Graveyard." }
-  c:continuous{ props = { "indestructible_battle" }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card cannot be destroyed by battle." }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains 300 ATK for each \"Elemental HERO\" card in your Graveyard.",
+    stat = { atk = function(g, t) return 300 * #kit.candidates({ t = "cards", who = "me", where = "grave", filter = { names = { "elemental hero" } } }, g) end },
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card cannot be destroyed by battle.",
+    props = { "indestructible_battle" },
+  }
 end)

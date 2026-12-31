@@ -732,7 +732,7 @@ export function transaction(fn) {
 // Gives a new account a playable collection and a legal starter deck (40 main-deck cards).
 export async function giveStarterContent(tx, userId) {
   const pick = (where, n) => tx.all(
-    `SELECT id FROM cards WHERE ${PLAYABLE} AND ${where} ORDER BY RANDOM() LIMIT ?`, [n]
+    `SELECT id FROM cards WHERE ${PLAYABLE} AND ${where} AND id NOT IN (SELECT card_id FROM banlist WHERE LOWER(status) = 'forbidden') ORDER BY RANDOM() LIMIT ?`, [n]
   );
   const monsters = pick("is_monster = 1 AND level <= 4 AND is_fusion = 0 AND is_synchro = 0 AND is_xyz = 0 AND is_link = 0", 22);
   const spells = pick("is_spell = 1", 10);

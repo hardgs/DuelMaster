@@ -6,19 +6,18 @@ export default defineCard(48135190, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "return them to the hand.",
+    description: "Target 1 Spell/Trap Card on each side of the field; return them to the hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
-          max: 1,
+          max: 99,
+          all: true,
         },
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
         },
       });
@@ -28,6 +27,11 @@ export default defineCard(48135190, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

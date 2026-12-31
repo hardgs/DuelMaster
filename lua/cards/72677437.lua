@@ -1,5 +1,27 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(72677437, "Vennominon the King of Poisonous Snakes", function(c)
-  c:continuous{ stat = { atk = function(g, t) return 500 * kit.count_per(g, { text = "reptile-type monster in your graveyard" }) end, def = function(g, t) return 0 * kit.count_per(g, { text = "reptile-type monster in your graveyard" }) end }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "self" } }) end, description = "This card gains 500 ATK for each Reptile-Type monster in your Graveyard." }
-  c:trigger{ range = { "grave" }, description = "Special Summon this card.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = { "battle_destroyed" }, reason = "battle" }) end, event = "battle_destroyed", operation = function(g) kit.op(g, { op = "summon", sel = { t = "self" }, pos = "attack" }) end }
+  c:continuous{
+    range = { "monster" },
+    description = "This card is unaffected by \"Venom Swamp\".",
+    props = { "indestructible_effect" },
+  }
+  c:continuous{
+    range = { "monster" },
+    description = "This card gains 500 ATK for each Reptile-Type monster in your Graveyard.",
+    stat = { atk = function(g, t) return 500 * #kit.candidates({ t = "cards", who = "me", where = "grave", filter = { race = "Reptile", kind = "monster" } }, g) end },
+  }
+  c:trigger{
+    range = { "grave" },
+    speed = 1,
+    event = "battle_destroyed",
+    description = "When this card is destroyed by battle and sent to the Graveyard: You can banish 1 other Reptile-Type monster from your Graveyard; Special Summon this card.",
+    condition = function(g) return kit.self_ok(g, "card") and g:freeMonsterZones(g.player) > 0 end,
+    cost = function(g)
+      if kit.pay(g, { op = "banishFrom", from = "grave", n = 1, filter = { race = "Reptile", kind = "monster" } }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
+    end,
+  }
 end)

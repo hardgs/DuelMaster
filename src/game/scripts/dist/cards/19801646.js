@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(19801646, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 7 WATER monster from your Deck to your hand.",
+    description: "If this face-up card is destroyed by battle, or leaves the field because of an opponent's card effect while its owner controls it: You can add 1 Level 7 WATER monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +14,9 @@ export default defineCard(19801646, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             attribute: "WATER",
+            kind: "monster",
             level: 7,
-            exclude: "deck",
           },
           n: {
             min: 1,

@@ -1,12 +1,27 @@
 // GENERATED from 42901635.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(42901635, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "destroy it.",
+    range: ["grave"],
+    description: "You can banish 1 Level 4 or lower \"Magnet Warrior\" monster from your Graveyard, then target 1 card your opponent controls; destroy it.",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["magnet warrior"],
+          race: "Warrior",
+          kind: "monster",
+          levelMax: 4,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +31,7 @@ export default defineCard(42901635, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,35 +39,36 @@ export default defineCard(42901635, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.trigger({
     range: ["grave"],
-    description: "Special Summon them.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
-    },
+    speed: 1,
     event: "battle_destroyed",
+    description: "If this card is destroyed by battle, or if this card in its owner's possession is destroyed by an opponent's card effect: You can target 1 each of your banished \"Alpha The Electromagnet Warrior\", \"Beta The Electromagnet Warrior\", and \"Gamma The Electromagnet Warrior\"; Special Summon them.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
-          max: 1,
+          max: 99,
+          all: true,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
-          names: ["alpha the electromagnet warrior"],
+          names: ["alpha the electromagnet warrior", "beta the electromagnet warrior", "gamma the electromagnet warrior"],
+          race: "Warrior",
         },
       });
     },
@@ -65,6 +77,11 @@ export default defineCard(42901635, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

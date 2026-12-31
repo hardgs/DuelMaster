@@ -1,13 +1,17 @@
 // GENERATED from 93473606.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(93473606, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["hand", "set"],
     speed: 2,
-    description: "equip this card to it.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 \"Amazement\" monster you control or 1 face-up monster your opponent controls; equip this card to it. You can activate the following effect, based on which player controls the equipped monster; ● You: During the Main Phase: Place 1 card from your hand on the bottom of the Deck, then draw 1 ca",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,56 +19,23 @@ export default defineCard(93473606, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
-        who: "me",
+        where: "monster",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["amazement"],
           kind: "monster",
           faceUp: true,
-          names: ["amazement"],
         },
       });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "Place 1 card from your hand on the bottom of the Deck",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 1,
             max: 1,
@@ -77,19 +48,6 @@ export default defineCard(93473606, (c) => {
         n: 1,
         who: "me",
       });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
     },
   });
 }, { name: "Amaze Attraction Wonder Wheel" });

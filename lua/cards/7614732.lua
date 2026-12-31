@@ -1,5 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(7614732, "Greater Polymerization", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "This card cannot be destroyed by card effects.", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "indestructible_effect", dur = "permanent" }) end }
-  c:trigger{ range = { "spell" }, description = "inflict piercing battle damage.", condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "attack_declared" }) end, mandatory = true, event = "attack_declared", operation = function(g) kit.op(g, { op = "addProp", sel = { t = "self" }, prop = "piercing", dur = "permanent" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Fusion Summon 1 Fusion Monster from your Extra Deck, using 3 or more monsters from your hand or field as Fusion Material, and if you do, it gains these effects.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "This card cannot be destroyed by card effects.", "If this card attacks a Defense Position monster, inflict piercing battle damage." }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "addProp", sel = { t = "self", n = { min = 1, max = 99, all = true } }, prop = "indestructible_effect", dur = "end_turn" })
+      end
+    end,
+  }
 end)

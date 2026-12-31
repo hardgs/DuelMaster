@@ -1,58 +1,31 @@
 // GENERATED from 86321248.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(86321248, (c) => {
-  c.continuous({
-    stat: {
-      atk: 300,
-      def: 0,
-    },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 300 ATK.",
-  });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "Inflict 500 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "damage_dealt",
-        reason: "battle",
-        who: "opponent",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "damage_dealt",
+    speed: 1,
+    description: "This card gains the appropriate effects if you Normal Summon it by Tributing these monsters.\n● Green Gadget: This card gains 300 ATK.\n● Red Gadget: If this card inflicts battle damage to your opponent by a direct attack: Inflict 500 damage to your opponent.\n● Yellow Gadget: If this card destroys an ",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 300,
+        dur: "end_turn",
+      });
       await kit_op(g, {
         op: "damage",
         n: 500,
         who: "opponent",
       });
-    },
-  });
-  c.trigger({
-    range: ["grave"],
-    description: "Inflict 700 damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "battle_destroyed",
-    operation: async (g) => {
       await kit_op(g, {
         op: "damage",
         n: 700,

@@ -1,36 +1,22 @@
 // GENERATED from 85909450.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(85909450, (c) => {
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack your opponent directly.",
+    props: ["direct_attack"],
   });
-  c.continuous({
-    props: ["cannot_be_attack_target"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-            names: ["harpie"],
-          },
-        },
-      });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "phase_start",
+    mandatory: true,
+    description: "During each of your End Phases: Detach 1 Xyz Material from this card.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
     },
-    description: "Your opponent cannot target any \"Harpie\" monsters with effects or for attacks.",
+    operation: (g) => {
+    },
   });
 }, { name: "Harpie's Pet Phantasmal Dragon" });

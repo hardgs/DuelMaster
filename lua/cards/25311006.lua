@@ -1,21 +1,16 @@
--- GENERATED from src/game/scripts/gen/25311006.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(25311006, "Triple Tactics Talent", function(c)
   c:activate{
-    description = "Target 1 face-up monster your opponent controls; take control of it until the End Phase (approximated: it cannot attack or change position while controlled).",
-    condition = function(g) return (#g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end) > 0) end,
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If your opponent has activated a monster effect during your Main Phase this turn: Activate 1 of these effects; \u{25cf} Draw 2 cards.",
+    condition = function(g) return (g.isMyTurn and g.isMainPhase) end,
     operation = function(g)
-      local pool = g:monsters(g:opponentOf(g.player)).filter(function(h) return not truthy(h.raw.faceDown) end)
-      if not truthy(#pool) then
-        return
+      local opt = g:selectOption(g.player, { "Take control of 1 monster your opponent controls until the End Phase.", "Look at your opponent's hand, and choose 1 card from it to shuffle into the Deck" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "control", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, who = "me" })
       end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Take control of 1 monster" })
-      if not truthy(#ts) then
-        return
-      end
-      g:addProp(ts[1], "cannot_attack", { duration = "end_turn" })
-      g:addProp(ts[1], "cannot_change_position", { duration = "end_turn" })
-      g:log("Control change approximated: the monster cannot attack or change position this turn.")
     end,
   }
 end)

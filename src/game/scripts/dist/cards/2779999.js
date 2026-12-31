@@ -6,7 +6,7 @@ export default defineCard(2779999, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all Attack Position monsters your opponent controls.",
+    description: "When a Plant-Type monster you control is targeted for an attack: Destroy all Attack Position monsters your opponent controls.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,10 +15,7 @@ export default defineCard(2779999, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
-            pos: "attack",
           },
           n: {
             min: 1,

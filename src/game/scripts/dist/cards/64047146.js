@@ -1,73 +1,42 @@
 // GENERATED from 64047146.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(64047146, (c) => {
-  c.activate({
-    description: "Equip to 1 face-up monster. It gains 700 ATK. When this card is sent from the field to the GY: return it to the top of the Deck.",
-    condition: (g) => {
-      return g.cards({
-        player: "both",
-        location: "monster",
-        faceUp: true,
-      }).some((h) => {
-        return true;
-      });
-    },
-    operation: async (g) => {
-      let ts = await g.selectCards({
-        from: g.cards({
-          player: "both",
-          location: "monster",
-          faceUp: true,
-          filter: (h) => {
-            return true;
-          },
-        }),
-        min: 1,
-        max: 1,
-        title: "Select 1 monster to equip",
-      });
-      if (T(truthy(len(ts)))) {
-        g.setFlag(g.card, "equip", ts[0].uid);
-      } else {
-        g.destroy(g.card);
-      }
-    },
-  });
   c.continuous({
-    range: ["spell"],
+    range: ["spell", "field"],
+    description: "The equipped monster gains 700 ATK and DEF.",
     stat: {
       atk: 700,
-      def: 0,
+      def: 700,
     },
     appliesTo: (g, t) => {
-      return (t.uid === g.flag(g.card, "equip"));
-    },
-    description: "It gains 700 ATK.",
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.event.card)) ? (g.event.card.uid === g.flag(g.card, "equip")) : $0);
-    },
-    operation: (g) => {
-      g.destroy(g.card);
+      return (g.flag(g.card, "equip") === t.uid);
     },
   });
   c.trigger({
-    event: "sent_to_grave",
     range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     mandatory: true,
+    description: "When this card is sent from the field to the Graveyard: Return it to the top of the Deck.",
     condition: (g) => {
-      return ((g.event.card === g.card) && (g.event.from === "spell"));
+      let $0, $1, $2;
+      return (T($2 = (T($1 = (T($0 = kit_self_ok(g, "card")) ? (g.event.from !== "hand") : $0)) ? (g.event.from !== "deck") : $1)) ? (g.event.from !== "extra") : $2);
     },
-    operation: (g) => {
-      g.toDeck(g.card, {
-        position: "top",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "top",
       });
     },
   });

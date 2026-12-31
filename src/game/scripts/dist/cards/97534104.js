@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(97534104, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 DARK monster with 1500 or less ATK from your Deck in Attack Position, except \"Mystic Potato\".",
+    description: "If this card on the field is destroyed by card effect and sent to the GY: You can Special Summon 1 DARK monster with 1500 or less ATK from your Deck in Attack Position, except \"Mystic Potato\".",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,13 +14,8 @@ export default defineCard(97534104, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "attack",
             attribute: "DARK",
-            names: ["mystic potato"],
-            exclude: "mystic potato",
+            kind: "monster",
             atkMax: 1500,
           },
           n: {

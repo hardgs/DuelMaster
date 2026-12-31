@@ -1,21 +1,15 @@
--- GENERATED from src/game/scripts/gen/81119816.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(81119816, "Prank-Kids Fansies", function(c)
   c:trigger{
+    range = { "grave", "hand" },
+    speed = 1,
     event = "sent_to_grave",
-    range = { "grave" },
-    description = "If sent to the GY as material: send 1 \"prank-kids\" card from your Deck to the GY.",
-    condition = function(g) return (truthy((truthy((truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid)))) and ((g.event.from == "monster")))) and (g:deck(g.player).some(function(h) return h.name.toLowerCase().includes("prank-kids") end))) end,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "If this card is sent to the GY as material for the Fusion or Link Summon of a \"Prank-Kids\" monster: You can send 1 \"Prank-Kids\" card from your Deck to the GY, except \"Prank-Kids Fansies\", then you can Special Summon 1 \"Prank-Kids\" monster from your hand or Deck in Defense Position, except \"Prank-Kid",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local pool = g:deck(g.player).filter(function(h) return h.name.toLowerCase().includes("prank-kids") end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Send 1 prank-kids card to GY" })
-      if truthy(#ts) then
-        g:sendToGrave(ts)
-        g:shuffle(g.player)
-      end
+      kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "prank-kids" } }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { names = { "prank-kids" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "defense" })
     end,
   }
 end)

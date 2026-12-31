@@ -1,16 +1,15 @@
 // GENERATED from 42781164.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(42781164, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Kewl Tune\" card from your Deck to your hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+    speed: 1,
+    event: "special_summoned",
+    description: "If this card is Special Summoned: You can add 1 \"Kewl Tune\" card from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -20,9 +19,6 @@ export default defineCard(42781164, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["kewl tune"],
           },
           n: {
@@ -34,14 +30,13 @@ export default defineCard(42781164, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can return 1 card your opponent controls to the hand.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
+    description: "If this card is sent to the GY as Synchro Material: You can return 1 card your opponent controls to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -50,11 +45,7 @@ export default defineCard(42781164, (c) => {
           t: "cards",
           who: "opponent",
           where: "field",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "any",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

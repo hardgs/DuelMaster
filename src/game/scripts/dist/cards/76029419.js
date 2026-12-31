@@ -1,17 +1,16 @@
 // GENERATED from 76029419.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(76029419, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "its DEF becomes 0 until the end of this turn (even if this card leaves the field).",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 face-up monster on the field; its DEF becomes 0 until the end of this turn (even if this card leaves the field).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,11 +18,9 @@ export default defineCard(76029419, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -34,44 +31,20 @@ export default defineCard(76029419, (c) => {
         op: "setStat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         key: "def",
         value: 0,
       });
     },
   });
-  c.trigger({
-    range: ["monster"],
-    description: "inflict piercing battle damage.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
-    },
-    mandatory: true,
-    event: "attack_declared",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
   c.continuous({
-    props: ["no_battle_damage"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "You take no battle damage from battles involving this card.",
+    range: ["monster"],
+    description: "If this card attacks a Defense Position monster, inflict piercing battle damage.",
+    props: ["piercing"],
   });
 }, { name: "D/D/D Supersight King Zero Maxwell" });

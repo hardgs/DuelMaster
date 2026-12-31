@@ -1,41 +1,33 @@
 // GENERATED from 64038662.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(64038662, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "Special Summon that target in face-up Defense Position.",
+  c.activate({
+    range: ["set"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          names: ["inzektor"],
-        },
-      });
-    },
+    description: "Once per turn, you can activate 1 of these effects.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "target",
-        },
-        pos: "defense",
-      });
+      let opt = await g.selectOption(g.player, ["Target 2 face-up \"Inzektor\" monsters you control; equip one to the other.", "Target 1 \"Inzektor\" monster you control that is an Equip Card; Special Summon th"], "Choose an effect");
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "cards",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Variable Form" });

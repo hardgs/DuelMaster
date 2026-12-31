@@ -1,24 +1,26 @@
 // GENERATED from 83446909.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(83446909, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Batteryman\" monster, except \"Batteryman Charger\", from your hand or Deck.",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned, you can Special Summon 1 \"Batteryman\" monster, except \"Batteryman Charger\", from your hand or Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["batteryman", "batteryman charger"],
             kind: "monster",
-            names: ["batteryman"],
-            exclude: "batteryman charger",
           },
           n: {
             min: 1,
@@ -26,15 +28,6 @@ export default defineCard(83446909, (c) => {
           },
         },
         pos: "attack",
-      });
-      await kit_op(g, {
-        op: "stat",
-        sel: {
-          t: "self",
-        },
-        atk: 300,
-        def: 0,
-        dur: "permanent",
       });
     },
   });

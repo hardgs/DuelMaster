@@ -1,25 +1,35 @@
 // GENERATED from 40838625.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(40838625, (c) => {
   c.trigger({
-    event: "attack_declared",
+    range: ["set"],
     speed: 2,
+    event: "attack_declared",
+    mandatory: true,
+    description: "When an opponent's monster declares an attack: Change all your opponent's Attack Position monsters to face-down Defense Position. Monsters changed to face-down Defense Position by this effect cannot change their battle positions.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.controller !== g.player) : $0);
+      return ((g.attack != null) && (g.attack.player !== g.player));
     },
-    operation: (g) => {
-      let $0;
-      $0 = g.monsters(g.opponentOf(g.player)).filter((h) => {
-        return h.inAttackPosition();
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "changePos",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "monster",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "facedown",
       });
-      for (let $i3 = 0; $i3 < $0.length; $i3++) {
-        const _ = $i3 + 1; const m = $0[$i3];
-        g.changePosition(m, "facedown");
-      }
     },
-    description: "When an opponent monster declares an attack: change all their Attack Position monsters to face-down Defense Position.",
   });
 }, { name: "Quaking Mirror Force" });

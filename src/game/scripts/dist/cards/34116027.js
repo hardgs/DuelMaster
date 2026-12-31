@@ -5,12 +5,12 @@ import { kit_op } from '../kit.js';
 export default defineCard(34116027, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 Level 4 or lower Dragon or Winged Beast monster from your Deck to your hand",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can add 1 Level 4 or lower Dragon or Winged Beast monster from your Deck to your hand, then discard 1 Dragon or Winged Beast monster.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -19,12 +19,9 @@ export default defineCard(34116027, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            race: "Winged Beast",
             kind: "monster",
-            race: "Beast",
             levelMax: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,

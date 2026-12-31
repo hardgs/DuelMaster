@@ -1,0 +1,14 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(52684508, "Inferno Fire Blast", function(c)
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "Target 1 \"Red-Eyes B. Dragon\" in your Monster Zone; inflict damage to your opponent equal to its original ATK. \"Red-Eyes B. Dragon\" cannot attack the turn you activate this card.",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "me", filter = { names = { "red-eyes b. dragon" }, race = "Dragon", kind = "monster" } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "damagePer", who = "opponent", sel = { t = "event", n = { min = 1, max = 99, all = true } }, stat = "atk", mult = 1 })
+    end,
+  }
+end)

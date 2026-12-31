@@ -1,11 +1,16 @@
 // GENERATED from 27420823.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(27420823, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can detach 1 material from this card;",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can detach 1 material from this card; add 1 \"K9\" card from your Deck to your hand, then if your opponent has activated a monster effect this turn, you can Set 1 \"K9\" Quick-Play Spell from your Deck or GY.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "detach",
@@ -23,9 +28,6 @@ export default defineCard(27420823, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["k9"],
           },
           n: {
@@ -35,23 +37,36 @@ export default defineCard(27420823, (c) => {
         },
         reveal: true,
       });
+      await kit_op(g, {
+        op: "setCard",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["k9"],
+            kind: "spell",
+            isQuickPlay: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
     },
   });
   c.quick({
     range: ["monster"],
-    speed: 2,
-    description: "You can detach 1 material from this card;",
+    speed: 3,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "When your opponent activates a monster effect in the hand or GY (Quick Effect): You can detach 1 material from this card; negate that effect.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-        who: "opponent",
-        kind: "monster",
-      });
+      return ((((g.chainLink != null) && (g.chainLink.player !== g.player)) && (g.chainLink.card != null)) && g.chainLink.card.isMonster());
     },
     cost: async (g) => {
       if ((await kit_pay(g, {
@@ -62,15 +77,7 @@ export default defineCard(27420823, (c) => {
       }
       return true;
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "target",
-        },
-        prop: "negated_effects",
-        dur: "end_turn",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "K9-17 \"Ripper\"" });

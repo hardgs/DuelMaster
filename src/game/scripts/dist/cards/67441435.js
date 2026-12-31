@@ -1,28 +1,38 @@
 // GENERATED from 67441435.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(67441435, (c) => {
   c.ignition({
     range: ["grave"],
-    description: "You can send the top card of your Deck to the GY, and if you do, Special Summon this card.",
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
     },
+    description: "If this card is in your GY: You can send the top card of your Deck to the GY, and if you do, Special Summon this card.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      });
+      return (g.freeMonsterZones(g.player) > 0);
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "mill",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "deck",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Glow-Up Bulb" });

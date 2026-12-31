@@ -5,8 +5,8 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(75652080, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "destroy them.",
+    speed: 2,
+    description: "Target 1 Spell/Trap you control and 1 Spell/Trap your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,10 +15,8 @@ export default defineCard(75652080, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
         },
       });
@@ -28,6 +26,11 @@ export default defineCard(75652080, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

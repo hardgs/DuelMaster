@@ -5,21 +5,19 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 export default defineCard(20154092, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other \"Chronomaly\" monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 other \"Chronomaly\" monster, then target 1 face-up monster your opponent controls; its ATK becomes 0 until the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["chronomaly"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -33,11 +31,9 @@ export default defineCard(20154092, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -48,6 +44,11 @@ export default defineCard(20154092, (c) => {
         op: "setStat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         key: "atk",
         value: 0,

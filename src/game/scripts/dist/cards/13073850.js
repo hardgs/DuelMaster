@@ -1,41 +1,79 @@
 // GENERATED from 13073850.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(13073850, (c) => {
   c.continuous({
+    range: ["spell", "field"],
+    description: "All \"Qli\" monsters you control gain 300 ATK.",
     stat: {
       atk: 300,
-      def: 0,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "any",
-            names: ["qli"],
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        names: ["qli"],
+        kind: "monster",
+      }, t, g));
     },
-    description: "All \"Qli\" monsters you control gain 300 ATK.",
   });
   c.trigger({
     range: ["monster"],
-    description: "return it to the hand.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    speed: 1,
     event: "normal_summoned",
+    mandatory: true,
+    description: "If this card is Normal Summoned without Tributing, or is Special Summoned, its Level becomes 4 and its original ATK becomes 1800.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "level",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        value: 4,
+        dur: "permanent",
+      });
+      await kit_op(g, {
+        op: "setStat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        key: "atk",
+        value: 1800,
+      });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "normal_summoned",
+    mandatory: true,
+    description: "If this card is Normal Summoned/Set, it is unaffected by activated effects from any monster whose original Level/Rank is lower than this card's current Level.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "tribute_summoned",
+    description: "When this card is Tribute Summoned by Tributing a \"Qli\" monster(s): You can target 1 card on the field; return it to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -45,11 +83,7 @@ export default defineCard(13073850, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -57,13 +91,13 @@ export default defineCard(13073850, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
-  });
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "Your opponent cannot activate cards or effects in response to this effect's activation.",
   });
 }, { name: "Qliphort Stealth" });

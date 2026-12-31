@@ -5,13 +5,18 @@ import { kit_op } from '../kit.js';
 export default defineCard(96677818, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "return them to the top of the Deck in any order.",
+    speed: 2,
+    description: "Look at the top 3 cards of your Deck, then return them to the top of the Deck in any order.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "top",
       });

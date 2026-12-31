@@ -3,9 +3,19 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(59120809, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "Special Summon it",
+    description: "Unaffected by the activated effects of Defense Position monsters.",
+    props: ["indestructible_effect"],
+  });
+  c.ignition({
+    range: ["grave"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if this card is in the Extra Monster Zone: You can target 1 Level 3 \"Scareclaw\" monster in your GY; Special Summon it, and if you do, add 1 \"Scareclaw\" monster from your Deck to your hand, also you cannot Special Summon monsters for the rest of this turn, except \"Scareclaw\" monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,10 +26,8 @@ export default defineCard(59120809, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["scareclaw"],
+          kind: "monster",
           level: 3,
         },
       });
@@ -29,6 +37,11 @@ export default defineCard(59120809, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -39,11 +52,8 @@ export default defineCard(59120809, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["scareclaw"],
-            exclude: "scareclaw",
+            kind: "monster",
           },
           n: {
             min: 1,

@@ -6,7 +6,7 @@ export default defineCard(41850466, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Number C1000: Numerounius\" from the Extra Deck that becomes 10,000 ATK/1000 DEF, and if you do, attach all 5 targets to it as material",
+    description: "If a face-up \"Number C1: Numeron Chaos Gate Sunya\" you control was destroyed by a monster effect this turn: You can target 1 of your \"Numeron Network\", and 4 of your \"Number\" Xyz Monsters, that are banished or in your GY; Special Summon 1 \"Number C1000: Numerounius\" from the Extra Deck that becomes ",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,13 +14,11 @@ export default defineCard(41850466, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: ["grave", "banished"],
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["numeron network", "number"],
           kind: "monster",
-          names: ["numeron network"],
           isXyz: true,
         },
       });
@@ -31,17 +29,30 @@ export default defineCard(41850466, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["number c1000: numerounius"],
+            kind: "monster",
           },
           n: {
             min: 1,
-            max: 99,
-            all: true,
+            max: 1,
+          },
+        },
+        pos: "attack",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
           },
         },
         pos: "attack",

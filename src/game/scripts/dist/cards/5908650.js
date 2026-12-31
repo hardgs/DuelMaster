@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(5908650, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "add it to your hand.",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can target 1 LIGHT Fairy-Type monster in your Graveyard; add it to your hand.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,9 @@ export default defineCard(5908650, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Fairy",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -34,6 +32,11 @@ export default defineCard(5908650, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

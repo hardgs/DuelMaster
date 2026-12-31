@@ -1,33 +1,29 @@
 // GENERATED from 73428497.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per, kit_op, kit_pay } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates, kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(73428497, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 200 ATK for each \"Geargia\" monster you control.",
     stat: {
       atk: (g, t) => {
-        return (200 * kit_count_per(g, {
-          text: "\"geargia\" monster you control",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "\"geargia\" monster you control",
-        }));
+        return (200 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            names: ["geargia"],
+            kind: "monster",
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 200 ATK for each \"Geargia\" monster you control.",
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; Special Summon 1 \"Geargia\" monster from your Deck in Defense Position, except \"Geargiarsenal\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -44,12 +40,8 @@ export default defineCard(73428497, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["geargia"],
-            exclude: "geargiarsenal",
+            kind: "monster",
           },
           n: {
             min: 1,

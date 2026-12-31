@@ -6,16 +6,15 @@ export default defineCard(4931121, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Tribute 1 DARK monster with 2000 or more DEF;",
+    description: "Tribute 1 DARK monster with 2000 or more DEF; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less DEF.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           attribute: "DARK",
+          kind: "monster",
+          defMin: 2000,
         },
       }) === false)) {
         return false;
@@ -24,8 +23,21 @@ export default defineCard(4931121, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "revealHand",
-        who: "opponent",
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            defMax: 1500,
+          },
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

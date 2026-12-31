@@ -1,23 +1,13 @@
--- GENERATED from src/game/scripts/gen/52687916.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(52687916, "Trishula, Dragon of the Ice Barrier", function(c)
   c:trigger{
-    event = "summoned",
-    condition = function(g) return (truthy(g.eventCard) and ((g.eventCard.uid == g.card.uid))) end,
-    description = "When this card is Summoned: banish 1 card from the opponent's hand (random), 1 from their field and 1 from their GY.",
+    range = { "monster" },
+    speed = 1,
+    event = "synchro_summoned",
+    description = "When this card is Synchro Summoned: You can banish up to 1 card each from your opponent's hand, field, and GY.",
+    condition = function(g) return kit.self_ok(g, "card") end,
     operation = function(g)
-      local hand = g:hand(g:opponentOf(g.player))
-      if truthy(#hand) then
-        g:banish(hand[(g:random(#hand)) + 1])
-      end
-      local f = g:monsters(g:opponentOf(g.player)).sort(function(a, b) return (b.atk - a.atk) end)[1]
-      if truthy(f) then
-        g:banish(f)
-      end
-      local gy = g:grave(g:opponentOf(g.player))
-      if truthy(#gy) then
-        g:banish(gy[#gy])
-      end
+      kit.op(g, { op = "banish", sel = { t = "cards", who = "opponent", where = "hand", filter = {}, n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

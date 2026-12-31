@@ -6,26 +6,25 @@ export default defineCard(84218527, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon them, but shuffle them into the Deck during the End Phase.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target any number of your banished \"Fortune Lady\" monsters with different names; Special Summon them, but shuffle them into the Deck during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
           min: 1,
           max: 99,
+          all: true,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["fortune lady"],
+          kind: "monster",
         },
       });
     },
@@ -34,6 +33,11 @@ export default defineCard(84218527, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(9897998, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Special Summon 1 WIND Psychic-Type monster with 1500 or less DEF from your Deck.",
+    description: "When this card destroys an opponent's monster by battle and sends it to the Graveyard: You can Special Summon 1 WIND Psychic-Type monster with 1500 or less DEF from your Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,11 +14,10 @@ export default defineCard(9897998, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Psychic",
             attribute: "WIND",
+            kind: "monster",
+            defMax: 1500,
           },
           n: {
             min: 1,

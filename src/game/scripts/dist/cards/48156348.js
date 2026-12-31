@@ -5,21 +5,17 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(48156348, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "destroy those targets.",
+    description: "(You do not use \"Polymerization\".) When this card is Special Summoned: You can target up to 2 cards on the field; destroy those targets.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 0,
+          min: 1,
           max: 2,
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -27,20 +23,21 @@ export default defineCard(48156348, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can return it to the Extra Deck;",
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "battle_end",
+    description: "At the end of the Battle Phase, if this card battled: You can return it to the Extra Deck; Special Summon 2 \"Gladiator Beast\" monsters from your Deck, except \"Gladiator Beast Bestiari\".",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toExtra",
-        sel: {
-          t: "target",
-        },
-      });
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -48,12 +45,9 @@ export default defineCard(48156348, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            race: "Beast",
             names: ["gladiator beast"],
-            exclude: "gladiator beast bestiari",
+            race: "Beast",
+            kind: "monster",
           },
           n: {
             min: 2,

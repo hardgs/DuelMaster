@@ -4,13 +4,13 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(9523599, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "Special Summon it in Defense Position.",
+    range: ["grave"],
     limit: {
       count: 1,
-      per: "duel",
+      per: "turn",
       scope: "name",
     },
+    description: "If this card is used as material for a Link Summon: You can target 1 other Level 4 or lower Cyberse monster in your GY, that was used as material for that Link Summon; Special Summon it in Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -21,11 +21,10 @@ export default defineCard(9523599, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
           levelMax: 4,
+          excludeSelf: true,
         },
       });
     },
@@ -34,6 +33,11 @@ export default defineCard(9523599, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

@@ -1,4 +1,16 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12210097, "Mitsurugi Sacred Boundary", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "shuffle them into the Deck, then if your opponent controls a monster, make them Tribute 1 monster they control (their choice).", limit = { count = 1, per = "turn", scope = "name" }, target = function(g) return kit.target(g, { t = "target", n = { min = 4, max = 4 }, where = "grave", who = "me", filter = { where = "grave", who = "me", kind = "monster", names = { "mitsurugi" }, exclude = "mitsurugi sacred boundary" } }) end, operation = function(g) kit.op(g, { op = "toDeck", sel = { t = "target" }, pos = "shuffle" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "Your opponent cannot target \"Mitsurugi\" Ritual Monsters you control with effects of monsters that were Special Summoned from the Extra Deck. You can target 4 \"Mitsurugi\" cards in your GY, except \"Mitsurugi Sacred Boundary\"; shuffle them into the Deck, then if your opponent controls a monster, make t",
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = { "extra", "deck", "grave" }, who = "me", filter = { names = { "mitsurugi", "mitsurugi sacred boundary" }, kind = "monster", isRitual = true } })
+    end,
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
+      kit.op(g, { op = "tribute", sel = { t = "cards", who = "both", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
+    end,
+  }
 end)

@@ -1,38 +1,17 @@
 // GENERATED from 31006879.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(31006879, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "you can add 1 \"Synchron\" monster from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "and",
-        c: [{
-          t: "chain",
-        }, {
-          t: "control",
-          who: "me",
-          filter: {
-            where: "field",
-            who: "both",
-            kind: "any",
-          },
-          n: {
-            min: 0,
-            max: 0,
-          },
-        }],
-      });
-    },
+    description: "When this card is activated: If you control no other cards, you can add 1 \"Synchron\" monster from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -41,10 +20,8 @@ export default defineCard(31006879, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["synchron"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -56,26 +33,18 @@ export default defineCard(31006879, (c) => {
     },
   });
   c.trigger({
-    description: "draw 2 cards",
+    range: ["spell", "field"],
+    speed: 1,
+    event: "phase_start",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "during your Standby Phase: Place 1 Signal Counter on this card. You can remove 2 Signal Counters from your field and send this face-up card to the GY; draw 2 cards, then send 1 card from your hand to the GY.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "phase_start",
-        who: "me",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "standby",
-        who: "me",
-      }) : $1);
+      return ((g.phase === "standby") && g.isMyTurn);
     },
-    mandatory: true,
-    event: "phase_start",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -83,9 +52,17 @@ export default defineCard(31006879, (c) => {
         who: "me",
       });
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

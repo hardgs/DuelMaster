@@ -5,17 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(10321588, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "add it to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can excavate the top card of your Deck, and if it is an Equip Spell Card, add it to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

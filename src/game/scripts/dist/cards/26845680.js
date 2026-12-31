@@ -6,12 +6,12 @@ export default defineCard(26845680, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "draw 2 cards.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Send 1 \"Orcust\" or \"World Legacy\" monster from your hand or face-up field to the GY; draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

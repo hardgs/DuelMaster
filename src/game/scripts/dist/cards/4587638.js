@@ -1,30 +1,12 @@
 // GENERATED from 4587638.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(4587638, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "attack",
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "piercing",
-        dur: "permanent",
-      });
-    },
-  });
-  c.activate({
-    description: "that target loses 500 ATK and DEF.",
+    description: "If a Beast-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. If you inflict battle damage to your opponent with this effect: Target 1 face-up monster your opponent controls; that target loses 500 ATK and DEF. (This remains even if this card",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -32,11 +14,9 @@ export default defineCard(4587638, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -47,9 +27,13 @@ export default defineCard(4587638, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -500,
-        def: 0,
         dur: "end_turn",
       });
     },

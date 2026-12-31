@@ -5,7 +5,7 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(6836211, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; Special Summon up to 2 \"Penguin\" monsters from your Deck, except \"The Great Emperor Penguin\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -22,14 +22,11 @@ export default defineCard(6836211, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["penguin"],
-            exclude: "the great emperor penguin",
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

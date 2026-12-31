@@ -6,7 +6,7 @@ export default defineCard(45898858, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Water Dragon\" from your hand, Deck, or GY.",
+    description: "Tribute 2 \"Hydrogeddon\" and 1 \"Oxygeddon\"; Special Summon 1 \"Water Dragon\" from your hand, Deck, or GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +15,9 @@ export default defineCard(45898858, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "WATER",
             names: ["water dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,

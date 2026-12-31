@@ -6,7 +6,7 @@ export default defineCard(69196160, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Destroy all monsters you control",
+    description: "Destroy all monsters you control, and if you do, inflict 300 damage to your opponent for each monster destroyed.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,8 +15,6 @@ export default defineCard(69196160, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
           },
           n: {

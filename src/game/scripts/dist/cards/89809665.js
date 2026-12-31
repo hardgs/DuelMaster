@@ -1,41 +1,41 @@
 // GENERATED from 89809665.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_target } from '../kit.js';
 
 export default defineCard(89809665, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Special Summon this card from your hand or GY, but if you Summon it from the GY",
+    range: ["hand"],
+    description: "If you control a monster equipped with an Equip Card: You can Special Summon this card from your hand or GY, but if you Summon it from the GY, banish it when it leaves the field.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-        },
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If this card is in your GY: You can target 1 Warrior monster you control; equip this card to that monster you control as an Equip Spell.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
         n: {
           min: 1,
           max: 1,
         },
+        where: "monster",
+        who: "me",
+        filter: {
+          race: "Warrior",
+          kind: "monster",
+        },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "self",
-        },
-        pos: "attack",
-      });
-      await kit_op(g, {
-        op: "banish",
-        sel: {
-          t: "target",
-        },
-        faceDown: false,
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Infernoble Knight Turpin" });

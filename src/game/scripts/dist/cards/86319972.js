@@ -1,25 +1,42 @@
 // GENERATED from 86319972.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(86319972, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon 1 \"Invoked\" monster from your Extra Deck, ignoring its Summoning conditions, but banish it during the End Phase.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Banish 1 \"Aleister\" monster or 1 Fusion Monster from your GY; Special Summon 1 \"Invoked\" monster from your Extra Deck, ignoring its Summoning conditions, but banish it during the End Phase. If a monster is banished face-up, while this card is in your GY (except during the Damage Step): You can banis",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          names: ["aleister"],
+          kind: "monster",
+          isFusion: true,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["invoked"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -28,55 +45,37 @@ export default defineCard(86319972, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.trigger({
-    range: ["spell"],
-    description: "You can banish this card",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["banished"],
-      }) : $0);
-    },
-    event: "banished",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "banishSelf",
-        from: "any",
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "banished",
-        who: "me",
-        filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
-          names: ["invoked"],
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

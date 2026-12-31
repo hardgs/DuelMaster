@@ -6,7 +6,7 @@ export default defineCard(33057951, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon it in face-up Defense Position.",
+    description: "Target 1 Level 3 or lower Fish, Sea Serpent, or Aqua monster in your GY; Special Summon it in face-up Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,10 +17,8 @@ export default defineCard(33057951, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          race: "Sea Serpent",
           kind: "monster",
-          race: "Aqua",
           levelMax: 3,
         },
       });
@@ -30,8 +28,13 @@ export default defineCard(33057951, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "defense",
+        pos: "attack",
       });
     },
   });

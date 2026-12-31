@@ -5,8 +5,8 @@ import { kit_op } from '../kit.js';
 export default defineCard(69542930, (c) => {
   c.activate({
     range: ["hand", "set"],
-    speed: 1,
-    description: "Special Summon 1 \"Dark Magician of Chaos\" from your hand, Deck, or Graveyard.",
+    speed: 2,
+    description: "Tribute 1 \"Dark Magician\"; Special Summon 1 \"Dark Magician of Chaos\" from your hand, Deck, or Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +15,8 @@ export default defineCard(69542930, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark magician of chaos"],
+            kind: "monster",
           },
           n: {
             min: 1,

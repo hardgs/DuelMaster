@@ -1,4 +1,15 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(82324105, "Limit Impulse", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Send 2 cards from your hand to the GY;", operation = function(g) kit.op(g, { op = "discard", n = 2, who = "me" }) kit.op(g, { op = "summon", sel = { t = "search", who = "both", where = "deck", filter = { where = "field", who = "both", kind = "monster", attribute = "DARK", names = { "soul tokens" }, level = 1, atk = 0, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 2,
+    description = "Send 2 cards from your hand to the GY; Special Summon 2 \"Soul Tokens\" (Fiend/DARK/Level 1/ATK 0/DEF 0). They cannot be Tributed except for a Tribute Summon.",
+    cost = function(g)
+      if kit.pay(g, { op = "sendFrom", from = "hand", n = 2, filter = {} }) == false then return false end
+      return true
+    end,
+    operation = function(g)
+      kit.op(g, { op = "token", count = 2, name = "Soul Tokens", atk = 0, def = 0, level = 1, attribute = "DARK" })
+    end,
+  }
 end)

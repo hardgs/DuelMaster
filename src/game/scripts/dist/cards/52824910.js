@@ -1,31 +1,22 @@
 // GENERATED from 52824910.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_applies, kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(52824910, (c) => {
   c.continuous({
-    props: ["indestructible_battle"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "Cannot be destroyed by battle with a monster that has the same ATK.",
+    props: ["indestructible_battle"],
   });
   c.trigger({
     range: ["grave"],
-    description: "return that target to the hand.",
+    speed: 1,
+    event: "destroyed",
+    mandatory: true,
+    description: "If this card is destroyed and sent to the Graveyard: Target 1 monster on the field; return that target to the hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["destroyed", "battle_destroyed"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -33,11 +24,9 @@ export default defineCard(52824910, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       });
@@ -47,6 +36,11 @@ export default defineCard(52824910, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

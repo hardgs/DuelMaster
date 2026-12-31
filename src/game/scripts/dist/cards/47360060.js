@@ -5,17 +5,15 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(47360060, (c) => {
   c.activate({
     range: ["set"],
-    speed: 2,
-    description: "Tribute 1 \"Hieratic\" monster;",
+    speed: 3,
+    description: "When a Spell Card, Trap Card, or monster effect is activated: Tribute 1 \"Hieratic\" monster; negate the activation, and if you do, destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["hieratic"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -25,12 +23,17 @@ export default defineCard(47360060, (c) => {
     operation: async (g) => {
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
       });
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

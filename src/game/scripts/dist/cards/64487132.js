@@ -1,11 +1,21 @@
 // GENERATED from 64487132.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(64487132, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Level 1 Machine monster from your Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "When this card is Normal Summoned: You can add 1 Level 1 Machine monster from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,12 +24,9 @@ export default defineCard(64487132, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Machine",
+            kind: "monster",
             level: 1,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -31,8 +38,13 @@ export default defineCard(64487132, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "You can Tribute this card; Special Summon 1 \"Morphtronic\" monster from your hand, then you can Special Summon 1 \"Gadget Hauler\" from your hand or Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -49,10 +61,8 @@ export default defineCard(64487132, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["morphtronic"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -61,28 +71,15 @@ export default defineCard(64487132, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Gadget Hauler\" from your hand or Deck.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["gadget hauler"],
+            kind: "monster",
           },
           n: {
             min: 1,

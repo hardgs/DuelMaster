@@ -6,6 +6,12 @@ export default defineCard(7320132, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
     description: "Special Summon 1 \"Nordic\" monster from your Deck, but you cannot Special Summon monsters from the Extra Deck, except \"Aesir\" monsters, while that monster is face-up on the field.",
     operation: async (g) => {
       await kit_op(g, {
@@ -13,14 +19,10 @@ export default defineCard(7320132, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: "deck",
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["nordic"],
-            exclude: "aesir",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -32,17 +34,18 @@ export default defineCard(7320132, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY; add 1 \"Nordic\" monster from your Deck to your hand, then shuffle 1 card from your hand into the Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -56,10 +59,8 @@ export default defineCard(7320132, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["nordic"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -67,6 +68,20 @@ export default defineCard(7320132, (c) => {
           },
         },
         reveal: true,
+      });
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "shuffle",
       });
     },
   });

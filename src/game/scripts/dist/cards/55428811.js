@@ -4,22 +4,19 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(55428811, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "shuffle them into the Deck",
+    description: "Target 5 \"Elemental HERO\" cards in your Graveyard; shuffle them into the Deck, then draw 2 cards (draw 3 cards instead, if you had no other cards on your side of the field and in your hand when you activated this card).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 5,
-          max: 5,
+          min: 1,
+          max: 1,
         },
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["elemental hero"],
         },
       });
@@ -29,12 +26,22 @@ export default defineCard(55428811, (c) => {
         op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "shuffle",
       });
       await kit_op(g, {
         op: "draw",
         n: 2,
+        who: "me",
+      });
+      await kit_op(g, {
+        op: "draw",
+        n: 3,
         who: "me",
       });
     },

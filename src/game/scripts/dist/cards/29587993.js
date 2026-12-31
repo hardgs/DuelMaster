@@ -3,9 +3,10 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(29587993, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "return that target to the hand",
+    speed: 2,
+    description: "Once per chain, when a card or effect is activated (Quick Effect): You can target 1 \"Mist Valley\" card you control; return that target to the hand, and if you do, negate the activation, and if you do that, destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,9 +17,6 @@ export default defineCard(29587993, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["mist valley"],
         },
       });
@@ -28,11 +26,27 @@ export default defineCard(29587993, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
       await kit_op(g, {
         op: "negate",
-        destroy: false,
+        destroy: true,
+      });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

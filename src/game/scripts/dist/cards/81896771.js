@@ -1,17 +1,22 @@
 // GENERATED from 81896771.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies } from '../kit.js';
 
 export default defineCard(81896771, (c) => {
   c.continuous({
-    props: ["direct_attack"],
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
+    range: ["monster"],
     description: "This card can attack your opponent directly.",
+    props: ["direct_attack"],
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "battle_end",
+    mandatory: true,
+    description: "When this card inflicts Battle Damage to your opponent by a direct attack, select 1 face-up monster on the field and remove it from play until the End Phase of this turn.",
+    condition: (g) => {
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
+    },
+    operation: (g) => {
+    },
   });
 }, { name: "Wattpheasant" });

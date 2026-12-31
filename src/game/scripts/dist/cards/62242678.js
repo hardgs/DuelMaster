@@ -1,25 +1,48 @@
 // GENERATED from 62242678.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(62242678, (c) => {
-  c.continuous({
-    range: ["monster", "spell", "field"],
-    props: ["lock_all"],
-    description: "Your opponent cannot activate cards or effects in response to this effect's activation.",
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "synchro_summoned",
+    description: "When this card is Synchro Summoned: You can activate this effect; for the rest of this turn, your opponent cannot activate cards, also cards your opponent controls cannot activate their effects.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
+    },
   });
   c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
+    range: ["monster"],
+    speed: 1,
+    event: "battle_destroyed",
+    mandatory: true,
+    description: "If this card destroys a monster by battle: Inflict damage to your opponent equal to that monster's original ATK.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["destroyed", "battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "by");
     },
-    event: ["destroyed", "battle_destroyed"],
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "damagePer",
+        who: "opponent",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        stat: "atk",
+        mult: 1,
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If this card in its owner's possession is destroyed by an opponent's card: You can target 1 Level 8 or lower DARK Dragon Synchro Monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,11 +53,9 @@ export default defineCard(62242678, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
           attribute: "DARK",
+          kind: "monster",
           levelMax: 8,
           isSynchro: true,
         },
@@ -45,6 +66,11 @@ export default defineCard(62242678, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

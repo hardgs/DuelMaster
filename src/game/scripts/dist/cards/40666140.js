@@ -1,20 +1,16 @@
 // GENERATED from 40666140.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(40666140, (c) => {
   c.trigger({
-    range: ["monster"],
-    description: "Special Summon 1 \"Nordic\" monster from your hand with a Level less than or equal to that face-up monster's Level.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned"],
-      }) : $0);
-    },
+    range: ["monster", "hand"],
+    speed: 1,
     event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can target 1 face-up monster you control, except this card; Special Summon 1 \"Nordic\" monster from your hand with a Level less than or equal to that face-up monster's Level.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -22,14 +18,12 @@ export default defineCard(40666140, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
-          exclude: "this card",
+          excludeSelf: true,
         },
       });
     },
@@ -41,11 +35,8 @@ export default defineCard(40666140, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
             names: ["nordic"],
+            kind: "monster",
           },
           n: {
             min: 1,

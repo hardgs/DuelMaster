@@ -1,20 +1,28 @@
 // GENERATED from 40509732.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(40509732, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "Special Summon it.",
+    range: ["monster"],
+    speed: 1,
+    event: "battle_started",
+    mandatory: true,
+    description: "If this card battles an opponent's monster, your opponent cannot activate cards or effects until the end of the Damage Step, also that opponent's monster has its effects negated during the Battle Phase only.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["left_field"],
-      }) : $0);
+      return ((g.event.attacker != null) && (g.event.attacker.uid === g.card.uid));
     },
-    event: "left_field",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "lock",
+        who: "opponent",
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can target 1 Machine monster in your GY; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -25,10 +33,8 @@ export default defineCard(40509732, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Machine",
+          kind: "monster",
         },
       });
     },
@@ -37,6 +43,11 @@ export default defineCard(40509732, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

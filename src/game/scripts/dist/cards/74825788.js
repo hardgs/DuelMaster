@@ -6,7 +6,7 @@ export default defineCard(74825788, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "inflict piercing battle damage to your opponent.",
+    description: "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(74825788, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -26,12 +24,17 @@ export default defineCard(74825788, (c) => {
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "stat",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        atk: 500,
+        dur: "end_turn",
       });
     },
   });

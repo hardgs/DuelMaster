@@ -1,39 +1,34 @@
 // GENERATED from 7093411.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, aconcat, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(7093411, (c) => {
   c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
     event: "summoned",
-    description: "When this card is Summoned: place 1 \"crystal beast\" monster in your Spell & Trap Zone (approximated: add it to your hand).",
+    description: "When this card is Summoned: You can place 1 \"Crystal Beast\" monster from your hand, Deck, or GY, face-up in your Spell & Trap Zone as a Continuous Spell.",
     condition: (g) => {
-      let $0, $1;
-      return (T($1 = truthy((T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0))) ? aconcat(g.hand(g.player), g.deck(g.player), g.grave(g.player)).some((h) => {
-        return h.name.toLowerCase().includes("crystal beast");
-      }) : $1);
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
-      let pool = aconcat(g.hand(g.player), g.deck(g.player), g.grave(g.player)).filter((h) => {
-        return h.name.toLowerCase().includes("crystal beast");
+      await kit_op(g, {
+        op: "placeSpell",
+        sel: {
+          t: "search",
+          who: "me",
+          where: ["hand", "deck", "grave"],
+          filter: {
+            names: ["crystal beast"],
+            race: "Beast",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Place 1 crystal beast monster",
-      });
-      if (!(T(truthy(len(ts))))) {
-        return;
-      }
-      if ((ts[0].location === "deck")) {
-        g.shuffle(g.player);
-      }
-      if ((ts[0].location !== "hand")) {
-        g.toHand(ts[0]);
-      }
     },
   });
 }, { name: "Crystal Beast Sapphire Pegasus" });

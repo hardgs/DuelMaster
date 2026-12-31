@@ -4,9 +4,15 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(99049589, (c) => {
   c.activate({
-    range: ["hand", "set"],
+    range: ["grave"],
     speed: 1,
-    description: "return it to the Extra Deck",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+      group: "all",
+    },
+    description: "Target 1 \"Frightfur\" Fusion Monster in your GY; return it to the Extra Deck, then you can Special Summon 1 \"Fluffal\" or \"Edge Imp\" monster from your GY.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,27 +23,25 @@ export default defineCard(99049589, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           names: ["frightfur"],
+          kind: "monster",
           isFusion: true,
         },
       });
     },
     operation: async (g) => {
       await kit_op(g, {
-        op: "toExtra",
+        op: "toDeck",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
+        pos: "shuffle",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can Special Summon 1 \"Fluffal\" or \"Edge Imp\" monster from your GY.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -45,10 +49,8 @@ export default defineCard(99049589, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
+            names: ["fluffal", "edge imp"],
             kind: "monster",
-            names: ["fluffal"],
           },
           n: {
             min: 1,
@@ -60,17 +62,18 @@ export default defineCard(99049589, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY;",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+      group: "all",
     },
+    description: "You can banish this card from your GY; Special Summon 1 \"Fluffal\" or \"Edge Imp\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -84,10 +87,8 @@ export default defineCard(99049589, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["fluffal", "edge imp"],
             kind: "monster",
-            names: ["fluffal"],
           },
           n: {
             min: 1,

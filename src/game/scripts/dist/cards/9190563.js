@@ -4,20 +4,18 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(9190563, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute 1 monster",
+    range: ["grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can Tribute 1 monster, then target 1 Cyberse monster in your GY; Special Summon it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
         },
       }) === false)) {
@@ -35,10 +33,8 @@ export default defineCard(9190563, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       });
     },
@@ -47,6 +43,11 @@ export default defineCard(9190563, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

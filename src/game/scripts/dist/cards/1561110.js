@@ -3,13 +3,20 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(1561110, (c) => {
-  c.ignition({
+  c.quick({
     range: ["monster"],
-    description: "You can discard 1 card",
+    speed: 2,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "(You do not use \"Polymerization\".) Once per turn (Quick Effect): You can discard 1 card, then target 1 card on the field; banish it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discard",
         n: 1,
+        filter: [],
       }) === false)) {
         return false;
       }
@@ -24,11 +31,7 @@ export default defineCard(1561110, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -36,14 +39,22 @@ export default defineCard(1561110, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });
   c.quick({
-    range: ["monster"],
-    description: "You can Tribute this card",
+    range: ["banished"],
+    speed: 2,
+    description: "During your opponent's turn (Quick Effect): You can Tribute this card, then target 3 of your banished LIGHT Machine Union monsters with different names; Special Summon them.",
+    condition: (g) => {
+      return !((g.isMyTurn != null && g.isMyTurn !== false));
+    },
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -56,17 +67,15 @@ export default defineCard(1561110, (c) => {
       return await kit_target(g, {
         t: "target",
         n: {
-          min: 3,
-          max: 3,
+          min: 1,
+          max: 1,
         },
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           race: "Machine",
           attribute: "LIGHT",
+          kind: "monster",
         },
       });
     },
@@ -75,6 +84,11 @@ export default defineCard(1561110, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

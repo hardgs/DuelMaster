@@ -6,22 +6,20 @@ export default defineCard(76473843, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "You can Tribute 1 WIND Spellcaster-Type monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "All \"Majespecter\" monsters on the field gain 300 ATK and DEF. You can Tribute 1 WIND Spellcaster-Type monster; Special Summon 1 Level 4 or lower \"Majespecter\" monster from your Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Spellcaster",
           attribute: "WIND",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -36,10 +34,8 @@ export default defineCard(76473843, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["majespecter"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

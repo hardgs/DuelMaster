@@ -6,7 +6,7 @@ export default defineCard(40012727, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all face-up monsters on the field.",
+    description: "Activate only while you control an \"/Assault Mode\" monster. Destroy all face-up monsters on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -15,8 +15,6 @@ export default defineCard(40012727, (c) => {
           who: "both",
           where: "monster",
           filter: {
-            where: "field",
-            who: "both",
             kind: "monster",
             faceUp: true,
           },

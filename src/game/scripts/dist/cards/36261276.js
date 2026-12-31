@@ -6,7 +6,7 @@ export default defineCard(36261276, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "banish that target until the End Phase.",
+    description: "Target 1 face-up monster you control; banish that target until the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +14,9 @@ export default defineCard(36261276, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
           faceUp: true,
         },
@@ -29,8 +27,12 @@ export default defineCard(36261276, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

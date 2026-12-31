@@ -38,7 +38,9 @@ class App {
     this.i18n.init();
 
     // Show app immediately (flex keeps the sticky-footer shell intact)
-    document.getElementById('app').style.display = 'flex';
+    const appEl = document.getElementById('app');
+    appEl?.removeAttribute('hidden');
+    appEl.style.display = 'flex';
     
     // Show loading screen
     this.ui.showLoading('Initializing...');

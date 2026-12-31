@@ -5,7 +5,7 @@ import { kit_op } from '../kit.js';
 export default defineCard(64752646, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "inflict 500 damage to your opponent.",
+    description: "Each time you gain Life Points, inflict 500 damage to your opponent.",
     operation: async (g) => {
       await kit_op(g, {
         op: "damage",

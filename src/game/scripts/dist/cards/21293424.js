@@ -1,46 +1,49 @@
 // GENERATED from 21293424.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(21293424, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Draw 1 card.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    speed: 1,
+    event: "xyz_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    event: "special_summoned",
+    description: "If this card is Xyz Summoned: You can apply these effects, in sequence, based on the materials used.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "draw",
-        n: 1,
-        who: "me",
-      });
-      await kit_op(g, {
-        op: "add",
-        sel: {
-          t: "search",
+      let opt = await g.selectOption(g.player, ["\"Gunkan Suship Shari\": Draw 1 card.", "\"Gunkan Suship Shirauo\": Add 1 \"Gunkan\" Spell/Trap from your Deck to your hand. "], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "draw",
+          n: 1,
           who: "me",
-          where: "deck",
-          filter: {
-            where: "deck",
+        });
+      }
+      if ((opt === 2)) {
+        await kit_op(g, {
+          op: "add",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
-            names: ["gunkan"],
-            exclude: "deck",
+            where: "deck",
+            filter: {
+              names: ["gunkan"],
+              kind: "spelltrap",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        reveal: true,
-      });
+          reveal: true,
+        });
+      }
     },
   });
 }, { name: "Gunkan Suship Shirauo-class Carrier" });

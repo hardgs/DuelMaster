@@ -1,21 +1,16 @@
 // GENERATED from 40591390.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(40591390, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Destroy all monsters you control, except \"Destiny HERO\" monsters, also, after that",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
-    },
-    mandatory: true,
+    speed: 1,
     event: "special_summoned",
+    description: "If this card is Special Summoned by \"Clock Tower Prison\": Destroy all monsters you control, except \"Destiny HERO\" monsters, also, after that, you can Special Summon up to 2 \"Destiny HERO\" monsters from your GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
@@ -24,11 +19,7 @@ export default defineCard(40591390, (c) => {
           who: "me",
           where: "monster",
           filter: {
-            where: "field",
-            who: "me",
             kind: "monster",
-            names: ["destiny hero"],
-            exclude: "destiny hero",
           },
           n: {
             min: 1,
@@ -37,12 +28,6 @@ export default defineCard(40591390, (c) => {
           },
         },
       });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon up to 2 \"Destiny HERO\" monsters from your GY.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
@@ -50,13 +35,11 @@ export default defineCard(40591390, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
-            kind: "monster",
             names: ["destiny hero"],
+            kind: "monster",
           },
           n: {
-            min: 0,
+            min: 2,
             max: 2,
           },
         },

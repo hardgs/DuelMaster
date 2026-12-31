@@ -1,27 +1,30 @@
 // GENERATED from 14882493.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(14882493, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 other DARK monster;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "tribute",
-        n: 1,
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          attribute: "DARK",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    speed: 1,
+    description: "You can only use each effect of \"Gaia, the Polar Knight\" once per turn.\n● You can Tribute 1 other DARK monster; add 1 Level 4 LIGHT Warrior-Type monster from your Deck to your hand, then send 1 card from your hand to the Graveyard.\n● You can banish 1 LIGHT monster from your Graveyard, then target 1 ",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            attribute: "DARK",
+            kind: "monster",
+            excludeSelf: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -29,13 +32,10 @@ export default defineCard(14882493, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             race: "Warrior",
             attribute: "LIGHT",
+            kind: "monster",
             level: 4,
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -45,40 +45,46 @@ export default defineCard(14882493, (c) => {
         reveal: true,
       });
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "it gains 500 ATK until the end of your opponent's turn.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
+        op: "toGrave",
+        sel: {
+          t: "cards",
           who: "me",
-          kind: "monster",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
-    },
-    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "grave",
+          filter: {
+            attribute: "LIGHT",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
       await kit_op(g, {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: 500,
-        def: 0,
-        dur: "permanent",
+        dur: "end_turn",
       });
     },
   });

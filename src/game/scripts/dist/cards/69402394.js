@@ -6,8 +6,18 @@ export default defineCard(69402394, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "draw 2 cards.",
+    description: "Your opponent can discard 1 card to negate this card's effect, otherwise both players discard 2 cards, then draw 2 cards.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "discard",
+        n: 1,
+        filter: [],
+      });
+      await kit_op(g, {
+        op: "discard",
+        n: 2,
+        filter: [],
+      });
       await kit_op(g, {
         op: "draw",
         n: 2,

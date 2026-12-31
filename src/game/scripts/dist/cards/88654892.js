@@ -6,20 +6,20 @@ export default defineCard(88654892, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 Fusion or Synchro Monster;",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Tribute 1 Fusion or Synchro Monster; Special Summon 1 monster from your Deck with the same Level as the Tributed monster's original Level, but return it to the hand during the End Phase.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
+          isFusion: true,
+          isSynchro: true,
         },
       }) === false)) {
         return false;
@@ -32,10 +32,8 @@ export default defineCard(88654892, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "deck",
+          where: ["deck", "hand"],
           filter: {
-            where: "deck",
-            who: "me",
             kind: "monster",
           },
           n: {

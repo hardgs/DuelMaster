@@ -1,21 +1,11 @@
 // GENERATED from 46261704.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(46261704, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "You can discard this card;",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-        who: "opponent",
-      }) : $0);
-    },
-    event: "attack_declared",
+  c.ignition({
+    range: ["hand"],
+    description: "(This card is always treated as a \"Galaxy\" card.)\nWhen an opponent's monster declares an attack: You can discard this card; Special Summon 1 \"Galaxy-Eyes Photon Dragon\" from your hand or Deck, then change the attack target to it, then you can attach this card from the GY to 1 Xyz Monster on the fiel",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "discardSelf",
@@ -30,12 +20,11 @@ export default defineCard(46261704, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["galaxy-eyes photon dragon"],
+            race: "Dragon",
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -43,6 +32,23 @@ export default defineCard(46261704, (c) => {
           },
         },
         pos: "attack",
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "If a \"Photon\" or \"Galaxy\" monster(s) you control would be destroyed by battle or an opponent's card effect, you can banish this card from your GY instead.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
       });
     },
   });

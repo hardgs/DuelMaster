@@ -1,11 +1,16 @@
 // GENERATED from 99000151.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(99000151, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "you can Special Summon 1 \"Sorciere de Fleur\" from your Deck.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed by a card effect and sent to the Graveyard, you can Special Summon 1 \"Sorciere de Fleur\" from your Deck.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -14,10 +19,8 @@ export default defineCard(99000151, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["sorciere de fleur"],
+            kind: "monster",
           },
           n: {
             min: 1,

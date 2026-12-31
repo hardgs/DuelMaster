@@ -4,28 +4,23 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(40740224, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can send this card from your hand or field to the GY;",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "sendSelfGrave",
-      }) === false)) {
-        return false;
-      }
-      return true;
+    range: ["hand"],
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "You can send this card from your hand or field to the GY; Special Summon 1 \"Elemental HERO\" monster or 1 \"Neo-Spacian\" monster from your hand or GY, but negate its effects if Summoned from the GY.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["elemental hero", "neo-spacian"],
             kind: "monster",
-            names: ["elemental hero"],
           },
           n: {
             min: 1,
@@ -37,17 +32,16 @@ export default defineCard(40740224, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If you Special Summon an \"Elemental HERO\" Fusion Monster, while this card is in your GY (except during the Damage Step): You can banish this card; draw 2 cards, then place 1 card from your hand on the bottom of the Deck.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -63,11 +57,9 @@ export default defineCard(40740224, (c) => {
         op: "toDeck",
         sel: {
           t: "cards",
-          who: "me",
-          where: "hand",
-          filter: {
-            kind: "any",
-          },
+          who: "both",
+          where: "field",
+          filter: [],
           n: {
             min: 1,
             max: 1,

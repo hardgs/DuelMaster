@@ -1,22 +1,17 @@
--- GENERATED from src/game/scripts/gen/74131780.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(74131780, "Exiled Force", function(c)
   c:ignition{
-    description = "Tribute this card: destroy 1 monster on the field.",
-    condition = function(g) return (#g:monsters("both").filter(function(h) return (h.uid ~= g.card.uid) end) > 0) end,
-    limit = { count = 1 },
+    range = { "monster" },
+    description = "You can Tribute this card to target 1 monster on the field; destroy that target.",
     cost = function(g)
-      g:sendToGrave(g.card, { reason = "tribute" })
+      if kit.pay(g, { op = "tributeSelf" }) == false then return false end
+      return true
+    end,
+    target = function(g)
+      return kit.target(g, { t = "target", n = { min = 1, max = 1 }, where = "monster", who = "both", filter = { kind = "monster" } })
     end,
     operation = function(g)
-      local pool = g:monsters("both").filter(function(h) return not truthy(h.raw.faceDown) end)
-      if not truthy(#pool) then
-        return
-      end
-      local ts = g:selectCards({ from = pool, min = 1, max = 1, title = "Destroy 1 monster" })
-      if truthy(#ts) then
-        g:destroy(ts)
-      end
+      kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
 end)

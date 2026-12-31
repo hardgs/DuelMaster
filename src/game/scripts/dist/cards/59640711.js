@@ -4,17 +4,16 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(59640711, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["hand", "grave"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your Graveyard; Special Summon 1 \"Speedroid\" Tuner monster from your hand or Graveyard, except \"Speedroid Den-Den Daiko Duke\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -26,14 +25,11 @@ export default defineCard(59640711, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["speedroid"],
-            exclude: "speedroid den-den daiko duke",
-            typeInc: "Tuner",
+            kind: "monster",
+            isTuner: true,
           },
           n: {
             min: 1,

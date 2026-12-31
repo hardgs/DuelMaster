@@ -1,21 +1,30 @@
 // GENERATED from 90312154.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(90312154, (c) => {
   c.activate({
-    range: ["set"],
-    speed: 3,
-    description: "negate its effects until the end of this turn (even if this card leaves the field).",
+    range: ["grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "chain",
-      });
+    description: "When this card is activated: Set 1 \"The Sanctuary in the Sky\", or 1 Spell/Trap that mentions it, directly from your Deck. This card's name becomes \"The Sanctuary in the Sky\" while on the field or in the GY. You can banish 1 Fairy monster from your GY, then target 1 Effect Monster your opponent contr",
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "banishFrom",
+        from: "grave",
+        n: 1,
+        filter: {
+          race: "Fairy",
+          kind: "monster",
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -24,11 +33,9 @@ export default defineCard(90312154, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           isEffect: true,
         },
@@ -39,6 +46,11 @@ export default defineCard(90312154, (c) => {
         op: "addProp",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         prop: "negated_effects",
         dur: "end_turn",

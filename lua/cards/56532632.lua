@@ -1,4 +1,11 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(56532632, "Chivalry", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Negate the activation and destroy that card.", operation = function(g) kit.op(g, { op = "negate", destroy = false }) end }
+  c:activate{
+    range = { "set" },
+    speed = 3,
+    description = "Activate only during the Battle Phase, when the effect of an opponent's Effect Monster is activated. Negate the activation and destroy that card.",
+    operation = function(g)
+      kit.op(g, { op = "negate", destroy = true })
+    end,
+  }
 end)

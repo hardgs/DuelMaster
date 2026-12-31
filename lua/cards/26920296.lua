@@ -1,5 +1,21 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(26920296, "Dreamland", function(c)
-  c:activate{ range = { "hand", "set" }, speed = 1, description = "You can draw 1 card.", limit = { count = 1, per = "turn", scope = "name" }, operation = function(g) kit.op(g, { op = "draw", n = 1, who = "me" }) end }
-  c:trigger{ description = "Destroy the monster(s) on the field with the highest Level.", limit = { count = 1, per = "turn", scope = "name" }, condition = function(g) return kit.self_ok(g, "card") and kit.check_cond(g, { t = "event", event = "phase_start", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "end", who = "me" }) end, mandatory = true, event = "phase_start", operation = function(g) kit.op(g, { op = "destroy", sel = { t = "target" } }) end }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "This card can activate these effects depending on the monster card types on the field.",
+    operation = function(g)
+      local opt = g:selectOption(g.player, { "Fusion: Once per turn, if a monster(s) is sent from your hand or field to the GY", "Synchro: When a monster(s) is Normal or Special Summoned (except during the Dama", "Xyz: Once per turn, during your End Phase: Destroy the monster(s) on the field w" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "draw", n = 1, who = "me" })
+      end
+      if opt == 2 then
+        kit.op(g, { op = "level", sel = { t = "self", n = { min = 1, max = 99, all = true } }, delta = 1, dur = "end_turn" })
+      end
+      if opt == 3 then
+        kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
+      end
+    end,
+  }
 end)

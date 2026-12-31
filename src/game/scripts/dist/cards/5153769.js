@@ -6,7 +6,7 @@ export default defineCard(5153769, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Special Summon it.",
+    description: "Target 1 \"Majespecter\" card in your Pendulum Zone; Special Summon it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,6 @@ export default defineCard(5153769, (c) => {
         where: "field",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
           names: ["majespecter"],
         },
       });
@@ -29,6 +26,11 @@ export default defineCard(5153769, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });

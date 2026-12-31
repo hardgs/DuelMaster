@@ -6,16 +6,14 @@ export default defineCard(5338223, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Tribute 1 \"Evoltile\" monster;",
+    description: "Tribute 1 \"Evoltile\" monster; Special Summon 1 \"Evolsaur\" monster from your Deck. It is treated as if it was Special Summoned by the effect of an \"Evoltile\" monster.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           names: ["evoltile"],
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -30,10 +28,8 @@ export default defineCard(5338223, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["evolsaur"],
+            kind: "monster",
           },
           n: {
             min: 1,

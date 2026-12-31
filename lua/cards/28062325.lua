@@ -1,4 +1,12 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(28062325, "Bamboo Scrap", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Special Summon 2 \"Plant Tokens\" (Plant-Type/EARTH/Level 1/ATK 800/DEF 500) to your opponent's side of the field in Defense Position.", operation = function(g) kit.op(g, { op = "summon", sel = { t = "search", who = "opponent", where = "deck", filter = { where = "field", who = "opponent", kind = "monster", pos = "defense", attribute = "EARTH", names = { "plant tokens" }, level = 1, atk = 800, isToken = true }, n = { min = 2, max = 2 } }, pos = "attack" }) end }
+  c:activate{
+    range = { "set" },
+    speed = 2,
+    description = "Tribute 1 Plant-Type monster. Special Summon 2 \"Plant Tokens\" (Plant-Type/EARTH/Level 1/ATK 800/DEF 500) to your opponent's side of the field in Defense Position.",
+    operation = function(g)
+      kit.op(g, { op = "tribute", sel = { t = "cards", who = "both", where = "monster", filter = { race = "Plant", kind = "monster" }, n = { min = 1, max = 1 } } })
+      kit.op(g, { op = "token", count = 2, name = "Plant Tokens", atk = 0, def = 0, level = 1, attribute = "EARTH", pos = "defense" })
+    end,
+  }
 end)

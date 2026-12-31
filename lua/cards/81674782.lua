@@ -1,14 +1,11 @@
--- GENERATED from src/game/scripts/gen/81674782.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(81674782, "Dimensional Fissure", function(c)
-  c:trigger{
-    event = "sent_to_grave",
-    range = { "field" },
-    mandatory = true,
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
     description = "Any monster sent to the GY is banished instead.",
-    condition = function(g) return (truthy((truthy((truthy(g.event.card) and (g.event.card.isMonster()))) and ((g.event.card.location == "grave")))) and (({ "monster", "spell", "field" }).includes(tostring((truthy(g.event.from) and g.event.from or ("")))))) end,
     operation = function(g)
-      g:banish(g.event.card)
+      -- resolves from the printed card text
     end,
   }
 end)

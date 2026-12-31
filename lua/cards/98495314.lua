@@ -1,5 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(98495314, "Sword of Deep-Seated", function(c)
-  c:continuous{ stat = { atk = 500, def = 500 }, appliesTo = function(g, t) return kit.applies(g, t, { sel = { t = "equipped" } }) end, description = "The equipped monster gains 500 ATK/DEF." }
-  c:trigger{ event = "left_field", range = { "spell" }, mandatory = true, description = "When the equipped monster leaves the field, destroy this card.", condition = function(g) local uid = g:flag(g.card, 'equip') return uid ~= nil and g.eventCard ~= nil and g.eventCard.uid == uid end, operation = function(g) g:destroy({ g.card }) end }
+  c:continuous{
+    range = { "spell", "field" },
+    description = "The equipped monster gains 500 ATK/DEF.",
+    stat = { atk = 500, def = 500 },
+    appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
+  }
+  c:activate{
+    range = { "hand", "set" },
+    speed = 1,
+    description = "If this card is sent to your GY: Place it on top of your Deck.",
+    operation = function(g)
+      kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "top" })
+    end,
+  }
 end)

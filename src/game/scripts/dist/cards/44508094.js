@@ -1,23 +1,53 @@
 // GENERATED from 44508094.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, tostr, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(44508094, (c) => {
   c.quick({
-    description: "When a card/effect that would destroy a card(s) on the field is activated: Tribute this card; negate the activation and destroy that card.",
+    range: ["monster"],
+    speed: 3,
+    description: "When a card or effect is activated that would destroy a card(s) on the field (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy it.",
     condition: (g) => {
-      let $0, $1;
-      return ((!(!(T(truthy(g.chainLink)))) && (g.chainLink.player !== g.player)) && tostr((T($1 = (T($0 = truthy(g.chainLink.effect.description)) ? g.chainLink.effect.description : $0)) ? $1 : "")).toLowerCase().includes("destroy"));
+      return (g.chainLink != null);
     },
-    cost: (g) => {
-      g.sendToGrave(g.card, {
-        reason: "cost",
-      });
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "tributeSelf",
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
-    operation: (g) => {
-      g.negate(g.chainLink, {
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "negate",
         destroy: true,
       });
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.ignition({
+    range: ["grave"],
+    description: "During the End Phase, if this effect was activated this turn (and was not negated): You can Special Summon this card from your GY.",
+    condition: (g) => {
+      return (g.freeMonsterZones(g.player) > 0);
+    },
+    operation: (g) => {
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "attack",
+        });
+      }
     },
   });
 }, { name: "Stardust Dragon" });

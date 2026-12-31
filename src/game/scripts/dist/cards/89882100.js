@@ -6,7 +6,7 @@ export default defineCard(89882100, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy that target.",
+    description: "Target 1 Set Spell/Trap your opponent controls; destroy that target. Your opponent cannot activate the targeted card in response to this card's activation.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,9 +17,8 @@ export default defineCard(89882100, (c) => {
         where: "spelltrap",
         who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "opponent",
           kind: "spelltrap",
+          faceUp: false,
         },
       });
     },
@@ -28,6 +27,11 @@ export default defineCard(89882100, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

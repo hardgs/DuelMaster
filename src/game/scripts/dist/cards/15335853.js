@@ -3,28 +3,29 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(15335853, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
     description: "This card cannot attack your opponent directly.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "addProp",
-        sel: {
-          t: "self",
-        },
-        prop: "cannot_attack",
-        dur: "permanent",
-      });
-    },
+    props: ["cannot_attack"],
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "If you have a monster in your Graveyard that is not a \"Mecha Phantom Beast\" monster, this card cannot attack.",
+    props: ["cannot_attack"],
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "While you control a Token, this card cannot be destroyed by battle or card effects.",
+    props: ["indestructible_battle", "indestructible_effect"],
   });
   c.ignition({
     range: ["monster"],
-    description: "banish that target.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 Token, then target 1 card in either player's Graveyard; banish that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,11 +35,7 @@ export default defineCard(15335853, (c) => {
         },
         where: "grave",
         who: "both",
-        filter: {
-          where: "grave",
-          who: "both",
-          kind: "monster",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -46,8 +43,12 @@ export default defineCard(15335853, (c) => {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
     },
   });

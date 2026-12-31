@@ -1,31 +1,36 @@
 // GENERATED from 24317029.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, tonum, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(24317029, (c) => {
   c.trigger({
+    range: ["monster"],
+    speed: 1,
     event: "flipped",
-    description: "FLIP: Special Summon 1 matching monster from your Deck.",
+    mandatory: true,
+    description: "FLIP: Special Summon 1 \"Gravekeeper's\" monster with 1500 or less ATK from your Deck.",
     condition: (g) => {
-      return (g.freeMonsterZones(g.player) > 0);
+      return kit_self_ok(g, "card");
     },
     operation: async (g) => {
-      let pool = g.deck(g.player).filter((h) => {
-        let $0, $1, $2, $3;
-        return (T($3 = (T($0 = h.isMonster()) ? h.name.toLowerCase().includes("gravekeeper's") : $0)) ? (tonum((T($2 = (T($1 = truthy(h.baseAtk)) ? h.baseAtk : $1)) ? $2 : 0)) <= 1500) : $3);
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "deck",
+          filter: {
+            names: ["gravekeeper's"],
+            kind: "monster",
+            atkMax: 1500,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster from your Deck",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0]);
-      }
     },
   });
 }, { name: "Gravekeeper's Spy" });

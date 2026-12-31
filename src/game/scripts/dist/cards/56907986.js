@@ -4,17 +4,17 @@ import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(56907986, (c) => {
   c.quick({
-    range: ["monster"],
-    description: "You can banish this card;",
+    range: ["hand", "grave"],
+    speed: 2,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card; Special Summon 1 Level 3 or higher \"Kozmo\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "any",
       }) === false)) {
         return false;
       }
@@ -28,10 +28,8 @@ export default defineCard(56907986, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["kozmo"],
+            kind: "monster",
             levelMin: 3,
           },
           n: {
@@ -44,22 +42,13 @@ export default defineCard(56907986, (c) => {
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "You can pay 500 LP",
+    range: ["banished"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 500 LP, then target 1 of your banished \"Kozmo\" monsters; Special Summon it, but its effects are negated, also destroy it during the End Phase.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -70,10 +59,8 @@ export default defineCard(56907986, (c) => {
         where: "banished",
         who: "me",
         filter: {
-          where: "banished",
-          who: "me",
-          kind: "monster",
           names: ["kozmo"],
+          kind: "monster",
         },
       });
     },
@@ -82,6 +69,11 @@ export default defineCard(56907986, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
@@ -89,6 +81,11 @@ export default defineCard(56907986, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

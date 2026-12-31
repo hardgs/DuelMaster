@@ -12,13 +12,24 @@ export default defineCard(27642961, (c) => {
         op: "destroy",
         sel: {
           t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can draw 1 card.",
+    range: ["hand", "set"],
+    speed: 1,
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "if a \"SPYRAL\" monster you control destroys a monster by battle, or if you destroy a card(s) on the field with a \"SPYRAL\" monster's effect you control: You can draw 1 card.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",
@@ -28,12 +39,12 @@ export default defineCard(27642961, (c) => {
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your Graveyard;",
+    range: ["grave"],
+    speed: 1,
+    description: "You can banish this card from your Graveyard; Special Summon 1 \"SPYRAL\" monster from your hand.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -47,10 +58,8 @@ export default defineCard(27642961, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["spyral"],
+            kind: "monster",
           },
           n: {
             min: 1,

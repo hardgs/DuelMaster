@@ -3,13 +3,23 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(24232799, (c) => {
-  c.ignition({
+  c.continuous({
     range: ["monster"],
-    description: "destroy them.",
+    description: "Cannot be destroyed by battle while a monster Special Summoned from the GY is on the field.",
+    props: ["indestructible_battle"],
+  });
+  c.trigger({
+    range: ["monster", "spell", "field"],
+    speed: 1,
+    event: "special_summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If a monster(s) is Special Summoned from the hand while this monster is on the field (except during the Damage Step): You can target 1 card you control and 1 card your opponent controls; destroy them.",
+    condition: (g) => {
+      return true;
     },
     target: async (g) => {
       return await kit_target(g, {
@@ -19,12 +29,8 @@ export default defineCard(24232799, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-        },
+        who: "opponent",
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -32,6 +38,11 @@ export default defineCard(24232799, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

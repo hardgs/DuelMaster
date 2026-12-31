@@ -1,52 +1,58 @@
 // GENERATED from 24701066.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay, kit_self_ok } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(24701066, (c) => {
   c.trigger({
-    range: ["grave"],
-    description: "You can detach 1 material from this card;",
-    condition: (g) => {
-      let $0, $1;
-      return (T($1 = (T($0 = kit_self_ok(g, "by")) ? kit_check_cond(g, {
-        t: "event",
-        event: "battle_destroyed",
-      }) : $0)) ? kit_check_cond(g, {
-        t: "selfLocation",
-        where: "grave",
-      }) : $1);
-    },
-    event: "battle_destroyed",
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "detach",
-        n: 1,
-      }) === false)) {
-        return false;
-      }
-      if ((await kit_pay(g, {
-        op: "tribute",
-        n: 1,
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
-          race: "Machine",
-        },
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    range: ["monster"],
+    speed: 1,
+    event: "summoned",
+    description: "When this card destroys an opponent's monster by battle: You can attach that monster to this card as material. You can only use each of the following effects of \"Infinitrack River Stormer\" once per turn.\n● You can detach 1 material from this card; take 1 EARTH Machine monster from your Deck, and eit",
     operation: async (g) => {
       await kit_op(g, {
-        op: "summon",
+        op: "toHand",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        pos: "defense",
       });
+      await kit_op(g, {
+        op: "toGrave",
+        sel: {
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "tribute",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            race: "Machine",
+            kind: "monster",
+            isLink: true,
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+      });
+      if ((g.freeMonsterZones(g.player) > 0)) {
+        g.specialSummon(g.card, {
+          position: "defense",
+        });
+      }
     },
   });
 }, { name: "Infinitrack River Stormer" });

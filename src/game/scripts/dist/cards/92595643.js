@@ -11,7 +11,7 @@ export default defineCard(92595643, (c) => {
       await kit_op(g, {
         op: "discard",
         n: 2,
-        who: "me",
+        filter: [],
       });
     },
   });

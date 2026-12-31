@@ -6,17 +6,15 @@ export default defineCard(5577649, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy all face-up Spell/Trap Cards on the field.",
+    description: "Activate only when a \"Scrap\" monster you control is destroyed and sent to the Graveyard. Destroy all face-up Spell/Trap Cards on the field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
           t: "cards",
           who: "both",
-          where: "spelltrap",
+          where: "monster",
           filter: {
-            where: "spelltrap",
-            who: "both",
             kind: "spelltrap",
             faceUp: true,
           },

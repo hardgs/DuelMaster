@@ -6,24 +6,12 @@ export default defineCard(23442438, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Your opponent cannot activate cards or effects in response to the effect activations of your Synchro Monsters with \"Warrior\", \"Synchron\", or \"Stardust\" in their original names.",
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "lock",
-        who: "opponent",
-        kind: "all",
-        dur: "end_turn",
-      });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "Special Summon it in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Your opponent cannot activate cards or effects in response to the effect activations of your Synchro Monsters with \"Warrior\", \"Synchron\", or \"Stardust\" in their original names. If you Synchro Summon a \"Warrior\", \"Synchron\", or \"Stardust\" Synchro Monster: You can target 1 monster in your GY used as i",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -34,8 +22,6 @@ export default defineCard(23442438, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
         },
       });
@@ -45,6 +31,11 @@ export default defineCard(23442438, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "defense",
       });

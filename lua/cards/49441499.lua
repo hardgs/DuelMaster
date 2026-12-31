@@ -1,0 +1,14 @@
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
+card(49441499, "Ultimate Insect LV1", function(c)
+  c:trigger{
+    range = { "monster", "hand" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    description = "During your Standby Phase, by sending this face-up card to the Graveyard, Special Summon 1 \"Ultimate Insect LV3\" from your hand or Deck.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    operation = function(g)
+      kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { names = { "ultimate insect lv3" }, race = "Insect", kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
+    end,
+  }
+end)

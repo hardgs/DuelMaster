@@ -6,17 +6,15 @@ export default defineCard(10813327, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "You can Special Summon 1 monster from your Deck or Extra Deck.",
+    description: "If this Set card in its owner's control has left the field because of an opponent's effect, and is now in the GY or banished: You can Special Summon 1 monster from your Deck or Extra Deck.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck"],
           filter: {
-            where: "extra",
-            who: "me",
             kind: "monster",
           },
           n: {

@@ -1,27 +1,20 @@
--- GENERATED from src/game/scripts/gen/66011101.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(66011101, "Number 60: Dugares the Timeless", function(c)
   c:ignition{
-    description = "Detach 2 materials: draw 2 cards, then discard 1 card.",
-    condition = function(g) return ((#(truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })) >= 2) and g:canDraw(g.player, 2)) end,
-    limit = { count = 1 },
+    range = { "monster" },
+    limit = { count = 1, per = "turn", scope = "name" },
+    description = "You can detach 2 materials from this card, then activate 1 of the following effects; \u{25cf} Skip your next Draw Phase, also draw 2 cards, then discard 1 card.",
+    cost = function(g)
+      if kit.pay(g, { op = "detach", n = 2 }) == false then return false end
+      return true
+    end,
     operation = function(g)
-      local mats = (truthy((truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials))) and (truthy((truthy(g.card) and (g.card.raw))) and (g.card.raw.materials)) or ({  })).map(function(id) return g:find(id) end).filter(function(el_1) return truthy(el_1) end)
-      if (#mats < 2) then
-        return
+      local opt = g:selectOption(g.player, { "Skip your next Main Phase 1, also Special Summon 1 monster from your GY in Defen", "Skip the Battle Phase of your next turn, also double the ATK of 1 monster you co" }, "Choose an effect")
+      if opt == 1 then
+        kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "grave", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "defense" })
       end
-      for i = 1, 2 do
-        local mat = mats[i]
-        if not truthy(mat) then
-          break
-        end
-        g.card.raw.materials = (truthy(g.card.raw.materials) and g.card.raw.materials or ({  })).filter(function(id) return (id ~= mat.raw.instanceId) end)
-        g:sendToGrave(mat)
-      end
-      g:draw(g.player, 2)
-      local hs = g:selectCards({ from = g:hand(g.player), min = 1, max = 1, title = "Discard 1 card" })
-      if truthy(#hs) then
-        g:discard(hs[1], { reason = "effect" })
+      if opt == 2 then
+        kit.op(g, { op = "scaleStat", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, key = "atk", factor = 2, dur = "end_turn" })
       end
     end,
   }

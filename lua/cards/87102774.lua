@@ -1,4 +1,17 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(87102774, "Golden Ladybug", function(c)
-  c:ignition{ range = { "monster" }, description = "gain 500 LP.", condition = function(g) return kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) and kit.check_cond(g, { t = "phase", phase = "standby", who = "me" }) end, operation = function(g) kit.op(g, { op = "heal", n = 500, who = "me" }) end }
+  c:trigger{
+    range = { "monster" },
+    speed = 1,
+    event = "phase_start",
+    description = "During your Standby Phase: You can reveal this card in your hand, and it will remain revealed until the end of this turn; gain 500 LP.",
+    condition = function(g) return g.phase == "standby" and g.isMyTurn end,
+    cost = function(g)
+      g:reveal({ g.card })
+      return true
+    end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

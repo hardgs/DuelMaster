@@ -4,15 +4,44 @@ import { kit_op } from '../kit.js';
 
 export default defineCard(28395288, (c) => {
   c.quick({
-    range: ["monster"],
+    range: ["grave"],
     speed: 2,
-    description: "add 1 \"Cubic\" card from your Deck to your hand.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can return this card to the Extra Deck, and if you do, Special Summon 3 \"Cubic\" monsters from your GY, and if you do that, add 1 \"Cubic\" card from your Deck to your hand.",
     operation: async (g) => {
+      await kit_op(g, {
+        op: "toDeck",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "shuffle",
+      });
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "grave",
+          filter: {
+            names: ["cubic"],
+            kind: "monster",
+          },
+          n: {
+            min: 3,
+            max: 3,
+          },
+        },
+        pos: "attack",
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -20,9 +49,6 @@ export default defineCard(28395288, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["cubic"],
           },
           n: {

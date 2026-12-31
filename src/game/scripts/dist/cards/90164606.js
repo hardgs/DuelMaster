@@ -1,12 +1,17 @@
 // GENERATED from 90164606.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(90164606, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "return it to the hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 \"Gold Pride\" monster you control or 1 \"Gold Pride\" card in your GY, except \"Gold Pride - It's Neck and Neck!\"; return it to the hand. If your opponent controls a monster with higher ATK than your LP: You can banish this card and 1 \"Gold Pride\" monster from your GY; Special Summon 1 other \"G",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +22,8 @@ export default defineCard(90164606, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
+          names: ["gold pride", "gold pride - it's neck and neck!"],
           kind: "monster",
-          names: ["gold pride"],
-          exclude: "gold pride - it's neck and neck!",
         },
       });
     },
@@ -30,44 +32,34 @@ export default defineCard(90164606, (c) => {
         op: "toHand",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-  });
-  c.activate({
-    description: "Special Summon 1 other \"Gold Pride\" monster from your Extra Deck that mentions that banished monster's name.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "opponent",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-        },
-        n: {
-          min: 1,
-          max: 1,
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "summon",
         sel: {
           t: "search",
           who: "me",
-          where: "extra",
+          where: ["extra", "deck", "banished"],
           filter: {
-            where: "extra",
-            who: "me",
-            kind: "monster",
             names: ["gold pride"],
+            kind: "monster",
+            excludeSelf: true,
           },
           n: {
             min: 1,

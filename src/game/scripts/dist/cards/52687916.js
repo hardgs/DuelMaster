@@ -1,30 +1,31 @@
 // GENERATED from 52687916.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, idx, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(52687916, (c) => {
   c.trigger({
-    event: "summoned",
+    range: ["monster"],
+    speed: 1,
+    event: "synchro_summoned",
+    description: "When this card is Synchro Summoned: You can banish up to 1 card each from your opponent's hand, field, and GY.",
     condition: (g) => {
-      let $0;
-      return (T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0);
+      return kit_self_ok(g, "card");
     },
-    description: "When this card is Summoned: banish 1 card from the opponent's hand (random), 1 from their field and 1 from their GY.",
-    operation: (g) => {
-      let hand = g.hand(g.opponentOf(g.player));
-      if (T(truthy(len(hand)))) {
-        g.banish(idx(hand, (g.random(len(hand)) + 1)));
-      }
-      let f = g.monsters(g.opponentOf(g.player)).sort((a, b) => {
-        return (b.atk - a.atk);
-      })[0];
-      if (T(truthy(f))) {
-        g.banish(f);
-      }
-      let gy = g.grave(g.opponentOf(g.player));
-      if (T(truthy(len(gy)))) {
-        g.banish(idx(gy, len(gy)));
-      }
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "cards",
+          who: "opponent",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
     },
   });
 }, { name: "Trishula, Dragon of the Ice Barrier" });

@@ -1,29 +1,59 @@
 // GENERATED from 5829717.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(5829717, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    description: "inflict piercing battle damage to your opponent.",
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: "attack_declared",
-      }) : $0);
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
     },
-    mandatory: true,
-    event: "attack_declared",
+    description: "when your monster destroys an opponent's monster by battle: You can inflict damage to your opponent equal to the destroyed monster's original ATK.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "addProp",
+        op: "damagePer",
+        who: "opponent",
         sel: {
-          t: "self",
+          t: "event",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        prop: "piercing",
-        dur: "permanent",
+        stat: "atk",
+        mult: 1,
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave", "hand"],
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed: You can Special Summon both 1 \"Dark Magician\" and 1 \"Gaia the Dragon Champion\" from your hand, Deck, Extra Deck, and/or GY.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "search",
+          who: "me",
+          where: "hand",
+          filter: {
+            names: ["dark magician", "gaia the dragon champion"],
+            race: "Dragon",
+            kind: "monster",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
+        pos: "attack",
       });
     },
   });

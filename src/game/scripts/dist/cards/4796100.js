@@ -1,35 +1,38 @@
 // GENERATED from 4796100.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T, len, truthy } from '../../../scripting/lua-rt.js';
+import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(4796100, (c) => {
-  c.trigger({
-    event: "destroyed",
-    description: "When this card is destroyed: Special Summon 1 matching monster from your GY.",
-    condition: (g) => {
-      let $0, $1, $2;
-      return (T($2 = truthy((T($1 = truthy((T($0 = truthy(g.eventCard)) ? (g.eventCard.uid === g.card.uid) : $0))) ? (g.freeMonsterZones(g.player) > 0) : $1))) ? g.grave(g.player).some((h) => {
-        let $0;
-        return (T($0 = h.isMonster()) ? h.name.toLowerCase().includes("berfomet") : $0);
-      }) : $2);
+  c.ignition({
+    range: ["grave"],
+    description: "(This card is always treated as a \"Phantom Beast\" card.)\nWhen this card is destroyed: You can target 1 \"Berfomet\" or 1 \"Gazelle the King of Mythical Beasts\" in your Graveyard; Special Summon that target.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "grave",
+        who: "me",
+        filter: {
+          names: ["berfomet", "gazelle the king of mythical beasts"],
+        },
+      });
     },
     operation: async (g) => {
-      let pool = g.grave(g.player).filter((h) => {
-        let $0;
-        return (T($0 = h.isMonster()) ? h.name.toLowerCase().includes("berfomet") : $0);
+      await kit_op(g, {
+        op: "summon",
+        sel: {
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        pos: "attack",
       });
-      if (!(T(truthy(len(pool))))) {
-        return;
-      }
-      let ts = await g.selectCards({
-        from: pool,
-        min: 1,
-        max: 1,
-        title: "Special Summon 1 monster from your GY",
-      });
-      if (T(truthy(len(ts)))) {
-        g.specialSummon(ts[0]);
-      }
     },
   });
 }, { name: "Chimera the Flying Mythical Beast" });

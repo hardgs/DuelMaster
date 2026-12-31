@@ -5,11 +5,22 @@ import { kit_op } from '../kit.js';
 export default defineCard(66235877, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Negate the effects of Flip Effect Monsters.",
+    description: "Negate any Trap effects that target this card on the field, and if you do, destroy that Trap Card.",
     operation: async (g) => {
       await kit_op(g, {
-        op: "negate",
-        destroy: false,
+        op: "destroy",
+        sel: {
+          t: "cards",
+          who: "both",
+          where: "monster",
+          filter: {
+            kind: "trap",
+          },
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

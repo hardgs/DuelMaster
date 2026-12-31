@@ -1,25 +1,16 @@
 // GENERATED from 17979378.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(17979378, (c) => {
   c.ignition({
-    range: ["spell"],
-    description: "You can pay 500 LP",
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "payLp",
-        n: 500,
-      }) === false)) {
-        return false;
-      }
-      return true;
-    },
+    description: "Once per turn: You can pay 500 LP, then target 1 face-up monster your opponent controls; it loses 500 ATK (even if this card leaves the field).",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -27,11 +18,9 @@ export default defineCard(17979378, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -42,16 +31,25 @@ export default defineCard(17979378, (c) => {
         op: "stat",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         atk: -500,
-        def: 0,
         dur: "end_turn",
       });
     },
   });
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 face-up DARK Pendulum Monster from your Extra Deck to your hand.",
+    speed: 1,
+    event: "normal_summoned",
+    description: "When this card is Normal Summoned: You can add 1 face-up DARK Pendulum Monster from your Extra Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -60,13 +58,9 @@ export default defineCard(17979378, (c) => {
           who: "me",
           where: "extra",
           filter: {
-            where: "extra",
-            who: "me",
+            attribute: "DARK",
             kind: "monster",
             faceUp: true,
-            attribute: "DARK",
-            typeInc: "Pendulum",
-            exclude: "extra deck",
           },
           n: {
             min: 1,

@@ -6,12 +6,12 @@ export default defineCard(6153210, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Add 1 \"Dracotail\" monster from your Deck to your hand, then if your opponent controls a monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Add 1 \"Dracotail\" monster from your Deck to your hand, then if your opponent controls a monster, you can Fusion Summon 1 Dragon or Spellcaster monster from your Extra Deck, using monsters from your hand or field.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -20,10 +20,8 @@ export default defineCard(6153210, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["dracotail"],
+            kind: "monster",
           },
           n: {
             min: 1,

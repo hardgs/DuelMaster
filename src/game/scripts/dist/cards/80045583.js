@@ -5,7 +5,7 @@ import { kit_op, kit_pay } from '../kit.js';
 export default defineCard(80045583, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute this card;",
+    description: "You can Tribute this card; inflict 500 damage to your opponent, and if you do, neither player can activate Trap Cards during the Battle Phase of this turn.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -19,6 +19,11 @@ export default defineCard(80045583, (c) => {
         op: "damage",
         n: 500,
         who: "opponent",
+      });
+      await kit_op(g, {
+        op: "lock",
+        who: "both",
+        dur: "end_turn",
       });
     },
   });

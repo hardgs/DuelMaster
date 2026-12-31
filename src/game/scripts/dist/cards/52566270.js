@@ -1,15 +1,36 @@
 // GENERATED from 52566270.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op } from '../kit.js';
+import { kit_op, kit_pay, kit_self_ok } from '../kit.js';
 
 export default defineCard(52566270, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "you can Special Summon 1 \"Magnet Warrior\" or \"Magna Warrior\" monster from your GY with a different name than the cards you control.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
+    },
+    description: "If this card is Normal or Special Summoned: You can send 1 Level 4 or lower \"Magnet Warrior\" monster from your Deck to the GY, except \"Epsilon The Magnet Warrior\"; this card's name becomes the sent monster's name (until the End Phase), then you can Special Summon 1 \"Magnet Warrior\" or \"Magna Warrior",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    cost: async (g) => {
+      if ((await kit_pay(g, {
+        op: "sendFrom",
+        from: "field",
+        n: 1,
+        filter: {
+          names: ["magnet warrior"],
+          race: "Warrior",
+          kind: "monster",
+          levelMax: 4,
+        },
+      }) === false)) {
+        return false;
+      }
+      return true;
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,10 +40,9 @@ export default defineCard(52566270, (c) => {
           who: "me",
           where: "grave",
           filter: {
-            where: "grave",
-            who: "me",
+            names: ["magnet warrior", "magna warrior"],
+            race: "Warrior",
             kind: "monster",
-            names: ["magnet warrior"],
           },
           n: {
             min: 1,

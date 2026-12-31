@@ -1,59 +1,64 @@
 // GENERATED from 17241941.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(17241941, (c) => {
-  c.trigger({
-    range: ["monster"],
-    description: "banish it.",
+  c.ignition({
+    range: ["spell", "field"],
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
-      group: "shared",
     },
-    condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["special_summoned"],
-      }) : $0);
+    description: "Once per turn: You can target 1 Pendulum Monster you control and 1 monster your opponent controls; change their battle positions.",
+    target: async (g) => {
+      return await kit_target(g, {
+        t: "target",
+        n: {
+          min: 1,
+          max: 1,
+        },
+        where: "monster",
+        who: "opponent",
+        filter: {
+          kind: "monster",
+        },
+      });
     },
-    mandatory: true,
-    event: "special_summoned",
+    operation: (g) => {
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card, Special Summoned from the Extra Deck, is used as Synchro Material, banish it.",
     operation: async (g) => {
       await kit_op(g, {
         op: "banish",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
-        faceDown: false,
       });
+    },
+  });
+  c.trigger({
+    range: ["monster"],
+    speed: 1,
+    event: "normal_summoned",
+    description: "If this card is Normal Summoned: You can change its battle position.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: (g) => {
     },
   });
   c.ignition({
     range: ["monster"],
-    description: "You can change its battle position.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-      group: "shared",
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
-    },
-  });
-  c.ignition({
-    range: ["monster"],
-    description: "destroy it.",
+    description: "If the battle position of this card is changed: You can target 1 face-up Spell/Trap on the field; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -64,8 +69,6 @@ export default defineCard(17241941, (c) => {
         where: "spelltrap",
         who: "both",
         filter: {
-          where: "spelltrap",
-          who: "both",
           kind: "spelltrap",
           faceUp: true,
         },
@@ -76,6 +79,35 @@ export default defineCard(17241941, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
+    },
+  });
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "destroyed",
+    description: "If this card is destroyed in the Pendulum Zone: You can return 1 card from your Pendulum Zone to the hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "toHand",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "field",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
         },
       });
     },

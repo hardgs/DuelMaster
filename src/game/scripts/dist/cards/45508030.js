@@ -6,7 +6,12 @@ export default defineCard(45508030, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Charmer\" or \"Familiar-Possessed\" monster with the same Attribute from your hand, Deck, or GY in face-up Attack Position or face-down Defense Position",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 face-up monster on the field; Special Summon 1 \"Charmer\" or \"Familiar-Possessed\" monster with the same Attribute from your hand, Deck, or GY in face-up Attack Position or face-down Defense Position, then you can change that target to face-down Defense Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -14,11 +19,9 @@ export default defineCard(45508030, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "both",
         filter: {
-          where: "field",
-          who: "both",
           kind: "monster",
           faceUp: true,
         },
@@ -32,12 +35,8 @@ export default defineCard(45508030, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
+            names: ["charmer", "familiar-possessed"],
             kind: "monster",
-            faceUp: false,
-            pos: "defense",
-            names: ["charmer"],
           },
           n: {
             min: 1,
@@ -46,33 +45,32 @@ export default defineCard(45508030, (c) => {
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    range: ["hand"],
-    description: "you can change that target to face-down Defense Position.",
-    operation: async (g) => {
       await kit_op(g, {
         op: "changePos",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "facedown",
       });
     },
   });
   c.activate({
-    range: ["hand"],
-    description: "You can banish this card from your GY",
+    range: ["grave"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can banish this card from your GY, then target 1 monster you control; change its battle position.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "banishSelf",
-        from: "grave",
       }) === false)) {
         return false;
       }
@@ -85,23 +83,14 @@ export default defineCard(45508030, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
           kind: "monster",
         },
       });
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
+    operation: (g) => {
     },
   });
 }, { name: "Possessed Destiny" });

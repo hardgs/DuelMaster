@@ -1,46 +1,37 @@
 // GENERATED from 35911108.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_op, kit_pay, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(35911108, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "All other Cyberse monsters you control gain 300 ATK/DEF.",
     stat: {
       atk: 300,
       def: 300,
     },
     appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "cards",
-          who: "me",
-          where: "monster",
-          filter: {
-            where: "field",
-            kind: "monster",
-            race: "Cyberse",
-          },
-        },
-      });
+      return ((t.controller === g.player) && kit_matches({
+        race: "Cyberse",
+        kind: "monster",
+      }, t, g));
     },
-    description: "All other Cyberse monsters you control gain 300 ATK/DEF.",
   });
   c.ignition({
     range: ["monster"],
-    description: "You can Tribute 1 Cyberse monster",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn: You can Tribute 1 Cyberse monster, then target 1 face-up monster your opponent controls; destroy it.",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tribute",
         n: 1,
         filter: {
-          where: "field",
-          who: "both",
-          kind: "monster",
           race: "Cyberse",
+          kind: "monster",
         },
       }) === false)) {
         return false;
@@ -54,11 +45,9 @@ export default defineCard(35911108, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "field",
-          who: "opponent",
           kind: "monster",
           faceUp: true,
         },
@@ -69,6 +58,11 @@ export default defineCard(35911108, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

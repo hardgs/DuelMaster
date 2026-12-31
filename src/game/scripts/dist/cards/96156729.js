@@ -6,12 +6,12 @@ export default defineCard(96156729, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Windwitch\" monster with a different name from your Deck in Defense Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Windwitch\" monster you control; Special Summon 1 \"Windwitch\" monster with a different name from your Deck in Defense Position. You cannot Special Summon monsters the turn you activate this card, except WIND monsters.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -19,13 +19,11 @@ export default defineCard(96156729, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
           names: ["windwitch"],
+          kind: "monster",
         },
       });
     },
@@ -37,18 +35,15 @@ export default defineCard(96156729, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            pos: "defense",
             names: ["windwitch"],
+            kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
           },
         },
-        pos: "attack",
+        pos: "defense",
       });
     },
   });

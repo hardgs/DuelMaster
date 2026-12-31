@@ -5,12 +5,12 @@ import { kit_op, kit_target } from '../kit.js';
 export default defineCard(47228077, (c) => {
   c.ignition({
     range: ["monster"],
-    description: "Unequip this card and Special Summon it in face-up Attack Position.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Once per turn, you can either: Target 1 face-up \"Vylon\" monster you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -18,14 +18,12 @@ export default defineCard(47228077, (c) => {
           min: 1,
           max: 1,
         },
-        where: "field",
+        where: "monster",
         who: "me",
         filter: {
-          where: "field",
-          who: "me",
+          names: ["vylon"],
           kind: "monster",
           faceUp: true,
-          names: ["vylon"],
         },
       });
     },
@@ -33,16 +31,20 @@ export default defineCard(47228077, (c) => {
       await kit_op(g, {
         op: "summon",
         sel: {
-          t: "self",
+          t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
-        unequip: true,
       });
     },
   });
   c.ignition({
-    range: ["monster"],
-    description: "destroy that target.",
+    range: ["spell", "field"],
+    description: "While equipped by this effect, if the equipped monster destroys an opponent's monster by battle: You can target 1 card your opponent controls; destroy that target.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -52,11 +54,7 @@ export default defineCard(47228077, (c) => {
         },
         where: "field",
         who: "opponent",
-        filter: {
-          where: "field",
-          who: "opponent",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -64,12 +62,11 @@ export default defineCard(47228077, (c) => {
         op: "destroy",
         sel: {
           t: "target",
-        },
-      });
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

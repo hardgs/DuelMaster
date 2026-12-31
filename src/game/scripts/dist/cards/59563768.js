@@ -1,28 +1,25 @@
 // GENERATED from 59563768.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_applies, kit_count_per } from '../kit.js';
+import { len } from '../../../scripting/lua-rt.js';
+import { kit_candidates } from '../kit.js';
 
 export default defineCard(59563768, (c) => {
   c.continuous({
+    range: ["monster"],
+    description: "This card gains 400 ATK for each face-up Level 2 monster you control.",
     stat: {
       atk: (g, t) => {
-        return (400 * kit_count_per(g, {
-          text: "face-up level 2 monster you control",
-        }));
-      },
-      def: (g, t) => {
-        return (0 * kit_count_per(g, {
-          text: "face-up level 2 monster you control",
-        }));
+        return (400 * len(kit_candidates({
+          t: "cards",
+          who: "me",
+          where: "monster",
+          filter: {
+            kind: "monster",
+            level: 2,
+            faceUp: true,
+          },
+        }, g)));
       },
     },
-    appliesTo: (g, t) => {
-      return kit_applies(g, t, {
-        sel: {
-          t: "self",
-        },
-      });
-    },
-    description: "This card gains 400 ATK for each face-up Level 2 monster you control.",
   });
 }, { name: "Tenshin" });

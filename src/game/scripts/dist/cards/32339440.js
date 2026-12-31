@@ -3,9 +3,19 @@ import { defineCard } from '../../../scripting/define.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(32339440, (c) => {
-  c.ignition({
-    range: ["monster"],
-    description: "You can add 1 \"Bujin\" monster from your Deck to your hand",
+  c.trigger({
+    range: ["monster", "hand"],
+    speed: 1,
+    event: "phase_start",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "during your End Phase: You can add 1 \"Bujin\" monster from your Deck to your hand, then send 1 card from your hand to the Graveyard.",
+    condition: (g) => {
+      return ((g.phase === "end") && g.isMyTurn);
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,10 +24,8 @@ export default defineCard(32339440, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["bujin"],
+            kind: "monster",
           },
           n: {
             min: 1,
@@ -27,9 +35,17 @@ export default defineCard(32339440, (c) => {
         reveal: true,
       });
       await kit_op(g, {
-        op: "discard",
-        n: 1,
-        who: "me",
+        op: "toGrave",
+        sel: {
+          t: "cards",
+          who: "me",
+          where: "hand",
+          filter: [],
+          n: {
+            min: 1,
+            max: 1,
+          },
+        },
       });
     },
   });

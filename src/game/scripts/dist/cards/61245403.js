@@ -1,12 +1,21 @@
 // GENERATED from 61245403.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(61245403, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 Field Spell from your Deck to your hand.",
+    speed: 1,
+    event: "special_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Special Summoned while you control no card in your Field Zone: You can add 1 Field Spell from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -15,10 +24,8 @@ export default defineCard(61245403, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
+            kind: "spell",
+            isFieldSpell: true,
           },
           n: {
             min: 1,
@@ -31,20 +38,17 @@ export default defineCard(61245403, (c) => {
   });
   c.trigger({
     range: ["grave"],
-    description: "add 1 card with its name from your Deck to your hand.",
+    speed: 1,
+    event: "battle_destroyed",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is destroyed by battle or card effect and sent to the GY: You can target 1 Field Spell in your GY; add 1 card with its name from your Deck to your hand.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["battle_destroyed"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: "battle_destroyed",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -55,9 +59,8 @@ export default defineCard(61245403, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
+          kind: "spell",
+          isFieldSpell: true,
         },
       });
     },
@@ -68,12 +71,7 @@ export default defineCard(61245403, (c) => {
           t: "search",
           who: "me",
           where: "deck",
-          filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
-            exclude: "deck",
-          },
+          filter: [],
           n: {
             min: 1,
             max: 1,

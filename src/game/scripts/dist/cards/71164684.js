@@ -4,9 +4,14 @@ import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(71164684, (c) => {
   c.activate({
-    range: ["set"],
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon it, then if you Special Summoned a LIGHT monster",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "Target 1 Tuner or 1 Synchro Monster in your GY; Special Summon it, then if you Special Summoned a LIGHT monster, you can destroy 1 monster your opponent controls with ATK less than or equal to the Special Summoned monster's. If \"Visas Starfrost\", or a monster with 1500 ATK/2100 DEF, you control woul",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -17,11 +22,9 @@ export default defineCard(71164684, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
           kind: "monster",
-          typeInc: "Tuner",
           isSynchro: true,
+          isTuner: true,
         },
       });
     },
@@ -30,19 +33,14 @@ export default defineCard(71164684, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
-    },
-  });
-  c.activate({
-    description: "you can destroy 1 monster your opponent controls with ATK less than or equal to the Special Summoned monster's.",
-    limit: {
-      count: 1,
-      per: "turn",
-      scope: "name",
-    },
-    operation: async (g) => {
       await kit_op(g, {
         op: "destroy",
         sel: {
@@ -50,13 +48,22 @@ export default defineCard(71164684, (c) => {
           who: "opponent",
           where: "monster",
           filter: {
-            where: "field",
-            who: "opponent",
             kind: "monster",
           },
           n: {
             min: 1,
             max: 1,
+          },
+        },
+      });
+      await kit_op(g, {
+        op: "banish",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
           },
         },
       });

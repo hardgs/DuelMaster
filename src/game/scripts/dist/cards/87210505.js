@@ -6,7 +6,7 @@ export default defineCard(87210505, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Special Summon 1 \"Dark Magician Knight\" from your hand, Deck or Graveyard.",
+    description: "Tribute 1 face-up \"Dark Magician\"; Special Summon 1 \"Dark Magician Knight\" from your hand, Deck or Graveyard.",
     operation: async (g) => {
       await kit_op(g, {
         op: "summon",
@@ -15,11 +15,8 @@ export default defineCard(87210505, (c) => {
           who: "me",
           where: "hand",
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            attribute: "DARK",
             names: ["dark magician knight"],
+            kind: "monster",
           },
           n: {
             min: 1,

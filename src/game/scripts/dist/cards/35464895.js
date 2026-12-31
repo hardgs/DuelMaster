@@ -1,17 +1,20 @@
 // GENERATED from 35464895.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { T } from '../../../scripting/lua-rt.js';
+import { kit_matches, kit_op } from '../kit.js';
 
 export default defineCard(35464895, (c) => {
-  c.activate({
-    range: ["set"],
+  c.trigger({
+    range: ["grave"],
     speed: 2,
-    description: "Special Summon 1 Level 4 or lower \"Destiny HERO\" monster from your hand or Deck.",
+    event: "battle_destroyed",
+    mandatory: true,
+    description: "When a monster you control is destroyed by battle and sent to the GY: Special Summon 1 Level 4 or lower \"Destiny HERO\" monster from your hand or Deck.",
     condition: (g) => {
-      return kit_check_cond(g, {
-        t: "event",
-        event: "sent_to_grave",
-      });
+      let $0;
+      return (T($0 = (((g.event.card != null) && (g.event.card.owner === g.player)) && kit_matches({
+        kind: "monster",
+      }, g.event.card, g))) ? ((g.event.card != null) && (g.event.card.level <= 4)) : $0);
     },
     operation: async (g) => {
       await kit_op(g, {
@@ -19,12 +22,10 @@ export default defineCard(35464895, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["deck", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
             names: ["destiny hero"],
+            kind: "monster",
             levelMax: 4,
           },
           n: {

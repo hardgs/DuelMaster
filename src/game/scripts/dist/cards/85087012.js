@@ -1,23 +1,40 @@
 // GENERATED from 85087012.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(85087012, (c) => {
   c.ignition({
-    description: "Send up to 3 cards from the top of your Deck to the GY; this card gains 500 ATK for each (end of turn).",
-    condition: (g) => {
-      return (g.deckCount(g.player) > 0);
-    },
+    range: ["monster"],
     limit: {
       count: 1,
+      per: "turn",
+      scope: "name",
     },
+    description: "Once per turn: You can choose a number from 1 to 3, then send that many cards from the top of your Deck to the GY; this card gains 500 ATK for each card sent to the GY this way, until the end of this turn.",
     operation: async (g) => {
-      let opt = await g.selectOption(g.player, ["Send 1", "Send 2", "Send 3"]);
-      let k = Math.min((opt + 1), g.deckCount(g.player));
-      g.mill(g.player, k);
-      g.modifyStat(g.card, {
-        atk: (500 * k),
-      }, {
-        duration: "end_turn",
+      await kit_op(g, {
+        op: "stat",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+        atk: 500,
+        dur: "end_turn",
+      });
+    },
+  });
+  c.ignition({
+    range: ["monster"],
+    description: "If this card you control is destroyed and sent to your GY: Draw 1 card.",
+    operation: async (g) => {
+      await kit_op(g, {
+        op: "draw",
+        n: 1,
+        who: "me",
       });
     },
   });

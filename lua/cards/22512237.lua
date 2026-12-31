@@ -1,4 +1,8 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22512237, "Mechanical Hound", function(c)
-  c:continuous{ range = { "monster", "spell", "field" }, props = { "lock_spell" }, description = "your opponent cannot activate Spell Cards." }
+  c:continuous{
+    range = { "monster" },
+    description = "While you have no cards in your hand, your opponent cannot activate Spell Cards.",
+    props = { "lock_spell" },
+  }
 end)

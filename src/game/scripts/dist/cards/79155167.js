@@ -6,7 +6,7 @@ export default defineCard(79155167, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "destroy them.",
+    description: "Target 1 face-up \"Inzektor\" card you control and 2 face-up cards your opponent controls; destroy them.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -15,13 +15,10 @@ export default defineCard(79155167, (c) => {
           max: 1,
         },
         where: "field",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "field",
-          who: "me",
-          kind: "any",
-          faceUp: true,
           names: ["inzektor"],
+          faceUp: true,
         },
       });
     },
@@ -30,6 +27,11 @@ export default defineCard(79155167, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

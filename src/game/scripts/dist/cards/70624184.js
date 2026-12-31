@@ -4,8 +4,8 @@ import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(70624184, (c) => {
   c.ignition({
-    range: ["monster"],
-    description: "You can Tribute this card;",
+    range: ["hand"],
+    description: "You can Tribute this card; Special Summon 1 \"Constellar\" monster from your hand or Graveyard in face-up Defense Position, except \"Constellar Rasalhague\".",
     cost: async (g) => {
       if ((await kit_pay(g, {
         op: "tributeSelf",
@@ -20,15 +20,10 @@ export default defineCard(70624184, (c) => {
         sel: {
           t: "search",
           who: "me",
-          where: "hand",
+          where: ["grave", "hand"],
           filter: {
-            where: "hand",
-            who: "me",
-            kind: "monster",
-            faceUp: true,
-            pos: "defense",
             names: ["constellar"],
-            exclude: "constellar rasalhague",
+            kind: "monster",
           },
           n: {
             min: 1,

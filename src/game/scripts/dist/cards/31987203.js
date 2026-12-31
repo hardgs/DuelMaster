@@ -1,38 +1,34 @@
 // GENERATED from 31987203.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_pay } from '../kit.js';
+import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(31987203, (c) => {
-  c.ignition({
-    range: ["spell"],
-    description: "You can destroy this card",
+  c.trigger({
+    range: ["spell", "field"],
+    speed: 1,
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "During your Main Phase: You can destroy this card, and if you do, add 1 \"Black Horn of Heaven\" from your Deck to your hand.",
     condition: (g) => {
       let $0;
-      return (T($0 = kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      })) ? kit_check_cond(g, {
-        t: "phase",
-        phase: "main1",
-        who: "me",
-      }) : $0);
-    },
-    cost: async (g) => {
-      if ((await kit_pay(g, {
-        op: "destroySelf",
-      }) === false)) {
-        return false;
-      }
-      return true;
+      return (T($0 = ((g.isMyTurn != null && g.isMyTurn !== false) ? g.isMainPhase : g.isMyTurn)) ? g.isMyTurn : $0);
     },
     operation: async (g) => {
+      await kit_op(g, {
+        op: "destroy",
+        sel: {
+          t: "self",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
+        },
+      });
       await kit_op(g, {
         op: "add",
         sel: {
@@ -40,9 +36,6 @@ export default defineCard(31987203, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["black horn of heaven"],
           },
           n: {
@@ -56,7 +49,12 @@ export default defineCard(31987203, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "You can add 1 \"Horn of Heaven\" from your Deck to your hand.",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Normal or Pendulum Summoned: You can add 1 \"Horn of Heaven\" from your Deck to your hand.",
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -65,9 +63,6 @@ export default defineCard(31987203, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
-            kind: "monster",
             names: ["horn of heaven"],
           },
           n: {
@@ -79,21 +74,21 @@ export default defineCard(31987203, (c) => {
       });
     },
   });
-  c.ignition({
-    range: ["monster"],
-    description: "You can place this card in your Pendulum Zone.",
+  c.trigger({
+    range: ["grave"],
+    speed: 1,
+    event: "sent_to_grave",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "pendulumSet",
-        sel: {
-          t: "self",
-        },
-      });
+    description: "If this card is Tributed: You can place this card in your Pendulum Zone.",
+    condition: (g) => {
+      let $0;
+      return (T($0 = kit_self_ok(g, "card")) ? (g.event.reason === "tribute") : $0);
+    },
+    operation: (g) => {
     },
   });
 }, { name: "Harvest Angel of Doom" });

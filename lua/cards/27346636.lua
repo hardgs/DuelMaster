@@ -1,18 +1,15 @@
--- GENERATED from src/game/scripts/gen/27346636.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(27346636, "Gladiator Beast Heraklinos", function(c)
   c:quick{
-    description = "When a Spell/Trap Card is activated: discard 1 card; negate the activation and destroy it.",
-    condition = function(g) return (((not (not truthy(g.chainLink)) and (g.chainLink.player ~= g.player)) and (g.chainLink.card.isSpell() or g.chainLink.card.isTrap())) and (#g:hand(g.player) > 0)) end,
+    range = { "monster" },
+    speed = 2,
+    description = "(You do not use \"Polymerization\".) During either player's turn, when a Spell/Trap Card is activated: You can discard 1 card; negate the activation and destroy it.",
     cost = function(g)
-      local hs = g:selectCards({ from = g:hand(g.player), min = 1, max = 1, title = "Discard 1 card" })
-      if not truthy(#hs) then
-        return false
-      end
-      g:discard(hs[1], { reason = "cost" })
+      if kit.pay(g, { op = "discard", n = 1, filter = {} }) == false then return false end
+      return true
     end,
     operation = function(g)
-      g:negate(g.chainLink, { destroy = true })
+      kit.op(g, { op = "negate", destroy = true })
     end,
   }
 end)

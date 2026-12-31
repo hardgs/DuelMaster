@@ -1,19 +1,14 @@
--- GENERATED from src/game/scripts/gen/49238328.js (scripts/generate-effect-scripts.js) by scripts/js2lua.mjs - do not edit
--- effect parsed from the printed text (auto-target/approximations where needed).
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(49238328, "Pot of Extravagance", function(c)
-  c:activate{
-    description = "Banish 6 random face-down cards from your Extra Deck; draw 2 cards.",
-    condition = function(g) return ((#g:extraDeck(g.player) >= 6) and g:canDraw(g.player, 2)) end,
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 1,
+    event = "phase_start",
+    mandatory = true,
+    description = "At the start of your Main Phase 1: Banish 3 or 6 random face-down cards from your Extra Deck, face-down; draw 1 card for every 3 cards banished. For the rest of this turn after this card resolves, you cannot draw any cards by card effects.",
+    condition = function(g) return (g.phase == "main1" or ("main1" == "main1" and g.phase == "main2")) and g.isMyTurn end,
     operation = function(g)
-      local ex = aconcat(g:extraDeck(g.player))
-      local take = {  }
-      local i = 0
-      while truthy(((i < 6) and #ex)) do
-        take.push(ex.splice(g:random(#ex), 1)[1])
-        i = i + 1
-      end
-      g:banish(take, { faceDown = true })
-      g:draw(g.player, math.floor((6 / 3)))
+      kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
 end)

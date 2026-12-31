@@ -6,43 +6,27 @@ export default defineCard(26357901, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "Destroy 1 monster your opponent controls with ATK less than or equal to the difference in LP.",
+    description: "Your LP must be lower than your opponent's to activate and to resolve this effect. Activate 1 of these effects; ● Destroy 1 monster your opponent controls with ATK less than or equal to the difference in LP.",
     operation: async (g) => {
-      await kit_op(g, {
-        op: "destroy",
-        sel: {
-          t: "cards",
-          who: "opponent",
-          where: "monster",
-          filter: {
-            where: "field",
-            who: "opponent",
-            kind: "monster",
-          },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-      });
-      await kit_op(g, {
-        op: "summon",
-        sel: {
-          t: "search",
-          who: "me",
-          where: "grave",
-          filter: {
-            where: "grave",
+      let opt = await g.selectOption(g.player, ["Special Summon 1 monster from your GY with ATK less than or equal to the differe"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "summon",
+          sel: {
+            t: "search",
             who: "me",
-            kind: "monster",
+            where: "grave",
+            filter: {
+              kind: "monster",
+            },
+            n: {
+              min: 1,
+              max: 1,
+            },
           },
-          n: {
-            min: 1,
-            max: 1,
-          },
-        },
-        pos: "attack",
-      });
+          pos: "attack",
+        });
+      }
     },
   });
 }, { name: "Imprudent Intrusion" });

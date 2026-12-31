@@ -1,4 +1,14 @@
--- Card logic in Lua. Compiled to JS by scripts/build-cards.js; shared helpers live in lua/lib/card-kit.lua.
+-- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(62784717, "Tour of Doom", function(c)
-  c:activate{ range = { "set" }, speed = 2, description = "Your opponent cannot Normal Summon or Flip Summon until the End Phase.", operation = function(g) kit.op(g, { op = "lock", who = "opponent", kind = "summon", dur = "end_turn" }) end }
+  c:trigger{
+    range = { "spell", "field" },
+    speed = 2,
+    event = "phase_start",
+    mandatory = true,
+    description = "During your opponent's Standby Phase, toss a coin.",
+    condition = function(g) return g.phase == "standby" and (not g.isMyTurn) end,
+    operation = function(g)
+      -- effect resolves from the printed text
+    end,
+  }
 end)

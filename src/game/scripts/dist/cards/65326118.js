@@ -1,25 +1,21 @@
 // GENERATED from 65326118.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { T } from '../../../scripting/lua-rt.js';
-import { kit_check_cond, kit_op, kit_self_ok, kit_target } from '../kit.js';
+import { kit_matches, kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(65326118, (c) => {
   c.trigger({
     range: ["monster"],
-    description: "Special Summon it.",
+    speed: 1,
+    event: "summoned",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "If this card is Normal or Special Summoned, or at the start of the Damage Step, if a monster battles: You can target 1 Level 4 or lower FIRE Dragon monster in your GY; Special Summon it.",
     condition: (g) => {
-      let $0;
-      return (T($0 = kit_self_ok(g, "card")) ? kit_check_cond(g, {
-        t: "event",
-        event: ["normal_summoned", "special_summoned"],
-      }) : $0);
+      return kit_self_ok(g, "card");
     },
-    event: ["normal_summoned", "special_summoned"],
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -30,11 +26,9 @@ export default defineCard(65326118, (c) => {
         where: "grave",
         who: "me",
         filter: {
-          where: "grave",
-          who: "me",
-          kind: "monster",
           race: "Dragon",
           attribute: "FIRE",
+          kind: "monster",
           levelMax: 4,
         },
       });
@@ -44,9 +38,26 @@ export default defineCard(65326118, (c) => {
         op: "summon",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
         pos: "attack",
       });
+    },
+  });
+  c.continuous({
+    range: ["monster"],
+    description: "Your FIRE Dragon monsters cannot be destroyed by battle.",
+    props: ["indestructible_battle"],
+    appliesTo: (g, t) => {
+      return ((t.controller === g.player) && kit_matches({
+        race: "Dragon",
+        attribute: "FIRE",
+        kind: "monster",
+      }, t, g));
     },
   });
 }, { name: "Tenpai Dragon Fadra" });

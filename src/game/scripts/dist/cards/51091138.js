@@ -6,7 +6,7 @@ export default defineCard(51091138, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "destroy it.",
+    description: "While this card is Set: Target 1 card on the field in this card's column; destroy it.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -16,11 +16,7 @@ export default defineCard(51091138, (c) => {
         },
         where: "field",
         who: "both",
-        filter: {
-          where: "field",
-          who: "both",
-          kind: "any",
-        },
+        filter: [],
       });
     },
     operation: async (g) => {
@@ -28,6 +24,11 @@ export default defineCard(51091138, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

@@ -1,11 +1,21 @@
 // GENERATED from 10547580.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_op, kit_target } from '../kit.js';
+import { kit_op, kit_self_ok, kit_target } from '../kit.js';
 
 export default defineCard(10547580, (c) => {
-  c.ignition({
+  c.trigger({
     range: ["monster"],
-    description: "You can add 1 \"Ancient Gear\" monster or 1 \"Geartown\" from your Deck to your hand.",
+    speed: 1,
+    event: "link_summoned",
+    limit: {
+      count: 1,
+      per: "turn",
+      scope: "name",
+    },
+    description: "If this card is Link Summoned: You can add 1 \"Ancient Gear\" monster or 1 \"Geartown\" from your Deck to your hand.",
+    condition: (g) => {
+      return kit_self_ok(g, "card");
+    },
     operation: async (g) => {
       await kit_op(g, {
         op: "add",
@@ -14,11 +24,8 @@ export default defineCard(10547580, (c) => {
           who: "me",
           where: "deck",
           filter: {
-            where: "deck",
-            who: "me",
+            names: ["ancient gear", "geartown"],
             kind: "monster",
-            names: ["ancient gear"],
-            exclude: "deck",
           },
           n: {
             min: 1,
@@ -31,12 +38,12 @@ export default defineCard(10547580, (c) => {
   });
   c.ignition({
     range: ["monster"],
-    description: "destroy that card you control",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "You can target 1 Spell/Trap you control and 1 face-up monster your opponent controls; destroy that card you control, and if you do, change that opponent's monster's ATK/DEF to 0 until the end of the turn.",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -45,10 +52,8 @@ export default defineCard(10547580, (c) => {
           max: 1,
         },
         where: "spelltrap",
-        who: "me",
+        who: "opponent",
         filter: {
-          where: "spelltrap",
-          who: "me",
           kind: "spelltrap",
           faceUp: true,
         },
@@ -59,6 +64,11 @@ export default defineCard(10547580, (c) => {
         op: "destroy",
         sel: {
           t: "target",
+          n: {
+            min: 1,
+            max: 99,
+            all: true,
+          },
         },
       });
     },

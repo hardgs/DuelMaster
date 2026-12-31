@@ -1,28 +1,12 @@
 // GENERATED from 74029853.lua by tools/luajs - do not edit
 import { defineCard } from '../../../scripting/define.js';
-import { kit_check_cond, kit_op } from '../kit.js';
+import { kit_op } from '../kit.js';
 
 export default defineCard(74029853, (c) => {
   c.activate({
     range: ["hand", "set"],
     speed: 1,
-    description: "Draw 2 cards.",
-    condition: (g) => {
-      return kit_check_cond(g, {
-        t: "control",
-        who: "me",
-        filter: {
-          where: "spelltrap",
-          who: "both",
-          kind: "spell",
-          names: ["bamboo sword"],
-        },
-        n: {
-          min: 1,
-          max: 1,
-        },
-      });
-    },
+    description: "If you control a \"Bamboo Sword\" Equip Spell: Draw 2 cards.",
     operation: async (g) => {
       await kit_op(g, {
         op: "draw",

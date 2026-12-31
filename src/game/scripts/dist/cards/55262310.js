@@ -6,41 +6,12 @@ export default defineCard(55262310, (c) => {
   c.activate({
     range: ["set"],
     speed: 2,
-    description: "equip this card to it.",
-    target: async (g) => {
-      return await kit_target(g, {
-        t: "target",
-        n: {
-          min: 1,
-          max: 1,
-        },
-        where: "field",
-        who: "me",
-        filter: {
-          where: "field",
-          who: "me",
-          kind: "monster",
-          faceUp: true,
-          names: ["amazement"],
-        },
-      });
-    },
-    operation: async (g) => {
-      await kit_op(g, {
-        op: "equip",
-        sel: {
-          t: "target",
-        },
-      });
-    },
-  });
-  c.activate({
-    description: "and if you do, shuffle that target into the Deck.",
     limit: {
       count: 1,
       per: "turn",
       scope: "name",
     },
+    description: "Target 1 \"Amazement\" monster you control or 1 face-up monster your opponent controls; equip this card to it. You can activate the following effect, based on which player controls the equipped monster; ● You: Target 1 card in your opponent's GY; change the equipped monster's battle position, and if y",
     target: async (g) => {
       return await kit_target(g, {
         t: "target",
@@ -48,43 +19,32 @@ export default defineCard(55262310, (c) => {
           min: 1,
           max: 1,
         },
-        where: "grave",
+        where: "monster",
         who: "opponent",
         filter: {
-          where: "grave",
-          who: "opponent",
+          names: ["amazement"],
           kind: "monster",
+          faceUp: true,
         },
       });
     },
     operation: async (g) => {
-      await kit_op(g, {
-        op: "toDeck",
-        sel: {
-          t: "target",
-        },
-        pos: "shuffle",
-      });
-      await kit_op(g, {
-        op: "changePos",
-        sel: {
-          t: "target",
-        },
-        pos: "toggle",
-      });
-    },
-  });
-  c.trigger({
-    event: "left_field",
-    range: ["spell"],
-    mandatory: true,
-    description: "When the equipped monster leaves the field, destroy this card.",
-    condition: (g) => {
-      let uid = g.flag(g.card, "equip");
-      return (((uid != null) && (g.eventCard != null)) && (g.eventCard.uid === uid));
-    },
-    operation: (g) => {
-      g.destroy([g.card]);
+      let opt = await g.selectOption(g.player, ["Your opponent: Increase the equipped monster's Level by 1 (until the end of this"], "Choose an effect");
+      if ((opt === 1)) {
+        await kit_op(g, {
+          op: "level",
+          sel: {
+            t: "target",
+            n: {
+              min: 1,
+              max: 99,
+              all: true,
+            },
+          },
+          delta: 1,
+          dur: "end_turn",
+        });
+      }
     },
   });
 }, { name: "Amaze Attraction Rapid Racing" });
