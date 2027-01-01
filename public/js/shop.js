@@ -12,6 +12,11 @@ class Shop {
     this.userCoins = 0;
     this.selectedTab = 'packs';
   }
+
+  t(key, params) {
+    const value = this.app.i18n?.t ? this.app.i18n.t(key, params) : null;
+    return value && value !== key ? value : key;
+  }
   
   async show() {
     const t = (k, prm) => this.app.i18n.t(k, prm);

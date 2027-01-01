@@ -516,7 +516,7 @@ export async function getDuelById(duelId) {
   return runQueryOne('SELECT * FROM duels WHERE id = ?', [duelId]);
 }
 
-function duelFilter(userId, { filter = 'all', vsUserId } = {}) {
+function duelFilter(userId, { filter = 'all', vsUserId, q } = {}) {
   let where = 'WHERE (d.player1_id = ? OR d.player2_id = ?) AND d.ended_at IS NOT NULL';
   const args = [userId, userId];
   if (filter === 'won') {
@@ -530,6 +530,12 @@ function duelFilter(userId, { filter = 'all', vsUserId } = {}) {
   } else if (filter === 'vs_user' && vsUserId) {
     where += ' AND (d.player1_id = ? OR d.player2_id = ?)';
     args.push(vsUserId, vsUserId);
+  }
+  const text = String(q || '').trim().slice(0, 80);
+  if (text) {
+    const like = `%${text}%`;
+    where += " AND (u1.username LIKE ? OR IFNULL(u2.username, 'AI') LIKE ?)";
+    args.push(like, like);
   }
   return { where, args };
 }
@@ -554,7 +560,12 @@ export async function getUserDuels(userId, limit = 20, offset = 0, opts = {}) {
 
 export async function countUserDuels(userId, opts = {}) {
   const { where, args } = duelFilter(userId, opts);
-  return runQueryOne(`SELECT COUNT(*) as total FROM duels d ${where}`, args)?.total || 0;
+  return runQueryOne(`
+    SELECT COUNT(*) as total FROM duels d
+    JOIN users u1 ON d.player1_id = u1.id
+    LEFT JOIN users u2 ON d.player2_id = u2.id
+    ${where}
+  `, args)?.total || 0;
 }
 
 export async function addDuelLog(duelId, turn, phase, playerId, actionType, actionData) {

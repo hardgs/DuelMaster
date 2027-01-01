@@ -10,6 +10,7 @@ class History {
     this.duels = [];
     this.currentPage = 1;
     this.currentFilter = 'all';
+    this.searchQuery = '';
     this.totalDuels = 0;
     this.currentReplay = null;
     this.replayIndex = 0;
@@ -133,6 +134,7 @@ class History {
     try {
       const result = await this.app.api.getHistory({
         filter: this.currentFilter,
+        q: this.searchQuery,
         limit: 20,
         offset: (this.currentPage - 1) * 20,
       });
@@ -150,7 +152,11 @@ class History {
   }
   
   async searchHistory(query) {
-    // Could implement search
+    const next = String(query || '').trim();
+    if (next === this.searchQuery) return;
+    this.searchQuery = next;
+    this.currentPage = 1;
+    await this.loadHistory();
   }
   
   renderHistory() {

@@ -422,7 +422,7 @@ router.get('/history', requireAuth, handler('Failed to load history', async (req
   const limit = Math.max(1, Math.min(optInt(req.query.limit) ?? 20, 100));
   const offset = Math.max(0, optInt(req.query.offset) ?? 0);
   const filter = ['all', 'won', 'lost', 'draw', 'vs_user'].includes(req.query.filter) ? req.query.filter : 'all';
-  const opts = { filter, vsUserId: optInt(req.query.vs_user_id) };
+  const opts = { filter, vsUserId: optInt(req.query.vs_user_id), q: typeof req.query.q === 'string' ? req.query.q : '' };
 
   const [rows, total] = await Promise.all([
     queries.getUserDuels(req.user.id, limit, offset, opts),
