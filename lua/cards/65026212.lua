@@ -11,9 +11,8 @@ card(65026212, "Koa'ki Meiru Maximus", function(c)
       kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, you can select and destroy 1 card your opponent controls.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

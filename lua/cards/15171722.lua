@@ -11,9 +11,8 @@ card(15171722, "Evolsaur Lios", function(c)
       kit.op(g, { op = "setCard", sel = { t = "search", who = "me", where = "deck", filter = { names = { "evolutionary bridge", "evo-singularity" } }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you control this card that was Normal Summoned, or Special Summoned by the effect of a FIRE monster: You can send 1 FIRE Reptile or Dinosaur monster from your Deck to the GY, then you can make 2 monsters on the field become the same Type and Level as that monster sent to t",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

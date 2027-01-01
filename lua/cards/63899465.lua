@@ -6,9 +6,8 @@ card(63899465, "Rescue-ACE HQ", function(c)
     stat = { atk = 500, def = 500 },
     appliesTo = function(g, t) return t.controller == g.opponent and kit.matches({ names = { "rescue-ace" }, kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 \"Rescue-ACE\" monster, in addition to your Normal Summon/Set. (You can only gain this effect once per turn.) Once per turn: You can target 4 of your \"Rescue-ACE\" cards that are banished and/or in your GY; shuffle them into the Deck, then draw 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

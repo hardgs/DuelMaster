@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(90351981, "Orcustrated Babel", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase, if this card is in your GY, except the turn it was sent to the GY: You can send 1 card from your hand to the GY; add this card to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     cost = function(g)

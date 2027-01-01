@@ -14,9 +14,8 @@ card(42021064, "Dogurad, the Stonetrooper", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase (Quick Effect): You can target 1 other monster on the field with ATK less than or equal to this card; this card loses ATK exactly equal to that monster's ATK, and if it does, destroy that monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

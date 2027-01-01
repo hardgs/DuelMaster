@@ -30,9 +30,8 @@ export default defineCard(83812099, (c) => {
     operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can target 1 \"Flint\" equipped to this card, and 1 face-up monster on the field, except this card; equip that \"Flint\" to that targeted monster.",
     condition: (g) => {
       let $0;

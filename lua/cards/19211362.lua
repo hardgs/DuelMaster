@@ -13,9 +13,8 @@ card(19211362, "Nemeses Flag", function(c)
       kit.op(g, { op = "toDeck", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "shuffle" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can add 1 \"Nemeses\" monster from your Deck to your hand, except \"Nemeses Flag\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

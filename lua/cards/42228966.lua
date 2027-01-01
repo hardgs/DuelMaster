@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(42228966, "Battlefield Tragedy", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase 2, if no monsters battled each other this turn: You can discard 1 card; Set 1 \"Battlefield Tragedy\" directly from your Deck to your Spell & Trap Zone.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

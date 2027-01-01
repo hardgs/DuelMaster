@@ -9,9 +9,8 @@ card(27285068, "Theorealize Liberation", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster", atk = 300 }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 face-up monster you control; it is treated as a Tuner this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

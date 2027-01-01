@@ -27,9 +27,8 @@ export default defineCard(7511613, (c) => {
     operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can detach 2 materials from a monster(s) you control, and if you do, add 2 \"Ryzeal\" cards with different names from your Deck to your hand.",
     condition: (g) => {
       let $0;

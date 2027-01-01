@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(68508433, "Master Spirit Tech Force - Pendulum Ruler", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can return this card to the Extra Deck, then you can add 1 Level 7 Pendulum Monster from your Deck or face-up Extra Deck to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

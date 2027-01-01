@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(12533811, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase 1: You can detach 1 Xyz Material from this card, then target 1 Level 1 monster you control; it can attack your opponent directly.",
     condition: (g) => {
       let $0;

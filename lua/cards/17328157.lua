@@ -11,9 +11,8 @@ card(17328157, "Speedroid Horse Stilts", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "speedroid" }, kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard; send 1 WIND monster from your Deck to the Graveyard.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

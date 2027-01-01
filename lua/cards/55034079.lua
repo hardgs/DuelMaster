@@ -9,9 +9,8 @@ card(55034079, "Link Turret", function(c)
       kit.op(g, { op = "counter", mode = "add", kind = "counter", n = 1, sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     description = "During your Main Phase 2: You can remove 1 counter from this card, then target 1 \"Rokket\" monster in your GY; Special Summon it, but its effects are negated, also it is banished when it leaves the field. You cannot Special Summon monsters from your Extra Deck, except DARK Link Monsters, the turn you",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     target = function(g)

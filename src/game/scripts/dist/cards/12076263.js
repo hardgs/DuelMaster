@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(12076263, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can increase this card's Level by 2 and ATK by 600, until the End Phase.",
     condition: (g) => {
       let $0;

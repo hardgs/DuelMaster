@@ -22,9 +22,8 @@ card(23920796, "Mimighoul Cerberus", function(c)
       end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon this card from your hand to your opponent's field in face-down Defense Position.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn and g:freeMonsterZones(g.player) > 0 end,

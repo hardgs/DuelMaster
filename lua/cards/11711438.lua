@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(11711438, "Ancient Warriors Saga - Three Visits", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you Normal or Special Summon an \"Ancient Warriors\" monster(s): You can target 1 of those monsters; add 1 \"Ancient Warriors\" monster with a different name from your Deck to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

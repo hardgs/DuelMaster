@@ -12,9 +12,8 @@ card(5133471, "Galaxy Cyclone", function(c)
       kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 face-up Spell/Trap on the field; destroy it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

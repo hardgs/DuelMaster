@@ -19,9 +19,8 @@ card(42651293, "Primrose the Rikka Fairy Duo", function(c)
       kit.op(g, { op = "level", sel = { t = "target", n = { min = 1, max = 99, all = true } }, delta = 2, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Xyz Summon 1 Plant Xyz Monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

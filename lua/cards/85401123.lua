@@ -11,9 +11,8 @@ card(85401123, "Mokomoko", function(c)
       kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can change this card to face-down Defense Position.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

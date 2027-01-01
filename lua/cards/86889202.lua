@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(86889202, "Watch Dog", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase 2, if this card was Normal Summoned this turn: You can send 1 Spell Card from your hand to the Graveyard; Set 1 Continuous Spell Card directly from your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

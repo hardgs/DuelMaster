@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(87608852, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, if you have activated a \"Spellbook\" Spell Card previously this turn: You can Tribute this card; Special Summon 1 Level 5 or higher LIGHT or DARK Spellcaster-Type monster from your Deck.",
     condition: (g) => {
       let $0;

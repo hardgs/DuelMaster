@@ -9,9 +9,8 @@ card(60234913, "Ritual of Grace", function(c)
       kit.op(g, { op = "tribute", sel = { t = "cards", who = "both", where = "hand", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase, you can remove from play this card from your Graveyard to make 1 face-up Ritual Monster you control become un-targetable by effects this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

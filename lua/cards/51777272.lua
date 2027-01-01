@@ -5,9 +5,8 @@ card(51777272, "Lunalight Cat Dancer", function(c)
     description = "Cannot be destroyed by battle.",
     props = { "indestructible_battle" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase 1: You can Tribute 1 other \"Lunalight\" monster; for the rest of this turn, the first time each monster your opponent controls would be destroyed by battle, it is not destroyed, also this card can attack all monsters your opponent controls, twice each, this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

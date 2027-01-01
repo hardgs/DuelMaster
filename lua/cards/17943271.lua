@@ -13,9 +13,8 @@ card(17943271, "Mementotlan Goblin", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy 1 \"Memento\" monster you control, and if you do, send up to 2 \"Memento\" cards with different names from each other from your Deck to the GY, except \"Mementotlan Goblin\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

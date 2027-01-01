@@ -8,9 +8,8 @@ card(39513225, "Barian's Seventh Untopia", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "number" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase: You can add 1 \"Umbral Horror\" monster from your Deck to your hand, then discard 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

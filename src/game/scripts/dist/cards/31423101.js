@@ -14,9 +14,8 @@ export default defineCard(31423101, (c) => {
       return (g.flag(g.card, "equip") === t.uid);
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, if this card is in your GY: You can banish 2 Warrior monsters from your GY; add this card to your hand.",
     condition: (g) => {
       let $0;

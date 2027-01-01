@@ -12,9 +12,8 @@ card(60176682, "Double Attack! Wind and Thunder!!", function(c)
       kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY; add 1 of your \"Sanga of the Thunder\", \"Kazejin\", or \"Suijin\" that is banished or in your Deck to your hand. Wind and Thunder!!\" once per turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

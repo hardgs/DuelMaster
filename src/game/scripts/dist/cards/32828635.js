@@ -57,9 +57,8 @@ export default defineCard(32828635, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the GY: You can shuffle this card into the Deck; add 1 \"End of the World\" from your Deck to your hand, then, you can add 1 \"Ruin, Queen of Oblivion\" or \"Demise, King of Armageddon\" from your GY to your hand.",
     condition: (g) => {
       let $0;

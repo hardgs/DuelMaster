@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(45112597, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can banish all monsters on the field, then Special Summon as many monsters as possible that were banished by this effect, to their owners' fields, face-up, or in face-down Defense Position.",
     condition: (g) => {
       let $0;

@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(97268402, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your opponent's Main Phase (Quick Effect): You can send this card from your hand to the GY, then target 1 Effect Monster your opponent controls; negate the effects of that face-up monster your opponent controls, until the end of this turn.",
     condition: (g) => {
       let $0;

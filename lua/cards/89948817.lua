@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89948817, "Jurrac Volcano", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy 1 Dinosaur monster you control, and if you do, Special Summon 1 \"Jurrac\" monster from your Deck. If your opponent Special Summons a monster(s) and they have activated 4 or more monster effects this turn (except during the Damage Step): You can Special Summon 1",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

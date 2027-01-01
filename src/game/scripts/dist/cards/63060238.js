@@ -37,9 +37,8 @@ export default defineCard(63060238, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

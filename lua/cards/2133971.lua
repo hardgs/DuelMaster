@@ -11,9 +11,8 @@ card(2133971, "Union Controller", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { kind = "spelltrap" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can Special Summon 1 LIGHT Machine Normal or Union monster from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -13,9 +13,8 @@ card(95040215, "Blackwing - Nothung the Starlight", function(c)
       kit.op(g, { op = "stat", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, atk = -800, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 \"Blackwing\" monster in addition to your Normal Summon/Set.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

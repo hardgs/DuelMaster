@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(71015787, "Silent Wobby", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon this card from your hand to your opponent's side of the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn and g:freeMonsterZones(g.player) > 0 end,

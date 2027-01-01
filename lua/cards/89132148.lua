@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(89132148, "Photon Orbital", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can target 1 \"Photon\" or \"Galaxy\" monster you control; equip this monster from your hand or field to that target.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

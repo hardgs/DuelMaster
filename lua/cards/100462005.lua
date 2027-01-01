@@ -12,9 +12,8 @@ card(100462005, "Wisprath Magistus", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase, if this card is in your GY: You can target 1 Fusion, Synchro, Xyz, or Link Monster in your GY; shuffle both it and this card into the Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

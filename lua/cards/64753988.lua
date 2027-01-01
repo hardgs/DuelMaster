@@ -9,9 +9,8 @@ card(64753988, "Cyberdark Realm", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "cyberdark" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can: Immediately after this effect resolves, Normal Summon 1 \"Cyberdark\" monster. If you equip a monster from your GY by the effect of a \"Cyberdark\" monster that activated when it was Normal or Special Summoned, you can equip from your opponent's GY instead.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

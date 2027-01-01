@@ -11,9 +11,8 @@ card(19093698, "Moissa Wight", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "skull servant" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 Level 4 or lower Zombie monster in addition to your Normal Summon/Set.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

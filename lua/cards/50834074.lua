@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(50834074, "Kaitoptera", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can add 1 \"Polymerization\" from your Deck to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

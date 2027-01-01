@@ -11,9 +11,8 @@ card(31053337, "Blackwing - Abrolhos the Megaquake", function(c)
       kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase 1: You can have this card lose exactly 1000 ATK, and if you do, return all cards in your opponent's Spell & Trap Zone to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(48171151, "Astrograph Sorcerer, the Starfrost Magician", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy this card, and if you do, place 1 Pendulum Monster whose Pendulum Scale is 1 from your hand or Deck in your Pendulum Zone, except \"Astrograph Sorcerer, the Starfrost Magician\", but it cannot activate its Pendulum Effects this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

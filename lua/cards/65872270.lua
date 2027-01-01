@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65872270, "Igknight Burst", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can destroy up to 3 other \"Igknight\" cards you control, then return an equal number of cards your opponent controls to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -12,9 +12,8 @@ card(45283341, "Eternal Bond", function(c)
       kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 \"Photon\" monster your opponent controls; take control of it, and if you do, its ATK for the rest of this turn becomes the combined original ATK of all \"Photon\" monsters you currently control, also you cannot declare attacks",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

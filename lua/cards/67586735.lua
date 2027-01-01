@@ -10,9 +10,8 @@ card(67586735, "Gouki Tagpartner", function(c)
       kit.op(g, { op = "extraSummon", kind = "link", sel = { t = "search", who = "me", where = "extra", filter = { names = { "gouki" }, kind = "monster", isLink = true }, n = { min = 1, max = 1 } }, mats = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Gouki\" Spell in your GY; shuffle it into the Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     cost = function(g)

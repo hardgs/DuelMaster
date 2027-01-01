@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12299841, "Wind-Up Soldier", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can increase this card's Level by 1 and ATK by 400, until the End Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

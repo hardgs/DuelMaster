@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35772782, "Number 67: Pair-a-Dice Smasher", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase 1: You can detach 2 materials from this card; each player rolls a six-sided die twice.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(5852388, "Xeno Meteorus", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy 1 Dinosaur monster in your hand or field, then Special Summon 1 Dinosaur Normal Monster from your hand or Deck, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Dragon, Dinosaur, Sea Serpent, or Wyrm monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

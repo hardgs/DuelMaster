@@ -14,9 +14,8 @@ card(71089030, "Earthbound Prison", function(c)
       end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase, you can Normal Summon 1 \"Earthbound\" monster in addition to your Normal Summon/Set. (You can only gain this effect once per turn.) If this card in your possession is destroyed by an opponent's card effect, and you have an \"Earthbound\" monster in your field or GY: Halve your o",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

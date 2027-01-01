@@ -10,9 +10,8 @@ card(70569684, "High Rate Draw", function(c)
       kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, if this card is in your GY: You can target 1 monster you control; destroy it, and if you do, Set this card, but banish it when it leaves the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

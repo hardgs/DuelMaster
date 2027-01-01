@@ -31,9 +31,8 @@ export default defineCard(28642461, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can add 1 non-Aqua \"K9\" monster from your Deck to your hand.",
     condition: (g) => {
       let $0;

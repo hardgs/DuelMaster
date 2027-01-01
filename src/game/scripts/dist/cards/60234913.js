@@ -57,9 +57,8 @@ export default defineCard(60234913, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, you can remove from play this card from your Graveyard to make 1 face-up Ritual Monster you control become un-targetable by effects this turn.",
     condition: (g) => {
       let $0;

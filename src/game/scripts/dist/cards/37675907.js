@@ -29,9 +29,8 @@ export default defineCard(37675907, (c) => {
     operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Synchro Summon using this card you control.",
     condition: (g) => {
       let $0;

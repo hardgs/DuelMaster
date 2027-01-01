@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9822220, "Lord of the Heavenly Prison", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase: You can activate this effect; this card in your hand becomes revealed until the end of your opponent's turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

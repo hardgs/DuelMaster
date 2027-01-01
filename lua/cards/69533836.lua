@@ -11,9 +11,8 @@ card(69533836, "Soul Fist", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can make the ATK of all monsters your opponent currently controls become equal to the equipped monster's.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

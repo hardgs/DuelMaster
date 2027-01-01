@@ -34,9 +34,8 @@ export default defineCard(35498188, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 2,
     description: "During your Main Phase, if this card is in your GY, except the turn this card was sent to the GY: You can discard 1 Spell; Set this card.",
     condition: (g) => {
       let $0;

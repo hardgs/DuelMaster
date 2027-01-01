@@ -19,9 +19,8 @@ card(21637502, "Hecahands Breus", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can look at 1 random card in your opponent's hand, then if it is a monster, you can Special Summon it to your field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

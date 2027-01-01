@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(101404029, "Neo Blue-Eyes Hyper Ultimate Dragon", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can Set 1 Spell/Trap that mentions \"Endless Darkness\" from your Deck or GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

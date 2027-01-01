@@ -15,9 +15,8 @@ card(43066927, "Mimighoul Fairy", function(c)
       end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon this card from your hand to your opponent's field in face-down Defense Position, or if you control a \"Mimighoul\" monster, you can Special Summon this card face-up on your field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn and g:freeMonsterZones(g.player) > 0 end,

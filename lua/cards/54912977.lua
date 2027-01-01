@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54912977, "Ancient Lamp", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     description = "During your Main Phase: You can Special Summon \"La Jinn the Mystical Genie of the Lamp\" from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

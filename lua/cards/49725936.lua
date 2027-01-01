@@ -15,9 +15,8 @@ card(49725936, "Triple Burst Dragon", function(c)
     description = "If this card attacks a Defense Position monster, inflict piercing battle damage.",
     props = { "piercing" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     description = "During your Main Phase, except the turn this card was Special Summoned: You can Tribute this card, then target 1 Link-2 or lower monster in your GY; Special Summon it, then you can Special Summon 1 Level 4 or lower Dragon monster from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     cost = function(g)

@@ -3,9 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
 
 export default defineCard(89235196, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase, you can send 1 Level 1 monster, except this card, from your hand to the Graveyard to Special Summon this card from your hand.",
     condition: (g) => {
       let $0, $1;

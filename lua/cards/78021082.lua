@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(78021082, "Weaver of Fairy Tails", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon 1 \"Fairy Tail\" monster from your Deck or banishment.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

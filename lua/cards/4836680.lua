@@ -12,9 +12,8 @@ card(4836680, "Performapal Odd-Eyes Seer", function(c)
       kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you control this Pendulum Summoned card: You can activate the following effect, based on its battle position; \u{25cf} Attack Position: You can banish this card, then target 1 \"Performapal\" or \"Odd-Eyes\" monster in your GY; Special Summon it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

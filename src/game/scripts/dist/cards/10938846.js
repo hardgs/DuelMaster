@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(10938846, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, you can Normal Summon 1 \"Crystal Beast\" monster, in addition to your Normal Summon/Set. (You can only gain this effect once per turn.) You can only use each of the following effects of \"Rainbow Bridge of the Heart\" once per turn.",
     condition: (g) => {
       let $0;
@@ -15,9 +14,8 @@ export default defineCard(10938846, (c) => {
     operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase: You can destroy 1 \"Crystal Beast\" card you control or in your hand, and if you do, add 1 \"Crystal\" Spell/Trap from your Deck to your hand. If a \"Crystal Beast\" card(s) is placed in your Spell & Trap Zone, even during the Damage Step: You can target 1 card your opponent contro",
     condition: (g) => {
       let $0;

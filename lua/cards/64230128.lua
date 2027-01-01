@@ -17,9 +17,8 @@ card(64230128, "Zaralaam the Dark Palace", function(c)
       kit.op(g, { op = "damagePer", who = "opponent", sel = { t = "event", n = { min = 1, max = 99, all = true } }, stat = "atk", mult = 1 })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, if the previous effect was activated this turn: You can add 1 Field Spell that mentions \"Adventurer Token\" from your Deck or GY to your hand, except \"Zaralaam the Dark Palace\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

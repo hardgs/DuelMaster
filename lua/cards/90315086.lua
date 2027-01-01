@@ -8,9 +8,8 @@ card(90315086, "Hydrojet Shark", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can send 1 Fish \"Shark\" monster or 1 \"Xyz\" Spell/Trap from your Deck to the GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

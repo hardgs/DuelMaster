@@ -42,9 +42,8 @@ export default defineCard(44771289, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard, then target 1 \"Burning Abyss\" monster on the field; it gains 800 ATK and DEF until the end of your opponent's next turn.",
     condition: (g) => {
       let $0;

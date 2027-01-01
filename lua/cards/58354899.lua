@@ -9,9 +9,8 @@ card(58354899, "Vulcarrion the Rotting Phoenix", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can return this card from the field to the hand, then you can Special Summon 1 Zombie monster from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

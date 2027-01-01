@@ -9,9 +9,8 @@ card(61027400, "Gunkan Suship Ikura", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can excavate the top 3 cards from your Deck, and if you do, you can either add to your hand or Special Summon 1 excavated \"Gunkan Suship Shari\", also shuffle the rest into your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

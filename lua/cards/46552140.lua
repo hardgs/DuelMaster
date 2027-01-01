@@ -6,9 +6,8 @@ card(46552140, "Adamancipator Laputite", function(c)
     stat = { atk = 500, def = 500 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ race = "Rock", kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can take up to 5 \"Adamancipator\" cards from your Deck and place them on top of your Deck in any order.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -1404,7 +1404,13 @@ function buildEffectFromSentence(sentence, card, state) {
     conds = mergeConditions(conds, parsed);
     if (/once per turn/i.test(preCond)) state.once = true;
   }
-  if (header && header.phase === 'main' && header.event === 'phase_start') header.event = null;
+  if (header && header.phase === 'main' && header.event === 'phase_start') {
+    header.event = null;
+    // "During your Main Phase: You can ..." is an ignition (or Spell/Trap
+    // activation) effect, not an event trigger. A trigger without an event
+    // fails to compile at runtime.
+    effectKind = isTrap ? 'activate' : 'ignition';
+  }
   // "you can only use this effect once per turn" handled globally
 
   // Resolution steps

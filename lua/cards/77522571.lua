@@ -8,9 +8,8 @@ card(77522571, "Frightfur Meister", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon 1 Level 4 or lower \"Frightfur\", \"Fluffal\", or \"Edge Imp\" monster from your Deck, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Fusion Monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

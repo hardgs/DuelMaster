@@ -8,9 +8,8 @@ card(54100561, "FaSolfachord Fancia", function(c)
       kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can add 1 \"Solfachord\" Pendulum Monster from your Deck to your Extra Deck face-up, except \"FaSolfachord Fancia\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

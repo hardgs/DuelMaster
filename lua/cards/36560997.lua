@@ -6,9 +6,8 @@ card(36560997, "Core Overclock", function(c)
     stat = { atk = 500 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ names = { "koa'ki meiru" }, kind = "monster", faceUp = true }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, you can discard 1 \"Iron Core of Koa'ki Meiru\" to have all face-up \"Koa'ki Meiru\" monsters you control gain 1000 ATK, until the End Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

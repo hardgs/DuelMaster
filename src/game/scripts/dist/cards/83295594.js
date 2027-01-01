@@ -3,9 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
 
 export default defineCard(83295594, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your opponent's Main Phase, you can: Immediately after this effect resolves, Synchro Summon using this card you control (this is a Quick Effect).",
     condition: (g) => {
       let $0;

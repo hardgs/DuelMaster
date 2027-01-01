@@ -5,9 +5,8 @@ card(32061192, "Maliss <P> Dormouse", function(c)
     description = "\"Maliss\" Link Monsters that point to this card cannot be destroyed by card effects.",
     props = { "indestructible_effect" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can activate this effect; banish 1 \"Maliss\" monster from your Deck, also for the rest of this turn, \"Maliss\" monsters you control gain 600 ATK.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

@@ -6,9 +6,8 @@ card(42431833, "Spright Gamma Burst", function(c)
     stat = { atk = 1400, def = 1400 },
     appliesTo = function(g, t) return kit.matches({ kind = "monster", isLink = true }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 Level/Rank/Link 2 monster you control; it gains 1400 ATK until the end of your opponent's turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

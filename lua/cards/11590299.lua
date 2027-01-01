@@ -11,9 +11,8 @@ card(11590299, "Dora Dora", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { race = "Dragon", attribute = "FIRE", kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can excavate the top card of your Deck, and if it is a FIRE Dragon monster, send it to the GY, and if you do, this card gains 1000 ATK for each \"Dora Dora\" you control.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

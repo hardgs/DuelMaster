@@ -12,9 +12,8 @@ card(38459905, "F.A. Test Run", function(c)
       kit.op(g, { op = "destroy", sel = { t = "cards", who = "both", where = "monster", filter = {}, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 face-up card you control; destroy it, and if you do, Special Summon 1 \"F.A.\" monster from your Deck. Test Run\" once per turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

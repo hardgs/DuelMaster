@@ -6,9 +6,8 @@ card(70703416, "Hexa Spirit of the Ice Barrier", function(c)
     stat = { atk = -500, def = -500 },
     appliesTo = function(g, t) return t.controller == g.opponent and kit.matches({ names = { "ice barrier" }, kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can send 1 Level 3 or lower \"Ice Barrier\" monster from your Deck to the GY, and if you do, this card's Level becomes the same as that monster's, until the end of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

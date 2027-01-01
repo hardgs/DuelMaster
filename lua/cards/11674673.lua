@@ -15,9 +15,8 @@ card(11674673, "Cyberse Witch", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "cynet ritual" }, race = "Cyberse", kind = "monster", isRitual = true }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this effect was activated this turn: You can target 1 Level 4 or lower Cyberse monster in your GY; Special Summon it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

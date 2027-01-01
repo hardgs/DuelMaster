@@ -57,9 +57,8 @@ export default defineCard(28273805, (c) => {
       }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 2,
     limit: {
       count: 1,
       per: "turn",

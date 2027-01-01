@@ -9,9 +9,8 @@ card(83232904, "Clown Crew Malabarisme", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "clown crew" }, kind = "monster" }, n = { min = 2, max = 2 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this card is in your GY, except the turn it was sent there: You can banish this card and Tribute 1 monster from your hand or field, then target 1 card on the field; return it to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

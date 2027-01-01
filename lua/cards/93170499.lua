@@ -9,9 +9,8 @@ card(93170499, "Jurrac Megalo", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can discard 2 cards, including a \"Jurrac\" card, then draw 2 cards.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

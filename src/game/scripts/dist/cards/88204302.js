@@ -38,9 +38,8 @@ export default defineCard(88204302, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard, then target 1 \"Speedroid\" monster in your Graveyard; add it to your hand.",
     condition: (g) => {
       let $0;

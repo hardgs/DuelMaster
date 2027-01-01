@@ -10,9 +10,8 @@ card(93871599, "The Guiding Flute of Summoning Dragons", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase 2, if this card is in your GY because it was sent there this turn: You can banish it; draw 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

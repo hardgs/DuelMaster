@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(8785161, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase, if this card was Normal or Special Summoned this turn: You can Tribute this card; Special Summon 2 \"Raidraptor\" monsters from your hand and/or Graveyard whose total Levels equal 6.",
     condition: (g) => {
       let $0;

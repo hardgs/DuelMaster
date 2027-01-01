@@ -10,9 +10,8 @@ card(61292243, "EMERGENCY!", function(c)
       kit.op(g, { op = "tribute", sel = { t = "cards", who = "me", where = "hand", filter = { names = { "rescue-ace" }, kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 \"Rescue-ACE\" Trap in your GY; Set it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

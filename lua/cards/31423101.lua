@@ -6,9 +6,8 @@ card(31423101, "Divine Sword - Phoenix Blade", function(c)
     stat = { atk = 300 },
     appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase, if this card is in your GY: You can banish 2 Warrior monsters from your GY; add this card to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     cost = function(g)

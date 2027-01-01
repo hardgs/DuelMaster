@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_pay } from '../kit.js';
 
 export default defineCard(80604092, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 2,
     description: "During your Main Phase or your opponent's Battle Phase: You can pay 500 Life Points; immediately after this effect resolves, Normal Summon/Set 1 monster.",
     condition: (g) => {
       let $0;

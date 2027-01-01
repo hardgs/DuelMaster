@@ -18,9 +18,8 @@ card(96570609, "Ehther the Heavenly Monarch", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster", atkMin = 2400 }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your opponent's Main Phase, if this card is in your hand: You can banish 1 \"Monarch\" Spell/Trap Card from your Graveyard; immediately after this effect resolves, Tribute Summon this card (this is a Quick Effect).",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     cost = function(g)

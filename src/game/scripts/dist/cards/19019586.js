@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(19019586, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can return this face-up card on the field to the hand.",
     condition: (g) => {
       let $0;

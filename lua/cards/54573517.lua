@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(54573517, "T.G. All Clear", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 \"T.G.\" monster, in addition to your Normal Summon/Set. (You can only gain this effect once per turn.) During your Main Phase: You can destroy 1 \"T.G.\" monster in your hand or field, and if you do, add 1 \"T.G.\" monster with a different name from your De",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

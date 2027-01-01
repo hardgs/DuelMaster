@@ -9,9 +9,8 @@ card(55521751, "Floowandereeze and the Unexplored Winds", function(c)
       kit.op(g, { op = "tribute", sel = { t = "cards", who = "opponent", where = "grave", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can reveal up to 2 Winged Beast monsters in your hand and place them on the bottom of your Deck in any order, then draw the same number of cards.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

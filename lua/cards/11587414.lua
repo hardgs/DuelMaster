@@ -9,9 +9,8 @@ card(11587414, "The True Sun God", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "the winged dragon of ra" }, race = "Dragon" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can send this card from the field, or 1 \"The Winged Dragon of Ra - Immortal Phoenix\" from your Deck, to the GY, then send 1 \"The Winged Dragon of Ra\" from your Monster Zone to the GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

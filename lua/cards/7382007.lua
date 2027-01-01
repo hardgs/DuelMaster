@@ -8,9 +8,8 @@ card(7382007, "Gouki Sheik Ogre", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "gouki" }, kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 \"Gouki\" Fusion Monster from your Extra Deck, using monsters from your hand or field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

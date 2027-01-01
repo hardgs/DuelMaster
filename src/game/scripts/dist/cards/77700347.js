@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_matches } from '../kit.js';
 
 export default defineCard(77700347, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, you can remove from play this card from your Graveyard to select 1 monster you control.",
     condition: (g) => {
       let $0;

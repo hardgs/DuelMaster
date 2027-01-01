@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(84054556, "DoomZ Command \"A.D.R.A.S.T.E.I.A.\"", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase: You can destroy the equipped monster, and if you do, Special Summon 1 \"DoomZ\" monster in Defense Position, except the destroyed monster, from your hand, GY, or banishment.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

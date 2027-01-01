@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(3429238, "Drill Warrior", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase 1: You can halve this card's ATK, and if you do, it can attack your opponent directly this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

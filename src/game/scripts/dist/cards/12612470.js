@@ -3,9 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
 
 export default defineCard(12612470, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can move this card to an unused adjacent Main Monster Zone.",
     condition: (g) => {
       let $0;

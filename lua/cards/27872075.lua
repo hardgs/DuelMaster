@@ -10,9 +10,8 @@ card(27872075, "Ghostrick Art", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ghostrick" }, kind = "monster", faceUp = false, excludeSelf = true }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY; change 1 face-down Defense Position \"Ghostrick\" monster you control to face-up Defense Position.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

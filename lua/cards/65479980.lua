@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65479980, "S-Force Dog Tag", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, your opponent cannot activate the effects of monsters in the same column as one of your \"S-Force\" monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

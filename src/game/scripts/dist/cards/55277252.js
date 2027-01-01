@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(55277252, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can discard 1 \"Fabled\" monster, and if you do, Special Summon this card from your hand.",
     condition: (g) => {
       let $0, $1;

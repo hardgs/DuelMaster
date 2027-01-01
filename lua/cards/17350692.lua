@@ -11,9 +11,8 @@ card(17350692, "Yomagna the Fire Phantom", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 Fusion Monster from your Extra Deck using monsters on either field, including this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

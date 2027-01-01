@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(19832229, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase: You can shuffle any number of \"Salamangreat\" cards from your hand into the Deck, then draw the same number of cards.",
     condition: (g) => {
       let $0;

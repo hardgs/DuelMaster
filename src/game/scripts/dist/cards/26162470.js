@@ -17,9 +17,8 @@ export default defineCard(26162470, (c) => {
       }, t, g));
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase: You can add 1 monster \"Fur Hire\" from your Deck to your hand, then discard 1 card. If a face-up monster(s) \"Fur Hire\" you control is destroyed by an opponent's card effect (except during the Damage Step): You can Special Summon 1 monster \"Fur Hire\" from your Deck.",
     condition: (g) => {
       let $0;

@@ -9,9 +9,8 @@ export default defineCard(32061192, (c) => {
     description: "\"Maliss\" Link Monsters that point to this card cannot be destroyed by card effects.",
     props: ["indestructible_effect"],
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can activate this effect; banish 1 \"Maliss\" monster from your Deck, also for the rest of this turn, \"Maliss\" monsters you control gain 600 ATK.",
     condition: (g) => {
       let $0;

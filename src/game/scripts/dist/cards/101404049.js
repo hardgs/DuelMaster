@@ -47,9 +47,8 @@ export default defineCard(101404049, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase: You can add 1 card that mentions \"Endless Darkness\" from your Deck to your hand, except \"Endless Darkness\", then banish 1 card from your hand.",
     condition: (g) => {
       let $0;

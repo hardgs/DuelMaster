@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(12397569, "Divine Domain Baatistina", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can send 1 \"Tistina\" monster from your Deck to your GY, then if your opponent controls 3 or more face-up cards, you can Special Summon 1 \"Crystal God Tistina\" from your hand or Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -12,9 +12,8 @@ card(26988374, "Magikey Deity - Ashtartu", function(c)
       kit.op(g, { op = "damagePer", who = "opponent", sel = { t = "event", n = { min = 1, max = 99, all = true } }, stat = "atk", mult = 1 })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your opponent's Main Phase (Quick Effect): You can target 1 monster your opponent controls with the same Attribute as a Normal Monster or \"Magikey\" monster you control or is in your GY; detach 1 material from this card, and if you do, banish that monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

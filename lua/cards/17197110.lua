@@ -13,9 +13,8 @@ card(17197110, "Winds Over the Ice Barrier", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ice barrier" }, kind = "monster", levelMax = 4, excludeSelf = true }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 of your \"Ice Barrier\" monsters that is banished or in your GY; add it to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

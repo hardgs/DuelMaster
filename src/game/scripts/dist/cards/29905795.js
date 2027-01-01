@@ -3,9 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
 
 export default defineCard(29905795, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can activate this effect; discard 1 \"Fabled\" monster, and if you do, Special Summon this card from your hand.",
     condition: (g) => {
       let $0, $1;

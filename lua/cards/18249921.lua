@@ -12,9 +12,8 @@ card(18249921, "Virtual World Gate - Xuanwu", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 \"Virtual World\" monster in your GY; Special Summon it, but negate its effects, then send 1 card from your hand to the GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(1710647, "Yoa the Plague Ashtra", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Set 1 \"Ashtra\" Spell/Trap from your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

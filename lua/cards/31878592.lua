@@ -9,9 +9,8 @@ card(31878592, "Cubic Dimension", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "cubic" }, kind = "monster", levelMax = 4 }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can Special Summon 1 \"Cubic\" monster from your hand, ignoring its Summoning conditions. If a monster(s) is destroyed by battle: Its controller takes damage equal to its original ATK.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -34,9 +34,8 @@ export default defineCard(53753697, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can Set 1 \"Metalmorph\" Trap from your Deck.",
     condition: (g) => {
       let $0;

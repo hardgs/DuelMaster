@@ -16,9 +16,8 @@ export default defineCard(23133136, (c) => {
       }, t, g));
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can send to the GY, or banish, 1 card you control, then you can return 1 monster on the field to the hand.",
     condition: (g) => {
       let $0;

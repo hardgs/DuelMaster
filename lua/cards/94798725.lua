@@ -14,9 +14,8 @@ card(94798725, "Gunkan Suship Uni-class Super-Dreadnought", function(c)
       end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase or your opponent's Battle Phase (Quick Effect): You can target face-up cards your opponent controls, up to the number of \"Gunkan\" monsters you control Special Summoned from the Extra Deck; negate their effects.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(26914168, "Dark Honest", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can return this face-up card to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

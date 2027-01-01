@@ -14,9 +14,8 @@ card(58066722, "Alien Stealthbuster", function(c)
       kit.op(g, { op = "counter", mode = "add", kind = "A", n = 2, sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 card with an A-Counter; destroy it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

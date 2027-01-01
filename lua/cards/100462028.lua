@@ -13,9 +13,8 @@ card(100462028, "Dunamis Magistus", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "magistus" }, kind = "monster", isFusion = true, isSynchro = true, isXyz = true, isLink = true }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 Xyz Monster you control; attach 1 \"Magistus\" monster from your Deck to it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

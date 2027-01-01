@@ -11,9 +11,8 @@ card(36608728, "Saiba the Fighting Swordsmith", function(c)
       kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Synchro Summon 1 Synchro Monster, using monsters you control as material, including a Warrior monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

@@ -57,9 +57,8 @@ export default defineCard(30392583, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard; add 1 \"Prediction Princess\" monster from your Deck to your hand.",
     condition: (g) => {
       let $0;

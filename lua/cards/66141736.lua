@@ -13,9 +13,8 @@ card(66141736, "Red Rising Dragon", function(c)
       kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 2 Level 1 \"Resonator\" monsters in your GY; Special Summon both.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     cost = function(g)

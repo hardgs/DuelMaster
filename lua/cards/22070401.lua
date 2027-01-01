@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(22070401, "Starving Venemy Lethal Dose Dragon", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can place 1 Venemy Counter on each face-up monster your opponent controls.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
@@ -22,9 +21,8 @@ card(22070401, "Starving Venemy Lethal Dose Dragon", function(c)
     stat = { atk = -200 },
     appliesTo = function(g, t) return kit.matches({ race = "Dragon", attribute = "DARK", kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can negate the effects of all face-up monsters your opponent currently controls, until the end of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

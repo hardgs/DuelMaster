@@ -29,9 +29,8 @@ export default defineCard(25131968, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can Special Summon 1 \"Gen the Diamond Tiger\" from your hand or Deck to your opponent's field in Defense Position.",
     condition: (g) => {
       let $0;

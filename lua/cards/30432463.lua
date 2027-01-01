@@ -18,9 +18,8 @@ card(30432463, "Dimonno Vaalmonica", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this card was Normal or Special Summoned this turn: You can banish 1 \"Vaalmonica\" Normal Spell/Trap from your GY; apply whichever effect on that card includes taking damage.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

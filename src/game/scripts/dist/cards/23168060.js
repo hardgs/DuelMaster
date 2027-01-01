@@ -3,9 +3,8 @@ import { defineCard } from '../../../scripting/define.js';
 import { T } from '../../../scripting/lua-rt.js';
 
 export default defineCard(23168060, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

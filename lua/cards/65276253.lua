@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(65276253, "B.L.A.C.K. Parfait", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can add 1 \"Magician Girl\" monster from your Deck to your hand. Parfait\" once per turn. If your opponent Normal or Special Summons a monster(s) (except during the Damage Step): You can Special Summon 1 \"Magician Girl\" monster from your hand with a different Attribute from ",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

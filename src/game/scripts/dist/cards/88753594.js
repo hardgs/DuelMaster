@@ -9,9 +9,8 @@ export default defineCard(88753594, (c) => {
     description: "Your opponent cannot target this card with card effects.",
     props: ["cannot_be_targeted"],
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

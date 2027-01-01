@@ -37,9 +37,8 @@ export default defineCard(60306277, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 2,
     description: "During your opponent's Main Phase: You can send this face-up card to the GY; immediately after this effect resolves, Synchro Summon using monsters you control as material.",
     condition: (g) => {
       let $0;

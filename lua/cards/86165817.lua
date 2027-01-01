@@ -5,9 +5,8 @@ card(86165817, "Evil HERO Malicious Bane", function(c)
     description = "Cannot be destroyed by battle or card effects.",
     props = { "indestructible_battle" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy all monsters your opponent controls with ATK less than or equal to this card's, also this card gains 200 ATK for each monster destroyed this way, also you cannot declare an attack for the rest of this turn, except with \"HERO\" monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -11,9 +11,8 @@ card(50588353, "Crystron Halqifibrax", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "deck", "hand" }, filter = { kind = "monster", levelMax = 3, isTuner = true }, n = { min = 1, max = 1 } }, pos = "defense" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase or Battle Phase (Quick Effect): You can banish this card you control; Special Summon 1 Tuner Synchro Monster from your Extra Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

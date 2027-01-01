@@ -9,9 +9,8 @@ export default defineCard(51777272, (c) => {
     description: "Cannot be destroyed by battle.",
     props: ["indestructible_battle"],
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

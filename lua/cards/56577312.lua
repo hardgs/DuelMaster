@@ -9,9 +9,8 @@ card(56577312, "Wattrain", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "watt" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY; Special Summon as many \"Watt\" monsters as possible with different names from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(6195332, "Exstellarknight Constellar Ptolemy \u{3a9}7", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase 2, you can also Xyz Summon \"Exstellarknight Constellar Ptolemy \u{3a9}7\" by using a \"tellarknight\" or \"Constellar\" Xyz Monster you control (transfer its materials).",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

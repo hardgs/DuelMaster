@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_pay } from '../kit.js';
 
 export default defineCard(2834264, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, you can: Immediately after this effect resolves, Normal Summon 1 Insect monster.",
     condition: (g) => {
       let $0;

@@ -11,9 +11,8 @@ card(97362768, "Spark Blaster", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase: You can target 1 face-up monster; change the battle position of that target. After you use this effect 3 times, destroy this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     target = function(g)

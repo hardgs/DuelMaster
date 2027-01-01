@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(7917970, "Dragunity Divine Wind", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can apply 1 of these effects, or if \"Dragon Ravine\" is in your GY, you can apply both, in sequence.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -18,9 +18,8 @@ export default defineCard(19605133, (c) => {
       }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, you can Tribute this card to select 1 face-up \"Naturia\" monster you control.",
     condition: (g) => {
       let $0;

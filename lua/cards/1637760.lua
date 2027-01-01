@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(1637760, "Grand Horn of Heaven", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 3,
     description = "During your opponent's Main Phase, when they would Special Summon a monster(s): Negate the Summon, and if you do, destroy that monster, then your opponent draws 1 card, then end the Main Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     operation = function(g)

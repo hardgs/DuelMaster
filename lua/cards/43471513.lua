@@ -9,9 +9,8 @@ card(43471513, "Convex Knight", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "defense" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can send 1 EARTH Machine monster from your Deck to the GY, then until the end of this turn, this card gains ATK equal to the Level of the monster sent to the GY x 100.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

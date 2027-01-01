@@ -11,9 +11,8 @@ card(3841104, "Stratiae the Stratasmasher Dino", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 Dinosaur Fusion Monster from your Extra Deck, by banishing its materials from your field or GY, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Dinosaur monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -30,9 +30,8 @@ export default defineCard(21637502, (c) => {
       }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can look at 1 random card in your opponent's hand, then if it is a monster, you can Special Summon it to your field.",
     condition: (g) => {
       let $0;

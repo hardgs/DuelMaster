@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(75787708, "Odd-Eyes Pendulum Dragon, Four Heavenly Dragons", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy this card, and if you do, add 1 Pendulum Monster with 1500 or less ATK from your Deck to your hand, also for the rest of this turn, you cannot activate monster effects on the field until you Pendulum Summon.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

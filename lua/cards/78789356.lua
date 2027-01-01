@@ -13,9 +13,8 @@ card(78789356, "Ogdoadic Daybreak", function(c)
       kit.op(g, { op = "token", count = 1, name = "up to 1 \"Ogdoadic", atk = 0, def = 0, level = 2, attribute = "DARK" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 of your banished Reptile monsters; shuffle it into the Deck, then you can send 1 Reptile monster from your Deck to the GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

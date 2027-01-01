@@ -20,9 +20,8 @@ card(59900655, "Gold Pride - Nytro Head", function(c)
       kit.op(g, { op = "token", count = 1, name = "Nytro", atk = 0, def = 0, level = 8, attribute = "FIRE" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase (Quick Effect): You can target 1 \"Nytro Token\" on the field; destroy that Token, also destroy all cards in its adjacent Monster Zones and Spell & Trap Zones.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

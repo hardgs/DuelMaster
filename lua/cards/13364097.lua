@@ -13,9 +13,8 @@ card(13364097, "Virtual World Gate - Chuche", function(c)
       kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 \"Virtual World\" monster you control; increase or decrease its Level/Rank by 3 until the end of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

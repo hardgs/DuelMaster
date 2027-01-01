@@ -9,9 +9,8 @@ card(15635751, "Camelot, Realm of Noble Knights and Noble Arms", function(c)
       kit.op(g, { op = "destroy", sel = { t = "cards", who = "me", where = "monster", filter = {}, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card (until the next Standby Phase), and if you do, place 1 \"Noble Knights of the Round Table\" from your hand, Deck, or GY, face-up in your Field Zone, then you can Special Summon 1 \"Artorigus\" monster, or add to your hand 1 \"Noble Arms\" card, from your De",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

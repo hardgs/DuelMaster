@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(24793135, "Sacred Scrolls of the Gizmek Legend", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can excavate the top 3 cards of your Deck, and if you do, you can add 1 excavated Machine monster whose ATK equals its own DEF to your hand, also banish the remaining cards face-down. Each time a Machine monster(s) whose ATK equals its own DEF is Normal or Special Summone",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

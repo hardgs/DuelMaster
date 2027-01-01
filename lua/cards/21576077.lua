@@ -12,9 +12,8 @@ card(21576077, "Drytron Eclipse", function(c)
       kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Drytron\" monster you control; it gains 2000 ATK until the end of your opponent's turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

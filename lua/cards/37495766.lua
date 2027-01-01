@@ -13,9 +13,8 @@ card(37495766, "Rescue-ACE Turbulence", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Set up to 4 \"Rescue-ACE\" Quick-Play Spells / Normal Traps, with different names, directly from your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

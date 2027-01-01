@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_matches, kit_op, kit_pay, kit_target } from '../kit.js';
 
 export default defineCard(68508433, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

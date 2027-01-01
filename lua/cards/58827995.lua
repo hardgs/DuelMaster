@@ -10,9 +10,8 @@ card(58827995, "Armor Dragon Ritual", function(c)
       kit.op(g, { op = "tribute", sel = { t = "cards", who = "me", where = "hand", filter = { kind = "monster" }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish monsters from your hand or face-up field whose total Levels equal 4 or more; banish this card from your GY, and if you do, Special Summon 1 \"Knight of Armor Dragon\" from your GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

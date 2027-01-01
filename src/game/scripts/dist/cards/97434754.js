@@ -34,9 +34,8 @@ export default defineCard(97434754, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your opponent's Main Phase (Quick Effect): You can Special Summon 1 \"Artmage\" monster from your hand or GY, except \"Artmage Litera\", then return this card from the field to the hand.",
     condition: (g) => {
       let $0;

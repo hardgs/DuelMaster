@@ -12,9 +12,8 @@ card(98684220, "Black Chaos", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can banish 2 cards your opponent controls.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

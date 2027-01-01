@@ -15,9 +15,8 @@ card(4993187, "W:P Fancy Ball", function(c)
       kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Link Summon 1 Link Monster, and if this card you control would be used as material for that Link Summon, you can also use 1 Link-2 or lower monster your opponent controls.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

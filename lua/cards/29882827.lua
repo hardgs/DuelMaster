@@ -9,9 +9,8 @@ card(29882827, "Ryu-Ge Rising", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ryu-ge" }, kind = "monster" }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase, if you control a \"Ryu-Ge\" Pendulum Monster Card: You can banish this card and 1 \"Ryu-Ge\" monster from your GY; Special Summon 1 \"Ryu-Ge\" monster with the same original Type as that banished monster from your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(101404049, "Endless Darkness", function(c)
       kit.op(g, { op = "addProp", sel = { t = "cards", who = "me", where = "monster", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, prop = "indestructible_effect", dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase: You can add 1 card that mentions \"Endless Darkness\" from your Deck to your hand, except \"Endless Darkness\", then banish 1 card from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

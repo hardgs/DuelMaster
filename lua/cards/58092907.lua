@@ -9,9 +9,8 @@ card(58092907, "Performapal Celestial Magician", function(c)
       kit.op(g, { op = "destroy", sel = { t = "self", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this card was Normal or Special Summoned this turn: You can apply the following effect(s) for the rest of this turn, based on the other monsters you currently control.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

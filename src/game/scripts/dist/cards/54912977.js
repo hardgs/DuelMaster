@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(54912977, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can Special Summon \"La Jinn the Mystical Genie of the Lamp\" from your hand.",
     condition: (g) => {
       let $0;

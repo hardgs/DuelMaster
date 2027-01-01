@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(87257460, "Allure Queen LV3", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, you can select 1 Level 3 or lower monster on your opponent's side of the field and equip it to this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

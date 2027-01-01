@@ -11,9 +11,8 @@ card(60306277, "Synchro Zone", function(c)
       kit.op(g, { op = "summon", sel = { t = "target", n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     description = "During your opponent's Main Phase: You can send this face-up card to the GY; immediately after this effect resolves, Synchro Summon using monsters you control as material.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     operation = function(g)

@@ -11,9 +11,8 @@ card(6116731, "Swarm of Centipedes", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can change this card to face-down Defense Position.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

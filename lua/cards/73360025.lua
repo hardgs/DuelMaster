@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(73360025, "Dark Contract with the Swamp King", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 Fiend-Type Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Materials. If Summoning a \"D/D\" Fusion Monster this way, you can also banish monsters from your Graveyard as Fusion Material.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

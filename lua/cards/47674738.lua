@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(47674738, "Adamancipator Risen - Leonite", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can excavate the top 5 cards of your Deck, and if you do, you can add 1 excavated \"Adamancipator\" card to your hand, also place the rest on the bottom of your Deck in any order.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

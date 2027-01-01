@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(98999181, "Disciple of Nephthys", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy 1 card in your hand, and if you do, add 1 \"Nephthys\" monster from your Deck to your hand, except \"Disciple of Nephthys\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

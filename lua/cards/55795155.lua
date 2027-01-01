@@ -9,9 +9,8 @@ card(55795155, "Pendulum Evolution", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster", atk = 2500 }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you Special Summoned a face-down Pendulum Monster(s) from your Extra Deck this turn, you can: Immediately after this effect resolves, Pendulum Summon a monster(s). You can target 1 \"Supreme King Z-ARC\" you control; it can attack all your opponent's monsters once each this ",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

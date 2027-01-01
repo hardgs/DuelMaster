@@ -17,9 +17,8 @@ card(6696168, "Festiballoon", function(c)
     description = "Each time a monster declares an attack, this card gains 1000 ATK.",
     stat = { atk = 1000 },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can make this card lose exactly 5000 ATK, and if you do, destroy all other cards on the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

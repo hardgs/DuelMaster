@@ -46,9 +46,8 @@ export default defineCard(71155456, (c) => {
       }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can add up to 2 of your face-down banished \"Trirealm Rift\" Spells/Traps with different names to your hand, also you cannot activate non-\"Trirealm Rift\" cards or effects for the rest of this turn.",
     condition: (g) => {
       let $0;

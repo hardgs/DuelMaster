@@ -6,9 +6,8 @@ card(26162470, "Fandora, the Flying Fighting Furtress", function(c)
     stat = { atk = 300 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ names = { "fur hire" }, kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase: You can add 1 monster \"Fur Hire\" from your Deck to your hand, then discard 1 card. If a face-up monster(s) \"Fur Hire\" you control is destroyed by an opponent's card effect (except during the Damage Step): You can Special Summon 1 monster \"Fur Hire\" from your Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

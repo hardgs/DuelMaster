@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_target } from '../kit.js';
 
 export default defineCard(35906693, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase 1 that same turn: You can target 1 \"Utopia\" Xyz Monster you control, then activate 1 of these effects; ● Equip any number of \"ZW -\" monsters with different names from your Deck/Extra Deck to it.",
     condition: (g) => {
       let $0;

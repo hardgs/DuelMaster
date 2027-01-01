@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(39881252, "Play the Diabell", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish 3 Spells/Traps from your GY, including this card; Special Summon 1 \"Diabell\" monster from your hand or GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

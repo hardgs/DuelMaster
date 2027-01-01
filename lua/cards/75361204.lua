@@ -12,9 +12,8 @@ card(75361204, "Graydle Split", function(c)
       kit.op(g, { op = "stat", sel = { t = "target", n = { min = 1, max = 99, all = true } }, atk = 500, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can send this card equipped to a monster by this effect to the Graveyard; destroy the monster this card was equipped to, and if you do, Special Summon 2 \"Graydle\" monsters with different names from your Deck, but destroy them during the End Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

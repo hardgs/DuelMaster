@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(9272381, "Stellarknight Constellar Diamond", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase 2, you can also Xyz Summon this card by using a \"tellarknight\" Xyz Monster you control as the Xyz Material, except \"Stellarknight Constellar Diamond\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

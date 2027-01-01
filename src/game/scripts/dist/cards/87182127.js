@@ -9,9 +9,8 @@ export default defineCard(87182127, (c) => {
     description: "Unaffected by other cards' effects.",
     props: ["indestructible_effect"],
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     limit: {
       count: 1,
       per: "turn",

@@ -9,9 +9,8 @@ card(10877309, "Time Thief Startup", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "time thief" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 \"Time Thief\" Xyz Monster you control; attach 3 \"Time Thief\" cards of different types (1 Monster, 1 Spell, and 1 Trap) from your GY to that monster as material.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -12,9 +12,8 @@ card(38363525, "Zombie Necronize", function(c)
       kit.op(g, { op = "control", sel = { t = "target", n = { min = 1, max = 99, all = true } }, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase, if this card is in your GY: You can shuffle 1 of your banished Zombie monsters into the Deck, and if you do, Set this card, but banish it when it leaves the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

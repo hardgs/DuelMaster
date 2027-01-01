@@ -9,9 +9,8 @@ card(80893872, "Royal Penguins Garden", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "penguin" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can decrease the Level of 1 \"Penguin\" monster in your hand or face-up field by 1 (until the end of this turn), then discard 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

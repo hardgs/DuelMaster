@@ -16,9 +16,8 @@ export default defineCard(71406430, (c) => {
     operation: (g) => {
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can Set 1 \"Libromancer\" Trap directly from your Deck.",
     condition: (g) => {
       let $0;

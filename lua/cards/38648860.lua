@@ -12,9 +12,8 @@ card(38648860, "Elzette, Azamina of the White Forest", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "white forest", "azamina" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 \"Azamina\" Fusion Monster from your Extra Deck, using monsters from your hand or field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

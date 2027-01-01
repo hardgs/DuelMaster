@@ -8,9 +8,8 @@ card(47120245, "Noble Knight Borz", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can reveal 3 \"Noble Arms\" cards from your Deck, have your opponent randomly add 1 of them to your hand, and send the rest to the Graveyard.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

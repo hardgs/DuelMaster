@@ -19,9 +19,8 @@ card(68144894, "Hecahands Godos", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your opponent's Main Phase (Quick Effect): You can target 1 monster in your opponent's GY; Special Summon it to your field, but banish it when it leaves the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     target = function(g)

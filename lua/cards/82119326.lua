@@ -6,9 +6,8 @@ card(82119326, "Tails of the Fairy Tails", function(c)
     stat = { atk = 1000 },
     appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can Fusion Summon 1 Spellcaster Fusion Monster from your Extra Deck, using monsters from your hand, field, and/or \"Prince of Fairies\" your opponent controls as material.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -37,9 +37,8 @@ export default defineCard(45445571, (c) => {
     description: "Cannot be destroyed by battle.",
     props: ["indestructible_battle"],
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, you can: Immediately after this effect resolves, Normal Summon 1 monster.",
     condition: (g) => {
       let $0;

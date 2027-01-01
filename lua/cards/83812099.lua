@@ -11,9 +11,8 @@ card(83812099, "Flint Lock", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can target 1 \"Flint\" equipped to this card, and 1 face-up monster on the field, except this card; equip that \"Flint\" to that targeted monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     target = function(g)

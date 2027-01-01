@@ -8,9 +8,8 @@ card(52963531, "Performapal Splashmammoth", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "extra", "deck" }, filter = { names = { "odd-eyes" }, kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 Dragon-Type Fusion Monster from your Extra Deck, using monsters you control as Fusion Materials.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -47,9 +47,8 @@ export default defineCard(65506471, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can Special Summon this card from your hand.",
     condition: (g) => {
       let $0, $1;

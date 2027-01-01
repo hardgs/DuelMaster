@@ -11,9 +11,8 @@ card(44656450, "Condemned Witch", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "forbidden" }, kind = "spell", isQuickPlay = true }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase (Quick Effect): You can Tribute this card; Special Summon 1 Level 4 Fairy monster from your Deck, except \"Condemned Witch\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

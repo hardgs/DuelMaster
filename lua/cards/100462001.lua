@@ -23,9 +23,8 @@ card(100462001, "Trinitas Magistus", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your opponent's Main Phase (Quick Effect): You can add 1 \"Magistus\" card from your GY or banishment to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

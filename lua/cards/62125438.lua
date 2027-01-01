@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(62125438, "Synchron Carrier", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 \"Synchron\" monster in addition to your Normal Summon/Set.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(50596425, "Nekroz Divinemirror", function(c)
       kit.op(g, { op = "extraSummon", kind = "ritual", sel = { t = "search", who = "me", where = { "banished", "hand" }, filter = { names = { "nekroz" }, kind = "monster", isRitual = true }, n = { min = 1, max = 1 } }, mats = { t = "cards", who = "me", where = { "extra", "deck", "grave", "hand", "monster" }, filter = { names = { "nekroz" }, kind = "monster" }, n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card and 1 \"Nekroz\" monster from your GY; add 1 \"Nekroz\" Spell from your Deck to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

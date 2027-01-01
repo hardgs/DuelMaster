@@ -38,9 +38,8 @@ export default defineCard(28039390, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the Graveyard: You can banish this card from your Graveyard, then target 1 of your banished \"Fluffal\" or \"Frightfur\" monsters; return it to the Graveyard.",
     condition: (g) => {
       let $0;

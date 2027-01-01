@@ -6,9 +6,8 @@ card(42209438, "Legendary Lord Six Samurai - Kizan", function(c)
     stat = { atk = 600, def = 600 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ names = { "six samurai" }, kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your opponent's Main Phase (Quick Effect): You can banish 1 \"Six Strike\" card from your GY, then target 1 card on the field; destroy it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     cost = function(g)

@@ -6,9 +6,8 @@ card(64327901, "Goblin Biker Grand Bash", function(c)
     stat = { atk = 300 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ names = { "goblin" }, kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can Normal Summon 1 \"Goblin\" monster, in addition to your Normal Summon/Set. (You can only gain this effect once per turn.) You can target 2 \"Goblin\" monsters you control, then activate 1 of these effects; \u{25cf} Make the Level of 1 of the monsters become the current Level of ",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

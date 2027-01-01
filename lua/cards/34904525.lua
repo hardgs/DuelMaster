@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(34904525, "Gate Guardian of Thunder and Wind", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can add 1 Spell/Trap from your Deck to your hand that mentions \"Sanga of the Thunder\", \"Kazejin\", AND \"Suijin\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

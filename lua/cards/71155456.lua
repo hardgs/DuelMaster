@@ -19,9 +19,8 @@ card(71155456, "Trirealm Rift Heavens", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can add up to 2 of your face-down banished \"Trirealm Rift\" Spells/Traps with different names to your hand, also you cannot activate non-\"Trirealm Rift\" cards or effects for the rest of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

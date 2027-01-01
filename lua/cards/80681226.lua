@@ -9,9 +9,8 @@ card(80681226, "Psychic Wave", function(c)
       kit.op(g, { op = "damage", n = 600, who = "opponent" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 Machine monster in your GY; send 1 \"Jinzo\" monster from your Deck to the GY, and if you do, add that targeted monster to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

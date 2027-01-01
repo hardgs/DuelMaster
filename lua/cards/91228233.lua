@@ -9,9 +9,8 @@ card(91228233, "Forest of Lost Flowers", function(c)
       kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, if the previous effect was activated this turn: You can add 1 Field Spell that mentions \"Adventurer Token\" from your Deck or GY to your hand, except \"Forest of Lost Flowers\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

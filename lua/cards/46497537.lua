@@ -12,9 +12,8 @@ card(46497537, "Pig Iron vs. Pen Peg", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if both players have the same LP and this card is in your GY: You can Set this card. Pen Peg\" once per turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

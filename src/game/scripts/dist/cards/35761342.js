@@ -46,9 +46,8 @@ export default defineCard(35761342, (c) => {
       }
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can add up to 2 of your face-down banished \"Trirealm Rift\" monsters with different names to your hand, except \"Trirealm Rift Hollows\", also you cannot activate non-\"Trirealm Rift\" cards or effects for the rest of this turn.",
     condition: (g) => {
       let $0;

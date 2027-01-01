@@ -11,9 +11,8 @@ card(86976918, "Speedroid Ultra Hound", function(c)
       kit.op(g, { op = "toGrave", sel = { t = "cards", who = "me", where = "deck", filter = { names = { "speedroid" } }, n = { min = 1, max = 1 } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Speedroid\" monster in your GY; shuffle it into the Deck, and if you do, Special Summon 1 \"Speedroid\" Synchro Monster from your Extra Deck with the same Level but a different na",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

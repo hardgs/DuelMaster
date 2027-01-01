@@ -9,9 +9,8 @@ card(92907248, "Wake Up Centur-Ion!", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { names = { "centur-ion token" }, race = "Pyro", attribute = "DARK", kind = "monster", isFusion = true, isLink = true, isToken = true }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY; send 1 \"Centur-Ion\" card from your Deck to the GY, except \"Wake Up Centur-Ion!\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

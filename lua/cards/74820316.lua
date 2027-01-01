@@ -13,9 +13,8 @@ card(74820316, "Enlilgirsu, the Orcust Mekk-Knight", function(c)
       kit.op(g, { op = "control", sel = { t = "cards", who = "opponent", where = "monster", filter = { kind = "monster", faceUp = true }, n = { min = 1, max = 1 } }, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this card is in the GY because it was sent there from the Extra Monster Zone this turn: You can banish this card; send 1 card on the field to the GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

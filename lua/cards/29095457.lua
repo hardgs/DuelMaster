@@ -14,9 +14,8 @@ card(29095457, "Primite Drillbeam", function(c)
       kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you control a \"Primite\" monster: You can Set this card from your GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

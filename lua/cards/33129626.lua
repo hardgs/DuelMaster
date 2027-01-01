@@ -11,9 +11,8 @@ card(33129626, "Centaur Mina", function(c)
       kit.op(g, { op = "setCard", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     description = "During your Main Phase: You can Special Summon 1 Level 2 or lower monster from your hand or GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

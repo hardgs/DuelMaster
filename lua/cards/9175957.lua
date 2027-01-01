@@ -10,9 +10,8 @@ card(9175957, "Tally-ho! Springans", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "grave", "hand" }, filter = { names = { "springans" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase, if this card is in your GY: You can target 1 Xyz Monster on the field; detach 1 material from it, and if you do, add this card to your hand. Springans\" effect per turn, and only once that turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

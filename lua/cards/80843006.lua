@@ -11,9 +11,8 @@ card(80843006, "Mixousia the Confounder", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase (Quick Effect): You can Fusion Summon 1 Fusion Monster from your Extra Deck, by banishing this card you control and monsters from your field or GY as material.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

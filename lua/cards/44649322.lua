@@ -10,9 +10,8 @@ card(44649322, "The Great Mikanko Ceremony", function(c)
       kit.op(g, { op = "toHand", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY; send 1 \"Mikanko\" card from your Deck to the GY, except \"The Great Mikanko Ceremony\".",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

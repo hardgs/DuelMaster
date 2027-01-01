@@ -21,9 +21,8 @@ card(34645790, "Trirealm Rift Blaze", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your opponent's Main Phase (Quick Effect): You can Special Summon 1 of your face-down banished Level 5 or higher \"Trirealm Rift\" monsters, also you cannot activate non-\"Trirealm Rift\" cards or effects for the rest of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     operation = function(g)

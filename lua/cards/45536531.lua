@@ -8,9 +8,8 @@ card(45536531, "Funny Dark Rabbit", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can take 1 \"Toon\" Field or Continuous Spell from your Deck and either add it to your hand or place it face-up on your field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(97434754, "Artmage Litera", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "grave", filter = { names = { "artmage" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     description = "During your opponent's Main Phase (Quick Effect): You can Special Summon 1 \"Artmage\" monster from your hand or GY, except \"Artmage Litera\", then return this card from the field to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,
     operation = function(g)

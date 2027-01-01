@@ -32,9 +32,8 @@ export default defineCard(89776023, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can Set 1 \"Evo-Force\" or \"Evo-Instant\" directly from your Deck.",
     condition: (g) => {
       let $0;

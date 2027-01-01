@@ -9,9 +9,8 @@ card(88477149, "Twin Pillars of Ice", function(c)
       kit.op(g, { op = "token", count = 2, name = "Ice Pillar Tokens", atk = 0, def = 0, level = 4, attribute = "WATER", pos = "defense" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY; immediately after this effect resolves, Normal Summon 1 WATER monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

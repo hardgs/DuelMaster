@@ -43,9 +43,8 @@ export default defineCard(49565413, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the GY: You can banish 1 LIGHT and 1 DARK monster from your hand and/or GY, except this card; Special Summon this card from your GY.",
     condition: (g) => {
       let $0, $1;

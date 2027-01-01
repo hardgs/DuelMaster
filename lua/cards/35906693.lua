@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(35906693, "Shining Draw", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase 1 that same turn: You can target 1 \"Utopia\" Xyz Monster you control, then activate 1 of these effects; \u{25cf} Equip any number of \"ZW -\" monsters with different names from your Deck/Extra Deck to it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     target = function(g)

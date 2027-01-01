@@ -6,9 +6,8 @@ card(61082944, "Spiritual Power Recovery Potion", function(c)
     stat = { atk = 200 },
     appliesTo = function(g, t) return t.controller == g.player and t:isMonster() end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase: You can banish this card from your GY; Special Summon any number of Spellcaster monsters with different Attributes from your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -9,9 +9,8 @@ card(30765615, "Ringowurm, the Dragon Guarding the Hundred Apples", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if you Synchro Summoned this turn: You can banish this card from your GY; Special Summon 1 \"Hundred Apples Token\" (Wyrm/LIGHT/Level 2/ATK 100/DEF 100).",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

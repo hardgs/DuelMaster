@@ -12,9 +12,8 @@ card(60004971, "Dragunity Divine Lance", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can equip 1 Dragon-Type \"Dragunity\" Tuner monster from your Deck to the monster equipped with this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

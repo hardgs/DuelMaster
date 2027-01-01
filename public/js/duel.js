@@ -2115,7 +2115,11 @@ class Duel {
     if (i >= 0) p.picked.splice(i, 1); else p.picked.push(card.instanceId);
     if (this.materialsValid(p)) {
       const zone = this.me.field.monsterZones.findIndex((z) => !z);
-      const payload = { cardInstanceId: p.card.instanceId, materialIds: p.picked, zoneIndex: Math.max(0, zone) };
+      const payload = { cardInstanceId: p.card.instanceId, materialIds: p.picked };
+      // Link monsters belong in the Extra Monster Zone; let the server pick it
+      // (and fall back to a main zone when both are occupied). XYZ/Synchro
+      // monsters use a normal main monster zone.
+      if (p.kind !== 'link') payload.zoneIndex = Math.max(0, zone);
       this.send(p.kind === 'xyz' ? { type: A.XYZ_SUMMON, xyzSummon: payload } : p.kind === 'synchro' ? { type: A.SYNCHRO_SUMMON, synchroSummon: payload } : { type: A.LINK_SUMMON, linkSummon: payload });
       this.cancelMode();
       return;

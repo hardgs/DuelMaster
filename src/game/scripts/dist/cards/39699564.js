@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_pay } from '../kit.js';
 
 export default defineCard(39699564, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, if this card was Normal or Special Summoned this turn: You can Tribute 1 \"Fire Fist\" monster; Set 1 \"Fire Formation\" Spell/Trap Card directly from your Deck.",
     condition: (g) => {
       let $0;

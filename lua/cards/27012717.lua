@@ -6,9 +6,8 @@ card(27012717, "Fierce Tiger Monghu", function(c)
     stat = { atk = -500 },
     appliesTo = function(g, t) return kit.matches({ kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can destroy all monsters on the field with less ATK than this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

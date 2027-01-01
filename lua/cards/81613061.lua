@@ -9,9 +9,8 @@ card(81613061, "War Rock Medium", function(c)
       kit.op(g, { op = "lock", who = "both", dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Set 1 \"War Rock\" Spell/Trap directly from your Deck, except \"War Rock Medium\", also you cannot Special Summon monsters for the rest of this turn, except Warrior monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

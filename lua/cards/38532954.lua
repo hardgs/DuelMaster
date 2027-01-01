@@ -12,9 +12,8 @@ card(38532954, "F.A. Pit Stop", function(c)
       kit.op(g, { op = "level", sel = { t = "target", n = { min = 1, max = 99, all = true } }, delta = -2, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"F.A.\" monster in your GY; Special Summon it. Pit Stop\" once per turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

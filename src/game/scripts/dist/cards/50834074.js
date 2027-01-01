@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op, kit_self_ok } from '../kit.js';
 
 export default defineCard(50834074, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can add 1 \"Polymerization\" from your Deck to your hand.",
     condition: (g) => {
       let $0;

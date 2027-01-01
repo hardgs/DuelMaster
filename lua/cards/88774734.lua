@@ -10,9 +10,8 @@ card(88774734, "Galactic Spiral Dragon", function(c)
       kit.op(g, { op = "banish", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can make all monsters you currently control become Level 8, until the end of this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

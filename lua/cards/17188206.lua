@@ -11,9 +11,8 @@ card(17188206, "R.B. Lambda Blade", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, if this card is linked to an \"R.B.\" Link Monster (Quick Effect): You can pay 1400 LP, then target 1 monster your opponent controls; destroy this card, and if you do, take control of that monster, but destroy it during the End Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) end,

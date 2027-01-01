@@ -15,9 +15,8 @@ card(23956724, "Karin the Celestial Sage of the Highest Heights", function(c)
       kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase 2: You can target 1 Level 7 monster in your GY; take damage equal to its ATK, and if you do, return both it and this card on the field to the hand/Extra Deck.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

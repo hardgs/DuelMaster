@@ -12,9 +12,8 @@ card(60226558, "Nephe Shaddoll Fusion", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 \"Shaddoll\" Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material, including the equipped monster.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

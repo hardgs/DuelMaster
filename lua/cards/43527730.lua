@@ -6,9 +6,8 @@ card(43527730, "Mikanko Water Arabesque", function(c)
     props = { "indestructible_effect" },
     appliesTo = function(g, t) return kit.matches({ kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon 1 \"Mikanko\" monster from your hand or Deck, with a different original name than the equipped monster, and if you do, equip it with this card, then return the monster that was previously equipped with this card to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

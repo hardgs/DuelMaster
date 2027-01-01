@@ -30,9 +30,8 @@ export default defineCard(57793869, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase, you can destroy this card.",
     condition: (g) => {
       let $0;

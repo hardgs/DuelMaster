@@ -18,9 +18,8 @@ export default defineCard(42209438, (c) => {
       }, t, g));
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your opponent's Main Phase (Quick Effect): You can banish 1 \"Six Strike\" card from your GY, then target 1 card on the field; destroy it.",
     condition: (g) => {
       let $0;

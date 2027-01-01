@@ -10,9 +10,8 @@ card(23738096, "Supply Soldier of the Indestructible Insects", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Fusion Summon 1 Insect Fusion Monster from your Extra Deck, using monsters from your hand or field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

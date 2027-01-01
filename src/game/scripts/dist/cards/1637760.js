@@ -4,9 +4,8 @@ import { T } from '../../../scripting/lua-rt.js';
 import { kit_op } from '../kit.js';
 
 export default defineCard(1637760, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 3,
     description: "During your opponent's Main Phase, when they would Special Summon a monster(s): Negate the Summon, and if you do, destroy that monster, then your opponent draws 1 card, then end the Main Phase.",
     condition: (g) => {
       let $0;

@@ -6,9 +6,8 @@ card(88190790, "Assault Armor", function(c)
     stat = { atk = 300 },
     appliesTo = function(g, t) return g:flag(g.card, "equip") == t.uid end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase 1, you can send this equipped card to the Graveyard to allow the equipped monster to attack twice during each Battle Phase this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

@@ -8,9 +8,8 @@ card(4663194, "Dark City at Midnight", function(c)
       kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "monster", filter = { race = "Warrior", kind = "monster" }, n = { min = 1, max = 1 } }, atk = 300, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     description = "During your Main Phase, if this card was activated this turn: You can add 1 \"Destiny HERO\" monster or 1 card that mentions a \"Destiny HERO\" monster by name from your Deck to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

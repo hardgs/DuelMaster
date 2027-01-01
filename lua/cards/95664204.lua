@@ -9,9 +9,8 @@ card(95664204, "Zexal Catapult", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "hand", filter = { names = { "zw -", "zs -" }, kind = "monster" }, n = { min = 1, max = 1 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish 1 \"ZW -\" or \"ZS -\" monster and this card from your GY, then target 1 card your opponent controls; destroy it.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

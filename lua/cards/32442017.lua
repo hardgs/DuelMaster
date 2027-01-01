@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(32442017, "DoomZ Raiders", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name", group = "all" },
     description = "During your Main Phase: You can destroy 1 other \"DoomZ\" card in your hand or face-up field, then add to your hand or Special Summon, 1 \"DoomZ\" monster from your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except Xyz Monsters.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

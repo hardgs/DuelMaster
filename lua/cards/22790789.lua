@@ -23,9 +23,8 @@ card(22790789, "B.E.S. Crystal Core", function(c)
       kit.op(g, { op = "destroy", sel = { t = "event", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, you can change 1 face-up Attack Position monster your opponent controls to face-up Defense Position.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

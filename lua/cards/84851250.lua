@@ -9,9 +9,8 @@ card(84851250, "Windwitch - Blizzard Bell", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your opponent's Main Phase, if you control a \"Windwitch\" monster other than \"Windwitch - Blizzard Bell\" (Quick Effect): You can send this card from your hand or field to the GY; inflict 500 damage to your opponent.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and (not g.isMyTurn) and #kit.candidates({ t = "cards", who = "me", where = "field", filter = { names = { "windwitch", "windwitch - blizzard bell" }, kind = "monster" } }, g) > 0 end,

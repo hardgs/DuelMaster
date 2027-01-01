@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(92487128, "Sosei Ryu-Ge Mistva", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can add 1 non-Pendulum \"Ryu-Ge\" card from your Deck to your hand, then destroy this card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

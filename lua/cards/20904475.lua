@@ -12,9 +12,8 @@ card(20904475, "Kairo Ryu-Ge Emva", function(c)
       kit.op(g, { op = "add", sel = { t = "search", who = "me", where = "deck", filter = { names = { "ryu-ge realm - sea spires" } }, n = { min = 1, max = 1 } }, reveal = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if 2 or more monsters were sent from the hand and/or Deck to the GY this turn, except \"Kairo Ryu-Ge Emva\": You can Special Summon this card from your GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn and g:freeMonsterZones(g.player) > 0 end,

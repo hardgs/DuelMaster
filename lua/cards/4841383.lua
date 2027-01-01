@@ -6,9 +6,8 @@ card(4841383, "Ragnaraika Bloom", function(c)
     stat = { atk = 300, def = 300 },
     appliesTo = function(g, t) return kit.matches({ race = "Insect", kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can activate 1 of these effects; \u{25cf} Add 1 \"Ragnaraika\" monster from your Deck to your hand, then discard 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -14,9 +14,8 @@ card(54851325, "Realm Eulogy", function(c)
       kit.op(g, { op = "destroy", sel = { t = "target", n = { min = 1, max = 99, all = true } } })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if a \"Veda\" Monster Card is on the field: You can banish this card from your GY; destroy 1 monster you control.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

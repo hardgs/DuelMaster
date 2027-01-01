@@ -9,9 +9,8 @@ card(78362751, "Gunkan Suship Shirauo", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon 1 \"Gunkan\" monster from your hand, except \"Gunkan Suship Shirauo\", then you can take any number of \"Gunkan Suship Shari\" from your Deck or GY and place them on top of your Deck in any order.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

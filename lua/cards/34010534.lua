@@ -9,9 +9,8 @@ card(34010534, "Cynet Optimization", function(c)
       kit.op(g, { op = "lock", who = "opponent", dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can: Immediately after this effect resolves, Normal Summon 1 Cyberse monster, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Cyberse monsters (even if this card leaves the field).",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

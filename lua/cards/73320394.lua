@@ -21,9 +21,8 @@ card(73320394, "Evil Lord - Zorc", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can roll a six-sided die and apply this effect based on the result.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

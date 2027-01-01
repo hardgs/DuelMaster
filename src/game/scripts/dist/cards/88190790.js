@@ -14,9 +14,8 @@ export default defineCard(88190790, (c) => {
       return (g.flag(g.card, "equip") === t.uid);
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase 1, you can send this equipped card to the Graveyard to allow the equipped monster to attack twice during each Battle Phase this turn.",
     condition: (g) => {
       let $0;

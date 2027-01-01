@@ -15,9 +15,8 @@ card(95589901, "Mischief of the Wolves", function(c)
       end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, if this card is in the GY because it was sent there this turn: You can target 1 face-up card you control; destroy it, and if you do, add this card to your hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

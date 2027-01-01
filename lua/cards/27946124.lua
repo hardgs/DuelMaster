@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(27946124, "Sunvine Shrine", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can Special Summon 1 Level 4 or lower Plant Normal Monster from your GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

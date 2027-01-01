@@ -38,9 +38,8 @@ export default defineCard(19186123, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Vision HERO\" monster in your GY; add it to your hand.",
     condition: (g) => {
       let $0;

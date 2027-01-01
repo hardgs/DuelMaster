@@ -6,9 +6,8 @@ card(23133136, "Ars Magna Elfnote", function(c)
     stat = { atk = 300 },
     appliesTo = function(g, t) return t.controller == g.player and kit.matches({ kind = "monster" }, t, g) end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can send to the GY, or banish, 1 card you control, then you can return 1 monster on the field to the hand.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

@@ -5,9 +5,8 @@ card(87182127, "Ancient Gear Howitzer", function(c)
     description = "Unaffected by other cards' effects.",
     props = { "indestructible_effect" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can inflict 1000 damage to your opponent.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

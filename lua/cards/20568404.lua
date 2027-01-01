@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(20568404, "Jurrac Stego", function(c)
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy 1 card you control, and if you do, send 1 Dinosaur monster from your Deck to the GY, then you can Special Summon \"Jurrac\" monster(s) from your hand and/or Deck, except \"Jurrac Stego\", whose total Levels equal the sent monster's Level, ignoring their Summoning ",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

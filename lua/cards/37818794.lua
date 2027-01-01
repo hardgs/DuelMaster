@@ -5,9 +5,8 @@ card(37818794, "Red-Eyes Dark Dragoon", function(c)
     description = "Cannot be destroyed by card effects.",
     props = { "indestructible_effect" },
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     description = "During your Main Phase: You can destroy 1 monster your opponent controls, and if you do, inflict damage to your opponent equal to that monster's original ATK.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
     operation = function(g)

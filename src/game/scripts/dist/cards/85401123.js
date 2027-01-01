@@ -21,9 +21,8 @@ export default defineCard(85401123, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase: You can change this card to face-down Defense Position.",
     condition: (g) => {
       let $0;

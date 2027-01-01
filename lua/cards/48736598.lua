@@ -11,9 +11,8 @@ card(48736598, "Codebreaker Virus Berserker", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = { "grave", "hand" }, filter = { names = { "codebreaker" }, kind = "monster" }, n = { min = 2, max = 2 } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy Spells/Traps your opponent controls, up to the number of linked \"Codebreaker\" monsters on the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

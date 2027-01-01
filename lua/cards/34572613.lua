@@ -10,9 +10,8 @@ card(34572613, "Myutant Evolution Lab", function(c)
       kit.op(g, { op = "stat", sel = { t = "cards", who = "me", where = "monster", filter = { names = { "myutant" }, kind = "monster" }, n = { min = 1, max = 1 } }, atk = 100, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase: You can place 1 \"Myutant\" monster from your hand on the bottom of the Deck, and if you do, draw 1 card.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

@@ -4,9 +4,8 @@ import { T, len } from '../../../scripting/lua-rt.js';
 import { kit_candidates, kit_op } from '../kit.js';
 
 export default defineCard(72167543, (c) => {
-  c.trigger({
+  c.ignition({
     range: ["monster"],
-    speed: 1,
     description: "During your Main Phase 2, you can also Xyz Summon this card by using a Rank 3 or lower Xyz Monster you control as the Xyz Material.",
     condition: (g) => {
       let $0;

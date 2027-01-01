@@ -12,9 +12,8 @@ card(72283691, "Golden Castle of Stromberg", function(c)
       kit.op(g, { op = "banish", sel = { t = "cards", who = "me", where = "deck", filter = { faceUp = false }, n = { min = 10, max = 10 } }, faceDown = true })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can Special Summon 1 monster from your Deck that specifically lists the card \"Golden Castle of Stromberg\" in its text. You cannot Normal Summon/Set the turn you activate this effect (even if this card leaves the field). When an opponent's monster declares an attack: Destr",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

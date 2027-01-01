@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(43871165, "Jupredo the Shademachine Power Patron", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can destroy this card and 1 \"Power Patron\" or \"DoomZ\" monster in your hand or face-up field, then you can destroy 1 card on the field.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

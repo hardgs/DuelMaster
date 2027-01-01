@@ -14,9 +14,8 @@ export default defineCard(61082944, (c) => {
       return ((t.controller === g.player) && t.isMonster());
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 2,
     limit: {
       count: 1,
       per: "turn",

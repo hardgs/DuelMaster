@@ -12,9 +12,8 @@ card(41830887, "Appliancer Copybokkle", function(c)
       if g:freeMonsterZones(g.player) > 0 then g:specialSummon(g.card, { position = "attack" }) end
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "monster", "hand" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, except the turn this card was sent to the GY: You can banish this card from your GY, then target 1 \"Appliancer\" monster you control; Special Summon 1 monster with the same name from your hand or GY.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

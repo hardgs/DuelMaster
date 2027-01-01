@@ -28,9 +28,8 @@ export default defineCard(39513225, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["spell", "field"],
-    speed: 1,
     description: "During your Main Phase: You can add 1 \"Umbral Horror\" monster from your Deck to your hand, then discard 1 card.",
     condition: (g) => {
       let $0;

@@ -20,9 +20,8 @@ card(26534688, "Magellanica, the Deep Sea City", function(c)
       kit.op(g, { op = "level", sel = { t = "self", n = { min = 1, max = 99, all = true } }, delta = 1, dur = "end_turn" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "during your Main Phase, if you Special Summon a WATER Synchro Monster: You can look at your opponent's hand, and if you do, banish 1 card from it face-up until the End Phase.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

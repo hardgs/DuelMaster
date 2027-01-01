@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(49430782, "True Draco Heritage", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can draw cards equal to the number of \"True Draco\" and \"True King\" card types (Monster, Spell, and Trap) sent from the field to the GY this turn.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
@@ -10,9 +9,8 @@ card(49430782, "True Draco Heritage", function(c)
       -- effect resolves from the printed text
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can: Immediately after this effect resolves, Tribute Summon 1 \"True Draco\" or \"True King\" monster face-up.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

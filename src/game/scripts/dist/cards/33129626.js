@@ -33,9 +33,8 @@ export default defineCard(33129626, (c) => {
       });
     },
   });
-  c.trigger({
+  c.ignition({
     range: ["monster", "hand"],
-    speed: 1,
     description: "During your Main Phase: You can Special Summon 1 Level 2 or lower monster from your hand or GY.",
     condition: (g) => {
       let $0;

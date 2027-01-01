@@ -9,9 +9,8 @@ card(14283055, "Concours de Cuisine (Culinary Confrontation)", function(c)
       kit.op(g, { op = "summon", sel = { t = "search", who = "me", where = "deck", filter = { kind = "monster" }, n = { min = 1, max = 99, all = true } }, pos = "attack" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 2,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can banish this card from your GY, then target 1 face-up monster on the field; it gains 200 ATK for each \"Recipe\" card in the GYs.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

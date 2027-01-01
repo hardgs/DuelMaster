@@ -13,9 +13,8 @@ card(75425320, "Disciples of the True Dracophoenix", function(c)
       kit.op(g, { op = "draw", n = 1, who = "me" })
     end,
   }
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase, you can: Immediately after this effect resolves, Tribute Summon 1 \"True Draco\" or \"True King\" monster face-up.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,

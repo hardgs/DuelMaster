@@ -1,8 +1,7 @@
 -- Card logic in Lua. Generated from the printed card text by scripts/generate-lua-effects.mjs.
 card(1259915, "Sacred Beasts Thunderclap", function(c)
-  c:trigger{
+  c:ignition{
     range = { "spell", "field" },
-    speed = 1,
     limit = { count = 1, per = "turn", scope = "name" },
     description = "During your Main Phase: You can place 2 \"Sacred Beasts Thunderclap\" from your hand, Deck, and/or GY, face-up on your field, then you can reveal 1 Level 10 \"Sacred Beast\" monster in your hand, then place 1 \"Fallen Paradise of the Sacred Beasts\" from your Deck, face-up in your Field Zone.",
     condition = function(g) return g.isMyTurn and g.isMainPhase and g.isMyTurn end,
