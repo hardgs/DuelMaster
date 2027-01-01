@@ -14,7 +14,7 @@ class SoundManager {
     this.enabled = true;
     this.muted = false;
     this.masterVolume = 0.7;
-    this.musicVolume = 0.35;
+    this.musicVolume = 0.32;
     this.sfxVolume = 0.8;
     this.currentMusic = null;
     this._musicTimer = null;
@@ -53,11 +53,12 @@ class SoundManager {
       this.musicGain.connect(this.masterGain);
       this.sfxGain.connect(this.masterGain);
       this.masterGain.connect(this.audioContext.destination);
-      this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
-      this.musicGain.gain.value = this.musicVolume;
-      this.sfxGain.gain.value = this.sfxVolume;
+      const now = this.audioContext.currentTime;
+      this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.masterVolume, now);
+      this.musicGain.gain.setValueAtTime(this.musicVolume, now);
+      this.sfxGain.gain.setValueAtTime(this.sfxVolume, now);
     }
-    if (this.audioContext.state === 'suspended') this.audioContext.resume?.();
+    if (this.audioContext.state === 'suspended') this.audioContext.resume?.()?.catch?.(() => {});
     return this.audioContext;
   }
 
@@ -221,26 +222,36 @@ class SoundManager {
 
   setMasterVolume(v) {
     this.masterVolume = Math.max(0, Math.min(1, v));
-    if (this.masterGain) this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
+    if (this.masterGain && this.audioContext) {
+      const g = this.muted ? 0 : this.masterVolume;
+      this.masterGain.gain.setTargetAtTime(g, this.audioContext.currentTime, 0.03);
+    }
     this.savePreferences();
   }
 
   setMusicVolume(v) {
     this.musicVolume = Math.max(0, Math.min(1, v));
-    if (this.musicGain) this.musicGain.gain.value = this.musicVolume;
+    if (this.musicGain && this.audioContext) {
+      this.musicGain.gain.setTargetAtTime(this.musicVolume, this.audioContext.currentTime, 0.04);
+    }
     if (this.bgMusic) this.bgMusic.volume = this.bgMusicVolume();
     this.savePreferences();
   }
 
   setSfxVolume(v) {
     this.sfxVolume = Math.max(0, Math.min(1, v));
-    if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
+    if (this.sfxGain && this.audioContext) {
+      this.sfxGain.gain.setTargetAtTime(this.sfxVolume, this.audioContext.currentTime, 0.03);
+    }
     this.savePreferences();
   }
 
   toggleMute() {
     this.muted = !this.muted;
-    if (this.masterGain) this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
+    if (this.masterGain && this.audioContext) {
+      const g = this.muted ? 0 : this.masterVolume;
+      this.masterGain.gain.setTargetAtTime(g, this.audioContext.currentTime, 0.04);
+    }
     if (this.muted) {
       this.stopMusic();
       this.stopBackgroundMusic();

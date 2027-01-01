@@ -180,7 +180,7 @@ class App {
         this.sound.playMusic('lobby');
       } else if (route.startsWith('#learn')) {
         await this.learn.show();
-        this.sound.playMusic('lobby');
+        this.sound.playMusic('learn');
       } else if (route.startsWith('#duel')) {
         await this.duel.show(params.id);
         this.sound.playMusic('duel');
