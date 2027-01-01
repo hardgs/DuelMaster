@@ -176,7 +176,7 @@ class DeckBuilder {
 
         <nav class="db-nav">
           <button type="button" data-mtab="deck" class="active"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> ${t('deck.tabDeck', 'My Deck')} <span id="nav-count"></span></button>
-          <button type="button" data-mtab="add"><i class="fa-solid fa-plus" aria-hidden="true"></i> ${t('deck.tabAdd', 'Add Cards')}</button>
+          <button type="button" data-mtab="add"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> ${t('deck.cardLibrary', 'Card Library')}</button>
         </nav>
 
         <!-- Create Deck Modal -->
@@ -406,8 +406,13 @@ class DeckBuilder {
     const page = document.querySelector('.db');
     page?.classList.toggle('mobile-add', tab === 'add');
     document.querySelectorAll('.db-nav button').forEach((b) => {
-      b.classList.toggle('active', b.dataset.mtab === tab);
+      const on = b.dataset.mtab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    // Start the newly shown panel at the top.
+    const panel = document.getElementById(tab === 'add' ? 'card-search-panel' : 'deck-editor');
+    panel?.querySelector('.db-scroll')?.scrollTo({ top: 0 });
   }
 
   renderDeckSection(section) {
@@ -861,7 +866,8 @@ class DeckBuilder {
   }
 
   async deleteDeck(deckId) {
-    const deckName = deckId;
+    const found = (this.decks || []).find((d) => String(d.id) === String(deckId));
+    const deckName = found?.name || `Deck #${deckId}`;
     const doIt = () => this._confirmDelete(deckId);
     if (this.app.ui && this.app.ui.confirm) {
       this.app.ui.confirm(

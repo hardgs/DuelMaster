@@ -8,7 +8,7 @@ export function chooseAction(d, me = d.player2, foe = d.player1) {
   const end = { type: T.END_PHASE };
   const turn = d.turnNumber;
   if (![Phase.MAIN_1, Phase.BATTLE, Phase.MAIN_2].includes(d.currentPhase)) return end;
-  const slip = { easy: 0.25, normal: 0.05 }[d.difficulty] || 0;
+  const slip = { easy: 0.3, normal: 0.1, hard: 0.03, expert: 0 }[d.difficulty] ?? 0;
   if (me.aiTurn !== turn) { me.aiTurn = turn; me.aiTried = new Set(); }
   // Never repeat a move in one turn, so a rejected one cannot loop
   const once = (a) => {

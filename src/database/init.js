@@ -400,6 +400,45 @@ export async function initializeDatabase() {
       db.run(`INSERT INTO shop_items (name, description, type, cost, image_url, data, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`, item);
     }
   }
+
+  // Older databases only had packs. Add single-card offers and cosmetic titles once.
+  if (!db.exec("SELECT 1 FROM shop_items WHERE type = 'card' LIMIT 1").length) {
+    const singleCards = [
+      ['Blue-Eyes White Dragon', 'Classic 3000 ATK Dragon', 300, 89631139],
+      ['Dark Magician', 'The ultimate wizard in attack and defense', 300, 46986414],
+      ['Red-Eyes Black Dragon', 'A fierce Dragon with huge attack power', 250, 74677422],
+      ['Summoned Skull', 'A strong Level 6 Fiend', 200, 70781052],
+      ['Monster Reborn', 'Special Summon a monster from either Graveyard', 200, 83764719],
+      ['Polymerization', 'Fusion Summon using monsters from your hand or field', 150, 24094653],
+    ];
+    for (const [name, description, cost, cardId] of singleCards) {
+      const card = db.exec(`SELECT id, name FROM cards WHERE id = ${Number(cardId)} LIMIT 1`);
+      if (!card.length) continue;
+      db.run(
+        `INSERT INTO shop_items (name, description, type, cost, image_url, data, sort_order) VALUES (?, ?, 'card', ?, NULL, ?, 10)`,
+        [name, description, cost, JSON.stringify({ card_id: Number(cardId) })]
+      );
+    }
+  }
+  if (!db.exec("SELECT 1 FROM shop_items WHERE type = 'title' LIMIT 1").length) {
+    const cosmeticTitles = [
+      ['Golden Duelist', 'A shining golden name for your profile.', '/assets/titles/kog.png', 4],
+      ['Arcane Scholar', 'A purple name for students of the arcane.', '/assets/titles/veteran.png', 3],
+    ];
+    for (const [name, description, icon, rarity] of cosmeticTitles) {
+      db.run(
+        `INSERT OR IGNORE INTO titles (name, description, icon_url, rarity, unlock_condition) VALUES (?, ?, ?, ?, NULL)`,
+        [name, description, icon, rarity]
+      );
+      const row = db.exec(`SELECT id FROM titles WHERE name = '${name.replace(/'/g, "''")}' LIMIT 1`);
+      const titleId = row[0]?.values?.[0]?.[0];
+      if (!titleId) continue;
+      db.run(
+        `INSERT INTO shop_items (name, description, type, cost, image_url, data, sort_order) VALUES (?, ?, 'title', ?, ?, ?, 20)`,
+        [name, description, rarity >= 4 ? 5000 : 3000, icon, JSON.stringify({ title_id: titleId })]
+      );
+    }
+  }
   
   // Save database to disk
   dirty = true;

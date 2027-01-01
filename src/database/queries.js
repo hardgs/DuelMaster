@@ -525,6 +525,8 @@ function duelFilter(userId, { filter = 'all', vsUserId } = {}) {
   } else if (filter === 'lost') {
     where += ' AND ((d.winner_id IS NOT NULL AND d.winner_id != ?) OR d.winner_is_ai = 1)';
     args.push(userId);
+  } else if (filter === 'draw') {
+    where += ' AND d.winner_id IS NULL AND d.winner_is_ai = 0';
   } else if (filter === 'vs_user' && vsUserId) {
     where += ' AND (d.player1_id = ? OR d.player2_id = ?)';
     args.push(vsUserId, vsUserId);

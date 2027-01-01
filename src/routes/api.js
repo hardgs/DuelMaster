@@ -266,7 +266,15 @@ router.post('/shop/buy', requireAuth, handler('Purchase failed', async (req, res
       pulled.forEach((c) => give(c.id));
     } else if (item.type === 'card') {
       if (!data.card_id) throw httpError(500, 'Shop item is misconfigured');
+      if (!tx.get('SELECT 1 AS x FROM cards WHERE id = ?', [data.card_id])) throw httpError(404, 'Card not found');
       for (let i = 0; i < quantity; i++) give(data.card_id);
+    } else if (item.type === 'title') {
+      const titleId = toInt(data.title_id);
+      if (titleId === null) throw httpError(500, 'Shop item is misconfigured');
+      if (!tx.get('SELECT 1 AS x FROM titles WHERE id = ?', [titleId])) throw httpError(404, 'Title not found');
+      const owned = tx.get('SELECT 1 AS x FROM user_titles WHERE user_id = ? AND title_id = ?', [req.user.id, titleId]);
+      if (owned) throw httpError(400, 'You already own this title');
+      tx.run('INSERT INTO user_titles (user_id, title_id, equipped) VALUES (?, ?, 0)', [req.user.id, titleId]);
     } else {
       throw httpError(400, 'This item type cannot be purchased yet');
     }
@@ -389,17 +397,38 @@ router.post('/titles/equip', requireAuth, handler('Failed to equip title', async
 // DUEL HISTORY ROUTES
 // ============================================
 
+const historyView = (d, userId) => {
+  const isP1 = d.player1_id === userId;
+  const isAiOpponent = d.is_ai || d.player2_id == null;
+  const opponentName = isAiOpponent ? 'AI' : (isP1 ? d.player2_name : d.player1_name) || 'Player';
+  const opponentAvatar = isAiOpponent ? '/assets/avatars/default.png' : (isP1 ? d.player2_avatar : d.player1_avatar) || '/assets/avatars/default.png';
+  const yourLp = isP1 ? d.player1_final_lp : d.player2_final_lp;
+  const opponentLp = isP1 ? d.player2_final_lp : d.player1_final_lp;
+  const won = d.winner_id != null ? d.winner_id === userId : d.winner_is_ai ? false : null;
+  return {
+    ...d,
+    duel_id: d.id,
+    opponent_name: opponentName,
+    opponent_avatar: opponentAvatar,
+    your_lp: Number(yourLp ?? 0),
+    opponent_lp: Number(opponentLp ?? 0),
+    coins_earned: d.is_ai ? (won ? d.coins_awarded || 0 : 0) : (d.coins_awarded || 0),
+    won,
+    ranked: !!d.is_ranked,
+  };
+};
+
 router.get('/history', requireAuth, handler('Failed to load history', async (req, res) => {
   const limit = Math.max(1, Math.min(optInt(req.query.limit) ?? 20, 100));
   const offset = Math.max(0, optInt(req.query.offset) ?? 0);
-  const filter = ['all', 'won', 'lost', 'vs_user'].includes(req.query.filter) ? req.query.filter : 'all';
+  const filter = ['all', 'won', 'lost', 'draw', 'vs_user'].includes(req.query.filter) ? req.query.filter : 'all';
   const opts = { filter, vsUserId: optInt(req.query.vs_user_id) };
 
-  const [duels, total] = await Promise.all([
+  const [rows, total] = await Promise.all([
     queries.getUserDuels(req.user.id, limit, offset, opts),
     queries.countUserDuels(req.user.id, opts),
   ]);
-  res.json({ success: true, duels, total });
+  res.json({ success: true, duels: rows.map((d) => historyView(d, req.user.id)), total });
 }));
 
 router.get('/history/:duelId', requireAuth, handler('Failed to load replay', async (req, res) => {
@@ -407,7 +436,53 @@ router.get('/history/:duelId', requireAuth, handler('Failed to load replay', asy
   if (!duel || (duel.player1_id !== req.user.id && duel.player2_id !== req.user.id)) {
     return fail(res, 404, 'Duel not found');
   }
-  res.json({ success: true, duel, logs: await queries.getDuelLogs(req.params.duelId) });
+  const logs = await queries.getDuelLogs(req.params.duelId);
+  let saved = null;
+  try { saved = duel.replay_data ? JSON.parse(duel.replay_data) : null; } catch { saved = null; }
+
+  const userId = req.user.id;
+  const isP1 = duel.player1_id === userId;
+  const meUser = await queries.getUserById(userId);
+  const opponentId = isP1 ? duel.player2_id : duel.player1_id;
+  const opponentUser = opponentId ? await queries.getPublicUserById(opponentId) : null;
+  const isAiOpponent = duel.is_ai || duel.player2_id == null;
+
+  const savedActions = Array.isArray(saved?.actions) ? saved.actions : [];
+  const actions = savedActions.length
+    ? savedActions
+    : logs.map((row) => {
+        let data = {};
+        try { data = JSON.parse(row.action_data || '{}'); } catch { data = {}; }
+        return {
+          turn: row.turn,
+          phase: Number(row.phase) || 0,
+          player_name: data.player || '',
+          action: row.action_type || '',
+          details: data.details ?? '',
+        };
+      });
+
+  const winnerId = duel.winner_is_ai ? 0 : (duel.winner_id ?? null);
+  const replay = {
+    duelId: duel.id,
+    ranked: !!duel.is_ranked,
+    winner: winnerId,
+    turns: duel.turns || 0,
+    player: {
+      userId,
+      username: meUser?.username || 'You',
+      avatar_url: meUser?.avatar_url || '/assets/avatars/default.png',
+      lp: Number(isP1 ? duel.player1_final_lp : duel.player2_final_lp) || 0,
+    },
+    opponent: {
+      userId: opponentId || 0,
+      username: isAiOpponent ? 'AI' : (opponentUser?.username || 'Player'),
+      avatar_url: isAiOpponent ? '/assets/avatars/default.png' : (opponentUser?.avatar_url || '/assets/avatars/default.png'),
+      lp: Number(isP1 ? duel.player2_final_lp : duel.player1_final_lp) || 0,
+    },
+    actions,
+  };
+  res.json({ success: true, replay, duel, logs });
 }));
 
 // ============================================

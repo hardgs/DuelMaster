@@ -531,8 +531,13 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   background: var(--color-bg-app);
   overflow: hidden;
+  overscroll-behavior: none;
 }
 body.deck-editing .header,
 body.deck-editing .bottom-nav,
@@ -550,7 +555,8 @@ body.deck-editing { overflow: hidden; }
   grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
 }
-.db.editing .db-deck, .db.editing .db-lib { min-height: 0; padding: 0.7rem; gap: 0.5rem; }
+.db.editing .db-deck, .db.editing .db-lib { min-height: 0; padding: 0.7rem; gap: 0.5rem; overflow: hidden; }
+.db.editing .db-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; }
 .db.editing .db-deck { display: flex !important; }
 .db.editing .db-lib { grid-column: 2; grid-row: 1; }
 .db.editing .db-deck { grid-column: 1; grid-row: 1; }
@@ -559,8 +565,11 @@ body.deck-editing { overflow: hidden; }
 .db.editing .db-lib .db-filters .db-row { max-height: 22dvh; }
 .db.editing .db-lib .db-scroll { flex: 1; min-height: 0; }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
+  /* Tablets and phones: one scrollable panel at a time, switched by tabs. */
   .db.editing .db-main {
+    flex: 1 1 auto;
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
@@ -568,10 +577,17 @@ body.deck-editing { overflow: hidden; }
   .db.editing .db-lib { grid-column: 1; grid-row: 1; }
   .db.editing.mobile-add .db-deck { display: none !important; }
   .db.editing:not(.mobile-add) .db-lib { display: none !important; }
+
+  /* Big, clear tabs at the top: My Deck / Card Library */
   .db.editing .db-nav {
     display: flex;
-    gap: 0.45rem;
+    order: -1;
+    gap: 0.4rem;
     flex-shrink: 0;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
   }
   .db.editing .db-nav button {
     flex: 1;
@@ -579,28 +595,55 @@ body.deck-editing { overflow: hidden; }
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    padding: 0.75rem 0.5rem;
-    border-radius: 0.75rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg-card);
+    padding: 0.65rem 0.5rem;
+    border-radius: 0.65rem;
+    border: 1px solid transparent;
+    background: transparent;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    min-height: 2.8rem;
+    min-height: 3rem;
+    cursor: pointer;
+    touch-action: manipulation;
   }
-  .db.editing .db-nav button.active { background: var(--color-primary-gradient); color: #1d1503; border-color: transparent; }
-  .db.editing .db-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.5rem; }
-  .db.editing .db-lib .db-scroll { max-height: none; }
-  .db.editing .db-analysis { display: none; }
-  #db-peek { display: none !important; }
+  .db.editing .db-nav button.active {
+    background: var(--color-primary-gradient);
+    color: #1d1503;
+    box-shadow: 0 3px 10px rgba(var(--color-primary-rgb), 0.25);
+  }
+  .db.editing .db-nav button span { font-variant-numeric: tabular-nums; opacity: 0.85; }
+
+  /* Header, tabs and controls stay usable on narrow screens. */
   .db.editing .db-name-wrap { min-width: 0; }
+  .db.editing .db-name { font-size: 1rem; min-height: 2.75rem; }
   .db.editing .db-status { font-size: 0.75rem; }
   .db.editing .db-chip { padding: 0.15rem 0.45rem; }
+  .db.editing .db-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 0.5rem; }
+  .db.editing .db-lib .db-scroll { max-height: none; }
+  .db.editing .db-deck .db-scroll { max-height: none; }
+  .db.editing .db-analysis { display: none; }
+  #db-peek { display: none !important; }
+
+  /* Touch-friendly card controls. */
+  .db.editing .db-minus, .db.editing .db-plus { width: 2.35rem; height: 2.35rem; font-size: 0.95rem; }
+  .db.editing .db-info { width: 2rem; height: 2rem; font-size: 0.9rem; }
+
+  /* Keep the page itself still; only the active panel scrolls. */
+  body.deck-editing .main-content { overflow: hidden; }
+}
+
+@media (max-width: 360px) {
+  .db.editing { padding-inline: 0.35rem; }
+  .db.editing .db-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .db.editing .db-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.4rem; }
+  .db.editing .db-deck, .db.editing .db-lib { padding: 0.55rem; }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
   .db.editing .db-analysis, .db.editing .db-meter { display: none; }
   .db.editing .db-deck, .db.editing .db-lib { padding: 0.5rem; gap: 0.35rem; }
   .db.editing .db-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+  .db.editing .db-nav button { min-height: 2.5rem; padding-block: 0.45rem; }
+  .db.editing .db-status { display: none; }
 }

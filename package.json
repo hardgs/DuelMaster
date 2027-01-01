@@ -17,7 +17,7 @@
     "build:cards": "node scripts/build-cards.js",
     "check:cards": "node scripts/build-cards.js --check",
     "pool:extract": "node scripts/extract-pool.js",
-    "test:lua": "node --test --test-force-exit tests/lua-compiler.test.mjs tests/cards.test.mjs tests/prompt-flow.test.mjs tests/cards-generated.test.mjs",
+    "test:lua": "node --test --test-force-exit tests/lua-compiler.test.mjs tests/cards.test.mjs tests/prompt-flow.test.mjs tests/cards-generated.test.mjs tests/card-runtime.test.mjs",
     "test:search": "node --test tests/search.test.mjs",
     "test:social": "node --test tests/social.test.mjs",
     "script:new": "node scripts/script-new.js",
